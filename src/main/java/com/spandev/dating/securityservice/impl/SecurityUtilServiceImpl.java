@@ -1,0 +1,82 @@
+package com.spandev.dating.securityservice.impl;
+
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.algorithms.Algorithm;
+import com.spandev.dating.entity.User;
+import com.spandev.dating.securityservice.iface.SecurityUtilService;
+import com.spandev.dating.service.iface.UserService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.NoSuchElementException;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class SecurityUtilServiceImpl implements SecurityUtilService {
+
+    private final PasswordEncoder encoder;
+
+    private final UserService userService;
+
+    @Value("${security.jwt.token.secret-key:secret-key}")
+    private String secretKey;
+
+    @Value("${ttl.token.refresh}")
+    private Integer ttlRefreshToken;
+
+    @Value("${ttl.token.access}")
+    private Integer ttlAccessToken;
+
+    @Override
+    public String createRefreshToken(User user) {
+
+        log.info("Хочу сгенерировать новый refreshToken для пользователя {}", user.getLogin());
+
+        UUID newRefreshToken = UUID.randomUUID();
+
+        String token = encoder.encode(String.valueOf(newRefreshToken));
+
+        log.info("УСПЕШНО! Токен создан: {}", token);
+
+        user.setRefreshToken(token);
+        user.setTokenExpires(LocalDateTime.now().plusSeconds(ttlRefreshToken));
+
+        return String.valueOf(newRefreshToken);
+    }
+
+    @Override
+    public User fetchUser(String login) {
+
+        log.info("fetchUser Хочу получить пользователя по логину {}", login);
+
+        User user =
+                userService.findByLogin(login)
+                        .orElseThrow(() -> new NoSuchElementException("Не могу найти пользователя с логином " + login));
+
+        log.info("УСПЕШНО! Пользователя получил. ID: {}", user.getId());
+
+        return user;
+    }
+
+    @Override
+    public String createAccessToken(String login) {
+
+        Date now = new Date();
+        Date validity = new Date(now.getTime() + ttlAccessToken);
+
+        Algorithm algorithm = Algorithm.HMAC256(secretKey);
+
+        return JWT.create()
+                .withSubject(login)
+                .withIssuedAt(now)
+                .withExpiresAt(validity)
+                .sign(algorithm);
+    }
+}

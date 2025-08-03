@@ -1,0 +1,51 @@
+package com.spandev.dating.entity;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+import java.util.Date;
+
+@Entity
+@Getter
+@Setter
+@Accessors(chain = true)
+@Table(name = "reserved_users", schema = "v1")
+public class ReservedUser {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "RESERVED_USERS_SEQ")
+    @SequenceGenerator(name = "RESERVED_USERS_SEQ", sequenceName = "v1.RESERVED_USERS_SEQ", allocationSize = 1)
+    @Column(name = "id", nullable = false, unique = true)
+    private Long id;
+
+    @Column(name = "gender", nullable = false)
+    private String gender;
+
+    @Column(name = "name", nullable = false, unique = true)
+    private String name;
+
+    @Column(name = "birth_date", nullable = false, unique = true)
+    private Date birthDate;
+
+    @Column(name = "pass", nullable = false)
+    private String pass;
+
+    @Column(name = "goal", nullable = false)
+    private Integer goal;
+
+    @Column(name = "city_id", nullable = false)
+    private Long cityId;
+
+    @Email
+    @Column(name = "email", nullable = false, unique = true)
+    private String email;
+
+    @Column(name = "time_mark", nullable = false)
+    private Long timeMark;
+
+    @Column(name = "confirm_token", nullable = false)
+    private Integer confirmToken;
+}
