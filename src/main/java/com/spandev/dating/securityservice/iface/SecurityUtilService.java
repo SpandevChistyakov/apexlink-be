@@ -6,7 +6,7 @@ public interface SecurityUtilService {
 
     String createRefreshToken(User user);
 
-    String createAccessToken(String login);
+    String createAccessToken(User user);
 
     User fetchUser(String login);
 }

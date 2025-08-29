@@ -5,32 +5,38 @@ import com.auth0.jwt.JWTVerifier;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
-import com.spandev.dating.entity.Role;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.service.iface.UserService;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class JwtAuthProvider {
+public class JwtAuthProvider implements AuthenticationProvider {
+
+    private final UserService userService;
+
+    private final AppUserDetailsService appUserDetailsService;
+
+    private final AppUserDetailsService userDetailsService;
+
+    private final PasswordEncoder passwordEncoder;
 
     @Value("${security.jwt.token.secret-key:secret-key}")
     private String secretKey;
-
-    private final UserService userService;
 
 //    @PostConstruct
 //    protected void init() {
@@ -51,16 +57,16 @@ public class JwtAuthProvider {
 
             Optional<User> mbUser = userService.findByLogin(decoded.getSubject());
 
-            if (mbUser.isEmpty()) {
+            UserDetails user = appUserDetailsService.loadUserByUsername(decoded.getSubject());
+
+            if (user == null || mbUser.isEmpty()) {
 
                 throw new BadCredentialsException("ОШИБКА! Токен невалидный");
             }
 
-            List<Role> roleList = mbUser.map(this::getRoleList).orElse(null);
+            userService.updLastActive(mbUser.get().getId());
 
-            Collection<? extends GrantedAuthority> authorities = roleList.stream().map(role -> new SimpleGrantedAuthority(role.getRole())).toList();
-
-            return new UsernamePasswordAuthenticationToken(mbUser.get(), null, authorities);
+            return new UsernamePasswordAuthenticationToken(mbUser.get(), null, user.getAuthorities());
         } catch (BadCredentialsException | JWTVerificationException e) {
 
             log.error("ОШИБКА! Невалидный токен: {}", e.getMessage());
@@ -69,8 +75,35 @@ public class JwtAuthProvider {
         }
     }
 
-    private List<Role> getRoleList(User user) {
+    @Override
+    public Authentication authenticate(Authentication authentication) throws AuthenticationException {
 
-        return user.getRoleList();
+        UserDetails user = userDetailsService.loadUserByUsername(authentication.getName());
+        log.info("user.getAuthorities() {}", user.getAuthorities());
+
+        return auth(authentication, user);
+    }
+
+    @Override
+    public boolean supports(Class<?> authentication) {
+
+        return UsernamePasswordAuthenticationToken
+                .class
+                .isAssignableFrom(authentication);
+    }
+
+    private UsernamePasswordAuthenticationToken auth(Authentication authentication, UserDetails user) {
+
+        boolean passMatches = passwordEncoder.matches((CharSequence) authentication.getCredentials(), user.getPassword());
+
+        boolean uNameMatches = user.getUsername().equals(authentication.getName());
+
+        if (uNameMatches && passMatches) {
+
+            return new UsernamePasswordAuthenticationToken(user.getUsername(), user.getPassword(), user.getAuthorities());
+        } else {
+
+            throw new BadCredentialsException("Неверное имя пользователя или пароль!");
+        }
     }
 }

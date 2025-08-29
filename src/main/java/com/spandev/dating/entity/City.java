@@ -24,15 +24,7 @@ public class City {
     @Column(name = "name", nullable = false)
     private String name;
 
-    @Column(name = "area", nullable = false)
-    private String area;
-
-    @Column(name = "okrug", nullable = false)
-    private String okrug;
-
-    @Column(name = "region")
-    private String region;
-
-    @Column(name = "country", nullable = false)
-    private String country;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "area", nullable = false)
+    private Area area;
 }

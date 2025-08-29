@@ -66,7 +66,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
     }
 
     @Override
-    public String createAccessToken(String login) {
+    public String createAccessToken(User user) {
 
         Date now = new Date();
         Date validity = new Date(now.getTime() + ttlAccessToken);
@@ -74,7 +74,10 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
         Algorithm algorithm = Algorithm.HMAC256(secretKey);
 
         return JWT.create()
-                .withSubject(login)
+                .withSubject(user.getLogin())
+                .withClaim("uid", user.getId())
+                .withClaim("uAvaDir", user.getAvatarDir())
+                .withClaim("uName", user.getAvatarDir())
                 .withIssuedAt(now)
                 .withExpiresAt(validity)
                 .sign(algorithm);

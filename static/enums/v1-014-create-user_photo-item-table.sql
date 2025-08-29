@@ -1,0 +1,23 @@
+--/*--------------------------------------------------------------------------------------------------------------------*/
+--/*  photo_item */
+--
+--DROP SEQUENCE IF EXISTS v1.PHOTO_ITEM_SEQ CASCADE;
+--DROP TABLE IF EXISTS v1.photo_item CASCADE;
+--
+--CREATE SEQUENCE v1.PHOTO_ITEM_SEQ AS BIGINT START WITH 1 INCREMENT BY 1;
+--
+--CREATE TABLE v1.photo_item
+--(
+--id BIGINT PRIMARY KEY DEFAULT nextval('v1.PHOTO_ITEM_SEQ'::regclass),
+--user_id BIGINT NOT NULL,
+--photo BIGINT NOT NULL,
+--file_key VARCHAR(64) NOT NULL
+--);
+--
+--ALTER TABLE v1.photo_item
+--ADD CONSTRAINT FK_PHOTO_ITEM_TO_USER FOREIGN KEY (user_id) REFERENCES v1.users (id);
+--
+--ALTER TABLE v1.photo_item
+--ADD CONSTRAINT FK_PHOTO_ITEM_TO_USER_PHOTOS FOREIGN KEY (photo) REFERENCES v1.user_photos (id);
+--
+--/*--------------------------------------------------------------------------------------------------------------------*/

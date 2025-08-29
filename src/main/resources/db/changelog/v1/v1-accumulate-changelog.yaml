@@ -3,38 +3,56 @@ databaseChangeLog:
       file: v1-1-create-schema.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-2-create-cities-table.sql
+      file: v1-2-create-area-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-3-create-users.sql
+      file: v1-3-create-cities-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-4-create-roles.sql
+      file: v1-4-create-users.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-5-create-authorities.sql
+      file: v1-5-create-roles.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-6-create-user-role.sql
+      file: v1-6-create-authorities.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-7-create-role-authority.sql
+      file: v1-7-create-user-role.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-8-insert-user.sql
+      file: v1-8-create-role-authority.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-9-create-reserved_user-table.sql
+      file: v1-9-insert-user.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-10-create-restore_pass-table.sql
+      file: v1-10-create-reserved_user-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-11-create-user_photos-table.sql
+      file: v1-11-create-restore_pass-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-12-create-likes-table.sql
+      file: v1-12-create-user_photos-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-13-create-uuid_ctl-table.sql
+      file: v1-13-create-likes-table.sql
+      relativeToChangelogFile: true
+  - include:
+      file: v1-14-create-uuid_ctl-table.sql
+      relativeToChangelogFile: true
+  - include:
+      file: v1-15-create-users-range.sql
+      relativeToChangelogFile: true
+  - include:
+      file: v1-16-create-lenta.sql
+      relativeToChangelogFile: true
+  - include:
+      file: v1-17-create-gifts.sql
+      relativeToChangelogFile: true
+  - include:
+      file: v1-18-create-auto-portrait.sql
+      relativeToChangelogFile: true
+  - include:
+      file: v1-19-create-messages.sql
       relativeToChangelogFile: true

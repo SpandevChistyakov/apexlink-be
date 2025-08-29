@@ -1,6 +1,6 @@
 package com.spandev.dating.service.impl;
 
-import com.spandev.dating.dto.UserDto;
+import com.spandev.dating.dto.user.UserRegDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
@@ -16,13 +16,15 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class UserUtilService {
 
+    private final UserMapper mapper;
+
     private final PasswordEncoder encoder;
 
-    User buildUser(UserDto dto) {
+    User buildUser(UserRegDto dto) {
 
         log.info("Хочу создать объект User. Email: {}", dto.getEmail());
 
-        User user = UserMapper.INSTANCE.dtoToUser(dto);
+        User user = mapper.dtoToUser(dto);
 
         user
                 .setPass(user.getPass())

@@ -5,9 +5,9 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.UtilService;
 import com.spandev.dating.service.iface.FileService;
 import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.RangeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,13 +25,10 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
-import java.util.NoSuchElementException;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
-@Service
 @Slf4j
+@Service
 @RequiredArgsConstructor
 public class FileServiceImpl implements FileService {
 
@@ -39,9 +36,9 @@ public class FileServiceImpl implements FileService {
 
     private final MinioService minioService;
 
-    private final UtilService utilService;
-
     private final UserPhotoRepository userPhotoRepository;
+
+    private final RangeService rangeService;
 
     @Value("${minio.profile.bucket}")
     private String minioProfileBucket;
@@ -53,33 +50,67 @@ public class FileServiceImpl implements FileService {
     @Transactional
     public HttpStatus uploadFile(MultipartFile multipartFile) {
 
+        Map<String, String> fileMeta = getFileMeta(multipartFile);
+
         User currentUser = findCurrentUser();
+        currentUser.setLastActive(LocalDateTime.now());
 
-        UUID photoId = utilService.getUuid();
-        String picName = photoId + getExtension(multipartFile);
+        saveUserPhoto(currentUser, fileMeta);
 
-        saveUserPhoto(currentUser, picName);
+        saveLocal(multipartFile, currentUser.getId(), fileMeta);
 
-        saveLocal(multipartFile, currentUser.getId(), picName);
-
-        MinioTransferDto dto = buildDto(multipartFile, currentUser.getId(), photoId);
+        MinioTransferDto dto = buildDto(multipartFile, currentUser.getId());
 
         minioService.uploadFile(dto);
 
         return HttpStatus.OK;
     }
 
-    private void saveLocal(MultipartFile multipartFile, Long currentUserId, String picName) {
+    private Map<String, String> getFileMeta(MultipartFile multipartFile) {
+
+        Map<String, String> meta = new HashMap<>();
+
+        String dir = Objects.requireNonNull(multipartFile.getOriginalFilename()).split("__")[0];
+        String[] fileNameParts = Objects.requireNonNull(multipartFile.getOriginalFilename()).split("__")[1].split("\\.");
+        String fileName = fileNameParts[0];
+        String ext = fileNameParts[1];
+
+        meta.put("dir", dir);
+        meta.put("name", fileName);
+        meta.put("ext", ext);
+
+        return meta;
+    }
+
+    private void saveLocal(MultipartFile multipartFile, Long currentUserId, Map<String, String> fileMeta) {
+
+        String filePath = fileMeta.get("dir") + "/" + fileMeta.get("name") + "." + fileMeta.get("ext");
+
         try {
-            Path userDir = Paths.get("user-photos", String.valueOf(currentUserId));
-            if (Files.notExists(userDir)) {
-                Files.createDirectories(userDir);
+            Path userDir = Paths.get("static", "user-photos", String.valueOf(currentUserId)).toAbsolutePath().normalize();
+
+            // Собираем целевой путь и нормализуем
+            Path target = userDir.resolve(filePath).toAbsolutePath().normalize();
+
+            // Защита от path traversal: результат должен лежать внутри userDir
+            if (!target.startsWith(userDir)) {
+                log.warn("Attempt to save file outside user directory: picName='{}', userDir='{}', resolved='{}'",
+                        filePath, userDir, target);
+                throw new IllegalArgumentException("Invalid file name");
             }
-            Path filePath = userDir.resolve(picName);
+
+            // Создаем родительские директории файла, если их нет
+            Path parent = target.getParent();
+            if (parent != null && Files.notExists(parent)) {
+                Files.createDirectories(parent);
+            }
+
+            // Копируем поток, перезаписывая при необходимости
             try (InputStream input = multipartFile.getInputStream()) {
-                Files.copy(input, filePath, StandardCopyOption.REPLACE_EXISTING);
+                Files.copy(input, target, StandardCopyOption.REPLACE_EXISTING);
             }
-            log.info("File saved locally at {}", filePath.toAbsolutePath());
+
+            log.info("File saved locally at {}", target);
         } catch (IOException e) {
             log.error("Failed to save file locally", e);
             throw new RuntimeException("Failed to save file locally", e);
@@ -90,7 +121,7 @@ public class FileServiceImpl implements FileService {
 
         String extension = Objects.requireNonNull(multipartFile.getContentType()).split("/")[1];
 
-        if (extension.equals("jpeg") || extension.equals("jpg") || extension.equals("png")) {
+        if (extension.equals("webp") || extension.equals("jpg") || extension.equals("png")) {
 
             return "." + extension;
         }
@@ -98,28 +129,31 @@ public class FileServiceImpl implements FileService {
         return ".jpg";
     }
 
-    private void saveUserPhoto(User currentUser, String picName) {
+    private void saveUserPhoto(User currentUser, Map<String, String> fileMeta) {
 
-        // если фото нет, то загружаемую помечаю как аватар
-        Optional<UserPhoto> userPhoto = userPhotoRepository.findFirstByUser(currentUser);
+        savePhoto(currentUser, fileMeta);
+        if (currentUser.getAvatarDir().equals("default")) {
 
-        UserPhoto up = buildUserPhoto(currentUser, picName);
-        up.setIsAvatar(userPhoto.isEmpty());
-
-        if (userPhoto.isEmpty()) {
-
-            currentUser.setAvatar(picName);
+            currentUser.setAvatarDir(fileMeta.get("dir"));
+            rangeService.saveRange(currentUser);
         }
-
-        userPhotoRepository.save(up);
     }
 
-    private UserPhoto buildUserPhoto(User user, String picName) {
+    private void savePhoto(User currentUser, Map<String, String> fileMeta) {
 
-        return new UserPhoto()
-                .setUser(user)
-                .setFileKey(picName)
-                .setUploadedAt(LocalDateTime.now());
+        Optional<UserPhoto> mbUserPhoto = userPhotoRepository.findByUserAndDir(currentUser, fileMeta.get("dir"));
+        Optional<UserPhoto> userPhotoList = userPhotoRepository.findFirstByUser(currentUser);
+
+        if (mbUserPhoto.isEmpty()) {
+
+            UserPhoto userPhoto = new UserPhoto()
+                    .setUser(currentUser)
+                    .setDir(fileMeta.get("dir"))
+                    .setUploadedAt(LocalDateTime.now())
+                    .setIsAvatar(userPhotoList.isEmpty());
+
+            userPhotoRepository.save(userPhoto);
+        }
     }
 
     private User findCurrentUser() {
@@ -137,17 +171,23 @@ public class FileServiceImpl implements FileService {
         return mbUser.get();
     }
 
-    private MinioTransferDto buildDto(MultipartFile multipartFile, Long userId, UUID photoId) {
+    private MinioTransferDto buildDto(MultipartFile multipartFile, Long userId) {
 
         String extension = getExtension(multipartFile);
+
+        String[] parts = Objects.requireNonNull(multipartFile.getOriginalFilename()).split("__");
+
+        log.info("Хочу создать MinioTransferDto");
 
         MinioTransferDto dto =
                 new MinioTransferDto()
                         .setFileData(getBytes(multipartFile))
                         .setExtension(extension)
-                        .setPath(userId.toString())
-                        .setFileName(photoId.toString())
+                        .setPath(userId.toString() + "/" + parts[0] + "/")
+                        .setFileName(parts[1])
                         .setBucket(minioProfileBucket);
+
+        log.info("MinioTransferDto создал. Ext: {}, path: {}, fileName: {}", dto.getExtension(), dto.getPath(), dto.getFileName());
 
         return dto;
     }

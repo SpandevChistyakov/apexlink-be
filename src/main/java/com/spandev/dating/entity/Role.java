@@ -21,7 +21,7 @@ public class Role {
     private Long id;
 
     @Column(name = "role")
-    private String role;
+    private String roleName;
 
     @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinTable(

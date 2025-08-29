@@ -32,7 +32,7 @@ public class TokenServiceImpl implements TokenService {
 
         refreshTokenIsValid(refreshToken, user);
 
-        String newAccessToken = utilService.createAccessToken(user.getLogin());
+        String newAccessToken = utilService.createAccessToken(user);
         String newRefreshToken = utilService.createRefreshToken(user);
 
         dto = new TokenPairDto()

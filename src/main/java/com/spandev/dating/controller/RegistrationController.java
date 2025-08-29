@@ -1,26 +1,19 @@
 package com.spandev.dating.controller;
 
 import com.spandev.dating.dto.ConfirmRegDto;
-import com.spandev.dating.dto.UserDto;
-import com.spandev.dating.dto.security.CredentialsDto;
-import com.spandev.dating.dto.security.TokenPairDto;
+import com.spandev.dating.dto.user.UserRegDto;
 import com.spandev.dating.entity.ReservedUser;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.securityservice.iface.LoginService;
-import com.spandev.dating.securityservice.iface.TokenService;
 import com.spandev.dating.service.iface.RegisterService;
 import com.spandev.dating.service.iface.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 
-import static com.spandev.dating.constant.Constants.BAD_CREDENTIALS;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 @RestController
@@ -41,17 +34,17 @@ public class RegistrationController {
     }
 
     @PostMapping(value = "/reserve", consumes = APPLICATION_JSON_VALUE)
-    public ResponseEntity<HttpStatus> reserveUser(@RequestBody UserDto userDto) {
+    public ResponseEntity<HttpStatus> reserveUser(@RequestBody UserRegDto userRegDto) {
 
-        HttpStatus userReserved = registerService.reserveUser(userDto);
+        HttpStatus userReserved = registerService.reserveUser(userRegDto);
 
         return new ResponseEntity<>(userReserved);
     }
 
     @DeleteMapping(value = "/deleteReservedUser", consumes = APPLICATION_JSON_VALUE)
-    public ResponseEntity<HttpStatus> deleteReservedUser(@RequestBody UserDto userDto) {
+    public ResponseEntity<HttpStatus> deleteReservedUser(@RequestBody UserRegDto userRegDto) {
 
-        HttpStatus userReserved = registerService.deleteReservedUser(userDto);
+        HttpStatus userReserved = registerService.deleteReservedUser(userRegDto);
 
         return new ResponseEntity<>(userReserved);
     }

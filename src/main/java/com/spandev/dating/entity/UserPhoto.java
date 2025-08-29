@@ -25,8 +25,8 @@ public class UserPhoto {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "file_key", nullable = false)
-    private String fileKey;
+    @Column(name = "dir", nullable = false)
+    private String dir;
 
     @Column(name = "uploaded_at", nullable = false)
     private LocalDateTime uploadedAt;
@@ -36,4 +36,7 @@ public class UserPhoto {
 
     @OneToMany(mappedBy = "photo", fetch = FetchType.LAZY)
     private List<Likes> likes;
+
+//    @OneToMany(mappedBy = "photo", fetch = FetchType.LAZY)
+//    private List<PhotoItem> items;
 }

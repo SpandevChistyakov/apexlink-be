@@ -55,10 +55,13 @@ public class LoginServiceImpl implements LoginService {
 
     private TokenPairDto buildTokenDto(User user) {
 
-        String newAccessToken = utilService.createAccessToken(user.getLogin());
+        String newAccessToken = utilService.createAccessToken(user);
         String newRefreshToken = utilService.createRefreshToken(user);
 
         return new TokenPairDto()
+                .setUserId(user.getId())
+                .setUserName(user.getName())
+                .setAvatarDir(user.getAvatarDir())
                 .setRefreshToken(newRefreshToken)
                 .setAccessToken(newAccessToken);
     }

@@ -29,7 +29,7 @@ public class AppUserDetailsService implements UserDetailsService {
 
             if (user.get().isActive()) {
 
-                return new AppUser(user.get());
+                return new AppUserDetails(user.get());
             }
 
             log.error("ОШИБКА! Пользователь {} деактивирован", username);

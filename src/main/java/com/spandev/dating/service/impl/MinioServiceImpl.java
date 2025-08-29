@@ -25,7 +25,8 @@ public class MinioServiceImpl implements MinioService {
 
         createBucket(dto.getBucket());
 
-        String fileName = dto.getFileName() + dto.getExtension();
+//        String fileName = dto.getFileName() + dto.getExtension();
+        String fileName = dto.getFileName();
 
         log.info("Хочу загрузить файл в MinIO. Bucket: {}, FileName: {}", dto.getBucket(), fileName);
 

@@ -6,18 +6,22 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.Arrays;
 
-//@EnableWebMvc
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
     @Value("${user.photos}")
     private String userPhotosPath;
+
+    @Value("${service.img}")
+    private String serviceImgPath;
+
+    @Value("${service.models}")
+    private String serviceModelsPath;
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
@@ -44,8 +48,14 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         // URL /user-photos/** будет мапиться на файловую систему userPhotosPath
-        registry.addResourceHandler("/user-photos/**")
+        registry.addResourceHandler("/static/user-photos/**")
                 .addResourceLocations("file:" + userPhotosPath + "/");
+
+        registry.addResourceHandler("/static/img/**")
+                .addResourceLocations("file:" + serviceImgPath + "/");
+
+        registry.addResourceHandler("/static/models/**")
+                .addResourceLocations("file:" + serviceModelsPath + "/");
     }
 
 }

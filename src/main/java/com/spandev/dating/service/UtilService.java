@@ -1,11 +1,12 @@
 package com.spandev.dating.service;
 
+import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UuidCtl;
+import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.UuidCtlRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -14,6 +15,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Slf4j
 public class UtilService {
+
+    private final UserRepository userRepository;
 
     private final UuidCtlRepository uuidCtlRepository;
 
@@ -38,5 +41,12 @@ public class UtilService {
         }
 
         return uuid;
+    }
+
+    public User fetchUser(Long userId) {
+
+        Optional<User> mbUser = userRepository.findById(userId);
+
+        return mbUser.orElse(null);
     }
 }

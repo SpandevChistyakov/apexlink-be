@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
@@ -40,22 +41,32 @@ public class JwtAuthFilter implements Filter {
 
                 String token = parts[1];
                 try {
-
-                    SecurityContextHolder.getContext().setAuthentication(provider.validateToken(token));
+                    Authentication authentication = provider.validateToken(token);
+                    log.info("authentication.getAuthorities() {}", authentication.getAuthorities());
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
                 } catch (JWTVerificationException e) {
+
+//                    if(path.matches("^/users/profileData/[A-Za-z0-9]+$")){
+//
+//                        filterChain.doFilter(servletRequest, servletResponse);
+//                        return;
+//                    }
 
                     log.debug("JWT токен недействителен: {}", e.getMessage());
                     refreshToken(servletResponse);
+                    return;
                 }
             } else {
 
                 log.debug("Строка токена должна содержать 2 части, первая должна быть Bearer");
                 refreshToken(servletResponse);
+                return;
             }
         } else {
 
             log.debug("ОШИБКА! Отсутствует заголовок Authorization");
             refreshToken(servletResponse);
+            return;
         }
 
         filterChain.doFilter(servletRequest, servletResponse);
@@ -82,7 +93,9 @@ public class JwtAuthFilter implements Filter {
                 || path.startsWith("/secure/confirmRestore")
                 || path.startsWith("/register/reserve")
                 || path.startsWith("/ws")
-                || path.startsWith("/user-photos")
+                || path.startsWith("/users/gallery")
+//                || path.matches("^/users/profileData/\\d+$")
+                || path.startsWith("/static")
                 || path.startsWith("/register/deleteReservedUser")
                 || path.startsWith("/citiesUpload")
                 || path.startsWith("/allocation")

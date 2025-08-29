@@ -1,14 +1,16 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.ConfirmRegDto;
-import com.spandev.dating.dto.UserDto;
+import com.spandev.dating.dto.user.UserRegDto;
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.ReservedUser;
+import com.spandev.dating.entity.Role;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.ReservedUserRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.RegisterService;
+import com.spandev.dating.service.iface.RoleService;
 import com.spandev.dating.service.iface.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,10 +22,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import java.time.LocalDateTime;
+import java.util.*;
+
+import static com.spandev.dating.constant.Constants.SIMPLE_USER_ROLE;
 
 @Service
 @Slf4j
@@ -42,6 +44,8 @@ public class RegisterServiceImpl implements RegisterService {
 
     private final CityRepository cityRepository;
 
+    private final RoleService roleService;
+
     @Override
     @Transactional
     public HttpStatus createUser(ConfirmRegDto dto) {
@@ -55,24 +59,33 @@ public class RegisterServiceImpl implements RegisterService {
 
         ReservedUser reservedUser = mbReservedUser.get();
 
-        UserDto userDto = buildUserDto(reservedUser);
+        UserRegDto userRegDto = buildUserDto(reservedUser);
 
         reservedUserRepository.delete(reservedUser);
 
-        User user = buildUser(userDto);
+        User user = buildUser(userRegDto);
+
+        setRole(user);
+        user.setBalance(0);
 
         saveUser(user);
 
         return HttpStatus.OK;
     }
 
-    private UserDto buildUserDto(ReservedUser reservedUser) {
+    private void setRole(User user) {
+
+        Role simpleUserRole = roleService.findByRoleName(SIMPLE_USER_ROLE);
+        user.setRoleList(List.of(simpleUserRole));
+    }
+
+    private UserRegDto buildUserDto(ReservedUser reservedUser) {
 
         log.info("Хочу создать UserDto. На входе ReservedUser. ID: {}, Email: {}, Token: {}",
                 reservedUser.getId(), reservedUser.getEmail(), reservedUser.getConfirmToken());
 
-        UserDto userDto =
-                new UserDto()
+        UserRegDto userRegDto =
+                new UserRegDto()
                         .setGender(reservedUser.getGender())
                         .setName(reservedUser.getName())
                         .setBirthDate(String.valueOf(reservedUser.getBirthDate()))
@@ -84,19 +97,23 @@ public class RegisterServiceImpl implements RegisterService {
 
         log.info("УСПЕШНО! UserDto создал");
 
-        return userDto;
+        return userRegDto;
     }
 
-    private User buildUser(UserDto userDto) {
+    private User buildUser(UserRegDto userRegDto) {
 
-        User user = utilService.buildUser(userDto);
-        user.setAvatar("static/user-photos/default_ava_f.png");
+        User user = utilService.buildUser(userRegDto);
+        user.setAvatarDir("default");
 
-        City c = fetchCity(userDto.getCityId());
+        City c = fetchCity(userRegDto.getCityId());
         user.setCity(c);
 
         String login = buildLogin(user.getName());
         user.setLogin(login);
+
+        user
+                .setVerified(false)
+                .setPremium(LocalDateTime.now());
 
         return user;
     }
@@ -158,28 +175,34 @@ public class RegisterServiceImpl implements RegisterService {
         }
     }
 
-
-    private void saveUser(User user) {
+    private User saveUser(User user) {
 
         log.info("Хочу сохранить пользователя в базе. Login: {}, email: {}", user.getLogin(), user.getEmail());
+
+        if (user.getEmail().contains("__fake__")) {
+
+            user.setFake(true);
+        }
 
         user = userRepository.save(user);
 
         log.info("УСПЕШНО! Пользователя сохранил. ID: {}", user.getId());
+
+        return user;
     }
 
     @Override
     @Transactional
-    public HttpStatus reserveUser(UserDto userDto) {
+    public HttpStatus reserveUser(UserRegDto userRegDto) {
 
-        boolean reserveGranted = checkBeforeReserve(userDto);
+        boolean reserveGranted = checkBeforeReserve(userRegDto);
 
         if (!reserveGranted) {
 
             return HttpStatus.CONFLICT;
         }
 
-        ReservedUser reservedUser = createReservedUser(userDto);
+        ReservedUser reservedUser = createReservedUser(userRegDto);
 
         log.info("Хочу сохранить ReservedUser");
 
@@ -190,12 +213,12 @@ public class RegisterServiceImpl implements RegisterService {
         return HttpStatus.OK;
     }
 
-    private boolean checkBeforeReserve(UserDto userDto) {
+    private boolean checkBeforeReserve(UserRegDto userRegDto) {
 
-        log.info("Проверяю доступность email {} перед резервированием пользователя", userDto.getEmail());
+        log.info("Проверяю доступность email {} перед резервированием пользователя", userRegDto.getEmail());
 
-        Optional<User> user = userService.findByEmail(userDto.getEmail());
-        Optional<ReservedUser> reservedUser = findByReservedEmail(userDto.getEmail());
+        Optional<User> user = userService.findByEmail(userRegDto.getEmail());
+        Optional<ReservedUser> reservedUser = findByReservedEmail(userRegDto.getEmail());
 
         String msg = user.isEmpty() && reservedUser.isEmpty() ? "Email доступен для регистрации" : "Email уже используется";
 
@@ -204,22 +227,22 @@ public class RegisterServiceImpl implements RegisterService {
         return user.isEmpty() && reservedUser.isEmpty();
     }
 
-    private ReservedUser createReservedUser(UserDto userDto) {
+    private ReservedUser createReservedUser(UserRegDto userRegDto) {
 
-        log.info("Хочу создать ReservedUser из DTO. Email: {}", userDto.getEmail());
+        log.info("Хочу создать ReservedUser из DTO. Email: {}", userRegDto.getEmail());
 
         int randomNum = 10000 + (int) (Math.random() * 90000);
 
         ReservedUser reservedUser =
                 new ReservedUser()
-                        .setGender(userDto.getGender())
-                        .setName(userDto.getName())
-                        .setBirthDate(getDate(userDto.getBirthDate()))
-                        .setPass(encoder.encode(userDto.getPass()))
-                        .setGoal(userDto.getGoal())
-                        .setCityId(userDto.getCityId())
-                        .setEmail(userDto.getEmail())
-                        .setTimeMark(userDto.getTimeMark())
+                        .setGender(userRegDto.getGender())
+                        .setName(userRegDto.getName())
+                        .setBirthDate(getDate(userRegDto.getBirthDate()))
+                        .setPass(encoder.encode(userRegDto.getPass()))
+                        .setGoal(userRegDto.getGoal())
+                        .setCityId(userRegDto.getCityId())
+                        .setEmail(userRegDto.getEmail())
+                        .setTimeMark(userRegDto.getTimeMark())
                         .setConfirmToken(randomNum);
 
         log.info("УСПЕШНО! Создал ReservedUser");
@@ -239,11 +262,11 @@ public class RegisterServiceImpl implements RegisterService {
 
     @Override
     @Transactional
-    public HttpStatus deleteReservedUser(UserDto userDto) {
+    public HttpStatus deleteReservedUser(UserRegDto userRegDto) {
 
         try {
 
-            reservedUserRepository.deleteByEmailAndTimeMark(userDto.getEmail(), userDto.getTimeMark());
+            reservedUserRepository.deleteByEmailAndTimeMark(userRegDto.getEmail(), userRegDto.getTimeMark());
             return HttpStatus.OK;
         } catch (DataAccessException e) {
 

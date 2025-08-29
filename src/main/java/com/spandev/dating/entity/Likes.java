@@ -21,12 +21,15 @@ public class Likes {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_likes_id")
-    private User userLikes;
+    @JoinColumn(name = "user_init")
+    private User userInit;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_liked_id")
-    private User userLiked;
+    @JoinColumn(name = "user_target")
+    private User userTarget;
+
+    @Column(name = "likes")
+    private Boolean likes;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "photo_id")

@@ -9,4 +9,6 @@ import java.util.Optional;
 public interface UserPhotoRepository extends JpaRepository<UserPhoto, Long> {
 
     Optional<UserPhoto> findFirstByUser(User user);
+
+    Optional<UserPhoto> findByUserAndDir(User currentUser, String dir);
 }

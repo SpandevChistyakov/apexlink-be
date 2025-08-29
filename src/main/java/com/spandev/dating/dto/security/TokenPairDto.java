@@ -9,6 +9,12 @@ import lombok.experimental.Accessors;
 @Accessors(chain = true)
 public class TokenPairDto {
 
+    private Long userId;
+
+    private String userName;
+
+    private String avatarDir;
+
     private String accessToken;
 
     private String refreshToken;

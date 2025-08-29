@@ -1,10 +1,10 @@
 server:
   port: 8443
-  ssl:
-    enabled: true
-    key-store-type: PKCS12
-    key-store: classpath:server.p12
-    key-store-password: ${key_store_pass:}
+#  ssl:
+#    enabled: true
+#    key-store-type: PKCS12
+#    key-store: classpath:server.p12
+#    key-store-password: ${key_store_pass:}
 
 spring:
   datasource:
@@ -48,5 +48,5 @@ minio:
 
 ttl:
   token:
-    access: 900000
+    access: 864000000
     refresh: 1209600
