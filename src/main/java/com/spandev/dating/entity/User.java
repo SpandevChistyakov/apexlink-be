@@ -142,9 +142,6 @@ public class User {
     @Column(name = "height")
     private Integer height;
 
-    @Column(name = "verified", nullable = false)
-    private boolean verified;
-
     @Column(name = "premium", nullable = false)
     private LocalDateTime premium;
 

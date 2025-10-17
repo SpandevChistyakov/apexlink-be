@@ -52,17 +52,25 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
     }
 
     @Override
-    public User fetchUser(String login) {
+    public User fetchUser(String loginOrMail) {
+
+        return loginOrMail.contains("@") ? fetchByEmail(loginOrMail) : fetchByLogin(loginOrMail);
+    }
+
+    private User fetchByEmail(String mail) {
+
+        log.info("fetchUser Хочу получить пользователя по E-mail {}", mail);
+
+        return userService.findByEmail(mail)
+                .orElseThrow(() -> new NoSuchElementException("Не могу найти пользователя с E-mail " + mail));
+    }
+
+    private User fetchByLogin(String login) {
 
         log.info("fetchUser Хочу получить пользователя по логину {}", login);
 
-        User user =
-                userService.findByLogin(login)
-                        .orElseThrow(() -> new NoSuchElementException("Не могу найти пользователя с логином " + login));
-
-        log.info("УСПЕШНО! Пользователя получил. ID: {}", user.getId());
-
-        return user;
+        return userService.findByLogin(login)
+                .orElseThrow(() -> new NoSuchElementException("Не могу найти пользователя с логином " + login));
     }
 
     @Override
@@ -77,7 +85,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
                 .withSubject(user.getLogin())
                 .withClaim("uid", user.getId())
                 .withClaim("uAvaDir", user.getAvatarDir())
-                .withClaim("uName", user.getAvatarDir())
+                .withClaim("uName", user.getLogin())
                 .withIssuedAt(now)
                 .withExpiresAt(validity)
                 .sign(algorithm);

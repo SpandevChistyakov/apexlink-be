@@ -36,8 +36,7 @@ birth_date DATE,
 
   auto BOOLEAN,
   weight INTEGER,
-  height INTEGER,
-  verified BOOLEAN NOT NULL
+  height INTEGER
 );
 
 CREATE INDEX IF NOT EXISTS BIRTH_DATE_IDX ON v1.range(birth_date);

@@ -5,6 +5,7 @@ import com.spandev.dating.dto.security.TokenPairDto;
 import com.spandev.dating.securityservice.iface.LoginService;
 import com.spandev.dating.securityservice.iface.TokenService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import static com.spandev.dating.constant.Constants.BAD_CREDENTIALS;
 
+@Slf4j
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
@@ -67,7 +69,7 @@ public class AuthController {
                 .secure(true)
                 .path("/")
                 .maxAge(ttlRefreshToken)
-                .sameSite("Strict")
+                .sameSite("None")
                 .build();
     }
 }

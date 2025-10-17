@@ -24,7 +24,7 @@ public class RegionController {
 
         List<CityDto> res = cityService.findCitiesBySubString(subString);
 
-        List<CityDto> resultList = res.size() > 10 ? res.subList(0, 10) : res;
+        List<CityDto> resultList = res.size() > 6 ? res.subList(0, 6) : res;
 
         return new ResponseEntity<>(resultList, HttpStatus.OK);
     }

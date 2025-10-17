@@ -3,6 +3,7 @@ package com.spandev.dating.service.impl;
 import com.spandev.dating.dto.MinioTransferDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
+import com.spandev.dating.exception.GetBytesException;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.FileService;
@@ -194,11 +195,11 @@ public class FileServiceImpl implements FileService {
 
     private byte[] getBytes(MultipartFile multipartFile) {
 
-        byte[] bytes = null;
+        byte[] bytes;
         try {
             bytes = multipartFile.getBytes();
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new GetBytesException(e.getMessage());
         }
 
         return bytes;

@@ -10,9 +10,8 @@ CREATE TABLE v1.restore_pass
 (
 id BIGINT PRIMARY KEY DEFAULT nextval('v1.RESTORE_PASS_SEQ'::regclass),
 email VARCHAR(64) NOT NULL,
-confirm_token INTEGER NOT NULL,
-time_mark BIGINT NOT NULL,
-email_exists BOOLEAN NOT NULL
+confirm_token VARCHAR(128) NOT NULL,
+expires_at TIMESTAMP NOT NULL
 );
 
 /*--------------------------------------------------------------------------------------------------------------------*/

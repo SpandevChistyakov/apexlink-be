@@ -7,6 +7,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
@@ -37,26 +39,25 @@ public class SecurityConfig {
                 .exceptionHandling(e -> e.authenticationEntryPoint(entryPoint))
                 .addFilterBefore(jwtAuthFilter, BasicAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/register/new").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/auth/refresh").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/register/loginAvailable/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/register/emailAvailable/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/register/reserve").permitAll()
-                        .requestMatchers(HttpMethod.DELETE, "/register/deleteReservedUser").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/secure/restorePass").permitAll()
-                        .requestMatchers(HttpMethod.DELETE, "/secure/restorePass").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/secure/confirmRestore").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/auth/register").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/citiesUpload").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/static/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/allocation/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/files/upload").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/users/**").permitAll()
-                        .requestMatchers(HttpMethod.PUT, "/users/portrait/**").hasRole("SIMPLE")
-                        .requestMatchers("/ws/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/swagger-ui/**", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**").permitAll()
-                        .anyRequest().authenticated()
+                                .requestMatchers(HttpMethod.POST, "/register/**").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/auth/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/register/**").permitAll()
+                                .requestMatchers(HttpMethod.DELETE, "/register/deleteReservedUser").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/secure/restorePassQuery").permitAll()
+//                        .requestMatchers(HttpMethod.DELETE, "/secure/restorePassQuery").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/secure/confirmRestore").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/secure/changePassword").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/secure/validateResetPassToken").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/citiesUpload").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/static/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/allocation/**").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/files/upload").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/users/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/cache/**").permitAll()
+                                .requestMatchers(HttpMethod.PUT, "/users/portrait/**").hasRole("SIMPLE")
+                                .requestMatchers("/ws/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/swagger-ui/**", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**").permitAll()
+                                .anyRequest().authenticated()
                 );
 
         return http.build();
@@ -68,5 +69,18 @@ public class SecurityConfig {
         return http.getSharedObject(AuthenticationManagerBuilder.class)
                 .authenticationProvider(jwtAuthProvider)
                 .build();
+    }
+
+    @Bean
+    public RoleHierarchy roleHierarchy() {
+
+        RoleHierarchyImpl roleHierarchy = new RoleHierarchyImpl();
+        String hierarchy =
+                "ROLE_SUPER > ROLE_ADMIN " +
+                        "ROLE_ADMIN > ROLE_MODER " +
+                        "ROLE_MODER > ROLE_VIP " +
+                        "ROLE_VIP > ROLE_USER";
+        roleHierarchy.setHierarchy(hierarchy);
+        return roleHierarchy;
     }
 }

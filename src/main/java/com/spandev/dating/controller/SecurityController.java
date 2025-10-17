@@ -1,6 +1,6 @@
 package com.spandev.dating.controller;
 
-import com.spandev.dating.dto.security.PasswordRestoreDto;
+import com.spandev.dating.dto.security.ChangePassDto;
 import com.spandev.dating.dto.security.RestorePassDto;
 import com.spandev.dating.securityservice.iface.PasswordService;
 import lombok.RequiredArgsConstructor;
@@ -18,28 +18,28 @@ public class SecurityController {
 
     private final PasswordService passwordService;
 
-    @PostMapping(value = "/restorePass", consumes = APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> restorePass(@RequestBody RestorePassDto restorePassDto) {
+    @PostMapping(value = "/restorePassQuery", consumes = APPLICATION_JSON_VALUE)
+    public ResponseEntity<HttpStatus> restorePass(@RequestBody RestorePassDto restorePassDto) {
 
         HttpStatus restorePass = passwordService.restorePass(restorePassDto);
 
         return new ResponseEntity<>(restorePass);
     }
 
-    @DeleteMapping(value = "/restorePass", consumes = APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> delFromRestorePass(@RequestBody RestorePassDto restorePassDto) {
+    @GetMapping(value = "/validateResetPassToken", consumes = APPLICATION_JSON_VALUE)
+    public ResponseEntity<HttpStatus> validateResetPassToken(@RequestParam String token) {
 
-        HttpStatus restorePass = passwordService.delFromRestorePass(restorePassDto);
+        HttpStatus restorePass = passwordService.validateResetPassToken(token);
 
         return new ResponseEntity<>(restorePass);
     }
 
-    @PostMapping(value = "/confirmRestore", consumes = APPLICATION_JSON_VALUE)
-    public ResponseEntity<HttpStatus> confirmRestore(@RequestBody PasswordRestoreDto restoreDto) {
+    @PostMapping(value = "/changePassword", consumes = APPLICATION_JSON_VALUE)
+    public ResponseEntity<HttpStatus> changePassword(@RequestBody ChangePassDto changePassDto) {
 
-        HttpStatus restorePass = passwordService.updatePass(restoreDto);
+        HttpStatus passChanged = passwordService.changePassword(changePassDto);
 
-        return new ResponseEntity<>(restorePass);
+        return new ResponseEntity<>(passChanged);
     }
 
     @ExceptionHandler(DataAccessException.class)

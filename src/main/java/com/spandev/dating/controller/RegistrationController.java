@@ -6,6 +6,7 @@ import com.spandev.dating.entity.ReservedUser;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.service.iface.RegisterService;
 import com.spandev.dating.service.iface.UserService;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
@@ -25,6 +26,7 @@ public class RegistrationController {
 
     private final UserService userService;
 
+    @Operation(summary = "")
     @PostMapping(value = "/new", consumes = APPLICATION_JSON_VALUE)
     public ResponseEntity<HttpStatus> createUser(@RequestBody ConfirmRegDto confirmRegDto) {
 

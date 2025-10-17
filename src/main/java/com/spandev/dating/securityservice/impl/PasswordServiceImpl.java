@@ -1,14 +1,17 @@
 package com.spandev.dating.securityservice.impl;
 
-import com.spandev.dating.dto.security.PasswordRestoreDto;
+import com.spandev.dating.dto.security.ChangePassDto;
 import com.spandev.dating.dto.security.RestorePassDto;
 import com.spandev.dating.entity.RestorePass;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.repository.RestorePassRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.securityservice.iface.PasswordService;
+import com.spandev.dating.service.iface.EmailService;
+import com.spandev.dating.validator.iface.DataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,8 +19,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
-import java.util.NoSuchElementException;
-import java.util.Optional;
+import java.time.LocalDateTime;
+import java.util.HexFormat;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -30,122 +34,125 @@ public class PasswordServiceImpl implements PasswordService {
 
     private final PasswordEncoder encoder;
 
+    private final EmailService emailService;
+
+    private final DataValidator dataValidator;
+
+    @Value("${server.host}")
+    private String host;
+
     @Override
     @Transactional
     public HttpStatus restorePass(RestorePassDto restorePassDto) {
 
         try {
+            if (!dataValidator.validateEmail(restorePassDto.getEmail())) {
+                return HttpStatus.BAD_REQUEST;
+            }
 
-            Optional<User> mbUser = userRepository.findByEmail(restorePassDto.getEmail());
+            // Всегда возвращаем OK, даже если email не найден (security best practice)
+            userRepository.findByEmail(restorePassDto.getEmail()).ifPresent(user -> {
+                String rawToken = generateSecureToken();
 
-            int randomNum = 10000 + (int) (Math.random() * 90000);
+                RestorePass restorePass = new RestorePass()
+                        .setEmail(restorePassDto.getEmail())
+                        .setConfirmToken(encoder.encode(rawToken))
+                        .setExpiresAt(LocalDateTime.now().plusHours(1));
 
-            RestorePass restorePass =
-                    new RestorePass()
-                            .setEmail(restorePassDto.getEmail())
-                            .setConfirmToken(randomNum)
-                            .setTimeMark(restorePassDto.getTimeMark())
-                            .setEmailExists(mbUser.isPresent());
+                restorePassRepository.save(restorePass);
+                sendRestoreEmail(restorePassDto.getEmail(), rawToken);
 
-            restorePassRepository.save(restorePass);
-
-            //TODO здесь отправляю письмо пользователю с токеном (randomNum)
+                log.info("Токен восстановления отправлен для email: {}", restorePassDto.getEmail());
+            });
 
             return HttpStatus.OK;
-        } catch (DataAccessException e) {
 
+        } catch (DataAccessException e) {
             log.error("ОШИБКА! Не могу сохранить RestorePass, email: {}", restorePassDto.getEmail(), e);
             return HttpStatus.INTERNAL_SERVER_ERROR;
         }
     }
 
+    private String generateSecureToken() {
+
+        byte[] tokenBytes = new byte[32];
+        new SecureRandom().nextBytes(tokenBytes);
+        return HexFormat.of().formatHex(tokenBytes);
+    }
+
+    private void sendRestoreEmail(String email, String rawToken) {
+
+        String resetLink = "https://" + host + "/new-password?token=" + rawToken;
+        log.info("Ссылка для восстановления пароля для {}: {}", email, resetLink);
+        emailService.sendRestorePasswordEmail(email, resetLink);
+    }
+
     @Override
-    @Transactional
-    public HttpStatus updatePass(PasswordRestoreDto restoreDto) {
+    @Transactional(readOnly = true)
+    public HttpStatus validateResetPassToken(String rawToken) {
 
-        RestorePass restorePass = getRestorePass(restoreDto);
+        List<RestorePass> activeTokens = restorePassRepository.findAllByExpiresAtAfter(LocalDateTime.now());
+        int matches = getMatchCnt(rawToken, activeTokens);
 
-        if (restorePass != null && restorePass.getEmailExists()) {
-
-            User user =
-                    userRepository.findByEmail(restorePass.getEmail())
-                            .orElseThrow(() -> new NoSuchElementException("Не могу найти пользователя с email " + restorePass.getEmail()));
-
-            handleRestore(user);
-
-            restorePassRepository.delete(restorePass);
-
-            return HttpStatus.OK;
-        }
-
-        return HttpStatus.BAD_REQUEST;
+        return switch (matches) {
+            case 1 -> HttpStatus.OK;
+            case 0 -> HttpStatus.NOT_FOUND;
+            default -> {
+                log.warn("Найдено несколько совпадающих токенов: {}", matches);
+                yield HttpStatus.CONFLICT;
+            }
+        };
     }
 
     @Override
     @Transactional
-    public HttpStatus delFromRestorePass(RestorePassDto restorePassDto) {
+    public HttpStatus changePassword(ChangePassDto changePassDto) {
 
-        try {
+        List<RestorePass> activeTokens = restorePassRepository.findAllByExpiresAtAfter(LocalDateTime.now());
 
-            log.info("Хочу удалить запись из таблицы RestorePass по email: {} и timeMark: {}",
-                    restorePassDto.getEmail(), restorePassDto.getTimeMark());
+        // Находим конкретный токен
+        RestorePass targetRestorePass = activeTokens.stream()
+                .filter(t -> encoder.matches(changePassDto.getToken(), t.getConfirmToken()))
+                .findFirst()
+                .orElse(null);
 
-            restorePassRepository.deleteByEmailAndTimeMark(restorePassDto.getEmail(), restorePassDto.getTimeMark());
-
-            log.info("УСПЕШНО! Если запись была, то она удалена");
-
-        } catch (Exception e) {
-
-            return HttpStatus.INTERNAL_SERVER_ERROR;
+        if (targetRestorePass == null) {
+            return HttpStatus.NOT_FOUND;
         }
 
+        // Проверяем, что нет дубликатов
+        if (getMatchCnt(changePassDto.getToken(), activeTokens) > 1) {
+            log.error("Обнаружено несколько активных токенов для смены пароля");
+            return HttpStatus.CONFLICT;
+        }
+
+        // Обновляем пароль пользователя
+        User user = userRepository.findByEmail(targetRestorePass.getEmail())
+                .orElse(null);
+
+        if (user == null) {
+            return HttpStatus.NOT_FOUND;
+        }
+
+        user.setPass(encoder.encode(changePassDto.getNewPassword()));
+        user.setRefreshToken(null);
+        userRepository.save(user);
+
+        // Удаляем все токены с указанным email
+        restorePassRepository.deleteByEmail(targetRestorePass.getEmail());
+
+        log.info("Пароль успешно изменен для пользователя: {}", targetRestorePass.getEmail());
         return HttpStatus.OK;
     }
 
-    private RestorePass getRestorePass(PasswordRestoreDto restoreDto) {
+    private int getMatchCnt(String rawToken, List<RestorePass> activeTokens) {
 
-        String email = restoreDto.getEmail();
-        int token = restoreDto.getToken();
-        long timeMark = restoreDto.getTimeMark();
-
-        log.info("Хочу получить RestorePass из базы. Email: {}, token: {}", email, token);
-
-        Optional<RestorePass> mbRestorePass = restorePassRepository.findByEmailAndConfirmTokenAndTimeMark(email, token, timeMark);
-
-        RestorePass restorePass = mbRestorePass.orElse(null);
-
-        String logMsg = restorePass == null ? "Не могу найти RestorePass" : "УСПЕШНО! Получил RestorePass. ID: " + restorePass.getId();
-
-        log.info(logMsg);
-
-        return restorePass;
-    }
-
-    private void handleRestore(User user) {
-
-        String newPass = genPass();
-
-        log.info("Новый пароль {}", newPass);
-
-        String passEncoded = encoder.encode(newPass);
-
-        user.setPass(passEncoded);
-
-        //TODO здесь отправляю письмо пользователю с новым паролем (newPass)
-    }
-
-    private String genPass() {
-
-        String chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!%:?*()-_";
-        SecureRandom random = new SecureRandom();
-
-        StringBuilder sb = new StringBuilder(10);
-
-        for (int i = 0; i < 10; i++) {
-            int index = random.nextInt(chars.length());
-            sb.append(chars.charAt(index));
+        int matches = 0;
+        for (RestorePass restorePass : activeTokens) {
+            if (encoder.matches(rawToken, restorePass.getConfirmToken())) {
+                matches++;
+            }
         }
-
-        return sb.toString();
+        return matches;
     }
 }

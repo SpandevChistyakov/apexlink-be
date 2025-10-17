@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Getter
 @Setter
@@ -24,11 +26,9 @@ public class RestorePass {
     private String email;
 
     @Column(name = "confirm_token", nullable = false)
-    private Integer confirmToken;
+    private String confirmToken;
 
-    @Column(name = "time_mark", nullable = false)
-    private Long timeMark;
+    @Column(name = "expires_at", nullable = false)
+    private LocalDateTime expiresAt;
 
-    @Column(name = "email_exists", nullable = false)
-    private Boolean emailExists;
 }

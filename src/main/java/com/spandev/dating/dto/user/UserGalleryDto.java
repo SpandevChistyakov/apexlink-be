@@ -23,8 +23,6 @@ public class UserGalleryDto {
 
     private int age;
 
-    private boolean verified;
-
     private boolean premium;
 
     private String avatarDir;

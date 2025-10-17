@@ -1,6 +1,6 @@
 package com.spandev.dating.securityservice.iface;
 
-import com.spandev.dating.dto.security.PasswordRestoreDto;
+import com.spandev.dating.dto.security.ChangePassDto;
 import com.spandev.dating.dto.security.RestorePassDto;
 import org.springframework.http.HttpStatus;
 
@@ -8,7 +8,7 @@ public interface PasswordService {
 
     HttpStatus restorePass(RestorePassDto restorePassDto);
 
-    HttpStatus updatePass(PasswordRestoreDto restoreDto);
+    HttpStatus validateResetPassToken(String token);
 
-    HttpStatus delFromRestorePass(RestorePassDto restorePassDto);
+    HttpStatus changePassword(ChangePassDto changePassDto);
 }

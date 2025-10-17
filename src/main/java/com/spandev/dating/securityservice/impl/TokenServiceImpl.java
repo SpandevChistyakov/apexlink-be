@@ -26,8 +26,6 @@ public class TokenServiceImpl implements TokenService {
     @Transactional
     public TokenPairDto refreshToken(String login, String refreshToken) {
 
-        TokenPairDto dto = new TokenPairDto();
-
         User user = utilService.fetchUser(login);
 
         refreshTokenIsValid(refreshToken, user);
@@ -35,11 +33,9 @@ public class TokenServiceImpl implements TokenService {
         String newAccessToken = utilService.createAccessToken(user);
         String newRefreshToken = utilService.createRefreshToken(user);
 
-        dto = new TokenPairDto()
+        return new TokenPairDto()
                 .setRefreshToken(newRefreshToken)
                 .setAccessToken(newAccessToken);
-
-        return dto;
     }
 
     private void refreshTokenIsValid(String refreshToken, User user) {

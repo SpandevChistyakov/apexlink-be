@@ -13,7 +13,6 @@ pass,
 last_active,
 is_active,
 birth_date,
-verified,
 premium,
 created_at
 )
@@ -29,7 +28,6 @@ VALUES (
 NOW(),
 TRUE,
 '1978-01-22',
-false,
 NOW(),
 NOW()
 );

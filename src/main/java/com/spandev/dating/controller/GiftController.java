@@ -24,7 +24,7 @@ public class GiftController {
     private final GiftService giftService;
 
     @PostMapping
-    public ResponseEntity<Status> uploadPic(@RequestBody PresentGiftDto dto, Principal principal) {
+    public ResponseEntity<Status> presentGift(@RequestBody PresentGiftDto dto, Principal principal) {
 
         String currentUserLogin = ((User) ((UsernamePasswordAuthenticationToken) principal).getPrincipal()).getLogin();
 

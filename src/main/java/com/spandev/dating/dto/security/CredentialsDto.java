@@ -9,7 +9,7 @@ import lombok.experimental.Accessors;
 @Accessors(chain = true)
 public class CredentialsDto {
 
-    private String login;
+    private String loginOrMail;
 
     private String pass;
 }

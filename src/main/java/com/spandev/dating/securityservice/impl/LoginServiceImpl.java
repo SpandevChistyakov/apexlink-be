@@ -5,6 +5,7 @@ import com.spandev.dating.dto.security.TokenPairDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.securityservice.iface.LoginService;
 import com.spandev.dating.securityservice.iface.SecurityUtilService;
+import com.spandev.dating.validator.iface.DataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,6 +23,8 @@ public class LoginServiceImpl implements LoginService {
 
     private final SecurityUtilService utilService;
 
+    private final DataValidator dataValidator;
+
     @Override
     @Transactional
     public TokenPairDto login(CredentialsDto credentialsDto) {
@@ -31,7 +34,8 @@ public class LoginServiceImpl implements LoginService {
 
         try {
 
-            user = utilService.fetchUser(credentialsDto.getLogin());
+            dataValid(credentialsDto);
+            user = utilService.fetchUser(credentialsDto.getLoginOrMail());
             tokenPairDto = buildTokenDto(user);
         } catch (Exception e) {
 
@@ -41,6 +45,31 @@ public class LoginServiceImpl implements LoginService {
         passwordValid(credentialsDto.getPass(), user, tokenPairDto);
 
         return tokenPairDto;
+    }
+
+    private void dataValid(CredentialsDto credentialsDto) {
+
+        if (credentialsDto.getLoginOrMail().contains("@")) {
+
+            if (!dataValidator.validateEmail(credentialsDto.getLoginOrMail())) {
+
+                log.warn("Невалидный E-mail: {}", credentialsDto.getLoginOrMail());
+                throw new IllegalArgumentException("Невалидный E-mail");
+            }
+        } else {
+
+            if (!dataValidator.validateLogin(credentialsDto.getLoginOrMail())) {
+
+                log.warn("Невалидный login: {}", credentialsDto.getLoginOrMail());
+                throw new IllegalArgumentException("Невалидный login");
+            }
+        }
+
+        if (!dataValidator.validatePass(credentialsDto.getPass())) {
+
+            log.warn("Невалидный пароль");
+            throw new IllegalArgumentException("Невалидный пароль");
+        }
     }
 
     private void passwordValid(String pass, User user, TokenPairDto tokenPairDto) {

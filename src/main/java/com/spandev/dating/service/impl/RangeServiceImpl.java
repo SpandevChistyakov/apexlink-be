@@ -32,7 +32,6 @@ public class RangeServiceImpl implements RangeService {
                         .setCity(user.getCity())
                         .setGender(user.getGender())
                         .setBirthDate(user.getBirthDate())
-                        .setVerified(user.isVerified())
                         .setActive(user.isActive());
 
         log.info("УСПЕШНО! Все получилось!");

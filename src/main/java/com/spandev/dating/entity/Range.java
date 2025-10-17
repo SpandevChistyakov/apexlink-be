@@ -97,7 +97,4 @@ public class Range {
 
     @Column(name = "height")
     private Integer height;
-
-    @Column(name = "verified")
-    private Boolean verified;
 }

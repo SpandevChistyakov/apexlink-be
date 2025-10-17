@@ -131,9 +131,6 @@ public class UserProfileDto {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private Integer height;
 
-    @JsonProperty("verified")
-    private boolean verified;
-
     @JsonProperty("premium")
     private boolean premium;
 

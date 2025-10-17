@@ -12,6 +12,7 @@ import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.RegisterService;
 import com.spandev.dating.service.iface.RoleService;
 import com.spandev.dating.service.iface.UserService;
+import com.spandev.dating.validator.iface.NewUserValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
@@ -45,6 +46,8 @@ public class RegisterServiceImpl implements RegisterService {
     private final CityRepository cityRepository;
 
     private final RoleService roleService;
+
+    private final NewUserValidator newUserValidator;
 
     @Override
     @Transactional
@@ -111,9 +114,7 @@ public class RegisterServiceImpl implements RegisterService {
         String login = buildLogin(user.getName());
         user.setLogin(login);
 
-        user
-                .setVerified(false)
-                .setPremium(LocalDateTime.now());
+        user.setPremium(LocalDateTime.now());
 
         return user;
     }
@@ -162,16 +163,16 @@ public class RegisterServiceImpl implements RegisterService {
             return login;
         } else {
 
-            int initSalt = 1111;
+            int salt = 1111;
 
             while (mbUser.isPresent()) {
 
-                mbUser = userRepository.findByLogin(login + ++initSalt);
+                mbUser = userRepository.findByLogin(login + ++salt);
             }
 
-            log.info("Возвращаю логин {}", login + initSalt);
+            log.info("Возвращаю логин {}", login + salt);
 
-            return login + initSalt;
+            return login + salt;
         }
     }
 
@@ -194,6 +195,11 @@ public class RegisterServiceImpl implements RegisterService {
     @Override
     @Transactional
     public HttpStatus reserveUser(UserRegDto userRegDto) {
+
+        if (!newUserValidator.validateNewUserData(userRegDto)) {
+
+            return HttpStatus.BAD_REQUEST;
+        }
 
         boolean reserveGranted = checkBeforeReserve(userRegDto);
 
@@ -238,7 +244,7 @@ public class RegisterServiceImpl implements RegisterService {
                         .setGender(userRegDto.getGender())
                         .setName(userRegDto.getName())
                         .setBirthDate(getDate(userRegDto.getBirthDate()))
-                        .setPass(encoder.encode(userRegDto.getPass()))
+                        .setPass(encoder.encode(genPass()))
                         .setGoal(userRegDto.getGoal())
                         .setCityId(userRegDto.getCityId())
                         .setEmail(userRegDto.getEmail())
@@ -248,6 +254,21 @@ public class RegisterServiceImpl implements RegisterService {
         log.info("УСПЕШНО! Создал ReservedUser");
 
         return reservedUser;
+    }
+
+    private String genPass() {
+
+//        String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+//        SecureRandom random = new SecureRandom();
+//
+//        StringBuilder password = new StringBuilder();
+//        for (int i = 0; i < 8; i++) {
+//            password.append(chars.charAt(random.nextInt(chars.length())));
+//        }
+
+        String password = "ffffffff";
+
+        return password.toString();
     }
 
     private Date getDate(String date) {
