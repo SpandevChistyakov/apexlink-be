@@ -7,4 +7,8 @@ public interface DataValidator {
     boolean validateLogin(String login);
 
     boolean validatePass(String pass);
+
+    boolean validateReserveNewUserToken(int token);
+
+    boolean validateReserveNewUserTimeMark(long timeMark);
 }

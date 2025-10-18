@@ -5,7 +5,6 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,18 +17,19 @@ public class UserUtilService {
 
     private final UserMapper mapper;
 
-    private final PasswordEncoder encoder;
-
-    User buildUser(UserRegDto dto) {
+    public User buildUser(UserRegDto dto) {
 
         log.info("Хочу создать объект User. Email: {}", dto.getEmail());
 
         User user = mapper.dtoToUser(dto);
 
         user
+                .setLogin(dto.getLogin())
                 .setPass(user.getPass())
                 .setActive(true)
                 .setLastActive(LocalDateTime.now())
+                .setPremium(LocalDateTime.now())
+                .setAvatarDir("default")
                 .setCreatedAt(LocalDateTime.now());
 
         log.info("УСПЕШНО! Пользователя создал");

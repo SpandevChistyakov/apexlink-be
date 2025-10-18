@@ -5,6 +5,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import static com.spandev.dating.constant.Constants.*;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -54,21 +56,31 @@ public class DataValidatorImpl implements DataValidator {
 
         String login = loginValue.trim().toLowerCase();
 
-        // Проверка длины
         if (login.length() > 20 || login.length() < 2) {
             log.warn("Некорректная длина login: {}. Допустимо: 2-20 символов", login);
             return false;
         }
 
-        // Более читаемое регулярное выражение
-        if (!login.matches("^[a-z0-9_]+$")) {
-            log.warn("Неверный формат login: {}. Допустимы: латинские буквы, цифры, подчеркивание", login);
+        if (!login.matches("^[a-z0-9_-]+$")) {
+            log.warn("Неверный формат login: {}. Допустимы: латинские буквы, цифры, подчеркивание, дефис", login);
             return false;
         }
 
-        // Дополнительная проверка: не должен начинаться/заканчиваться с подчеркивания
-        if (login.startsWith("_") || login.endsWith("_")) {
-            log.warn("Login не может начинаться или заканчиваться подчеркиванием: {}", login);
+        // Дополнительная проверка: не должен начинаться/заканчиваться с подчеркивания или дефиса
+        if (login.startsWith("_") || login.endsWith("_") || login.startsWith("-") || login.endsWith("-")) {
+            log.warn("Login не может начинаться или заканчиваться подчеркиванием или дефисом: {}", login);
+            return false;
+        }
+
+        // Дополнительная проверка: не должен включать 2 и более подряд подчеркивания или дефиса
+        if (login.contains("__") || login.contains("--")) {
+            log.warn("Login не может включать 2 и более подряд подчеркивания или дефиса: {}", login);
+            return false;
+        }
+
+        // Дополнительная проверка: не должен включать подчеркивание и дефис, следующие друг за другом
+        if (login.contains("-_") || login.contains("_-")) {
+            log.warn("Login не может включать подчеркивание и дефис, следующие друг за другом: {}", login);
             return false;
         }
 
@@ -98,6 +110,36 @@ public class DataValidatorImpl implements DataValidator {
         // Проверка на допустимые символы
         if (!pass.matches("^[\\x20-\\x7E]+$")) {
             log.warn("Пароль содержит недопустимые символы");
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    public boolean validateReserveNewUserToken(int token) {
+
+        if (token < RESERVE_NEW_USER_MIN_TOKEN_VALUE || token > RESERVE_NEW_USER_MAX_TOKEN_VALUE) {
+            log.warn("Токен должен быть числом в диапазоне от {} до {}", RESERVE_NEW_USER_MIN_TOKEN_VALUE, RESERVE_NEW_USER_MAX_TOKEN_VALUE);
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    public boolean validateReserveNewUserTimeMark(long timeMark) {
+
+        long currentTime = System.currentTimeMillis() / 1000;
+        long difference = currentTime - timeMark;
+
+        if (difference < 0) {
+            log.warn("TimeMark из будущего");
+            return false;
+        }
+
+        if (difference > RESERVE_NEW_USER_TOKEN_EXPIRATION_SECONDS) {
+            log.warn("TimeMark просрочен. Срок действия - 5 минут");
             return false;
         }
 

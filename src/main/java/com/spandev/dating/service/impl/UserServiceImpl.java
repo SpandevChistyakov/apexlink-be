@@ -19,10 +19,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -39,94 +39,96 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<User> findByLogin(String uName) {
+    public Optional<User> findByLogin(String login) {
 
-        log.info("findByLogin Хочу получить пользователя по логину {}", uName);
+        log.info("Поиск пользователя по логину: {}", login);
 
-        Optional<User> mbUser = userRepository.findByLogin(uName);
+        Optional<User> user = userRepository.findByLogin(login);
 
-        String logMsg =
-                mbUser.map(user -> "УСПЕШНО! Пользователя получил. ID: " + user.getId())
-                        .orElseGet(() -> "ОШИБКА! Не могу найти пользователя с логином " + uName);
+        log.info(user.isPresent()
+                        ? "Найден пользователь с ID: {}"
+                        : "Пользователь с логином {} не найден",
+                user.map(User::getId).orElse(null), login);
 
-        log.info(logMsg);
-
-        return mbUser;
+        return user;
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<User> findByEmail(String email) {
 
-        log.info("Хочу получить пользователя по email {}", email);
+        log.info("Поиск пользователя по email: {}", email);
 
-        Optional<User> mbUser = userRepository.findByEmail(email);
+        Optional<User> user = userRepository.findByEmail(email);
 
-        String logMsg =
-                mbUser.map(user -> "УСПЕШНО! Пользователя получил. ID: " + user.getId())
-                        .orElseGet(() -> "ОШИБКА! Не могу найти пользователя с email " + email);
+        log.info(user.isPresent()
+                        ? "Найден пользователь с ID: {}"
+                        : "Пользователь с email {} не найден",
+                user.map(User::getId).orElse(null), email);
 
-        log.info(logMsg);
-
-        return mbUser;
+        return user;
     }
 
     @Override
+    @Transactional(readOnly = true)
     public UserEntityDto buildUserEntityDto(String login) {
 
-        Optional<User> mbUser = findByLogin(login);
+        log.info("Создание UserEntityDto для пользователя: {}", login);
 
-        UserEntityDto dto = new UserEntityDto();
-
-        if (mbUser.isPresent()) {
-
-            dto = userMapper.userToEntityDto(mbUser.get());
-            dto.setUserId(mbUser.get().getId());
-
-            return dto;
-        }
-
-        return null;
+        return findByLogin(login)
+                .map(user -> {
+                    UserEntityDto dto = userMapper.userToEntityDto(user);
+                    dto.setUserId(user.getId());
+                    return dto;
+                })
+                .orElse(null);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<UserGalleryDto> buildGalleryUsersList() {
 
+        log.info("Построение галереи пользователей");
+
         List<Range> ranges = rangeRepository.findAllByOrderByIdDesc();
 
-        List<UserGalleryDto> users = new ArrayList<>();
-
-        for (Range r : ranges) {
-
-            UserGalleryDto dto = userMapper.userToUserGalleryDto(r.getUser());
-            users.add(dto);
-        }
-
-        return users;
+        return ranges.stream()
+                .map(Range::getUser)
+                .map(userMapper::userToUserGalleryDto)
+                .collect(Collectors.toList());
     }
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void updLastActive(Long userId) {
 
-        User user = userRepository.findById(userId).orElseThrow();
+        log.info("Обновление времени последней активности для пользователя ID: {}", userId);
 
-        user.setLastActive(LocalDateTime.now());
+        userRepository.findById(userId)
+                .ifPresentOrElse(
+                        user -> {
+                            user.setLastActive(LocalDateTime.now());
+                            log.debug("Время активности обновлено для пользователя ID: {}", userId);
+                        },
+                        () -> log.warn("Пользователь с ID {} не найден для обновления активности", userId)
+                );
     }
 
     @Override
     @Transactional
     public UserProfileDto updateUser(UserUpdDto userUpdDto, String currentUserLogin) {
 
-        User user = getUser(userUpdDto.getLogin());
+        log.info("Обновление данных пользователя: {}, инициатор: {}",
+                userUpdDto.getLogin(), currentUserLogin);
 
+        User user = getUser(userUpdDto.getLogin());
         Range range = rangeRepository.findByUser(user);
+        AutoPortrait portrait = autoPortraitRepository.findByUser(user);
 
         userMapper.updateUserFromDto(userUpdDto, user);
         userMapper.updateRangeFromDto(userUpdDto, range);
 
-        AutoPortrait portrait = autoPortraitRepository.findByUser(user);
+        log.info("Данные пользователя {} успешно обновлены", userUpdDto.getLogin());
 
         return userMapper.buildUserProfileDto(user, portrait, currentUserLogin);
     }
@@ -135,24 +137,32 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public UserProfileDto buildUserProfileDto(String login, String currentUserLogin) {
 
+        log.info("Построение профиля пользователя: {}, запросил: {}", login, currentUserLogin);
+
         User user = getUser(login);
         AutoPortrait portrait = autoPortraitRepository.findByUser(user);
 
         return userMapper.buildUserProfileDto(user, portrait, currentUserLogin);
     }
 
-    private User getUser(String login) {
+    @Override
+    @Transactional(readOnly = true)
+    public User getUserEntity(String login) {
 
-        log.info("Хочу получить пользователя по login: {}", login);
-
-        User user =
-                userRepository
-                        .findByLogin(login)
-                        .orElseThrow(() -> new NoSuchElementException("Не могу найти пользователя с login " + login));
-
-        log.info("УСПЕШНО! Пользователя получил. Email: {}, login: {}", user.getEmail(), user.getLogin());
-
-        return user;
+        return getUser(login);
     }
 
+    /**
+     * Получение пользователя с обработкой исключений
+     */
+    private User getUser(String login) {
+
+        log.debug("Получение пользователя по логину: {}", login);
+
+        return userRepository.findByLogin(login)
+                .orElseThrow(() -> {
+                    log.error("Пользователь с логином {} не найден", login);
+                    return new NoSuchElementException("Не могу найти пользователя с login " + login);
+                });
+    }
 }

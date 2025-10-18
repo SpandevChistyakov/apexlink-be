@@ -30,6 +30,11 @@ public class CityValidatorImpl implements CityValidator {
 
         Optional<City> mbCity = cityRepository.findById(userRegDto.getCityId());
 
+        if (mbCity.isEmpty()) {
+
+            log.info("Невалидный идентификатор города {}", userRegDto.getCityId());
+        }
+
         return mbCity.isPresent();
     }
 

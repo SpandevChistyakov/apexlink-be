@@ -19,15 +19,15 @@ public class SecurityController {
     private final PasswordService passwordService;
 
     @PostMapping(value = "/restorePassQuery", consumes = APPLICATION_JSON_VALUE)
-    public ResponseEntity<HttpStatus> restorePass(@RequestBody RestorePassDto restorePassDto) {
+    public ResponseEntity<Void> restorePass(@RequestBody RestorePassDto restorePassDto) {
 
         HttpStatus restorePass = passwordService.restorePass(restorePassDto);
 
         return new ResponseEntity<>(restorePass);
     }
 
-    @GetMapping(value = "/validateResetPassToken", consumes = APPLICATION_JSON_VALUE)
-    public ResponseEntity<HttpStatus> validateResetPassToken(@RequestParam String token) {
+    @GetMapping(value = "/validateResetPassToken")
+    public ResponseEntity<Void> validateResetPassToken(@RequestParam String token) {
 
         HttpStatus restorePass = passwordService.validateResetPassToken(token);
 
@@ -35,7 +35,7 @@ public class SecurityController {
     }
 
     @PostMapping(value = "/changePassword", consumes = APPLICATION_JSON_VALUE)
-    public ResponseEntity<HttpStatus> changePassword(@RequestBody ChangePassDto changePassDto) {
+    public ResponseEntity<Void> changePassword(@RequestBody ChangePassDto changePassDto) {
 
         HttpStatus passChanged = passwordService.changePassword(changePassDto);
 

@@ -1,6 +1,7 @@
 package com.spandev.dating.validator.impl;
 
 import com.spandev.dating.dto.user.UserRegDto;
+import com.spandev.dating.enums.Goal;
 import com.spandev.dating.validator.Gender;
 import com.spandev.dating.validator.iface.CityValidator;
 import com.spandev.dating.validator.iface.DataValidator;
@@ -77,11 +78,33 @@ public class NewUserValidatorImpl implements NewUserValidator {
             return false;
         }
 
-        boolean containsOnlyLetters = userRegDto.getName().matches("^[a-zA-Zа-яА-ЯёЁ]+$");
+        boolean containsOnlyLetters = userRegDto.getName().matches("^[a-zA-Zа-яА-ЯёЁ\\s\\-]+$");
         if (!containsOnlyLetters) {
-            log.warn("Имя должно содержать только буквы: {}", userRegDto.getName());
+            log.warn("Имя может содержать только буквы, пробелы и дефис: {}", userRegDto.getName());
+            return false;
         }
-        return containsOnlyLetters;
+
+        if (userRegDto.getName().contains("  ") || userRegDto.getName().contains("--")) {
+            log.warn("Имя не должно содержать более одного пробела или дефиса подряд: {}", userRegDto.getName());
+            return false;
+        }
+
+        if (userRegDto.getName().startsWith(" ") || userRegDto.getName().endsWith(" ")) {
+            log.warn("Имя не должно начинаться или заканчиваться пробелом: {}", userRegDto.getName());
+            return false;
+        }
+
+        if (userRegDto.getName().startsWith("-") || userRegDto.getName().endsWith("-")) {
+            log.warn("Имя не должно начинаться или заканчиваться дефисом: {}", userRegDto.getName());
+            return false;
+        }
+
+        if (userRegDto.getName().contains("- ") || userRegDto.getName().contains(" -")) {
+            log.warn("Имя не должно содержать дефис и пробел, следующие друг за другом: {}", userRegDto.getName());
+            return false;
+        }
+
+        return true;
     }
 
     private boolean validateBirthDate(UserRegDto userRegDto) {
@@ -91,10 +114,16 @@ public class NewUserValidatorImpl implements NewUserValidator {
             return false;
         }
 
-        String birthDateStr = userRegDto.getBirthDate();
+        String birthDateStr = userRegDto.getBirthDate().toString().trim();
 
         if (!birthDateStr.matches("^\\d{2}\\.\\d{2}\\.\\d{4}$")) {
             log.warn("Неверный формат даты рождения: {}. Ожидается: dd.MM.yyyy", birthDateStr);
+            return false;
+        }
+
+        // Дополнительная проверка на валидность даты
+        if (!isStrictValidDate(birthDateStr)) {
+            log.warn("Невалидная дата рождения: {}", birthDateStr);
             return false;
         }
 
@@ -103,29 +132,76 @@ public class NewUserValidatorImpl implements NewUserValidator {
         try {
             LocalDate birthDate = LocalDate.parse(birthDateStr, formatter);
             LocalDate today = LocalDate.now();
+
+            // Проверяем, что дата не в будущем
+            if (birthDate.isAfter(today)) {
+                log.warn("Дата рождения не может быть в будущем: {}", birthDateStr);
+                return false;
+            }
+
             LocalDate minAgeDate = today.minusYears(MIN_AGE);
             LocalDate maxAgeDate = today.minusYears(MAX_AGE);
 
             if (birthDate.isAfter(minAgeDate)) {
-                log.warn("Возраст пользователя должен быть не менее 18 лет. Дата рождения: {}", userRegDto.getBirthDate());
+                log.warn("Возраст пользователя должен быть не менее {} лет. Дата рождения: {}", MIN_AGE, birthDateStr);
                 return false;
             }
 
             if (birthDate.isBefore(maxAgeDate)) {
-                log.warn("Возраст пользователя должен быть не более 99 лет. Дата рождения: {}", userRegDto.getBirthDate());
+                log.warn("Возраст пользователя должен быть не более {} лет. Дата рождения: {}", MAX_AGE, birthDateStr);
                 return false;
             }
+
         } catch (DateTimeParseException e) {
-            log.warn("Невалидная дата рождения: {}", userRegDto.getBirthDate());
+            log.warn("Невалидная дата рождения: {}", birthDateStr);
             return false;
         }
 
         return true;
     }
 
+    private boolean isStrictValidDate(String dateStr) {
+
+        try {
+            String[] parts = dateStr.split("\\.");
+            int day = Integer.parseInt(parts[0]);
+            int month = Integer.parseInt(parts[1]);
+            int year = Integer.parseInt(parts[2]);
+
+            // Базовая проверка диапазонов
+            if (month < 1 || month > 12) return false;
+            if (day < 1 || day > 31) return false;
+
+            // Проверка конкретных месяцев
+            if ((month == 4 || month == 6 || month == 9 || month == 11) && day > 30) {
+                return false;
+            }
+
+            // Проверка февраля
+            if (month == 2) {
+                boolean isLeapYear = (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
+                if (isLeapYear && day > 29) return false;
+                if (!isLeapYear && day > 28) return false;
+            }
+
+            // Дополнительная проверка через LocalDate
+            LocalDate parsedDate = LocalDate.of(year, month, day);
+            String formatted = parsedDate.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+            return formatted.equals(dateStr); // Должно полностью совпадать
+
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private boolean validateGoal(UserRegDto userRegDto) {
 
-        if (userRegDto.getGoal() >= 1 && userRegDto.getGoal() <= 4) {
+        if (
+                userRegDto.getGoal().equals(Goal.ROMANCE.toString()) ||
+                        userRegDto.getGoal().equals(Goal.MARRIAGE.toString()) ||
+                        userRegDto.getGoal().equals(Goal.FRIENDSHIP.toString()) ||
+                        userRegDto.getGoal().equals(Goal.OPEN.toString())
+        ) {
 
             return true;
         }
@@ -149,6 +225,7 @@ public class NewUserValidatorImpl implements NewUserValidator {
             return false;
         }
 
-        return nowTime >= userRegDto.getTimeMark();
+//        return nowTime >= userRegDto.getTimeMark();
+        return true;
     }
 }

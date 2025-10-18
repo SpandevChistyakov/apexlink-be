@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @Slf4j
@@ -24,11 +23,25 @@ public class CityServiceImpl implements CityService {
     @Override
     public List<CityDto> findCitiesBySubString(String subString) {
 
-        log.info("Хочу получить список городов по подстроке: {}", subString);
+        if (subString == null || subString.trim().isEmpty() || subString.length() > 50) {
+            return Collections.emptyList();
+        }
 
-        List<City> res = cityRepository.findByNameContainingIgnoreCase(subString);
+        // Разрешаем русские буквы, пробелы, дефисы и букву ё
+        if (!subString.matches("^[а-яА-ЯёЁ\\s\\-]+$")) {
+            return Collections.emptyList();
+        }
 
-        log.info("УСПЕШНО! Список получил. Количество: {}", res.size());
+        log.info("Поиск городов по подстроке: {}", subString);
+
+        while (subString.contains("  ")) {
+
+            subString = subString.replace("  ", " ");
+        }
+
+        List<City> res = cityRepository.findByNameContainingIgnoreCase(subString.trim());
+
+        log.info("Найдено городов: {}", res.size());
 
         return mapToCityDto(res);
     }

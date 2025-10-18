@@ -45,6 +45,9 @@ public abstract class UserMapper {
     @Mapping(target = "birthDate", source = "birthDate", qualifiedByName = "mapToDate")
     public abstract void updateRangeFromDto(UserUpdDto dto, @MappingTarget Range entity);
 
+    @Mapping(target = "birthDate", source = "birthDate", qualifiedByName = "strToLocalDate")
+    @Mapping(target = "city", source = "cityId", qualifiedByName = "idToCity")
+    @Mapping(target = "goals", source = "goal", qualifiedByName = "mapToGoalList")
     public abstract User dtoToUser(UserRegDto dto);
 
     @Mapping(target = "picsCnt", source = ".", qualifiedByName = "mapPicsCnt")
@@ -94,7 +97,8 @@ public abstract class UserMapper {
             boolean anonymToAll = gift.isAnonymToAll();
             boolean msgSeen = gift.isMsgSeen();
 
-            // Если подарок приватный и текущий пользователь не является владельцем профиля
+            // Если подарок приватный и текущий пользователь не является владельцем профиля,
+            // то подарок не показываем вообще
             if (privateGift && !Objects.equals(currentUser.getId(), user.getId())) {
 
                 continue;
@@ -193,5 +197,24 @@ public abstract class UserMapper {
         }
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd.MM.yyyy");
         return LocalDate.parse(date, fmt);
+    }
+
+    @Named("strToLocalDate")
+    LocalDate strToLocalDate(String date) {
+
+        if (date == null || date.isBlank()) {
+            return null;
+        }
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        return LocalDate.parse(date, fmt);
+    }
+
+    @Named("mapToGoalList")
+    List<String> mapToGoalList(String goal) {
+
+        List<String> goals = new ArrayList<>();
+        goals.add(goal);
+
+        return goals;
     }
 }

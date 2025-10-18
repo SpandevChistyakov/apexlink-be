@@ -2,16 +2,16 @@ package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.ConfirmRegDto;
 import com.spandev.dating.dto.user.UserRegDto;
-import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.ReservedUser;
 import com.spandev.dating.entity.Role;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.ReservedUserRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.service.iface.RegisterService;
 import com.spandev.dating.service.iface.RoleService;
 import com.spandev.dating.service.iface.UserService;
+import com.spandev.dating.validator.iface.DataValidator;
 import com.spandev.dating.validator.iface.NewUserValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,9 +21,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
 import java.util.*;
 
 import static com.spandev.dating.constant.Constants.SIMPLE_USER_ROLE;
@@ -43,15 +43,22 @@ public class RegisterServiceImpl implements RegisterService {
 
     private final PasswordEncoder encoder;
 
-    private final CityRepository cityRepository;
-
     private final RoleService roleService;
 
     private final NewUserValidator newUserValidator;
 
+    private final DataValidator dataValidator;
+
+    private final EmailService emailService;
+
     @Override
     @Transactional
     public HttpStatus createUser(ConfirmRegDto dto) {
+
+        if (dataIsNotValid(dto)) {
+
+            return HttpStatus.BAD_REQUEST;
+        }
 
         Optional<ReservedUser> mbReservedUser = reservedUserRepository.findByEmailAndTimeMark(dto.getEmail(), dto.getTimeMark());
 
@@ -76,6 +83,15 @@ public class RegisterServiceImpl implements RegisterService {
         return HttpStatus.OK;
     }
 
+    private boolean dataIsNotValid(ConfirmRegDto dto) {
+
+        boolean emailIsNotValid = !dataValidator.validateEmail(dto.getEmail());
+        boolean tokenIsNotValid = !dataValidator.validateReserveNewUserToken(dto.getToken());
+        boolean timeMarkIsNotValid = !dataValidator.validateReserveNewUserTimeMark(dto.getTimeMark());
+
+        return emailIsNotValid || tokenIsNotValid || timeMarkIsNotValid;
+    }
+
     private void setRole(User user) {
 
         Role simpleUserRole = roleService.findByRoleName(SIMPLE_USER_ROLE);
@@ -90,8 +106,9 @@ public class RegisterServiceImpl implements RegisterService {
         UserRegDto userRegDto =
                 new UserRegDto()
                         .setGender(reservedUser.getGender())
+                        .setLogin(reservedUser.getLogin())
                         .setName(reservedUser.getName())
-                        .setBirthDate(String.valueOf(reservedUser.getBirthDate()))
+                        .setBirthDate(reservedUser.getBirthDate().toString().substring(0, 10))
                         .setEmail(reservedUser.getEmail())
                         .setPass(reservedUser.getPass())
                         .setGoal(reservedUser.getGoal())
@@ -105,32 +122,12 @@ public class RegisterServiceImpl implements RegisterService {
 
     private User buildUser(UserRegDto userRegDto) {
 
-        User user = utilService.buildUser(userRegDto);
-        user.setAvatarDir("default");
-
-        City c = fetchCity(userRegDto.getCityId());
-        user.setCity(c);
-
-        String login = buildLogin(user.getName());
-        user.setLogin(login);
-
-        user.setPremium(LocalDateTime.now());
-
-        return user;
+        return utilService.buildUser(userRegDto);
     }
 
-    private City fetchCity(Long cityId) {
+    private String buildLogin(String nameValue) {
 
-        log.info("Хочу получить данные о городе по ID {}", cityId);
-
-        City c = cityRepository.findById(cityId).orElseThrow();
-
-        log.info("УСПЕШНО! Данные получил. {}, {}", c.getName(), c.getArea());
-
-        return c;
-    }
-
-    private String buildLogin(String name) {
+        String name = nameValue.split(" ")[0];
 
         Map<String, String> abcMap = getAbcMap();
         StringBuilder sb = new StringBuilder();
@@ -208,11 +205,13 @@ public class RegisterServiceImpl implements RegisterService {
             return HttpStatus.CONFLICT;
         }
 
-        ReservedUser reservedUser = createReservedUser(userRegDto);
+        String pass = genPass();
+        ReservedUser reservedUser = createReservedUser(userRegDto, pass);
 
         log.info("Хочу сохранить ReservedUser");
 
         reservedUser = reservedUserRepository.save(reservedUser);
+        emailService.sendNewUserEmail(reservedUser.getEmail(), reservedUser.getConfirmToken(), reservedUser.getLogin(), pass);
 
         log.info("УСПЕШНО! ReservedUser сохранил. ID: {}", reservedUser.getId());
 
@@ -233,7 +232,7 @@ public class RegisterServiceImpl implements RegisterService {
         return user.isEmpty() && reservedUser.isEmpty();
     }
 
-    private ReservedUser createReservedUser(UserRegDto userRegDto) {
+    private ReservedUser createReservedUser(UserRegDto userRegDto, String pass) {
 
         log.info("Хочу создать ReservedUser из DTO. Email: {}", userRegDto.getEmail());
 
@@ -241,10 +240,11 @@ public class RegisterServiceImpl implements RegisterService {
 
         ReservedUser reservedUser =
                 new ReservedUser()
+                        .setLogin(buildLogin(userRegDto.getName()))
                         .setGender(userRegDto.getGender())
                         .setName(userRegDto.getName())
                         .setBirthDate(getDate(userRegDto.getBirthDate()))
-                        .setPass(encoder.encode(genPass()))
+                        .setPass(encoder.encode(pass))
                         .setGoal(userRegDto.getGoal())
                         .setCityId(userRegDto.getCityId())
                         .setEmail(userRegDto.getEmail())
@@ -258,17 +258,40 @@ public class RegisterServiceImpl implements RegisterService {
 
     private String genPass() {
 
-//        String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
-//        SecureRandom random = new SecureRandom();
-//
-//        StringBuilder password = new StringBuilder();
-//        for (int i = 0; i < 8; i++) {
-//            password.append(chars.charAt(random.nextInt(chars.length())));
-//        }
+        String upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        String lower = "abcdefghijklmnopqrstuvwxyz";
+        String digits = "0123456789";
+        String special = "!@#$%^&*";
+        String allChars = upper + lower + digits + special;
 
-        String password = "ffffffff";
+        SecureRandom random = new SecureRandom();
+        StringBuilder password = new StringBuilder();
 
-        return password.toString();
+        // Гарантируем минимум по одному символу каждого типа
+        password.append(upper.charAt(random.nextInt(upper.length())));
+        password.append(lower.charAt(random.nextInt(lower.length())));
+        password.append(digits.charAt(random.nextInt(digits.length())));
+        password.append(special.charAt(random.nextInt(special.length())));
+
+        // Добиваем до нужной длины
+        for (int i = 4; i < 12; i++) { // 12 символов total
+            password.append(allChars.charAt(random.nextInt(allChars.length())));
+        }
+
+        // Перемешиваем символы
+        return shuffleString(password.toString(), random);
+    }
+
+    private String shuffleString(String input, SecureRandom random) {
+
+        char[] chars = input.toCharArray();
+        for (int i = chars.length - 1; i > 0; i--) {
+            int j = random.nextInt(i + 1);
+            char temp = chars[i];
+            chars[i] = chars[j];
+            chars[j] = temp;
+        }
+        return new String(chars);
     }
 
     private Date getDate(String date) {

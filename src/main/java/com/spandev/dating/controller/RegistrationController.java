@@ -28,7 +28,7 @@ public class RegistrationController {
 
     @Operation(summary = "")
     @PostMapping(value = "/new", consumes = APPLICATION_JSON_VALUE)
-    public ResponseEntity<HttpStatus> createUser(@RequestBody ConfirmRegDto confirmRegDto) {
+    public ResponseEntity<Void> createUser(@RequestBody ConfirmRegDto confirmRegDto) {
 
         HttpStatus userCreated = registerService.createUser(confirmRegDto);
 
@@ -36,7 +36,7 @@ public class RegistrationController {
     }
 
     @PostMapping(value = "/reserve", consumes = APPLICATION_JSON_VALUE)
-    public ResponseEntity<HttpStatus> reserveUser(@RequestBody UserRegDto userRegDto) {
+    public ResponseEntity<Void> reserveUser(@RequestBody UserRegDto userRegDto) {
 
         HttpStatus userReserved = registerService.reserveUser(userRegDto);
 
@@ -44,7 +44,7 @@ public class RegistrationController {
     }
 
     @DeleteMapping(value = "/deleteReservedUser", consumes = APPLICATION_JSON_VALUE)
-    public ResponseEntity<HttpStatus> deleteReservedUser(@RequestBody UserRegDto userRegDto) {
+    public ResponseEntity<Void> deleteReservedUser(@RequestBody UserRegDto userRegDto) {
 
         HttpStatus userReserved = registerService.deleteReservedUser(userRegDto);
 

@@ -9,4 +9,12 @@ public class Constants {
     public static final int MIN_AGE = 18;
 
     public static final int MAX_AGE = 99;
+
+    public static final int RESERVE_NEW_USER_TOKEN_LENGTH = 5;
+
+    public static final int RESERVE_NEW_USER_TOKEN_EXPIRATION_SECONDS = 300;
+
+    public static final int RESERVE_NEW_USER_MIN_TOKEN_VALUE = 10_000;
+
+    public static final int RESERVE_NEW_USER_MAX_TOKEN_VALUE = 99_999;
 }

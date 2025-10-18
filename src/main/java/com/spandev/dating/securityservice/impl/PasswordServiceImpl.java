@@ -50,7 +50,7 @@ public class PasswordServiceImpl implements PasswordService {
                 return HttpStatus.BAD_REQUEST;
             }
 
-            // Всегда возвращаем OK, даже если email не найден (security best practice)
+            // Всегда возвращаем OK, даже если email не найден
             userRepository.findByEmail(restorePassDto.getEmail()).ifPresent(user -> {
                 String rawToken = generateSecureToken();
 
@@ -91,6 +91,11 @@ public class PasswordServiceImpl implements PasswordService {
     @Transactional(readOnly = true)
     public HttpStatus validateResetPassToken(String rawToken) {
 
+        if (tokenFormatNotValid(rawToken)) {
+
+            return HttpStatus.BAD_REQUEST;
+        }
+
         List<RestorePass> activeTokens = restorePassRepository.findAllByExpiresAtAfter(LocalDateTime.now());
         int matches = getMatchCnt(rawToken, activeTokens);
 
@@ -107,6 +112,11 @@ public class PasswordServiceImpl implements PasswordService {
     @Override
     @Transactional
     public HttpStatus changePassword(ChangePassDto changePassDto) {
+
+        if (tokenFormatNotValid(changePassDto.getToken())) {
+
+            return HttpStatus.BAD_REQUEST;
+        }
 
         List<RestorePass> activeTokens = restorePassRepository.findAllByExpiresAtAfter(LocalDateTime.now());
 
@@ -154,5 +164,13 @@ public class PasswordServiceImpl implements PasswordService {
             }
         }
         return matches;
+    }
+
+    public boolean tokenFormatNotValid(String token) {
+        // Проверка длины
+        if (token.length() != 64) return true;
+
+        // Проверка hex-формата
+        return !token.matches("^[a-f0-9]{64}$");
     }
 }

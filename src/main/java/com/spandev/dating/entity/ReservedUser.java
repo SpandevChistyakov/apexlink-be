@@ -21,6 +21,9 @@ public class ReservedUser {
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
 
+    @Column(name = "login", nullable = false, unique = true)
+    private String login;
+
     @Column(name = "gender", nullable = false)
     private String gender;
 
@@ -34,7 +37,7 @@ public class ReservedUser {
     private String pass;
 
     @Column(name = "goal", nullable = false)
-    private Integer goal;
+    private String goal;
 
     @Column(name = "city_id", nullable = false)
     private Long cityId;

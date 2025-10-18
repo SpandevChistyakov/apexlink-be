@@ -25,4 +25,6 @@ public interface UserService {
     UserProfileDto updateUser(UserUpdDto userUpdDto, String currentUserLogin);
 
     UserProfileDto buildUserProfileDto(String login, String currentUserLogin);
+
+    User getUserEntity(String login);
 }

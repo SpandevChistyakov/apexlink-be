@@ -43,7 +43,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
 
         String token = encoder.encode(String.valueOf(newRefreshToken));
 
-        log.info("УСПЕШНО! Токен создан: {}", token);
+        log.info("УСПЕШНО! Токен создан");
 
         user.setRefreshToken(token);
         user.setTokenExpires(LocalDateTime.now().plusSeconds(ttlRefreshToken));
