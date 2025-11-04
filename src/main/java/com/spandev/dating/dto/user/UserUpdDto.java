@@ -28,7 +28,7 @@ public class UserUpdDto {
     private String avatarDir;
 
     @JsonProperty("city")
-    private Long city;
+    private List<Long> cities;
 
     @JsonProperty("birthDate")
     private String birthDate;

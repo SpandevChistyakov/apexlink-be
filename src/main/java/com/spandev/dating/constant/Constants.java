@@ -6,6 +6,8 @@ public class Constants {
 
     public static String SIMPLE_USER_ROLE = "ROLE_SIMPLE";
 
+    public static String TOKEN_REFRESH_ERROR = "TOKEN_REFRESH_ERROR";
+
     public static final int MIN_AGE = 18;
 
     public static final int MAX_AGE = 99;

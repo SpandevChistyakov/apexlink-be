@@ -53,6 +53,8 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.GET, "/allocation/**").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/files/upload").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/users/**").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/users/**").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/api/users/**").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/cache/**").permitAll()
                                 .requestMatchers(HttpMethod.PUT, "/users/portrait/**").hasRole("SIMPLE")
                                 .requestMatchers("/ws/**").permitAll()
@@ -78,8 +80,9 @@ public class SecurityConfig {
         String hierarchy =
                 "ROLE_SUPER > ROLE_ADMIN " +
                         "ROLE_ADMIN > ROLE_MODER " +
-                        "ROLE_MODER > ROLE_VIP " +
-                        "ROLE_VIP > ROLE_USER";
+                        "ROLE_MODER > ROLE_PREMIUM " +
+                        "ROLE_PREMIUM > ROLE_VIP " +
+                        "ROLE_VIP > ROLE_SIMPLE";
         roleHierarchy.setHierarchy(hierarchy);
         return roleHierarchy;
     }

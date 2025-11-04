@@ -3,15 +3,16 @@ package com.spandev.dating.service.impl;
 import com.spandev.dating.dto.MinioTransferDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
+import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.GetBytesException;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.FileService;
 import com.spandev.dating.service.iface.MinioService;
-import com.spandev.dating.service.iface.RangeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -39,7 +40,7 @@ public class FileServiceImpl implements FileService {
 
     private final UserPhotoRepository userPhotoRepository;
 
-    private final RangeService rangeService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Value("${minio.profile.bucket}")
     private String minioProfileBucket;
@@ -54,7 +55,6 @@ public class FileServiceImpl implements FileService {
         Map<String, String> fileMeta = getFileMeta(multipartFile);
 
         User currentUser = findCurrentUser();
-        currentUser.setLastActive(LocalDateTime.now());
 
         saveUserPhoto(currentUser, fileMeta);
 
@@ -63,6 +63,7 @@ public class FileServiceImpl implements FileService {
         MinioTransferDto dto = buildDto(multipartFile, currentUser.getId());
 
         minioService.uploadFile(dto);
+        applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(currentUser.getId()));
 
         return HttpStatus.OK;
     }
@@ -133,10 +134,9 @@ public class FileServiceImpl implements FileService {
     private void saveUserPhoto(User currentUser, Map<String, String> fileMeta) {
 
         savePhoto(currentUser, fileMeta);
-        if (currentUser.getAvatarDir().equals("default")) {
+        if (currentUser.getAvatar().equals("default")) {
 
-            currentUser.setAvatarDir(fileMeta.get("dir"));
-            rangeService.saveRange(currentUser);
+            currentUser.setAvatar(fileMeta.get("dir"));
         }
     }
 

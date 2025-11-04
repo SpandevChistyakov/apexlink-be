@@ -27,9 +27,11 @@ public class UserUtilService {
                 .setLogin(dto.getLogin())
                 .setPass(user.getPass())
                 .setActive(true)
-                .setLastActive(LocalDateTime.now())
+                .setLastActive(System.currentTimeMillis() / 1000)
                 .setPremium(LocalDateTime.now())
-                .setAvatarDir("default")
+                .setVip(LocalDateTime.now())
+                .setVerified(false)
+                .setAvatar("default")
                 .setCreatedAt(LocalDateTime.now());
 
         log.info("УСПЕШНО! Пользователя создал");

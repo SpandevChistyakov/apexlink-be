@@ -26,7 +26,7 @@ public class CacheConfig {
                 switch (name) {
                     case "cities":
                         builder.initialCapacity(50)
-                                .maximumSize(1000)
+                                .maximumSize(2000)
                                 .expireAfterWrite(30, TimeUnit.DAYS)
                                 .recordStats(); // ← ВКЛЮЧИТЬ СТАТИСТИКУ!
                         break;

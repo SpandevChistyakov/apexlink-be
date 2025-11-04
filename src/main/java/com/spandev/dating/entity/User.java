@@ -44,24 +44,28 @@ public class User {
     @Column(name = "gender", nullable = false)
     private String gender;
 
-    @Column(name = "avatar_dir", nullable = false)
-    private String avatarDir;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "city")
-    private City city;
+    @Column(name = "avatar", nullable = false)
+    private String avatar;
 
     @Column(name = "pass", nullable = false)
     private String pass;
 
     @Column(name = "last_active", nullable = false)
-    private LocalDateTime lastActive;
+    private Long lastActive;
 
     @Column(name = "is_active", nullable = false)
     private boolean active;
 
     @Column(name = "birth_date")
     private LocalDate birthDate;
+
+    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinTable(
+            name = "user_city", schema = "v1",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "city_id")
+    )
+    private List<City> cities;
 
     @Column(name = "status")
     private String status;
@@ -81,12 +85,19 @@ public class User {
     private List<String> goals;
 
     @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "interests", columnDefinition = "jsonb")
+    private List<String> interests;
+
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "sports", columnDefinition = "jsonb")
     private List<String> sports;
 
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "na_tele", columnDefinition = "jsonb")
-    private List<String> naTele;
+    @Column(name = "body_features", columnDefinition = "jsonb")
+    private List<String> bodyFeatures;
+
+    @Column(name = "activities", columnDefinition = "jsonb")
+    private List<String> activities;
 
     @Column(name = "relations")
     private String relations;
@@ -97,8 +108,8 @@ public class User {
     @Column(name = "education")
     private String education;
 
-    @Column(name = "finance")
-    private String finance;
+    @Column(name = "wealth")
+    private String wealth;
 
     @Column(name = "smoking")
     private String smoking;
@@ -127,11 +138,8 @@ public class User {
     @Column(name = "year_of_issue")
     private Integer yearOfIssue;
 
-    @Column(name = "activity")
-    private String activity;
-
     @Column(name = "job_title")
-    private String job_title;
+    private String jobTitle;
 
     @Column(name = "auto")
     private Boolean auto;
@@ -142,8 +150,17 @@ public class User {
     @Column(name = "height")
     private Integer height;
 
+    @Column(name = "body")
+    private String body;
+
     @Column(name = "premium", nullable = false)
     private LocalDateTime premium;
+
+    @Column(name = "vip", nullable = false)
+    private LocalDateTime vip;
+
+    @Column(name = "verified", nullable = false)
+    private Boolean verified;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
@@ -157,17 +174,14 @@ public class User {
     @Column(name = "token_expires")
     private LocalDateTime tokenExpires;
 
-    @Column(name = "fake")
-    private Boolean fake;
-
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<UserPhoto> userPhotos;
 
     @OneToMany(mappedBy = "userInit", fetch = FetchType.LAZY)
-    private List<Likes> userInit;
+    private List<Likes> userLikesInit;
 
     @OneToMany(mappedBy = "userTarget", fetch = FetchType.LAZY)
-    private List<Likes> userTarget;
+    private List<Likes> userLikesTarget;
 
     @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
     private AutoPortrait autoPortrait;

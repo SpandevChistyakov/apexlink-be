@@ -46,12 +46,6 @@ public class JwtAuthFilter implements Filter {
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 } catch (JWTVerificationException e) {
 
-//                    if(path.matches("^/users/profileData/[A-Za-z0-9]+$")){
-//
-//                        filterChain.doFilter(servletRequest, servletResponse);
-//                        return;
-//                    }
-
                     log.debug("JWT токен недействителен: {}", e.getMessage());
                     refreshToken(servletResponse);
                     return;
@@ -96,6 +90,8 @@ public class JwtAuthFilter implements Filter {
                 || path.startsWith("/register/reserve")
                 || path.startsWith("/ws")
                 || path.startsWith("/users/gallery")
+                || path.startsWith("/api/users")
+                || path.startsWith("/users") // для добавить пользователей
                 || path.startsWith("/cache/")
 //                || path.matches("^/users/profileData/\\d+$")
                 || path.startsWith("/static")

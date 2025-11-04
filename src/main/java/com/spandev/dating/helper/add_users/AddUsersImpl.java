@@ -1,18 +1,21 @@
 package com.spandev.dating.helper.add_users;
 
-
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
@@ -32,12 +35,17 @@ public class AddUsersImpl implements AddUsers {
 
     private final StatusUtil statusUtil;
 
+    private final SaveUsers saveUsers;
+
     @Override
     public void add(Long cnt, Long city) {
 
         City c = cityRepository.findById(city).orElseThrow();
+        List<City> cityList = new ArrayList<>();
+        cityList.add(c);
 
-        User us = userRepository.findTopByOrderByIdDesc().get();
+        User us = userRepository.findTopByOrderByIdDesc().orElseGet(null);
+        Long initId = us != null ? us.getId() : 0L;
 
         for (int i = 1; i <= cnt; i++) {
 
@@ -50,29 +58,26 @@ public class AddUsersImpl implements AddUsers {
 
             User u =
                     new User()
-                            .setLogin("user" + (us.getId() + i))
+                            .setLogin("user" + (initId + i))
                             .setBalance(0)
                             .setGender(gender)
                             .setName(nameService.getName(gender))
-                            .setEmail("__fake__@" + (us.getId() + i) + ".ru")
-                            .setCity(c)
+                            .setEmail("__fake__@" + (initId + i) + ".ru")
+                            .setCities(cityList)
                             .setPass(encoder.encode("ffffffff"))
-                            .setLastActive(LocalDateTime.now())
+                            .setLastActive(System.currentTimeMillis() / 1000)
                             .setActive(true)
-                            .setAvatarDir("default")
+                            .setAvatar("default")
+                            .setVerified(false)
+                            .setVip(randomPremium >= 80 ? LocalDateTime.now().plusDays(730) : LocalDateTime.now())
                             .setCreatedAt(LocalDateTime.now())
                             .setPremium(randomPremium >= 80 ? LocalDateTime.now().plusDays(730) : LocalDateTime.now())
                             .setBirthDate(birthDate)
                             .setStatus(statusUtil.getStatus(gender, birthDate, c.getName()));
 
-            saveUser(u);
+            saveUsers.saveUser(u);
+
         }
-    }
-
-    @Transactional
-    public void saveUser(User u) {
-
-        userRepository.save(u);
     }
 
 }

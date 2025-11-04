@@ -1,8 +1,11 @@
 package com.spandev.dating.dto.user;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+
+import java.util.List;
 
 @Getter
 @Setter
@@ -17,8 +20,6 @@ public class UserGalleryDto {
 
     private String gender;
 
-    private String lastActive;
-
     private int picsCnt;
 
     private int age;
@@ -27,5 +28,11 @@ public class UserGalleryDto {
 
     private String avatarDir;
 
-    private String city;
+    private List<String> cities;
+
+    private String status; // "online", "was recently"
+
+    // для курсорной пагинации
+    @JsonIgnore
+    private Long lastActiveEpochMs;
 }

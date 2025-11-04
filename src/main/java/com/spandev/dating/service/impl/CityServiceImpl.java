@@ -7,6 +7,7 @@ import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.service.iface.CityService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -20,7 +21,10 @@ public class CityServiceImpl implements CityService {
 
     private final CityRepository cityRepository;
 
+    private final CityMapper cityMapper;
+
     @Override
+    @Cacheable("cities")
     public List<CityDto> findCitiesBySubString(String subString) {
 
         if (subString == null || subString.trim().isEmpty() || subString.length() > 50) {
@@ -52,7 +56,7 @@ public class CityServiceImpl implements CityService {
 
         for (City c : cities) {
 
-            list.add(CityMapper.INSTANCE.cityToCityDto(c));
+            list.add(cityMapper.cityToCityDto(c));
         }
 
         return list;

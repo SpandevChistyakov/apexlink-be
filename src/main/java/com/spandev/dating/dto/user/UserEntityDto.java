@@ -20,7 +20,7 @@ public class UserEntityDto {
 
     private String gender;
 
-    private LocalDateTime lastActive;
+    private Long lastActive;
 
     private Date birthDate;
 

@@ -5,6 +5,7 @@ import com.spandev.dating.dto.user.UserRegDto;
 import com.spandev.dating.entity.ReservedUser;
 import com.spandev.dating.entity.Role;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.repository.ReservedUserRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.EmailService;
@@ -15,6 +16,7 @@ import com.spandev.dating.validator.iface.DataValidator;
 import com.spandev.dating.validator.iface.NewUserValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -51,6 +53,8 @@ public class RegisterServiceImpl implements RegisterService {
 
     private final EmailService emailService;
 
+    private final ApplicationEventPublisher applicationEventPublisher;
+
     @Override
     @Transactional
     public HttpStatus createUser(ConfirmRegDto dto) {
@@ -78,7 +82,8 @@ public class RegisterServiceImpl implements RegisterService {
         setRole(user);
         user.setBalance(0);
 
-        saveUser(user);
+        user = saveUser(user);
+        applicationEventPublisher.publishEvent(new UserEvents.UserCreatedEvent(user.getId()));
 
         return HttpStatus.OK;
     }
@@ -176,11 +181,6 @@ public class RegisterServiceImpl implements RegisterService {
     private User saveUser(User user) {
 
         log.info("Хочу сохранить пользователя в базе. Login: {}, email: {}", user.getLogin(), user.getEmail());
-
-        if (user.getEmail().contains("__fake__")) {
-
-            user.setFake(true);
-        }
 
         user = userRepository.save(user);
 

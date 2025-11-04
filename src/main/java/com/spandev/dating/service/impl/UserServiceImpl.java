@@ -1,24 +1,22 @@
 package com.spandev.dating.service.impl;
 
+import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.user.UserEntityDto;
 import com.spandev.dating.dto.user.UserGalleryDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.dto.user.UserUpdDto;
 import com.spandev.dating.entity.AutoPortrait;
-import com.spandev.dating.entity.Range;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.repository.AutoPortraitRepository;
-import com.spandev.dating.repository.RangeRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -31,11 +29,11 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
 
-    private final RangeRepository rangeRepository;
-
     private final UserMapper userMapper;
 
     private final AutoPortraitRepository autoPortraitRepository;
+
+    private final PortraitMapper portraitMapper;
 
     @Override
     @Transactional(readOnly = true)
@@ -90,28 +88,7 @@ public class UserServiceImpl implements UserService {
 
         log.info("Построение галереи пользователей");
 
-        List<Range> ranges = rangeRepository.findAllByOrderByIdDesc();
-
-        return ranges.stream()
-                .map(Range::getUser)
-                .map(userMapper::userToUserGalleryDto)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void updLastActive(Long userId) {
-
-        log.info("Обновление времени последней активности для пользователя ID: {}", userId);
-
-        userRepository.findById(userId)
-                .ifPresentOrElse(
-                        user -> {
-                            user.setLastActive(LocalDateTime.now());
-                            log.debug("Время активности обновлено для пользователя ID: {}", userId);
-                        },
-                        () -> log.warn("Пользователь с ID {} не найден для обновления активности", userId)
-                );
+        return List.of(new UserGalleryDto());
     }
 
     @Override
@@ -121,16 +98,17 @@ public class UserServiceImpl implements UserService {
         log.info("Обновление данных пользователя: {}, инициатор: {}",
                 userUpdDto.getLogin(), currentUserLogin);
 
-        User user = getUser(userUpdDto.getLogin());
-        Range range = rangeRepository.findByUser(user);
-        AutoPortrait portrait = autoPortraitRepository.findByUser(user);
-
-        userMapper.updateUserFromDto(userUpdDto, user);
-        userMapper.updateRangeFromDto(userUpdDto, range);
-
-        log.info("Данные пользователя {} успешно обновлены", userUpdDto.getLogin());
-
-        return userMapper.buildUserProfileDto(user, portrait, currentUserLogin);
+//        User user = getUser(userUpdDto.getLogin());
+//        Range range = rangeRepository.findByUser(user);
+//        AutoPortrait portrait = autoPortraitRepository.findByUser(user);
+//
+//        userMapper.updateUserFromDto(userUpdDto, user);
+//        userMapper.updateRangeFromDto(userUpdDto, range);
+//
+//        log.info("Данные пользователя {} успешно обновлены", userUpdDto.getLogin());
+//
+//        return userMapper.buildUserProfileDto(user, portrait, currentUserLogin);
+        return null;
     }
 
     @Override
@@ -141,8 +119,9 @@ public class UserServiceImpl implements UserService {
 
         User user = getUser(login);
         AutoPortrait portrait = autoPortraitRepository.findByUser(user);
+        PortraitDto dto = portraitMapper.portraitToDto(portrait);
 
-        return userMapper.buildUserProfileDto(user, portrait, currentUserLogin);
+        return userMapper.buildUserProfileDto(user, dto, currentUserLogin);
     }
 
     @Override

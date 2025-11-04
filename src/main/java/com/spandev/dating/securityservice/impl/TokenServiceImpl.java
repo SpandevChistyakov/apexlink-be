@@ -1,17 +1,21 @@
 package com.spandev.dating.securityservice.impl;
 
-import com.spandev.dating.dto.security.TokenPairDto;
+import com.spandev.dating.dto.security.AuthResponse;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.securityservice.iface.SecurityUtilService;
 import com.spandev.dating.securityservice.iface.TokenService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
+
+import static com.spandev.dating.constant.Constants.TOKEN_REFRESH_ERROR;
 
 @Service
 @RequiredArgsConstructor
@@ -22,36 +26,66 @@ public class TokenServiceImpl implements TokenService {
 
     private final SecurityUtilService utilService;
 
+    private final UserRepository userRepository;
+
+    @Value("${ttl.token.refresh}")
+    private Integer ttlRefreshToken;
+
     @Override
     @Transactional
-    public TokenPairDto refreshToken(String login, String refreshToken) {
+    public AuthResponse refreshToken(String refreshToken) {
 
-        User user = utilService.fetchUser(login);
-
-        refreshTokenIsValid(refreshToken, user);
-
-        String newAccessToken = utilService.createAccessToken(user);
-        String newRefreshToken = utilService.createRefreshToken(user);
-
-        return new TokenPairDto()
-                .setRefreshToken(newRefreshToken)
-                .setAccessToken(newAccessToken);
+        return validateRefreshToken(refreshToken);
     }
 
-    private void refreshTokenIsValid(String refreshToken, User user) {
+    public AuthResponse validateRefreshToken(String clientToken) {
 
-        if (refreshToken == null) {
+        try {
+            // 1. Извлекаем userId из токена
+            String[] parts = clientToken.split("\\.");
+            if (parts.length != 2) {
+                log.info("ERROR! RefreshToken. Неверный формат токена");
+                return new AuthResponse().setErrorMessage(TOKEN_REFRESH_ERROR);
+            }
 
-            throw new BadCredentialsException("ОШИБКА! Невалидный refreshToken");
-        }
+            Long userId = Long.parseLong(parts[0]);
 
-        boolean tokenMatches = encoder.matches(refreshToken, user.getRefreshToken());
+            // 2. Ищем пользователя в БД
+            Optional<User> mbUser = userRepository.findById(userId);
+            if (mbUser.isEmpty()) {
+                log.info("ERROR! Пользователь с ID {} не найден", userId);
+                return new AuthResponse().setErrorMessage(TOKEN_REFRESH_ERROR);
+            }
 
-        boolean tokenExpired = user.getTokenExpires().isBefore(LocalDateTime.now());
+            User user = mbUser.get();
 
-        if (!tokenMatches || tokenExpired) {
+            // 3. Проверяем хеш
+            if (!encoder.matches(clientToken, user.getRefreshToken())) {
+                log.info("ERROR! RefreshToken. Неверный токен");
+                return new AuthResponse().setErrorMessage(TOKEN_REFRESH_ERROR);
+            }
 
-            throw new BadCredentialsException("ОШИБКА! Невалидный refreshToken");
+            // 4. Проверяем срок действия
+            if (user.getTokenExpires().isBefore(LocalDateTime.now())) {
+                log.info("ERROR! RefreshToken. Срок действия токена истёк");
+                return new AuthResponse().setErrorMessage(TOKEN_REFRESH_ERROR);
+            }
+
+            // 5. Генерируем новые токены
+            String newAccessToken = utilService.createAccessToken(user);
+            String newRefreshToken = utilService.createRefreshToken(user);
+
+            user.setRefreshToken(encoder.encode(newRefreshToken));
+            user.setTokenExpires(LocalDateTime.now().plusSeconds(ttlRefreshToken));
+            userRepository.save(user);
+
+            return new AuthResponse()
+                    .setRefreshToken(newRefreshToken)
+                    .setAccessToken(newAccessToken);
+
+        } catch (Exception e) {
+            log.warn("ERROR! RefreshToken. Ошибка обновления токена: {}", e.getMessage());
+            return new AuthResponse().setErrorMessage(TOKEN_REFRESH_ERROR);
         }
     }
 }

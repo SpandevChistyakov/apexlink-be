@@ -2,11 +2,13 @@ package com.spandev.dating.dto.user;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.gift.ProfileGiftDto;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Getter
@@ -26,14 +28,18 @@ public class UserProfileDto {
     @JsonProperty("gender")
     private String gender;
 
-    @JsonProperty("avatarDir")
-    private String avatarDir;
+    @JsonProperty("avatar")
+    private String avatar;
 
-    @JsonProperty("city")
-    private String city;
+    @JsonProperty("lastActive")
+    private Long lastActive;
 
     @JsonProperty("birthDate")
-    private String birthDate;
+    private LocalDate birthDate;
+
+    @JsonProperty("cities")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private List<String> cities;
 
     @JsonProperty("status")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -55,13 +61,21 @@ public class UserProfileDto {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<String> goals;
 
+    @JsonProperty("interests")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private List<String> interests;
+
     @JsonProperty("sports")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<String> sports;
 
-    @JsonProperty("naTele")
+    @JsonProperty("bodyFeatures")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<String> naTele;
+    private List<String> bodyFeatures;
+
+    @JsonProperty("activities")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private List<String> activities;
 
     @JsonProperty("relations")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -75,9 +89,9 @@ public class UserProfileDto {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private String education;
 
-    @JsonProperty("finance")
+    @JsonProperty("wealth")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String finance;
+    private String wealth;
 
     @JsonProperty("smoking")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -86,6 +100,10 @@ public class UserProfileDto {
     @JsonProperty("alcohol")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private String alcohol;
+
+    @JsonProperty("zodiac")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private String zodiac;
 
     @JsonProperty("eyes")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -111,10 +129,6 @@ public class UserProfileDto {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private Integer yearOfIssue;
 
-    @JsonProperty("activity")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String activity;
-
     @JsonProperty("jobTitle")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private String jobTitle;
@@ -131,92 +145,101 @@ public class UserProfileDto {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private Integer height;
 
+    @JsonProperty("body")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private String body;
+
     @JsonProperty("premium")
     private boolean premium;
 
-    @JsonProperty("photo")
-    private List<String> photo;
+    @JsonProperty("vip")
+    private boolean vip;
+
+    @JsonProperty("verified")
+    private boolean verified;
+
+    @JsonProperty("userPhotos")
+    private List<String> userPhotos;
 
     @JsonProperty("gifts")
     private List<ProfileGiftDto> gifts;
 
-    // *************
-    // AutoPortrait
-    // *************
+    @JsonProperty("autoPortrait")
+    private PortraitDto autoPortrait;
 
-    @JsonProperty("portraitEducation")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String portraitEducation;
-
-    @JsonProperty("music")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String music;
-
-    @JsonProperty("films")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String films;
-
-    @JsonProperty("books")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String books;
-
-    @JsonProperty("dishes")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String dishes;
-
-    @JsonProperty("cities")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String cities;
-
-    @JsonProperty("flowers")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String flowers;
-
-    @JsonProperty("activities")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String activities;
-
-    @JsonProperty("places")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String places;
-
-    @JsonProperty("bestInLife")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String bestInLife;
-
-    @JsonProperty("worseInLife")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String worseInLife;
-
-    @JsonProperty("qualitiesInPeople")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String qualitiesInPeople;
-
-    @JsonProperty("canForgive")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String canForgive;
-
-    @JsonProperty("religion")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String religion;
-
-    @JsonProperty("uBest")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String uBest;
-
-    @JsonProperty("uWorse")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String uWorse;
-
-    @JsonProperty("uWork")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String uWork;
-
-    @JsonProperty("avanturAct")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String avanturAct;
-
-    @JsonProperty("swear")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String swear;
+//    // *************
+//    // AutoPortrait
+//    // *************
+//
+//    @JsonProperty("portraitEducation")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String portraitEducation;
+//
+//    @JsonProperty("music")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String music;
+//
+//    @JsonProperty("films")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String films;
+//
+//    @JsonProperty("books")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String books;
+//
+//    @JsonProperty("dishes")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String dishes;
+//
+//
+//
+//    @JsonProperty("flowers")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String flowers;
+//
+//
+//
+//    @JsonProperty("places")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String places;
+//
+//    @JsonProperty("bestInLife")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String bestInLife;
+//
+//    @JsonProperty("worseInLife")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String worseInLife;
+//
+//    @JsonProperty("qualitiesInPeople")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String qualitiesInPeople;
+//
+//    @JsonProperty("canForgive")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String canForgive;
+//
+//    @JsonProperty("religion")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String religion;
+//
+//    @JsonProperty("uBest")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String uBest;
+//
+//    @JsonProperty("uWorse")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String uWorse;
+//
+//    @JsonProperty("uWork")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String uWork;
+//
+//    @JsonProperty("avanturAct")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String avanturAct;
+//
+//    @JsonProperty("swear")
+//    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+//    private String swear;
 }

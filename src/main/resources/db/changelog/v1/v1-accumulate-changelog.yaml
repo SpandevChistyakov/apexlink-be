@@ -24,7 +24,7 @@ databaseChangeLog:
       file: v1-8-create-role-authority.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-9-insert-user.sql
+      file: v1-9-insert-roles.sql
       relativeToChangelogFile: true
   - include:
       file: v1-10-create-reserved_user-table.sql
@@ -42,17 +42,17 @@ databaseChangeLog:
       file: v1-14-create-uuid_ctl-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-15-create-users-range.sql
+      file: v1-15-create-lenta.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-16-create-lenta.sql
+      file: v1-16-create-gifts.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-17-create-gifts.sql
+      file: v1-17-create-auto-portrait.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-18-create-auto-portrait.sql
+      file: v1-18-create-messages.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-19-create-messages.sql
+      file: v1-19-create-user-city-bind-table.sql
       relativeToChangelogFile: true

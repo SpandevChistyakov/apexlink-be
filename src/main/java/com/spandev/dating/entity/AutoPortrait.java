@@ -46,7 +46,7 @@ public class AutoPortrait {
     @Column(name = "cities")
     private String cities;
 
-    // Любимые цветы
+    // Любимые цветы - выводится для девушки
     @Column(name = "flowers")
     private String flowers;
 

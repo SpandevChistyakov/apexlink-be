@@ -12,10 +12,9 @@ CREATE TABLE v1.users
   name VARCHAR(50) NOT NULL,
   email VARCHAR(64) NOT NULL UNIQUE,
   gender VARCHAR(1) NOT NULL,
-  avatar_dir VARCHAR(64) NOT NULL,
-  city BIGINT,
+  avatar VARCHAR(64) NOT NULL,
   pass VARCHAR(256) NOT NULL,
-  last_active TIMESTAMP NOT NULL DEFAULT NOW(),
+  last_active BIGINT NOT NULL,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   birth_date DATE,
   status VARCHAR(250),
@@ -25,14 +24,16 @@ CREATE TABLE v1.users
   -- массивные поля: сохраняем как jsonb
   languages jsonb,
   goals jsonb,
+  interests jsonb,
   sports jsonb,
-  na_tele jsonb,
+  body_features jsonb,
+  activities jsonb,
 
   -- остальные (одиночные) поля: храним как text/varchar
   relations VARCHAR(64),
   children VARCHAR(64),
   education VARCHAR(64),
-  finance VARCHAR(64),
+  wealth VARCHAR(64),
   smoking VARCHAR(64),
   alcohol VARCHAR(64),
   zodiac VARCHAR(64),
@@ -43,21 +44,19 @@ CREATE TABLE v1.users
 
   college VARCHAR(128),
   year_of_issue INTEGER,
-  activity VARCHAR(128),
   job_title VARCHAR(128),
   auto BOOLEAN,
   weight INTEGER,
   height INTEGER,
+  body VARCHAR(64),
   premium TIMESTAMP NOT NULL DEFAULT NOW(),
+  vip TIMESTAMP NOT NULL DEFAULT NOW(),
+  verified BOOLEAN NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT NOW(),
   deactivated_at TIMESTAMP,
   refresh_token VARCHAR(1024),
-  token_expires TIMESTAMP,
-  fake BOOLEAN
+  token_expires TIMESTAMP
 );
-
-ALTER TABLE v1.users
-  ADD CONSTRAINT USER_CITY_FK FOREIGN KEY (city) REFERENCES v1.cities(id);
 
 ALTER TABLE v1.users
   ADD CONSTRAINT token_expires_required CHECK (refresh_token IS NULL OR token_expires IS NOT NULL);

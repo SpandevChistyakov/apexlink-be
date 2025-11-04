@@ -6,7 +6,6 @@ import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.dto.user.UserUpdDto;
 import com.spandev.dating.entity.User;
 
-import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,8 +18,6 @@ public interface UserService {
     UserEntityDto buildUserEntityDto(String login);
 
     List<UserGalleryDto> buildGalleryUsersList();
-
-    void updLastActive(Long userId);
 
     UserProfileDto updateUser(UserUpdDto userUpdDto, String currentUserLogin);
 

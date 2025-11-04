@@ -105,8 +105,8 @@ public class StatusUtil {
         List<String> lines = new ArrayList<>();
 
         String fileName = gender.equals("f") ?
-                "/home/spandev/Works/PROJECTS/open25/app/dating/src/main/java/com/spandev/dating/add_users/f_status.txt" :
-                "/home/spandev/Works/PROJECTS/open25/app/dating/src/main/java/com/spandev/dating/add_users/m_status.txt";
+                "/home/spandev/Works/PROJECTS/open25/app/dating/src/main/java/com/spandev/dating/helper/add_users/f_status.txt" :
+                "/home/spandev/Works/PROJECTS/open25/app/dating/src/main/java/com/spandev/dating/helper/add_users/m_status.txt";
         try (BufferedReader br = new BufferedReader(new InputStreamReader(
                 new FileInputStream(fileName), StandardCharsets.UTF_8))) {
             String line;

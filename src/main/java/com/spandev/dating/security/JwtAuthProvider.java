@@ -64,8 +64,6 @@ public class JwtAuthProvider implements AuthenticationProvider {
                 throw new BadCredentialsException("ОШИБКА! Токен невалидный");
             }
 
-            userService.updLastActive(mbUser.get().getId());
-
             return new UsernamePasswordAuthenticationToken(mbUser.get(), null, user.getAuthorities());
         } catch (BadCredentialsException | JWTVerificationException e) {
 

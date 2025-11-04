@@ -1,8 +1,8 @@
 package com.spandev.dating.securityservice.iface;
 
-import com.spandev.dating.dto.security.TokenPairDto;
+import com.spandev.dating.dto.security.AuthResponse;
 
 public interface TokenService {
 
-    TokenPairDto refreshToken(String login, String refreshToken);
+    AuthResponse refreshToken(String refreshToken);
 }

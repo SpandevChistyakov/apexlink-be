@@ -1,8 +1,9 @@
 package com.spandev.dating.securityservice.impl;
 
+import com.spandev.dating.dto.security.AuthResponse;
 import com.spandev.dating.dto.security.CredentialsDto;
-import com.spandev.dating.dto.security.TokenPairDto;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.securityservice.iface.LoginService;
 import com.spandev.dating.securityservice.iface.SecurityUtilService;
 import com.spandev.dating.validator.iface.DataValidator;
@@ -25,12 +26,14 @@ public class LoginServiceImpl implements LoginService {
 
     private final DataValidator dataValidator;
 
+    private final UserRepository userRepository;
+
     @Override
     @Transactional
-    public TokenPairDto login(CredentialsDto credentialsDto) {
+    public AuthResponse login(CredentialsDto credentialsDto) {
 
         User user = new User();
-        TokenPairDto tokenPairDto = new TokenPairDto();
+        AuthResponse tokenPairDto = new AuthResponse();
 
         try {
 
@@ -45,6 +48,14 @@ public class LoginServiceImpl implements LoginService {
         passwordValid(credentialsDto.getPass(), user, tokenPairDto);
 
         return tokenPairDto;
+    }
+
+    @Override
+    @Transactional
+    public void deleteRefreshToken(Long userId) {
+
+        User u = userRepository.findById(userId).orElseThrow();
+        u.setRefreshToken(null);
     }
 
     private void dataValid(CredentialsDto credentialsDto) {
@@ -72,7 +83,7 @@ public class LoginServiceImpl implements LoginService {
         }
     }
 
-    private void passwordValid(String pass, User user, TokenPairDto tokenPairDto) {
+    private void passwordValid(String pass, User user, AuthResponse tokenPairDto) {
 
         boolean passwordMatches = encoder.matches(pass, user.getPass());
 
@@ -82,15 +93,15 @@ public class LoginServiceImpl implements LoginService {
         }
     }
 
-    private TokenPairDto buildTokenDto(User user) {
+    private AuthResponse buildTokenDto(User user) {
 
         String newAccessToken = utilService.createAccessToken(user);
         String newRefreshToken = utilService.createRefreshToken(user);
 
-        return new TokenPairDto()
+        return new AuthResponse()
                 .setUserId(user.getId())
                 .setUserName(user.getName())
-                .setAvatarDir(user.getAvatarDir())
+                .setAvatarDir(user.getAvatar())
                 .setRefreshToken(newRefreshToken)
                 .setAccessToken(newAccessToken);
     }

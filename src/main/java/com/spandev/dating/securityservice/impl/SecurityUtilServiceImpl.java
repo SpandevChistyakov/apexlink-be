@@ -11,10 +11,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.Date;
 import java.util.NoSuchElementException;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -37,18 +38,23 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
     @Override
     public String createRefreshToken(User user) {
 
-        log.info("Хочу сгенерировать новый refreshToken для пользователя {}", user.getLogin());
+        log.info("Генерация refreshToken для пользователя {}", user.getLogin());
 
-        UUID newRefreshToken = UUID.randomUUID();
+        String randomPart = generateRandomString();
+        String clientToken = user.getId() + "." + randomPart;
+        String tokenHash = encoder.encode(clientToken);
 
-        String token = encoder.encode(String.valueOf(newRefreshToken));
-
-        log.info("УСПЕШНО! Токен создан");
-
-        user.setRefreshToken(token);
+        user.setRefreshToken(tokenHash);
         user.setTokenExpires(LocalDateTime.now().plusSeconds(ttlRefreshToken));
 
-        return String.valueOf(newRefreshToken);
+        return clientToken;
+    }
+
+    private String generateRandomString() {
+
+        byte[] bytes = new byte[32];
+        new SecureRandom().nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     @Override
@@ -83,9 +89,10 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
 
         return JWT.create()
                 .withSubject(user.getLogin())
-                .withClaim("uid", user.getId())
-                .withClaim("uAvaDir", user.getAvatarDir())
-                .withClaim("uName", user.getLogin())
+                .withClaim("userId", user.getId())
+                .withClaim("avatar", user.getAvatar())
+                .withClaim("gender", user.getGender())
+                .withIssuer("open25.ru")
                 .withIssuedAt(now)
                 .withExpiresAt(validity)
                 .sign(algorithm);
