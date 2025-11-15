@@ -11,7 +11,7 @@ import lombok.experimental.Accessors;
 @AllArgsConstructor
 public class CredentialsDto {
 
-    private String loginOrMail;
+    private String email;
 
     private String pass;
 }

@@ -6,6 +6,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 import java.util.List;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -14,7 +15,7 @@ public class UserGalleryDto {
 
     private Long id;
 
-    private String login;
+    private UUID uuidId;
 
     private String name;
 
@@ -26,9 +27,11 @@ public class UserGalleryDto {
 
     private boolean premium;
 
-    private String avatarDir;
+    private String avatar;
 
-    private List<String> cities;
+    private String mainCity;
+
+    private List<String> secondaryCities;
 
     private String status; // "online", "was recently"
 

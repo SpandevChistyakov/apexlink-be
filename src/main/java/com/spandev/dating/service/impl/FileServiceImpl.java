@@ -160,9 +160,9 @@ public class FileServiceImpl implements FileService {
     private User findCurrentUser() {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String login = ((User) (authentication.getPrincipal())).getLogin();
+        String email = ((User) (authentication.getPrincipal())).getEmail();
 
-        Optional<User> mbUser = userRepository.findByLogin(login);
+        Optional<User> mbUser = userRepository.findByEmail(email);
 
         if (mbUser.isEmpty()) {
 

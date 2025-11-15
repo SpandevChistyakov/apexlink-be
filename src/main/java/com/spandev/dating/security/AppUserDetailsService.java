@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @Slf4j
 @Component
@@ -21,9 +22,9 @@ public class AppUserDetailsService implements UserDetailsService {
 
     @Override
     @Transactional(readOnly = true)
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String uuidId) throws UsernameNotFoundException {
 
-        Optional<User> user = repository.findByLogin(username);
+        Optional<User> user = repository.findByUuidId(UUID.fromString(uuidId));
 
         if (user.isPresent()) {
 
@@ -32,12 +33,12 @@ public class AppUserDetailsService implements UserDetailsService {
                 return new AppUserDetails(user.get());
             }
 
-            log.error("ОШИБКА! Пользователь {} деактивирован", username);
-            throw new RuntimeException("ОШИБКА! Пользователь " + username + " деактивирован");
+            log.error("ОШИБКА! Пользователь {} деактивирован", uuidId);
+            throw new RuntimeException("ОШИБКА! Пользователь " + uuidId + " деактивирован");
         } else {
 
-            log.error("ОШИБКА! Не могу найти пользователя с логином {}", username);
-            throw new UsernameNotFoundException("ОШИБКА! Не могу найти пользователя с логином " + username);
+            log.error("ОШИБКА! Не могу найти пользователя с uuidId {}", uuidId);
+            throw new UsernameNotFoundException("ОШИБКА! Не могу найти пользователя с uuidId " + uuidId);
         }
     }
 }

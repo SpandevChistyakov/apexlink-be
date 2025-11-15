@@ -38,7 +38,7 @@ public class LoginServiceImpl implements LoginService {
         try {
 
             dataValid(credentialsDto);
-            user = utilService.fetchUser(credentialsDto.getLoginOrMail());
+            user = utilService.fetchUser(credentialsDto.getEmail());
             tokenPairDto = buildTokenDto(user);
         } catch (Exception e) {
 
@@ -60,20 +60,10 @@ public class LoginServiceImpl implements LoginService {
 
     private void dataValid(CredentialsDto credentialsDto) {
 
-        if (credentialsDto.getLoginOrMail().contains("@")) {
+        if (!dataValidator.validateEmail(credentialsDto.getEmail())) {
 
-            if (!dataValidator.validateEmail(credentialsDto.getLoginOrMail())) {
-
-                log.warn("Невалидный E-mail: {}", credentialsDto.getLoginOrMail());
-                throw new IllegalArgumentException("Невалидный E-mail");
-            }
-        } else {
-
-            if (!dataValidator.validateLogin(credentialsDto.getLoginOrMail())) {
-
-                log.warn("Невалидный login: {}", credentialsDto.getLoginOrMail());
-                throw new IllegalArgumentException("Невалидный login");
-            }
+            log.warn("Невалидный E-mail: {}", credentialsDto.getEmail());
+            throw new IllegalArgumentException("Невалидный E-mail");
         }
 
         if (!dataValidator.validatePass(credentialsDto.getPass())) {

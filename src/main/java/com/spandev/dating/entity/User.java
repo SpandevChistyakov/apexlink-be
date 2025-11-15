@@ -11,6 +11,7 @@ import org.hibernate.type.SqlTypes;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Getter
@@ -28,8 +29,8 @@ public class User {
     @Column(name = "phone", unique = true)
     private String phone;
 
-    @Column(name = "login", unique = true)
-    private String login;
+    @Column(name = "uuid_id", unique = true)
+    private UUID uuidId;
 
     @Column(name = "balance", nullable = false)
     private int balance;
@@ -56,8 +57,12 @@ public class User {
     @Column(name = "is_active", nullable = false)
     private boolean active;
 
-    @Column(name = "birth_date")
+    @Column(name = "birth_date", nullable = false)
     private LocalDate birthDate;
+
+    @OneToOne
+    @JoinColumn(name = "main_city")
+    private City mainCity;
 
     @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinTable(
@@ -65,7 +70,7 @@ public class User {
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "city_id")
     )
-    private List<City> cities;
+    private List<City> secondaryCities;
 
     @Column(name = "status")
     private String status;

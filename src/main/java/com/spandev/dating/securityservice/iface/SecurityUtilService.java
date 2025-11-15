@@ -8,5 +8,5 @@ public interface SecurityUtilService {
 
     String createAccessToken(User user);
 
-    User fetchUser(String login);
+    User fetchUser(String email);
 }

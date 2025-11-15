@@ -26,7 +26,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import static com.spandev.dating.constant.Constants.SIMPLE_USER_ROLE;
 
@@ -111,9 +116,9 @@ public class RegisterServiceImpl implements RegisterService {
         UserRegDto userRegDto =
                 new UserRegDto()
                         .setGender(reservedUser.getGender())
-                        .setLogin(reservedUser.getLogin())
+                        .setUuidId(reservedUser.getUuidId())
                         .setName(reservedUser.getName())
-                        .setBirthDate(reservedUser.getBirthDate().toString().substring(0, 10))
+                        .setBirthDate(String.valueOf(reservedUser.getBirthDate()))
                         .setEmail(reservedUser.getEmail())
                         .setPass(reservedUser.getPass())
                         .setGoal(reservedUser.getGoal())
@@ -130,57 +135,9 @@ public class RegisterServiceImpl implements RegisterService {
         return utilService.buildUser(userRegDto);
     }
 
-    private String buildLogin(String nameValue) {
-
-        String name = nameValue.split(" ")[0];
-
-        Map<String, String> abcMap = getAbcMap();
-        StringBuilder sb = new StringBuilder();
-
-        for (Character c : name.toCharArray()) {
-
-            for (Map.Entry<String, String> e : abcMap.entrySet()) {
-
-                if (e.getKey().equals(c.toString())) {
-
-                    sb.append(e.getValue());
-                    break;
-                }
-            }
-        }
-
-        return checkAndCorrectLogin(sb.toString().toLowerCase());
-    }
-
-    private String checkAndCorrectLogin(String login) {
-
-        log.info("Хочу проверить логин на доступность. {}", login);
-
-        Optional<User> mbUser = userRepository.findByLogin(login);
-
-        log.info(mbUser.isEmpty() ? "Логин свободен" : "Логин занят. Создаю новый");
-
-        if (mbUser.isEmpty()) {
-
-            return login;
-        } else {
-
-            int salt = 1111;
-
-            while (mbUser.isPresent()) {
-
-                mbUser = userRepository.findByLogin(login + ++salt);
-            }
-
-            log.info("Возвращаю логин {}", login + salt);
-
-            return login + salt;
-        }
-    }
-
     private User saveUser(User user) {
 
-        log.info("Хочу сохранить пользователя в базе. Login: {}, email: {}", user.getLogin(), user.getEmail());
+        log.info("Хочу сохранить пользователя в базе. Email: {}, UUID: {}", user.getEmail(), user.getUuidId());
 
         user = userRepository.save(user);
 
@@ -211,7 +168,7 @@ public class RegisterServiceImpl implements RegisterService {
         log.info("Хочу сохранить ReservedUser");
 
         reservedUser = reservedUserRepository.save(reservedUser);
-        emailService.sendNewUserEmail(reservedUser.getEmail(), reservedUser.getConfirmToken(), reservedUser.getLogin(), pass);
+        emailService.sendNewUserEmail(reservedUser.getEmail(), reservedUser.getConfirmToken(), pass);
 
         log.info("УСПЕШНО! ReservedUser сохранил. ID: {}", reservedUser.getId());
 
@@ -238,12 +195,15 @@ public class RegisterServiceImpl implements RegisterService {
 
         int randomNum = 10000 + (int) (Math.random() * 90000);
 
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+        LocalDate date = LocalDate.parse(userRegDto.getBirthDate(), formatter);
+
         ReservedUser reservedUser =
                 new ReservedUser()
-                        .setLogin(buildLogin(userRegDto.getName()))
+                        .setUuidId(UUID.randomUUID())
                         .setGender(userRegDto.getGender())
                         .setName(userRegDto.getName())
-                        .setBirthDate(getDate(userRegDto.getBirthDate()))
+                        .setBirthDate(date)
                         .setPass(encoder.encode(pass))
                         .setGoal(userRegDto.getGoal())
                         .setCityId(userRegDto.getCityId())
@@ -350,128 +310,4 @@ public class RegisterServiceImpl implements RegisterService {
         return mbUser;
     }
 
-    private Map<String, String> getAbcMap() {
-
-        Map<String, String> abcMap = new HashMap<>();
-        abcMap.put("А", "A");
-        abcMap.put("Б", "B");
-        abcMap.put("В", "V");
-        abcMap.put("Г", "G");
-        abcMap.put("Д", "D");
-        abcMap.put("Е", "E");
-        abcMap.put("Ё", "E");
-        abcMap.put("Ж", "Zh");
-        abcMap.put("З", "Z");
-        abcMap.put("И", "I");
-        abcMap.put("Й", "I");
-        abcMap.put("К", "K");
-        abcMap.put("Л", "L");
-        abcMap.put("М", "M");
-        abcMap.put("Н", "N");
-        abcMap.put("О", "O");
-        abcMap.put("П", "P");
-        abcMap.put("Р", "R");
-        abcMap.put("С", "S");
-        abcMap.put("Т", "T");
-        abcMap.put("У", "U");
-        abcMap.put("Ф", "F");
-        abcMap.put("Х", "Kh");
-        abcMap.put("Ц", "Ts");
-        abcMap.put("Ч", "Ch");
-        abcMap.put("Ш", "Sh");
-        abcMap.put("Щ", "Sch");
-        abcMap.put("Ъ", "");
-        abcMap.put("Ы", "I");
-        abcMap.put("Ь", "");
-        abcMap.put("Э", "E");
-        abcMap.put("Ю", "Yu");
-        abcMap.put("Я", "Ya");
-        abcMap.put("а", "a");
-        abcMap.put("б", "b");
-        abcMap.put("в", "v");
-        abcMap.put("г", "g");
-        abcMap.put("д", "d");
-        abcMap.put("е", "e");
-        abcMap.put("ё", "e");
-        abcMap.put("ж", "zh");
-        abcMap.put("з", "z");
-        abcMap.put("и", "i");
-        abcMap.put("й", "i");
-        abcMap.put("к", "k");
-        abcMap.put("л", "l");
-        abcMap.put("м", "m");
-        abcMap.put("н", "n");
-        abcMap.put("о", "o");
-        abcMap.put("п", "p");
-        abcMap.put("р", "r");
-        abcMap.put("с", "s");
-        abcMap.put("т", "t");
-        abcMap.put("у", "u");
-        abcMap.put("ф", "f");
-        abcMap.put("х", "h");
-        abcMap.put("ц", "ts");
-        abcMap.put("ч", "ch");
-        abcMap.put("ш", "sh");
-        abcMap.put("щ", "sch");
-        abcMap.put("ъ", "");
-        abcMap.put("ы", "i");
-        abcMap.put("ь", "");
-        abcMap.put("э", "e");
-        abcMap.put("ю", "yu");
-        abcMap.put("я", "ya");
-        abcMap.put("A", "A");
-        abcMap.put("B", "B");
-        abcMap.put("C", "C");
-        abcMap.put("D", "D");
-        abcMap.put("E", "E");
-        abcMap.put("F", "F");
-        abcMap.put("G", "G");
-        abcMap.put("H", "H");
-        abcMap.put("I", "I");
-        abcMap.put("J", "J");
-        abcMap.put("K", "K");
-        abcMap.put("L", "L");
-        abcMap.put("M", "M");
-        abcMap.put("N", "N");
-        abcMap.put("O", "O");
-        abcMap.put("P", "P");
-        abcMap.put("Q", "Q");
-        abcMap.put("R", "R");
-        abcMap.put("S", "S");
-        abcMap.put("T", "T");
-        abcMap.put("U", "U");
-        abcMap.put("V", "V");
-        abcMap.put("W", "W");
-        abcMap.put("X", "X");
-        abcMap.put("Y", "Y");
-        abcMap.put("Z", "Z");
-        abcMap.put("a", "a");
-        abcMap.put("b", "b");
-        abcMap.put("c", "c");
-        abcMap.put("d", "d");
-        abcMap.put("e", "e");
-        abcMap.put("f", "f");
-        abcMap.put("g", "g");
-        abcMap.put("h", "h");
-        abcMap.put("i", "i");
-        abcMap.put("j", "j");
-        abcMap.put("k", "k");
-        abcMap.put("l", "l");
-        abcMap.put("m", "m");
-        abcMap.put("n", "n");
-        abcMap.put("o", "o");
-        abcMap.put("p", "p");
-        abcMap.put("q", "q");
-        abcMap.put("r", "r");
-        abcMap.put("s", "s");
-        abcMap.put("t", "t");
-        abcMap.put("u", "u");
-        abcMap.put("v", "v");
-        abcMap.put("w", "w");
-        abcMap.put("x", "x");
-        abcMap.put("y", "y");
-        abcMap.put("z", "z");
-
-        return abcMap;
-    }
 }

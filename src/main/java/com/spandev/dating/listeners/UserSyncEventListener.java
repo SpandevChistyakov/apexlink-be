@@ -81,7 +81,7 @@ public class UserSyncEventListener {
     private void arrangeUser(User user){
 
         List<UserPhoto> photoList = photoRepository.getUserPhotos(user.getId());
-        List<City> cityList = cityRepository.getUserCities(user.getId());
-        user.setCities(cityList).setUserPhotos(photoList);
+        List<City> cityList = cityRepository.getUserSecondaryCities(user.getId());
+        user.setSecondaryCities(cityList).setUserPhotos(photoList);
     }
 }

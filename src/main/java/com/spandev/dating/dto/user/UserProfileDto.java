@@ -2,6 +2,7 @@ package com.spandev.dating.dto.user;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.spandev.dating.dto.CityDto;
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.gift.ProfileGiftDto;
 import lombok.Getter;
@@ -10,6 +11,7 @@ import lombok.experimental.Accessors;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -19,8 +21,8 @@ public class UserProfileDto {
     @JsonProperty("id")
     private Long id;
 
-    @JsonProperty("login")
-    private String login;
+    @JsonProperty("uuid")
+    private UUID uuid;
 
     @JsonProperty("name")
     private String name;
@@ -37,9 +39,15 @@ public class UserProfileDto {
     @JsonProperty("birthDate")
     private LocalDate birthDate;
 
-    @JsonProperty("cities")
+    @JsonProperty("age")
+    private int age;
+
+    @JsonProperty("mainCity")
+    private CityDto mainCity;
+
+    @JsonProperty("secondaryCities")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<String> cities;
+    private List<CityDto> secondaryCities;
 
     @JsonProperty("status")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)

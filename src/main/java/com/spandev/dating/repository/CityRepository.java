@@ -11,6 +11,6 @@ public interface CityRepository extends JpaRepository<City, Long> {
 
     List<City> findByNameContainingIgnoreCase(String substring);
 
-    @Query("SELECT u.cities FROM User u WHERE u.id = :userId")
-    List<City> getUserCities(@Param("userId") Long userId);
+    @Query("SELECT u.secondaryCities FROM User u WHERE u.id = :userId")
+    List<City> getUserSecondaryCities(@Param("userId") Long userId);
 }

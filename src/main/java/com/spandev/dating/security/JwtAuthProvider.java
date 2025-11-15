@@ -15,12 +15,14 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -28,80 +30,97 @@ import java.util.Optional;
 public class JwtAuthProvider implements AuthenticationProvider {
 
     private final UserService userService;
-
     private final AppUserDetailsService appUserDetailsService;
-
-    private final AppUserDetailsService userDetailsService;
-
-    private final PasswordEncoder passwordEncoder;
 
     @Value("${security.jwt.token.secret-key:secret-key}")
     private String secretKey;
 
-//    @PostConstruct
-//    protected void init() {
-//
-//        secretKey = Base64.getEncoder().encodeToString(secretKey.getBytes());
-//    }
-
     @Transactional(readOnly = true)
     public Authentication validateToken(String token) {
+        log.debug("Validating JWT token...");
 
         try {
-
             Algorithm algorithm = Algorithm.HMAC256(secretKey);
-
             JWTVerifier verifier = JWT.require(algorithm).build();
-
             DecodedJWT decoded = verifier.verify(token);
 
-            Optional<User> mbUser = userService.findByLogin(decoded.getSubject());
+            String userUuid = decoded.getSubject();
+            log.debug("JWT subject (userUuid): {}", userUuid);
 
-            UserDetails user = appUserDetailsService.loadUserByUsername(decoded.getSubject());
+            Optional<User> mbUser = userService.findByUuidId(UUID.fromString(userUuid));
 
-            if (user == null || mbUser.isEmpty()) {
-
-                throw new BadCredentialsException("ОШИБКА! Токен невалидный");
+            if (mbUser.isEmpty()) {
+                log.error("User not found for UUID: {}", userUuid);
+                throw new BadCredentialsException("User not found");
             }
 
-            return new UsernamePasswordAuthenticationToken(mbUser.get(), null, user.getAuthorities());
-        } catch (BadCredentialsException | JWTVerificationException e) {
+            User user = mbUser.get();
+            log.debug("User found: {} ({})", user.getEmail(), user.getUuidId());
 
-            log.error("ОШИБКА! Невалидный токен: {}", e.getMessage());
+            // Создаем authorities для пользователя
+            Collection<GrantedAuthority> authorities = getAuthorities(user);
+            log.debug("User authorities: {}", authorities);
 
-            throw new JWTVerificationException("ОШИБКА! Невалидный токен: " + e.getMessage());
+            // Создаем Authentication с пользователем и authorities
+            UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                    user, // principal - сам User объект
+                    token, // credentials - токен
+                    authorities // authorities - роли пользователя
+            );
+
+            log.info("JWT authentication SUCCESS for user: {}", user.getEmail());
+            return auth;
+
+        } catch (JWTVerificationException e) {
+            log.error("JWT verification failed: {}", e.getMessage());
+            throw new JWTVerificationException("Invalid JWT token: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("Unexpected error during JWT validation: {}", e.getMessage());
+            throw new BadCredentialsException("JWT validation error", e);
         }
+    }
+
+    private Collection<GrantedAuthority> getAuthorities(User user) {
+        Collection<GrantedAuthority> authorities = new ArrayList<>();
+
+        if (user.getRoleList() != null) {
+            // Добавляем роли
+            user.getRoleList().forEach(role -> {
+                String roleName = role.getRoleName();
+                if (!roleName.startsWith("ROLE_")) {
+                    roleName = "ROLE_" + roleName;
+                }
+                authorities.add(new SimpleGrantedAuthority(roleName.toUpperCase()));
+
+                // Добавляем authorities из authorityList если есть
+                if (role.getAuthorityList() != null) {
+                    role.getAuthorityList().forEach(authority -> {
+                        authorities.add(new SimpleGrantedAuthority(authority.getAuthority().toUpperCase()));
+                    });
+                }
+            });
+        }
+
+        if (authorities.isEmpty()) {
+            log.warn("User {} has no authorities, using default ROLE_SIMPLE", user.getEmail());
+            authorities.add(new SimpleGrantedAuthority("ROLE_SIMPLE"));
+        }
+
+        log.info("User {} authorities: {}", user.getEmail(), authorities);
+        return authorities;
     }
 
     @Override
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {
-
-        UserDetails user = userDetailsService.loadUserByUsername(authentication.getName());
-        log.info("user.getAuthorities() {}", user.getAuthorities());
-
-        return auth(authentication, user);
+        // Этот метод используется для username/password аутентификации
+        // Для JWT он не должен вызываться!
+        log.warn("Username/password authenticate() called for JWT provider - this should not happen!");
+        throw new UnsupportedOperationException("JWT provider does not support username/password authentication");
     }
 
     @Override
     public boolean supports(Class<?> authentication) {
-
-        return UsernamePasswordAuthenticationToken
-                .class
-                .isAssignableFrom(authentication);
-    }
-
-    private UsernamePasswordAuthenticationToken auth(Authentication authentication, UserDetails user) {
-
-        boolean passMatches = passwordEncoder.matches((CharSequence) authentication.getCredentials(), user.getPassword());
-
-        boolean uNameMatches = user.getUsername().equals(authentication.getName());
-
-        if (uNameMatches && passMatches) {
-
-            return new UsernamePasswordAuthenticationToken(user.getUsername(), user.getPassword(), user.getAuthorities());
-        } else {
-
-            throw new BadCredentialsException("Неверное имя пользователя или пароль!");
-        }
+        // Поддерживаем только JWT аутентификацию через наш фильтр
+        return UsernamePasswordAuthenticationToken.class.isAssignableFrom(authentication);
     }
 }

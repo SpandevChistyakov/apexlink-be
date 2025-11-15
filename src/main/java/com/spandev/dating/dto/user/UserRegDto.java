@@ -4,8 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-import java.time.LocalDate;
-import java.util.Date;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -14,7 +13,7 @@ public class UserRegDto {
 
     private String gender;
 
-    private String login;
+    private UUID uuidId;
 
     private String name;
 

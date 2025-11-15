@@ -21,7 +21,7 @@ public class EmailServiceImpl implements EmailService {
     private String fromEmail;
 
     @Override
-    public void sendNewUserEmail(String to, int token, String login, String pass) {
+    public void sendNewUserEmail(String to, int token, String pass) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
@@ -30,7 +30,7 @@ public class EmailServiceImpl implements EmailService {
             helper.setTo(to);
             helper.setSubject("Добро пожаловать в Open25! Ваши учетные данные");
 
-            String emailContent = buildNewUserEmailContent(token, login, pass);
+            String emailContent = buildNewUserEmailContent(to, token, pass);
             helper.setText(emailContent, true);
 
             mailSender.send(message);
@@ -42,7 +42,7 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 
-    private String buildNewUserEmailContent(int token, String login, String pass) {
+    private String buildNewUserEmailContent(String email, int token, String pass) {
         return """
         <!DOCTYPE html>
         <html lang="ru">
@@ -221,7 +221,7 @@ public class EmailServiceImpl implements EmailService {
                     
                     <div class="credentials-card">
                         <div class="credential-row">
-                            <span class="credential-label">Логин:</span>
+                            <span class="credential-label">Email для входа:</span>
                             <span class="credential-value">%s</span>
                         </div>
                         <div class="credential-row">
@@ -238,6 +238,7 @@ public class EmailServiceImpl implements EmailService {
                     <div class="security-notice">
                         <h3>🔒 Важная информация о безопасности:</h3>
                         <ul>
+                            <li>Для входа используйте указанный выше email и пароль</li>
                             <li>Сохраните эти данные в надежном месте</li>
                             <li>Никому не передавайте пароль и код подтверждения</li>
                             <li>Код подтверждения действителен в течение 5 минут</li>
@@ -257,7 +258,7 @@ public class EmailServiceImpl implements EmailService {
             </div>
         </body>
         </html>
-        """.formatted(login, pass, token);
+        """.formatted(email, pass, token);
     }
 
     @Override

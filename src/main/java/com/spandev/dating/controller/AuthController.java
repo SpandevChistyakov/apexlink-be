@@ -16,6 +16,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
+
 import static com.spandev.dating.constant.Constants.BAD_CREDENTIALS;
 
 @Slf4j
@@ -64,7 +66,7 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout() {
+    public ResponseEntity<Void> logout(Principal principal) {
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 

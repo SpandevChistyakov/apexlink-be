@@ -8,20 +8,21 @@ import com.spandev.dating.entity.User;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface UserService {
 
-    Optional<User> findByLogin(String login);
+    Optional<User> findByUuidId(UUID uuid);
 
     Optional<User> findByEmail(String email);
 
-    UserEntityDto buildUserEntityDto(String login);
+    UserEntityDto buildUserEntityDto(UUID uuid);
 
     List<UserGalleryDto> buildGalleryUsersList();
 
     UserProfileDto updateUser(UserUpdDto userUpdDto, String currentUserLogin);
 
-    UserProfileDto buildUserProfileDto(String login, String currentUserLogin);
+    UserProfileDto buildUserProfileDto(UUID uuid, String currentUserEmail);
 
-    User getUserEntity(String login);
+    User getUserEntity(UUID uuid);
 }

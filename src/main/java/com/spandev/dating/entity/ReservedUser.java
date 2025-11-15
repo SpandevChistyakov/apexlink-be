@@ -6,7 +6,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-import java.util.Date;
+import java.time.LocalDate;
+import java.util.UUID;
 
 @Entity
 @Getter
@@ -21,8 +22,8 @@ public class ReservedUser {
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
 
-    @Column(name = "login", nullable = false, unique = true)
-    private String login;
+    @Column(name = "uuid_id", nullable = false, unique = true)
+    private UUID uuidId;
 
     @Column(name = "gender", nullable = false)
     private String gender;
@@ -30,8 +31,8 @@ public class ReservedUser {
     @Column(name = "name", nullable = false, unique = true)
     private String name;
 
-    @Column(name = "birth_date", nullable = false, unique = true)
-    private Date birthDate;
+    @Column(name = "birth_date", nullable = false)
+    private LocalDate birthDate;
 
     @Column(name = "pass", nullable = false)
     private String pass;

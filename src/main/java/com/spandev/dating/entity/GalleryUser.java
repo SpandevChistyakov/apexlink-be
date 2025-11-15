@@ -18,10 +18,10 @@ import java.util.List;
 public class GalleryUser {
 
     @Id
-    private Long id;
+    private String id;
 
     @Field(type = FieldType.Text)
-    private String login;
+    private String uuidId;
 
     @Field(type = FieldType.Text)
     private String name;
@@ -45,10 +45,16 @@ public class GalleryUser {
     private LocalDate birthDate;
 
     @Field(type = FieldType.Integer)
-    private List<Integer> regions;
+    private Integer mainRegion;
 
     @Field(type = FieldType.Integer)
-    private List<Integer> cities;
+    private List<Integer> secondaryRegions;
+
+    @Field(type = FieldType.Integer)
+    private Integer mainCity;
+
+    @Field(type = FieldType.Integer)
+    private List<Integer> secondaryCities;
 
     @Field(type = FieldType.Keyword)
     private List<String> languages;

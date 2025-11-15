@@ -27,8 +27,11 @@ public class UserUpdDto {
     @JsonProperty("avatarDir")
     private String avatarDir;
 
-    @JsonProperty("city")
-    private List<Long> cities;
+    @JsonProperty("mainCity")
+    private Long mainCity;
+
+    @JsonProperty("secondaryCities")
+    private List<Long> secondaryCities;
 
     @JsonProperty("birthDate")
     private String birthDate;

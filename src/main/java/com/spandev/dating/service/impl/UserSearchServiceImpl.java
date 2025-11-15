@@ -3,6 +3,7 @@ package com.spandev.dating.service.impl;
 import com.spandev.dating.dto.user.UserGalleryDto;
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.GalleryUser;
+import com.spandev.dating.entity.User;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.search.SearchFilters;
 import com.spandev.dating.search.UserSearchResponse;
@@ -24,6 +25,7 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -37,7 +39,11 @@ public class UserSearchServiceImpl implements UserSearchService {
     private final CityRepository cityRepository;
 
     @Override
-    public UserSearchResponse search(SearchFilters filters, String cursor, int size) {
+    public UserSearchResponse search(SearchFilters filters, String cursor, int size, User currentUser) {
+
+        if (currentUser != null)
+            filters.setGender(currentUser.getGender().equals("m") ? "f" : "m");
+
         // 1. Строим запрос с курсором
         NativeQuery query = buildSearchQueryWithCursor(filters, cursor, size);
 
@@ -56,61 +62,6 @@ public class UserSearchServiceImpl implements UserSearchService {
 
         return new UserSearchResponse(users, nextCursor, hasMore);
     }
-
-//    private NativeQuery buildSearchQueryWithCursor(SearchFilters filters, String cursor, int size) {
-//        Integer minAge = filters.getAge() != null ? filters.getAge().getMin() : null;
-//        Integer maxAge = filters.getAge() != null ? filters.getAge().getMax() : null;
-//        Integer minHeight = filters.getHeight() != null ? filters.getHeight().getMin() : null;
-//        Integer maxHeight = filters.getHeight() != null ? filters.getHeight().getMax() : null;
-//        Integer minWeight = filters.getWeight() != null ? filters.getWeight().getMin() : null;
-//        Integer maxWeight = filters.getWeight() != null ? filters.getWeight().getMax() : null;
-//
-//        // Делаем baseJsonQuery final
-//        final String baseJsonQuery = buildDynamicJsonQuery(
-//                minAge, maxAge,
-//                minHeight, maxHeight,
-//                minWeight, maxWeight,
-//                filters.getGender(), filters.getRegions(), filters.getCities(),
-//                filters.getLanguages(), filters.getGoals(), filters.getInterests(),
-//                filters.getRelations(), filters.getEducation(), filters.getActivities(),
-//                filters.getIncomeLevels(), filters.getHomeStatuses(), filters.getCars(),
-//                filters.getChildren(), filters.getPets(), filters.getAlcohol(),
-//                filters.getSmoking(), filters.getBodyTypes(), filters.getSports(),
-//                filters.getHairs(), filters.getEyes(), filters.getBodyFeatures()
-//        );
-//
-//        // Создаем финальную переменную для использования в лямбде
-//        final String finalJsonQuery;
-//
-//        if (cursor != null && !cursor.trim().isEmpty()) {
-//            try {
-//                long cursorTimestampMs = Long.parseLong(cursor);
-//                long cursorTimestampSeconds = cursorTimestampMs / 1000;
-//
-//                String cursorFilter = String.format("""
-//                    {"range": {"lastActive": {"lt": %d}}}
-//                    """, cursorTimestampSeconds);
-//
-//                finalJsonQuery = baseJsonQuery.replace(
-//                        "\"filter\": [",
-//                        "\"filter\": [" + cursorFilter + ","
-//                );
-//            } catch (NumberFormatException e) {
-//                throw new IllegalArgumentException("Invalid cursor format: " + cursor);
-//            }
-//        } else {
-//            finalJsonQuery = baseJsonQuery;
-//        }
-//
-//        Pageable pageable = PageRequest.of(0, size, Sort.by("lastActive").descending());
-//
-//        NativeQuery query = NativeQuery.builder()
-//                .withQuery(q -> q.withJson(new StringReader(finalJsonQuery)))
-//                .withPageable(pageable)
-//                .build();
-//
-//        return query;
-//    }
 
     private NativeQuery buildSearchQueryWithCursor(SearchFilters filters, String cursor, int size) {
 
@@ -206,21 +157,22 @@ public class UserSearchServiceImpl implements UserSearchService {
         String status = calculateStatus(lastActiveSeconds);
 
         List<String> cities = new ArrayList<>();
-        for (int c : galleryUser.getCities()) {
+        for (int c : galleryUser.getSecondaryCities()) {
             String name = getCityName(c);
             cities.add(name);
         }
 
         return new UserGalleryDto()
-                .setId(galleryUser.getId())
-                .setLogin(galleryUser.getLogin())
+                .setId(Long.parseLong(galleryUser.getId()))
+                .setUuidId(UUID.fromString(galleryUser.getUuidId()))
                 .setName(galleryUser.getName())
                 .setGender(galleryUser.getGender())
                 .setPicsCnt(galleryUser.getPicsCnt())
                 .setAge(calculateAgeFromString(String.valueOf(galleryUser.getBirthDate())))
                 .setPremium(galleryUser.getPremium() > System.currentTimeMillis() / 1000)
-                .setAvatarDir(galleryUser.getAvatar())
-                .setCities(cities)
+                .setAvatar(galleryUser.getAvatar())
+                .setMainCity(getCityName(galleryUser.getMainCity()))
+                .setSecondaryCities(cities)
                 .setStatus(status)
                 .setLastActiveEpochMs(lastActiveEpochMs);
     }
@@ -297,18 +249,18 @@ public class UserSearchServiceImpl implements UserSearchService {
 
         StringBuilder sb = new StringBuilder();
         sb.append("""
-            {
-                "bool": {
-                    "filter": [
-            """);
+                {
+                    "bool": {
+                        "filter": [
+                """);
 
         List<String> filters = new ArrayList<>();
 
         // Пол - добавляем только если задан и не пустой
         if (gender != null && !gender.trim().isEmpty()) {
             String genderFilter = String.format("""
-                {"term": {"gender": "%s"}}
-                """, escapeJson(gender));
+                    {"term": {"gender": "%s"}}
+                    """, escapeJson(gender));
             filters.add(genderFilter);
         }
 
@@ -320,11 +272,11 @@ public class UserSearchServiceImpl implements UserSearchService {
             LocalDate minBirthDate = now.minusYears(toYears + 1).plusDays(1); // Самый старший
 
             String ageRange = String.format("""
-        {"range": {"birthDate": {
-            "gte": "%s",
-            "lte": "%s"
-        }}}
-        """, minBirthDate.toString(), maxBirthDate.toString());
+                    {"range": {"birthDate": {
+                        "gte": "%s",
+                        "lte": "%s"
+                    }}}
+                    """, minBirthDate.toString(), maxBirthDate.toString());
             filters.add(ageRange);
 
             System.out.println("Age filter: " + fromYears + "-" + toYears +
@@ -334,22 +286,22 @@ public class UserSearchServiceImpl implements UserSearchService {
         // Рост - добавляем только если ОБА значения заданы
         if (minHeight != null && maxHeight != null) {
             String range = String.format("""
-                {"range": {"height": {
-                    "gte": %d,
-                    "lte": %d
-                }}}
-                """, minHeight, maxHeight);
+                    {"range": {"height": {
+                        "gte": %d,
+                        "lte": %d
+                    }}}
+                    """, minHeight, maxHeight);
             filters.add(range);
         }
 
         // Вес - добавляем только если ОБА значения заданы
         if (minWeight != null && maxWeight != null) {
             String range = String.format("""
-                {"range": {"weight": {
-                    "gte": %d,
-                    "lte": %d
-                }}}
-                """, minWeight, maxWeight);
+                    {"range": {"weight": {
+                        "gte": %d,
+                        "lte": %d
+                    }}}
+                    """, minWeight, maxWeight);
             filters.add(range);
         }
 
@@ -359,8 +311,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(String::valueOf)
                     .collect(Collectors.joining(","));
             String regionsFilter = String.format("""
-                {"terms": {"regions": [%s]}}
-                """, regionsValues);
+                    {"terms": {"regions": [%s]}}
+                    """, regionsValues);
             filters.add(regionsFilter);
         }
 
@@ -370,8 +322,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(String::valueOf)
                     .collect(Collectors.joining(","));
             String citiesFilter = String.format("""
-                {"terms": {"cities": [%s]}}
-                """, citiesValues);
+                    {"terms": {"cities": [%s]}}
+                    """, citiesValues);
             filters.add(citiesFilter);
         }
 
@@ -381,8 +333,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"languages": [%s]}}
-                """, valuesJson);
+                    {"terms": {"languages": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -392,8 +344,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"goals": [%s]}}
-                """, valuesJson);
+                    {"terms": {"goals": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -403,8 +355,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"interests": [%s]}}
-                """, valuesJson);
+                    {"terms": {"interests": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -414,8 +366,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"relations": [%s]}}
-                """, valuesJson);
+                    {"terms": {"relations": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -425,8 +377,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"education": [%s]}}
-                """, valuesJson);
+                    {"terms": {"education": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -436,8 +388,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"activities": [%s]}}
-                """, valuesJson);
+                    {"terms": {"activities": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -447,8 +399,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"wealth": [%s]}}
-                """, valuesJson);
+                    {"terms": {"wealth": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -458,8 +410,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"realEstate": [%s]}}
-                """, valuesJson);
+                    {"terms": {"realEstate": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -469,8 +421,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"auto": [%s]}}
-                """, valuesJson);
+                    {"terms": {"auto": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -480,8 +432,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"children": [%s]}}
-                """, valuesJson);
+                    {"terms": {"children": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -491,8 +443,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"pets": [%s]}}
-                """, valuesJson);
+                    {"terms": {"pets": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -502,8 +454,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"alcohol": [%s]}}
-                """, valuesJson);
+                    {"terms": {"alcohol": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -513,8 +465,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"smoking": [%s]}}
-                """, valuesJson);
+                    {"terms": {"smoking": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -524,8 +476,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"body": [%s]}}
-                """, valuesJson);
+                    {"terms": {"body": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -535,8 +487,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"sports": [%s]}}
-                """, valuesJson);
+                    {"terms": {"sports": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -546,8 +498,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"hair": [%s]}}
-                """, valuesJson);
+                    {"terms": {"hair": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -557,8 +509,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"eyes": [%s]}}
-                """, valuesJson);
+                    {"terms": {"eyes": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -568,8 +520,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                     .map(v -> "\"" + escapeJson(v) + "\"")
                     .collect(Collectors.joining(","));
             String filter = String.format("""
-                {"terms": {"bodyFeatures": [%s]}}
-                """, valuesJson);
+                    {"terms": {"bodyFeatures": [%s]}}
+                    """, valuesJson);
             filters.add(filter);
         }
 
@@ -580,15 +532,16 @@ public class UserSearchServiceImpl implements UserSearchService {
 
         sb.append(String.join(",", filters));
         sb.append("""
-                    ]
+                        ]
+                    }
                 }
-            }
-            """);
+                """);
 
         return sb.toString();
     }
 
     private String escapeJson(String value) {
+
         if (value == null) return "";
         return value.replace("\"", "\\\"")
                 .replace("\\", "\\\\")
@@ -597,28 +550,6 @@ public class UserSearchServiceImpl implements UserSearchService {
                 .replace("\n", "\\n")
                 .replace("\r", "\\r")
                 .replace("\t", "\\t");
-    }
-
-    // Новый метод - добавляет фильтр только если массив не пустой
-    private void addTermsFilterIfNotEmpty(List<String> filters, String field, List<String> values) {
-
-        if (values != null && !values.isEmpty()) {
-            String termsJson = values.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(",", "{\"terms\": {\"" + field + "\": [", "]}"));
-            filters.add(termsJson);
-        }
-        // Если values null или empty - ничего не добавляем
-    }
-
-    private void addTermsFilter(List<String> filters, String field, List<String> values) {
-
-        if (values != null && !values.isEmpty()) {
-            String termsJson = values.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(",", "{\"terms\": {\"" + field + "\": [", "]}}"));
-            filters.add(termsJson);
-        }
     }
 
     private String getCityName(int cityId) {

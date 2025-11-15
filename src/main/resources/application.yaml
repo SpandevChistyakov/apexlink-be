@@ -25,12 +25,12 @@ spring:
   cloud:
     vault:
       uri: http://localhost:8200
-#      authentication: approle
-#      app-role:
-#        role-id: d3cf43ec-2626-af38-a1e8-0b4aa0a3991d
-#        secret-id: 97a93daa-300f-a76a-1564-ced31a3af948
-#        role: admin
-#        app-role-path: approle/
+      #      authentication: approle
+      #      app-role:
+      #        role-id: d3cf43ec-2626-af38-a1e8-0b4aa0a3991d
+      #        secret-id: 97a93daa-300f-a76a-1564-ced31a3af948
+      #        role: admin
+      #        app-role-path: approle/
       authentication: token
       token: hvs.aT7rIdZZlvMK5wb30u0CubXj
       kv:
@@ -40,6 +40,26 @@ spring:
         version: 2
   config:
     import: vault://open25/develop
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+      acks: all
+      retries: 3
+      properties:
+        batch.size: 16384
+        linger.ms: 1
+        buffer.memory: 33554432
+    consumer:
+      group-id: my-consumer-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+      enable-auto-commit: false
+    listener:
+      ack-mode: manual_immediate
 
   # тестовый почтовый сервер
   mail:
@@ -63,4 +83,4 @@ minio:
 ttl:
   token:
     access: 600000 # 10 минут
-    refresh: 1209600000 # 2 недели
+    refresh: 1209600 # 2 недели

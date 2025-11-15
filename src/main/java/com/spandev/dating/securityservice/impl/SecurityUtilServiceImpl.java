@@ -38,7 +38,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
     @Override
     public String createRefreshToken(User user) {
 
-        log.info("Генерация refreshToken для пользователя {}", user.getLogin());
+        log.info("Генерация refreshToken для пользователя {}", user.getUuidId());
 
         String randomPart = generateRandomString();
         String clientToken = user.getId() + "." + randomPart;
@@ -58,25 +58,12 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
     }
 
     @Override
-    public User fetchUser(String loginOrMail) {
+    public User fetchUser(String email) {
 
-        return loginOrMail.contains("@") ? fetchByEmail(loginOrMail) : fetchByLogin(loginOrMail);
-    }
+        log.info("fetchUser Хочу получить пользователя по E-mail {}", email);
 
-    private User fetchByEmail(String mail) {
-
-        log.info("fetchUser Хочу получить пользователя по E-mail {}", mail);
-
-        return userService.findByEmail(mail)
-                .orElseThrow(() -> new NoSuchElementException("Не могу найти пользователя с E-mail " + mail));
-    }
-
-    private User fetchByLogin(String login) {
-
-        log.info("fetchUser Хочу получить пользователя по логину {}", login);
-
-        return userService.findByLogin(login)
-                .orElseThrow(() -> new NoSuchElementException("Не могу найти пользователя с логином " + login));
+        return userService.findByEmail(email)
+                .orElseThrow(() -> new NoSuchElementException("Не могу найти пользователя с E-mail " + email));
     }
 
     @Override
@@ -88,7 +75,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
         Algorithm algorithm = Algorithm.HMAC256(secretKey);
 
         return JWT.create()
-                .withSubject(user.getLogin())
+                .withSubject(String.valueOf(user.getUuidId()))
                 .withClaim("userId", user.getId())
                 .withClaim("avatar", user.getAvatar())
                 .withClaim("gender", user.getGender())

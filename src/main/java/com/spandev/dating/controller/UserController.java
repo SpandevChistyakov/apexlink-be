@@ -1,12 +1,12 @@
 package com.spandev.dating.controller;
 
-import com.spandev.dating.helper.add_users.AddUsers;
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.user.UserEntityDto;
 import com.spandev.dating.dto.user.UserGalleryDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.dto.user.UserUpdDto;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.helper.add_users.AddUsers;
 import com.spandev.dating.service.Status;
 import com.spandev.dating.service.iface.PortraitService;
 import com.spandev.dating.service.iface.UserService;
@@ -15,10 +15,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @RestController
@@ -32,10 +34,10 @@ public class UserController {
 
     private final AddUsers addUsersService;
 
-    @GetMapping("/{login}")
-    public ResponseEntity<UserEntityDto> getUserByLogin(@PathVariable String login) {
+    @GetMapping("/{uuidId}")
+    public ResponseEntity<UserEntityDto> getUserByUuid(@PathVariable UUID uuidId) {
 
-        UserEntityDto user = userService.buildUserEntityDto(login);
+        UserEntityDto user = userService.buildUserEntityDto(uuidId);
 
         return new ResponseEntity<>(user, user != null ? HttpStatus.OK : HttpStatus.NOT_FOUND);
     }
@@ -49,20 +51,20 @@ public class UserController {
     }
 
     @PutMapping
-    public ResponseEntity<UserProfileDto> updUser(@RequestBody UserUpdDto userUpdDto, Principal principal) {
+    public ResponseEntity<UserProfileDto> updUser(@RequestBody UserUpdDto userUpdDto, @AuthenticationPrincipal Principal principal) {
 
         UserProfileDto updated = userService.updateUser(userUpdDto, principal.getName());
 
         return new ResponseEntity<>(updated, HttpStatus.OK);
     }
 
-    @GetMapping("/profileData/{login}")
-    public ResponseEntity<UserProfileDto> getUser(@PathVariable String login, Principal principal) {
+    @GetMapping("/profileData/{uuid}")
+    public ResponseEntity<UserProfileDto> getUser(@PathVariable String uuid, Principal principal) {
 
 
-        String currentUserLogin = principal != null ? ((User) ((UsernamePasswordAuthenticationToken) principal).getPrincipal()).getLogin() : "undefined";
+        String currentUserEmail = principal != null ? ((User) ((UsernamePasswordAuthenticationToken) principal).getPrincipal()).getEmail() : "undefined";
 
-        UserProfileDto user = userService.buildUserProfileDto(login, currentUserLogin);
+        UserProfileDto user = userService.buildUserProfileDto(UUID.fromString(uuid), currentUserEmail);
 
         return new ResponseEntity<>(user, HttpStatus.OK);
     }
@@ -76,7 +78,6 @@ public class UserController {
     }
 
     @PostMapping("/{cnt}/{city}")
-//    @PreAuthorize("")
     public ResponseEntity<Void> addUsers(@PathVariable Long cnt, @PathVariable Long city) {
 
         addUsersService.add(cnt, city);
