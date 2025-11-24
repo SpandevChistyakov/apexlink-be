@@ -1,10 +1,8 @@
 package com.spandev.dating.controller;
 
 import com.spandev.dating.dto.PortraitDto;
-import com.spandev.dating.dto.user.UserEntityDto;
-import com.spandev.dating.dto.user.UserGalleryDto;
-import com.spandev.dating.dto.user.UserProfileDto;
-import com.spandev.dating.dto.user.UserUpdDto;
+import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.dto.user.*;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.helper.add_users.AddUsers;
 import com.spandev.dating.service.Status;
@@ -14,7 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -59,14 +57,34 @@ public class UserController {
     }
 
     @GetMapping("/profileData/{uuid}")
-    public ResponseEntity<UserProfileDto> getUser(@PathVariable String uuid, Principal principal) {
+    public ResponseEntity<ServerResponse<UserProfileDto>> getUser(@PathVariable String uuid, Authentication authentication) {
 
+        User currentUser = (User) authentication.getPrincipal();
+        String currentUserEmail = currentUser.getEmail();
 
-        String currentUserEmail = principal != null ? ((User) ((UsernamePasswordAuthenticationToken) principal).getPrincipal()).getEmail() : "undefined";
+        ServerResponse<UserProfileDto> result = userService.buildUserProfileDto(UUID.fromString(uuid), currentUserEmail);
 
-        UserProfileDto user = userService.buildUserProfileDto(UUID.fromString(uuid), currentUserEmail);
+        return new ResponseEntity<>(result, HttpStatus.OK);
+    }
 
-        return new ResponseEntity<>(user, HttpStatus.OK);
+    @PutMapping("/personalData")
+    public ResponseEntity<Status> updatePersonalData(@RequestBody PersonalDataDto dto, Authentication authentication) {
+
+        User currentUser = (User) authentication.getPrincipal();
+
+        Status res = userService.updatePersonalData(dto, currentUser);
+
+        return new ResponseEntity<>(res, HttpStatus.OK);
+    }
+
+    @PutMapping("/profileStatus")
+    public ResponseEntity<Status> updateUserProfileStatus(@RequestBody String status, Authentication authentication) {
+
+        User currentUser = (User) authentication.getPrincipal();
+
+        Status res = userService.updateUserProfileStatus(status, currentUser);
+
+        return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
     @PutMapping("/portrait/{userId}")

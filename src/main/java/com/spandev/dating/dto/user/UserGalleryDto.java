@@ -19,7 +19,7 @@ public class UserGalleryDto {
 
     private String name;
 
-    private String gender;
+    private Integer gender;
 
     private int picsCnt;
 

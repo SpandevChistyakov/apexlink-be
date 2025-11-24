@@ -45,7 +45,7 @@ public class AddUsersImpl implements AddUsers {
 
             int genderRandom = ThreadLocalRandom.current().nextInt(1, 100 + 1);
 
-            String gender = genderRandom % 2 == 0 ? "f" : "m";
+            int gender = genderRandom % 2 == 0 ? 2 : 1;
             int randomPremium = ThreadLocalRandom.current().nextInt(1, 100 + 1);
 
             LocalDate birthDate = birthDateUtil.getBirthDate();

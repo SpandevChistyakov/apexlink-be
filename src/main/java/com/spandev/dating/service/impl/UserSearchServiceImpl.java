@@ -33,19 +33,17 @@ import java.util.stream.Collectors;
 public class UserSearchServiceImpl implements UserSearchService {
 
     private final ElasticsearchOperations elasticsearchOperations;
-
     private final CityCache cityCache;
-
     private final CityRepository cityRepository;
 
     @Override
     public UserSearchResponse search(SearchFilters filters, String cursor, int size, User currentUser) {
 
         if (currentUser != null)
-            filters.setGender(currentUser.getGender().equals("m") ? "f" : "m");
+            filters.setGender(currentUser.getGender() == 1 ? 2 : 1);
 
         // 1. Строим запрос с курсором
-        NativeQuery query = buildSearchQueryWithCursor(filters, cursor, size);
+        NativeQuery query = buildSearchQueryWithCursor(filters, cursor, size, currentUser);
 
         // 2. Выполняем поиск
         SearchHits<GalleryUser> searchHits = elasticsearchOperations.search(query, GalleryUser.class);
@@ -60,10 +58,12 @@ public class UserSearchServiceImpl implements UserSearchService {
         String nextCursor = extractNextCursor(users);
         boolean hasMore = users.size() == size && nextCursor != null;
 
+        System.out.println("Search results: " + users.size() + " users, hasMore: " + hasMore + ", nextCursor: " + nextCursor);
+
         return new UserSearchResponse(users, nextCursor, hasMore);
     }
 
-    private NativeQuery buildSearchQueryWithCursor(SearchFilters filters, String cursor, int size) {
+    private NativeQuery buildSearchQueryWithCursor(SearchFilters filters, String cursor, int size, User currentUser) {
 
         Integer minAge = filters.getAge() != null ? filters.getAge().getMin() : null;
         Integer maxAge = filters.getAge() != null ? filters.getAge().getMax() : null;
@@ -72,43 +72,65 @@ public class UserSearchServiceImpl implements UserSearchService {
         Integer minWeight = filters.getWeight() != null ? filters.getWeight().getMin() : null;
         Integer maxWeight = filters.getWeight() != null ? filters.getWeight().getMax() : null;
 
-        // Делаем baseJsonQuery final
-        final String baseJsonQuery = buildDynamicJsonQuery(
+        // Строим базовый JSON
+        String baseJsonQuery = buildSimpleJsonQuery(
                 minAge, maxAge,
                 minHeight, maxHeight,
                 minWeight, maxWeight,
-                filters.getGender(), filters.getRegions(), filters.getCities(),
-                filters.getLanguages(), filters.getGoals(), filters.getInterests(),
-                filters.getRelations(), filters.getEducation(), filters.getActivities(),
-                filters.getIncomeLevels(), filters.getHomeStatuses(), filters.getCars(),
-                filters.getChildren(), filters.getPets(), filters.getAlcohol(),
-                filters.getSmoking(), filters.getBodyTypes(), filters.getSports(),
-                filters.getHairs(), filters.getEyes(), filters.getBodyFeatures()
+                filters.getGender(),
+                filters.getRegions(),
+                filters.getCities(),
+                filters.getLanguages(),
+                filters.getGoals(),
+                filters.getInterests(),
+                filters.getRelations(),
+                filters.getEducation(),
+                filters.getProfessions(),
+                filters.getWealth(),
+                filters.getHomeStatuses(),
+                filters.getCars(),
+                filters.getChildren(),
+                filters.getPets(),
+                filters.getAlcohol(),
+                filters.getSmoking(),
+                filters.getBodyTypes(),
+                filters.getSports(),
+                filters.getHairs(),
+                filters.getEyes(),
+                filters.getBodyFeatures(),
+                currentUser
         );
 
-        // Создаем финальную переменную для использования в лямбде
-        final String finalJsonQuery;
-
+        // Добавляем курсорный фильтр если есть
         if (cursor != null && !cursor.trim().isEmpty()) {
             try {
                 long cursorTimestampMs = Long.parseLong(cursor);
                 long cursorTimestampSeconds = cursorTimestampMs / 1000;
 
-                String cursorFilter = String.format("""
-                        {"range": {"lastActive": {"lt": %d}}}
-                        """, cursorTimestampSeconds);
+                System.out.println("Using cursor: " + cursorTimestampSeconds + " (from ms: " + cursorTimestampMs + ")");
 
-                finalJsonQuery = baseJsonQuery.replace(
+                String cursorFilter = String.format("""
+                {"range": {"lastActive": {"lt": %d}}}
+                """, cursorTimestampSeconds);
+
+                // Вставляем курсорный фильтр в JSON
+                baseJsonQuery = baseJsonQuery.replace(
                         "\"filter\": [",
                         "\"filter\": [" + cursorFilter + ","
                 );
-            } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("Invalid cursor format: " + cursor);
+
+            } catch (Exception e) {
+                System.err.println("Error parsing cursor: " + cursor);
+                e.printStackTrace();
             }
-        } else {
-            finalJsonQuery = baseJsonQuery;
         }
 
+        System.out.println("Final query with cursor: " + (cursor != null));
+
+        // Делаем final для использования в лямбде
+        final String finalJsonQuery = baseJsonQuery;
+
+        // СОРТИРОВКА: только по lastActive для корректной пагинации
         Pageable pageable = PageRequest.of(0, size, Sort.by("lastActive").descending());
 
         NativeQuery query = NativeQuery.builder()
@@ -119,35 +141,19 @@ public class UserSearchServiceImpl implements UserSearchService {
         return query;
     }
 
-    private String addCursorFilter(String baseJsonQuery, String cursor) {
-
-        try {
-            long cursorTimestamp = Long.parseLong(cursor);
-            Instant cursorTime = Instant.ofEpochMilli(cursorTimestamp);
-
-            String cursorFilter = String.format("""
-                    {"range": {"lastOnline": {"lt": "%s"}}}
-                    """, cursorTime.toString());
-
-            // Вставляем курсорный фильтр в существующий bool query
-            return baseJsonQuery.replace(
-                    "\"filter\": [",
-                    "\"filter\": [" + cursorFilter + ","
-            );
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid cursor format: " + cursor);
-        }
-    }
-
     private String extractNextCursor(List<UserGalleryDto> users) {
 
         if (users.isEmpty()) {
             return null;
         }
 
-        // Берем lastActiveEpochMs последнего пользователя
+        // Простой курсор на основе lastActive последнего пользователя
         UserGalleryDto lastUser = users.get(users.size() - 1);
-        return String.valueOf(lastUser.getLastActiveEpochMs());
+        String cursor = String.valueOf(lastUser.getLastActiveEpochMs());
+
+        System.out.println("Extracted cursor: " + cursor + " from user: " + lastUser.getName());
+
+        return cursor;
     }
 
     private UserGalleryDto mapToGalleryDto(GalleryUser galleryUser) {
@@ -157,9 +163,11 @@ public class UserSearchServiceImpl implements UserSearchService {
         String status = calculateStatus(lastActiveSeconds);
 
         List<String> cities = new ArrayList<>();
-        for (int c : galleryUser.getSecondaryCities()) {
-            String name = getCityName(c);
-            cities.add(name);
+        if (galleryUser.getSecondaryCities() != null) {
+            for (int c : galleryUser.getSecondaryCities()) {
+                String name = getCityName(c);
+                cities.add(name);
+            }
         }
 
         return new UserGalleryDto()
@@ -221,56 +229,55 @@ public class UserSearchServiceImpl implements UserSearchService {
         }
     }
 
-    private String buildDynamicJsonQuery(
+    private String buildSimpleJsonQuery(
             Integer fromYears, Integer toYears,
             Integer minHeight, Integer maxHeight,
             Integer minWeight, Integer maxWeight,
-            String gender,
+            int gender,
             List<Integer> regions,
-            List<Integer> cities,
-            List<String> languages,
-            List<String> goals,
-            List<String> interests,
-            List<String> relations,
-            List<String> education,
-            List<String> activities,
-            List<String> wealth,
-            List<String> realEstate,
-            List<String> auto,
-            List<String> children,
-            List<String> pets,
-            List<String> alcohol,
-            List<String> smoking,
-            List<String> body,
-            List<String> sports,
-            List<String> hair,
-            List<String> eyes,
-            List<String> bodyFeatures) {
+            List<Integer> filterCities,
+            List<Integer> languages,
+            List<Integer> goals,
+            List<Integer> interests,
+            List<Integer> relations,
+            List<Integer> education,
+            List<Integer> professions,
+            List<Integer> wealth,
+            List<Integer> homeStatuses,
+            List<Integer> cars,
+            List<Integer> children,
+            List<Integer> pets,
+            List<Integer> alcohol,
+            List<Integer> smoking,
+            List<Integer> bodyTypes,
+            List<Integer> sports,
+            List<Integer> hairs,
+            List<Integer> eyes,
+            List<Integer> bodyFeatures,
+            User currentUser) {
 
         StringBuilder sb = new StringBuilder();
         sb.append("""
-                {
-                    "bool": {
-                        "filter": [
-                """);
+            {
+                "bool": {
+                    "filter": [
+            """);
 
         List<String> filters = new ArrayList<>();
 
         // Пол - добавляем только если задан и не пустой
-        if (gender != null && !gender.trim().isEmpty()) {
+        if (gender != 0) {
             String genderFilter = String.format("""
-                    {"term": {"gender": "%s"}}
-                    """, escapeJson(gender));
+            {"term": {"gender": %d}}
+            """, gender);
             filters.add(genderFilter);
         }
 
         // Возраст - добавляем только если ОБА значения заданы
         if (fromYears != null && toYears != null) {
-            // Рассчитываем точные даты
             LocalDate now = LocalDate.now();
-            LocalDate maxBirthDate = now.minusYears(fromYears); // Самый молодой
-            LocalDate minBirthDate = now.minusYears(toYears + 1).plusDays(1); // Самый старший
-
+            LocalDate maxBirthDate = now.minusYears(fromYears);
+            LocalDate minBirthDate = now.minusYears(toYears + 1).plusDays(1);
             String ageRange = String.format("""
                     {"range": {"birthDate": {
                         "gte": "%s",
@@ -278,9 +285,6 @@ public class UserSearchServiceImpl implements UserSearchService {
                     }}}
                     """, minBirthDate.toString(), maxBirthDate.toString());
             filters.add(ageRange);
-
-            System.out.println("Age filter: " + fromYears + "-" + toYears +
-                    " -> " + minBirthDate + " to " + maxBirthDate);
         }
 
         // Рост - добавляем только если ОБА значения заданы
@@ -316,214 +320,44 @@ public class UserSearchServiceImpl implements UserSearchService {
             filters.add(regionsFilter);
         }
 
-        // Города - только если не пустой массив
-        if (cities != null && !cities.isEmpty()) {
-            String citiesValues = cities.stream()
+        // ГОРОДА ИЗ ФИЛЬТРА - основная фильтрация по городам из поиска
+        if (filterCities != null && !filterCities.isEmpty()) {
+            String citiesValues = filterCities.stream()
                     .map(String::valueOf)
                     .collect(Collectors.joining(","));
             String citiesFilter = String.format("""
-                    {"terms": {"cities": [%s]}}
-                    """, citiesValues);
+                    {
+                        "bool": {
+                            "should": [
+                                {"terms": {"mainCity": [%s]}},
+                                {"terms": {"secondaryCities": [%s]}}
+                            ],
+                            "minimum_should_match": 1
+                        }
+                    }
+                    """, citiesValues, citiesValues);
             filters.add(citiesFilter);
         }
 
-        // Языки
-        if (languages != null && !languages.isEmpty()) {
-            String valuesJson = languages.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"languages": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Цели
-        if (goals != null && !goals.isEmpty()) {
-            String valuesJson = goals.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"goals": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Интересы
-        if (interests != null && !interests.isEmpty()) {
-            String valuesJson = interests.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"interests": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Отношения
-        if (relations != null && !relations.isEmpty()) {
-            String valuesJson = relations.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"relations": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Образование
-        if (education != null && !education.isEmpty()) {
-            String valuesJson = education.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"education": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Активности
-        if (activities != null && !activities.isEmpty()) {
-            String valuesJson = activities.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"activities": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Уровень дохода
-        if (wealth != null && !wealth.isEmpty()) {
-            String valuesJson = wealth.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"wealth": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Недвижимость
-        if (realEstate != null && !realEstate.isEmpty()) {
-            String valuesJson = realEstate.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"realEstate": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Автомобили
-        if (auto != null && !auto.isEmpty()) {
-            String valuesJson = auto.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"auto": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Дети
-        if (children != null && !children.isEmpty()) {
-            String valuesJson = children.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"children": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Питомцы
-        if (pets != null && !pets.isEmpty()) {
-            String valuesJson = pets.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"pets": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Алкоголь
-        if (alcohol != null && !alcohol.isEmpty()) {
-            String valuesJson = alcohol.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"alcohol": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Курение
-        if (smoking != null && !smoking.isEmpty()) {
-            String valuesJson = smoking.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"smoking": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Тип телосложения
-        if (body != null && !body.isEmpty()) {
-            String valuesJson = body.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"body": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Спорт
-        if (sports != null && !sports.isEmpty()) {
-            String valuesJson = sports.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"sports": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Волосы
-        if (hair != null && !hair.isEmpty()) {
-            String valuesJson = hair.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"hair": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Глаза
-        if (eyes != null && !eyes.isEmpty()) {
-            String valuesJson = eyes.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"eyes": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
-
-        // Особенности тела
-        if (bodyFeatures != null && !bodyFeatures.isEmpty()) {
-            String valuesJson = bodyFeatures.stream()
-                    .map(v -> "\"" + escapeJson(v) + "\"")
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"bodyFeatures": [%s]}}
-                    """, valuesJson);
-            filters.add(filter);
-        }
+        // Упрощенная генерация фильтров для списков Integer
+        addTermsFilter(filters, "languages", languages);
+        addTermsFilter(filters, "goals", goals);
+        addTermsFilter(filters, "interests", interests);
+        addTermsFilter(filters, "relations", relations);
+        addTermsFilter(filters, "education", education);
+        addTermsFilter(filters, "professions", professions);
+        addTermsFilter(filters, "wealth", wealth);
+        addTermsFilter(filters, "homeStatuses", homeStatuses);
+        addTermsFilter(filters, "cars", cars);
+        addTermsFilter(filters, "children", children);
+        addTermsFilter(filters, "pets", pets);
+        addTermsFilter(filters, "alcohol", alcohol);
+        addTermsFilter(filters, "smoking", smoking);
+        addTermsFilter(filters, "bodyTypes", bodyTypes);
+        addTermsFilter(filters, "sports", sports);
+        addTermsFilter(filters, "hairs", hairs);
+        addTermsFilter(filters, "eyes", eyes);
+        addTermsFilter(filters, "bodyFeatures", bodyFeatures);
 
         // Если фильтров нет вообще - возвращаем всех пользователей
         if (filters.isEmpty()) {
@@ -540,16 +374,19 @@ public class UserSearchServiceImpl implements UserSearchService {
         return sb.toString();
     }
 
-    private String escapeJson(String value) {
-
-        if (value == null) return "";
-        return value.replace("\"", "\\\"")
-                .replace("\\", "\\\\")
-                .replace("\b", "\\b")
-                .replace("\f", "\\f")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r")
-                .replace("\t", "\\t");
+    /**
+     * Упрощенный метод для добавления terms фильтра для списков Integer
+     */
+    private void addTermsFilter(List<String> filters, String fieldName, List<Integer> values) {
+        if (values != null && !values.isEmpty()) {
+            String valuesJson = values.stream()
+                    .map(String::valueOf)
+                    .collect(Collectors.joining(","));
+            String filter = String.format("""
+                    {"terms": {"%s": [%s]}}
+                    """, fieldName, valuesJson);
+            filters.add(filter);
+        }
     }
 
     private String getCityName(int cityId) {

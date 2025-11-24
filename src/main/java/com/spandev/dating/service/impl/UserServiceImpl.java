@@ -2,25 +2,31 @@ package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.CityDto;
 import com.spandev.dating.dto.PortraitDto;
-import com.spandev.dating.dto.user.UserEntityDto;
-import com.spandev.dating.dto.user.UserGalleryDto;
-import com.spandev.dating.dto.user.UserProfileDto;
-import com.spandev.dating.dto.user.UserUpdDto;
+import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.dto.user.*;
 import com.spandev.dating.entity.AutoPortrait;
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.ZodiacSign;
+import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.mapper.CityMapper;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.repository.AutoPortraitRepository;
+import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.Status;
 import com.spandev.dating.service.iface.UserService;
+import com.spandev.dating.validator.iface.CityValidator;
+import com.spandev.dating.validator.iface.PersonalDataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -36,6 +42,16 @@ public class UserServiceImpl implements UserService {
     private final PortraitMapper portraitMapper;
 
     private final CityMapper cityMapper;
+
+    private final PersonalDataValidator personalDataValidator;
+
+    private final CityValidator cityValidator;
+
+    private final CityRepository cityRepository;
+
+    private final UserUtilService utilService;
+
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Override
     @Transactional(readOnly = true)
@@ -115,19 +131,28 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public UserProfileDto buildUserProfileDto(UUID uuid, String currentUserEmail) {
+    public ServerResponse<UserProfileDto> buildUserProfileDto(UUID uuid, String currentUserEmail) {
 
-        log.info("Построение профиля пользователя: {}, запросил: {}", uuid, currentUserEmail);
+        ServerResponse<UserProfileDto> resultDto = new ServerResponse<UserProfileDto>().setStatus(Status.SUCCESS);
 
-        User user = getUser(uuid);
-        AutoPortrait portrait = autoPortraitRepository.findByUser(user);
-        PortraitDto dto = portraitMapper.portraitToDto(portrait);
-        UserProfileDto userProfileDto = userMapper.buildUserProfileDto(user, dto, currentUserEmail);
-        List<CityDto> cityDtoList = buildCityDtoList(user);
-        CityDto mainCity = cityMapper.cityToCityDto(user.getMainCity());
-        userProfileDto.setSecondaryCities(cityDtoList).setMainCity(mainCity);
+        try {
+            log.info("Построение профиля пользователя: {}, запросил: {}", uuid, currentUserEmail);
 
-        return userProfileDto;
+            User user = getUser(uuid);
+            AutoPortrait portrait = autoPortraitRepository.findByUser(user);
+            PortraitDto dto = portraitMapper.portraitToDto(portrait);
+            UserProfileDto userProfileDto = userMapper.buildUserProfileDto(user, dto, currentUserEmail);
+            List<CityDto> cityDtoList = buildCityDtoList(user);
+            CityDto mainCity = cityMapper.cityToCityDto(user.getMainCity());
+            userProfileDto.setSecondaryCities(cityDtoList).setMainCity(mainCity);
+            resultDto.setPayload(userProfileDto);
+        } catch (Exception e) {
+
+            log.error("ОШИБКА! {}", e.getMessage());
+            resultDto.setStatus(Status.INTERNAL_SERVER_ERROR);
+        }
+
+        return resultDto;
     }
 
     private List<CityDto> buildCityDtoList(User user) {
@@ -147,10 +172,69 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public User getUserEntity(UUID uuid) {
+    @Transactional
+    public Status updatePersonalData(PersonalDataDto dto, User currentUser) {
 
-        return getUser(uuid);
+        try {
+            List<Long> cityIds = new ArrayList<>();
+            if (dto.getSecondaryCities() != null && !dto.getSecondaryCities().isEmpty()) {
+                cityIds = dto.getSecondaryCities().stream().map(City::getId).toList();
+            }
+
+            if (!personalDataValidator.validatePersonalData(dto) ||
+                    !cityValidator.validateCity(dto.getMainCity().getId()) ||
+                    !cityValidator.validateCities(cityIds)) {
+                return Status.DATA_VALIDATION_ERROR;
+            }
+
+            // Загружаем User вместе с secondaryCities
+            User userEntity = userRepository.findByIdWithSecondaryCities(currentUser.getId())
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+
+            // Очищаем существующую коллекцию
+            userEntity.getSecondaryCities().clear();
+
+            // Если есть новые города, загружаем их из базы
+            if (dto.getSecondaryCities() != null && !dto.getSecondaryCities().isEmpty()) {
+                List<Long> ids = dto.getSecondaryCities().stream()
+                        .map(City::getId)
+                        .collect(Collectors.toList());
+                List<City> managedCities = cityRepository.findAllById(ids);
+                userEntity.getSecondaryCities().addAll(managedCities);
+            }
+
+            City mainCity = cityRepository.findById(dto.getMainCity().getId()).orElseThrow();
+            userEntity.setName(dto.getName())
+                    .setBirthDate(dto.getBirthDate())
+                    .setMainCity(mainCity); // Убедитесь, что mainCity тоже управляемый entity
+
+            String zodiacName = utilService.getZodiacSign(dto.getBirthDate());
+            userEntity.setZodiac(ZodiacSign.fromName(zodiacName));
+
+            userRepository.save(userEntity); // Явное сохранение не обязательно в @Transactional, но для ясности
+            applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
+
+            return Status.SUCCESS;
+        } catch (Exception e) {
+            // Логируем ошибку для диагностики
+            log.error("Error updating personal data", e);
+            return Status.INTERNAL_SERVER_ERROR;
+        }
+    }
+
+    @Override
+    @Transactional
+    public Status updateUserProfileStatus(String status, User currentUser) {
+
+        boolean statusValid = personalDataValidator.validateProfileStatus(status);
+
+        if (statusValid) {
+            User user = userRepository.findById(currentUser.getId()).orElseThrow();
+            user.setStatus(status);
+            return Status.SUCCESS;
+        }
+
+        return Status.INTERNAL_SERVER_ERROR;
     }
 
     /**
@@ -166,4 +250,5 @@ public class UserServiceImpl implements UserService {
                     return new NoSuchElementException("Не могу найти пользователя с UUID " + uuid);
                 });
     }
+
 }

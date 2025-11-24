@@ -4,17 +4,23 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 @Converter(autoApply = true)
-public class HairConverter implements AttributeConverter<Hair, String> {
+public class HairConverter implements AttributeConverter<Hair, Integer> {
 
     @Override
-    public String convertToDatabaseColumn(Hair attr) {
+    public Integer convertToDatabaseColumn(Hair attribute) {
 
-        return attr == null ? null : attr.getCode();
+        if (attribute == null) {
+            return null;
+        }
+        return attribute.getId();
     }
 
     @Override
-    public Hair convertToEntityAttribute(String dbData) {
+    public Hair convertToEntityAttribute(Integer dbData) {
 
-        return dbData == null ? null : Hair.fromCode(dbData);
+        if (dbData == null) {
+            return null;
+        }
+        return Hair.fromId(dbData);
     }
 }

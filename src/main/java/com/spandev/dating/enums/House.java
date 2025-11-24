@@ -3,42 +3,59 @@ package com.spandev.dating.enums;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public enum House {
 
-    KVARTIRA("KVARTIRA"),         // Собственная квартира
-    DOM("DOM"),                   // Дом, коттедж
-    RENTKVARTIRA("RENTKVARTIRA"), // Снимает квартиру
-    RENTROOM("RENTROOM"),         // Снимает комнату
-    SRODITELYAMI("SRODITELYAMI"), // Живет с родителями
-    BEZDOMA("BEZDOMA");           // Без жилья
+    OWN_HOUSE(1, "Свой дом"),
+    OWN_APARTMENT(2, "Своя квартира"),
+    OWN_ROOM(3, "Своя комната"),
+    RENTS_HOUSE(4, "Снимает дом"),
+    RENTS_APARTMENT(5, "Снимает квартиру"),
+    RENTS_ROOM(6, "Снимает комнату"),
+    LIVES_WITH_PARENTS(7, "Живёт у родителей"),
+    NO_HOUSING(8, "Без жилья"),
+    NA(9999, "Не указано");
 
-    private final String code;
+    private static final Map<Integer, House> BY_ID = new HashMap<>();
 
-    House(String code) {
-
-        this.code = code;
+    static {
+        for (House house : values()) {
+            BY_ID.put(house.id, house);
+        }
     }
 
-    @JsonValue
-    public String getCode() {
+    private final Integer id;
 
-        return code;
+    private final String name;
+
+    House(Integer id, String name) {
+
+        this.id = id;
+        this.name = name;
     }
 
     @JsonCreator
-    public static House fromCode(String code) {
+    public static House fromId(Integer id) {
 
-        if (code == null) return null;
-        for (House l : values()) {
-            if (l.code.equalsIgnoreCase(code)) return l;
+        if (id == null) return null;
+        House result = BY_ID.get(id);
+        if (result == null) {
+            throw new IllegalArgumentException("Неизвестный House ID: " + id);
         }
-        throw new IllegalArgumentException("Неизвестный House code: " + code);
+        return result;
+    }
+
+    @JsonValue
+    public Integer getId() {
+
+        return id;
     }
 
     @Override
     public String toString() {
 
-        return code;
+        return name;
     }
-
 }

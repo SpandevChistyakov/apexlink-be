@@ -3,39 +3,55 @@ package com.spandev.dating.enums;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public enum Alcohol {
 
-    AGAINST("AGAINST"),
-    DONTDRINKNOTMIND("DONTDRINKNOTMIND"),
-    DRINKSOMETIMES("DRINKSOMETIMES");
+    ANTI_ALCOHOL(1, "Против алкоголя"),
+    NON_DRINKER_BUT_TOLERANT(2, "Не пьёт, но не против"),
+    OCCASIONAL_DRINKER(3, "Иногда выпивает"),
+    NA(9999, "Не указано");
 
-    private final String code;
+    private static final Map<Integer, Alcohol> BY_ID = new HashMap<>();
 
-    Alcohol(String code) {
-
-        this.code = code;
+    static {
+        for (Alcohol alcohol : values()) {
+            BY_ID.put(alcohol.id, alcohol);
+        }
     }
 
-    @JsonValue
-    public String getCode() {
+    private final Integer id;
 
-        return code;
+    private final String name;
+
+    Alcohol(Integer id, String name) {
+
+        this.id = id;
+        this.name = name;
     }
 
     @JsonCreator
-    public static Alcohol fromCode(String code) {
+    public static Alcohol fromId(Integer id) {
 
-        if (code == null) return null;
-        for (Alcohol l : values()) {
-            if (l.code.equalsIgnoreCase(code)) return l;
+        if (id == null) return null;
+        Alcohol result = BY_ID.get(id);
+        if (result == null) {
+            throw new IllegalArgumentException("Неизвестный Alcohol ID: " + id);
         }
-        throw new IllegalArgumentException("Неизвестный Alcohol code: " + code);
+        return result;
+    }
+
+    @JsonValue
+    public Integer getId() {
+
+        return id;
     }
 
     @Override
     public String toString() {
 
-        return code;
+        return name;
     }
 
 }

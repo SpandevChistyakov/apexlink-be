@@ -3,44 +3,57 @@ package com.spandev.dating.enums;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public enum Hair {
 
-    BLOND("BLOND"),
-    RUSIE("RUSIE"),
-    SHATEN("SHATEN"),
-    BLACK("BLACK"),
-    RED("RED"),
-    SEDIE("SEDIE"),
-    MELIROVANNIE("MELIROVANNIE"),
-    BRITIY("BRITIY");
+    BLONDE(1, "Блонд"),
+    LIGHT_BROWN(2, "Русые"),
+    BROWN(3, "Шатен"),
+    BRUNETTE(4, "Брюнет"),
+    RED(5, "Рыжие"),
+    DYED(6, "Цветные (крашеные)"),
+    NA(9999, "Не указано");
 
-    private final String code;
+    private static final Map<Integer, Hair> BY_ID = new HashMap<>();
 
-    Hair(String code) {
-
-        this.code = code;
+    static {
+        for (Hair hair : values()) {
+            BY_ID.put(hair.id, hair);
+        }
     }
 
-    @JsonValue
-    public String getCode() {
+    private final Integer id;
 
-        return code;
+    private final String name;
+
+    Hair(Integer id, String name) {
+
+        this.id = id;
+        this.name = name;
     }
 
     @JsonCreator
-    public static Hair fromCode(String code) {
+    public static Hair fromId(Integer id) {
 
-        if (code == null) return null;
-        for (Hair l : values()) {
-            if (l.code.equalsIgnoreCase(code)) return l;
+        if (id == null) return null;
+        Hair result = BY_ID.get(id);
+        if (result == null) {
+            throw new IllegalArgumentException("Неизвестный Hair ID: " + id);
         }
-        throw new IllegalArgumentException("Неизвестный Hair code: " + code);
+        return result;
+    }
+
+    @JsonValue
+    public Integer getId() {
+
+        return id;
     }
 
     @Override
     public String toString() {
 
-        return code;
+        return name;
     }
-
 }

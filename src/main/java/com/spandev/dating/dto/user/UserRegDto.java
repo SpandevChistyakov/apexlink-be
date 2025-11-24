@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Getter
@@ -11,17 +12,17 @@ import java.util.UUID;
 @Accessors(chain = true)
 public class UserRegDto {
 
-    private String gender;
+    private int gender;
 
     private UUID uuidId;
 
     private String name;
 
-    private String birthDate;
+    private LocalDate birthDate;
 
     private String pass;
 
-    private String goal;
+    private int goal;
 
     private Long cityId;
 

@@ -4,17 +4,23 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 @Converter(autoApply = true)
-public class PetsConverter implements AttributeConverter<Pets, String> {
+public class PetsConverter implements AttributeConverter<Pets, Integer> {
 
     @Override
-    public String convertToDatabaseColumn(Pets attr) {
+    public Integer convertToDatabaseColumn(Pets attribute) {
 
-        return attr == null ? null : attr.getCode();
+        if (attribute == null) {
+            return null;
+        }
+        return attribute.getId();
     }
 
     @Override
-    public Pets convertToEntityAttribute(String dbData) {
+    public Pets convertToEntityAttribute(Integer dbData) {
 
-        return dbData == null ? null : Pets.fromCode(dbData);
+        if (dbData == null) {
+            return null;
+        }
+        return Pets.fromId(dbData);
     }
 }

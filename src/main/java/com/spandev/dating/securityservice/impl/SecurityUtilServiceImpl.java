@@ -79,6 +79,8 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
                 .withClaim("userId", user.getId())
                 .withClaim("avatar", user.getAvatar())
                 .withClaim("gender", user.getGender())
+                .withClaim("mainCity", user.getMainCity().toString())
+                .withClaim("secondaryCities", user.getSecondaryCities().toString())
                 .withIssuer("open25.ru")
                 .withIssuedAt(now)
                 .withExpiresAt(validity)

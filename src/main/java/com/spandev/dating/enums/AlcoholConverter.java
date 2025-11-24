@@ -4,17 +4,23 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 @Converter(autoApply = true)
-public class AlcoholConverter implements AttributeConverter<Alcohol, String> {
+public class AlcoholConverter implements AttributeConverter<Alcohol, Integer> {
 
     @Override
-    public String convertToDatabaseColumn(Alcohol attr) {
+    public Integer convertToDatabaseColumn(Alcohol attribute) {
 
-        return attr == null ? null : attr.getCode();
+        if (attribute == null) {
+            return null;
+        }
+        return attribute.getId();
     }
 
     @Override
-    public Alcohol convertToEntityAttribute(String dbData) {
+    public Alcohol convertToEntityAttribute(Integer dbData) {
 
-        return dbData == null ? null : Alcohol.fromCode(dbData);
+        if (dbData == null) {
+            return null;
+        }
+        return Alcohol.fromId(dbData);
     }
 }

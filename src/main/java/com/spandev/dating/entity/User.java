@@ -1,12 +1,12 @@
 package com.spandev.dating.entity;
 
+import com.spandev.dating.converter.*;
+import com.spandev.dating.enums.*;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -43,7 +43,7 @@ public class User {
     private String email;
 
     @Column(name = "gender", nullable = false)
-    private String gender;
+    private int gender;
 
     @Column(name = "avatar", nullable = false)
     private String avatar;
@@ -81,61 +81,79 @@ public class User {
     @Column(name = "about_partner")
     private String aboutPartner;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "languages", columnDefinition = "jsonb")
-    private List<String> languages;
+    @Column(name = "partner_age_from", nullable = false)
+    private int partnerAgeFrom;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "goals", columnDefinition = "jsonb")
-    private List<String> goals;
+    @Column(name = "partner_age_to", nullable = false)
+    private int partnerAgeTo;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "interests", columnDefinition = "jsonb")
-    private List<String> interests;
+    @Column(name = "goals")
+    @Convert(converter = GoalsListConverter.class)
+    private List<Goal> goals;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "sports", columnDefinition = "jsonb")
-    private List<String> sports;
+    @Column(name = "languages")
+    @Convert(converter = LanguagesListConverter.class)
+    private List<Languages> languages;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "body_features", columnDefinition = "jsonb")
-    private List<String> bodyFeatures;
+    @Column(name = "interests")
+    @Convert(converter = InterestsListConverter.class)
+    private List<Interests> interests;
 
-    @Column(name = "activities", columnDefinition = "jsonb")
-    private List<String> activities;
+    @Column(name = "sports")
+    @Convert(converter = SportsListConverter.class)
+    private List<Sports> sports;
+
+    @Column(name = "body_features")
+    @Convert(converter = BodyFeaturesListConverter.class)
+    private List<BodyFeatures> bodyFeatures;
+
+    @Column(name = "professions")
+    @Convert(converter = ProfessionsListConverter.class)
+    private List<Professions> professions;
 
     @Column(name = "relations")
-    private String relations;
+    @Convert(converter = RelationsConverter.class)
+    private Relations relations;
 
     @Column(name = "children")
-    private String children;
+    @Convert(converter = ChildrenConverter.class)
+    private Children children;
 
     @Column(name = "education")
-    private String education;
+    @Convert(converter = EducationConverter.class)
+    private Education education;
 
     @Column(name = "wealth")
-    private String wealth;
+    @Convert(converter = WealthConverter.class)
+    private Wealth wealth;
 
     @Column(name = "smoking")
-    private String smoking;
+    @Convert(converter = SmokingConverter.class)
+    private Smoking smoking;
 
     @Column(name = "alcohol")
-    private String alcohol;
+    @Convert(converter = AlcoholConverter.class)
+    private Alcohol alcohol;
 
     @Column(name = "zodiac")
-    private String zodiac;
+    @Convert(converter = ZodiacSignConverter.class)
+    private ZodiacSign zodiac;
 
     @Column(name = "eyes")
-    private String eyes;
+    @Convert(converter = EyesConverter.class)
+    private Eyes eyes;
 
     @Column(name = "hair")
-    private String hair;
+    @Convert(converter = HairConverter.class)
+    private Hair hair;
 
     @Column(name = "pets")
-    private String pets;
+    @Convert(converter = PetsConverter.class)
+    private Pets pets;
 
     @Column(name = "house")
-    private String house;
+    @Convert(converter = HouseConverter.class)
+    private House house;
 
     @Column(name = "college")
     private String college;
@@ -147,7 +165,8 @@ public class User {
     private String jobTitle;
 
     @Column(name = "auto")
-    private Boolean auto;
+    @Convert(converter = AutoConverter.class)
+    private Auto auto;
 
     @Column(name = "weight")
     private Integer weight;
@@ -155,8 +174,9 @@ public class User {
     @Column(name = "height")
     private Integer height;
 
-    @Column(name = "body")
-    private String body;
+    @Column(name = "body_type")
+    @Convert(converter = BodyTypeConverter.class)
+    private BodyType bodyType;
 
     @Column(name = "premium", nullable = false)
     private LocalDateTime premium;

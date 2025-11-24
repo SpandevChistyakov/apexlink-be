@@ -28,7 +28,7 @@ public class UserProfileDto {
     private String name;
 
     @JsonProperty("gender")
-    private String gender;
+    private int gender;
 
     @JsonProperty("avatar")
     private String avatar;
@@ -41,6 +41,12 @@ public class UserProfileDto {
 
     @JsonProperty("age")
     private int age;
+
+    @JsonProperty("partnerAgeFrom")
+    private int partnerAgeFrom;
+
+    @JsonProperty("partnerAgeTo")
+    private int partnerAgeTo;
 
     @JsonProperty("mainCity")
     private CityDto mainCity;
@@ -63,71 +69,71 @@ public class UserProfileDto {
 
     @JsonProperty("languages")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<String> languages;
+    private List<Integer> languages;
 
     @JsonProperty("goals")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<String> goals;
+    private List<Integer> goals;
 
     @JsonProperty("interests")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<String> interests;
+    private List<Integer> interests;
 
     @JsonProperty("sports")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<String> sports;
+    private List<Integer> sports;
 
     @JsonProperty("bodyFeatures")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<String> bodyFeatures;
+    private List<Integer> bodyFeatures;
 
-    @JsonProperty("activities")
+    @JsonProperty("professions")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<String> activities;
+    private List<Integer> professions;
 
     @JsonProperty("relations")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String relations;
+    private Integer relations;
 
     @JsonProperty("children")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String children;
+    private Integer children;
 
     @JsonProperty("education")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String education;
+    private Integer education;
 
     @JsonProperty("wealth")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String wealth;
+    private Integer wealth;
 
     @JsonProperty("smoking")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String smoking;
+    private Integer smoking;
 
     @JsonProperty("alcohol")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String alcohol;
+    private Integer alcohol;
 
     @JsonProperty("zodiac")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String zodiac;
+    private int zodiac;
 
     @JsonProperty("eyes")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String eyes;
+    private Integer eyes;
 
     @JsonProperty("hair")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String hair;
+    private Integer hair;
 
     @JsonProperty("pets")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String pets;
+    private Integer pets;
 
     @JsonProperty("house")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String house;
+    private Integer house;
 
     @JsonProperty("college")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -143,7 +149,7 @@ public class UserProfileDto {
 
     @JsonProperty("auto")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private Boolean auto;
+    private Integer auto;
 
     @JsonProperty("weight")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -153,9 +159,9 @@ public class UserProfileDto {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private Integer height;
 
-    @JsonProperty("body")
+    @JsonProperty("bodyType")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String body;
+    private Integer bodyType;
 
     @JsonProperty("premium")
     private boolean premium;

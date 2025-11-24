@@ -1,9 +1,11 @@
 package com.spandev.dating.service.iface;
 
 import com.spandev.dating.dto.ConfirmRegDto;
+import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.UserRegDto;
 import com.spandev.dating.entity.ReservedUser;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.service.Status;
 import org.springframework.http.HttpStatus;
 
 import java.util.Optional;
@@ -14,7 +16,7 @@ public interface RegisterService {
 
     Optional<User> findByEmail(String email);
 
-    HttpStatus reserveUser(UserRegDto userRegDto);
+    ServerResponse<Status> reserveUser(UserRegDto userRegDto);
 
     Optional<ReservedUser> findByReservedEmail(String email);
 

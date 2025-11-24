@@ -4,17 +4,23 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 @Converter(autoApply = true)
-public class RelationsConverter implements AttributeConverter<Relations, String> {
+public class RelationsConverter implements AttributeConverter<Relations, Integer> {
 
     @Override
-    public String convertToDatabaseColumn(Relations attr) {
+    public Integer convertToDatabaseColumn(Relations attribute) {
 
-        return attr == null ? null : attr.getCode();
+        if (attribute == null) {
+            return null;
+        }
+        return attribute.getId();
     }
 
     @Override
-    public Relations convertToEntityAttribute(String dbData) {
+    public Relations convertToEntityAttribute(Integer dbData) {
 
-        return dbData == null ? null : Relations.fromCode(dbData);
+        if (dbData == null) {
+            return null;
+        }
+        return Relations.fromId(dbData);
     }
 }

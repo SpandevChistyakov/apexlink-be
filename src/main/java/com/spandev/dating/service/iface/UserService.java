@@ -1,10 +1,9 @@
 package com.spandev.dating.service.iface;
 
-import com.spandev.dating.dto.user.UserEntityDto;
-import com.spandev.dating.dto.user.UserGalleryDto;
-import com.spandev.dating.dto.user.UserProfileDto;
-import com.spandev.dating.dto.user.UserUpdDto;
+import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.dto.user.*;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.service.Status;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,7 +21,9 @@ public interface UserService {
 
     UserProfileDto updateUser(UserUpdDto userUpdDto, String currentUserLogin);
 
-    UserProfileDto buildUserProfileDto(UUID uuid, String currentUserEmail);
+    ServerResponse<UserProfileDto> buildUserProfileDto(UUID uuid, String currentUserEmail);
 
-    User getUserEntity(UUID uuid);
+    Status updatePersonalData(PersonalDataDto dto, User currentUser);
+
+    Status updateUserProfileStatus(String status, User currentUser);
 }

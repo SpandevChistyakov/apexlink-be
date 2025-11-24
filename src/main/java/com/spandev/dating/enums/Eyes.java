@@ -3,40 +3,56 @@ package com.spandev.dating.enums;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public enum Eyes {
 
-    BROWN("BROWN"),
-    GRAY("GRAY"),
-    BLUE("BLUE"),
-    GREEN("GREEN");
+    BLUE(1, "Голубые"),
+    GRAY(2, "Серые"),
+    GREEN(3, "Зелёные"),
+    BROWN(4, "Карие"),
+    BLACK(5, "Чёрные"),
+    NA(9999, "Не указано");
 
-    private final String code;
+    private static final Map<Integer, Eyes> BY_ID = new HashMap<>();
 
-    Eyes(String code) {
-
-        this.code = code;
+    static {
+        for (Eyes eyes : values()) {
+            BY_ID.put(eyes.id, eyes);
+        }
     }
 
-    @JsonValue
-    public String getCode() {
+    private final Integer id;
 
-        return code;
+    private final String name;
+
+    Eyes(Integer id, String name) {
+
+        this.id = id;
+        this.name = name;
     }
 
     @JsonCreator
-    public static Eyes fromCode(String code) {
+    public static Eyes fromId(Integer id) {
 
-        if (code == null) return null;
-        for (Eyes l : values()) {
-            if (l.code.equalsIgnoreCase(code)) return l;
+        if (id == null) return null;
+        Eyes result = BY_ID.get(id);
+        if (result == null) {
+            throw new IllegalArgumentException("Неизвестный Eyes ID: " + id);
         }
-        throw new IllegalArgumentException("Неизвестный Eyes code: " + code);
+        return result;
+    }
+
+    @JsonValue
+    public Integer getId() {
+
+        return id;
     }
 
     @Override
     public String toString() {
 
-        return code;
+        return name;
     }
-
 }

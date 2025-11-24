@@ -4,17 +4,23 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 @Converter(autoApply = true)
-public class EyesConverter implements AttributeConverter<Eyes, String> {
+public class EyesConverter implements AttributeConverter<Eyes, Integer> {
 
     @Override
-    public String convertToDatabaseColumn(Eyes attr) {
+    public Integer convertToDatabaseColumn(Eyes attribute) {
 
-        return attr == null ? null : attr.getCode();
+        if (attribute == null) {
+            return null;
+        }
+        return attribute.getId();
     }
 
     @Override
-    public Eyes convertToEntityAttribute(String dbData) {
+    public Eyes convertToEntityAttribute(Integer dbData) {
 
-        return dbData == null ? null : Eyes.fromCode(dbData);
+        if (dbData == null) {
+            return null;
+        }
+        return Eyes.fromId(dbData);
     }
 }

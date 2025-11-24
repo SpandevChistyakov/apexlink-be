@@ -14,12 +14,12 @@ import java.util.concurrent.ThreadLocalRandom;
 @RequiredArgsConstructor
 public class NameUtil {
 
-    public String getName(String gender) {
+    public String getName(int gender) {
 
         Random rnd = new Random();
         int n = rnd.nextInt(100) + 1;
 
-        if (gender.equals("f")) {
+        if (gender == 2) {
 
             return getFName(n);
         } else {

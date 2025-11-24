@@ -47,53 +47,6 @@ public class DataValidatorImpl implements DataValidator {
     }
 
     @Override
-    public boolean validateLogin(String loginValue) {
-
-        if (loginValue == null || loginValue.isBlank()) {
-            log.warn("Login не может быть null или пустым");
-            return false;
-        }
-
-        String login = loginValue.trim().toLowerCase();
-
-        if (login.length() > 20 || login.length() < 2) {
-            log.warn("Некорректная длина login: {}. Допустимо: 2-20 символов", login);
-            return false;
-        }
-
-        if (!login.matches("^[a-z0-9_-]+$")) {
-            log.warn("Неверный формат login: {}. Допустимы: латинские буквы, цифры, подчеркивание, дефис", login);
-            return false;
-        }
-
-        // Дополнительная проверка: не должен начинаться/заканчиваться с подчеркивания или дефиса
-        if (login.startsWith("_") || login.endsWith("_") || login.startsWith("-") || login.endsWith("-")) {
-            log.warn("Login не может начинаться или заканчиваться подчеркиванием или дефисом: {}", login);
-            return false;
-        }
-
-        // Дополнительная проверка: не должен включать 2 и более подряд подчеркивания или дефиса
-        if (login.contains("__") || login.contains("--")) {
-            log.warn("Login не может включать 2 и более подряд подчеркивания или дефиса: {}", login);
-            return false;
-        }
-
-        // Дополнительная проверка: не должен включать подчеркивание и дефис, следующие друг за другом
-        if (login.contains("-_") || login.contains("_-")) {
-            log.warn("Login не может включать подчеркивание и дефис, следующие друг за другом: {}", login);
-            return false;
-        }
-
-        // Дополнительная проверка: не только цифры
-        if (login.matches("^[0-9]+$")) {
-            log.warn("Login не может состоять только из цифр: {}", login);
-            return false;
-        }
-
-        return true;
-    }
-
-    @Override
     public boolean validatePass(String pass) {
 
         if (pass == null || pass.isBlank()) {

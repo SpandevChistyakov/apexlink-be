@@ -20,7 +20,7 @@ import java.util.concurrent.ThreadLocalRandom;
 @RequiredArgsConstructor
 public class StatusUtil {
 
-    public String getStatus(String gender, LocalDate birthDate, String city) {
+    public String getStatus(int gender, LocalDate birthDate, String city) {
 
         int years = Period.between(birthDate, LocalDate.now()).getYears();
 
@@ -29,7 +29,7 @@ public class StatusUtil {
 
         String status = statusList.get(randomStatus);
 
-        if (gender.equals("f")) {
+        if (gender == 2) {
 
             if (status.contains("{from_years}")) {
 
@@ -100,11 +100,11 @@ public class StatusUtil {
         return status;
     }
 
-    private List<String> getLines(String gender, int years) {
+    private List<String> getLines(int gender, int years) {
 
         List<String> lines = new ArrayList<>();
 
-        String fileName = gender.equals("f") ?
+        String fileName = gender == 2 ?
                 "/home/spandev/Works/PROJECTS/open25/app/dating/src/main/java/com/spandev/dating/helper/add_users/f_status.txt" :
                 "/home/spandev/Works/PROJECTS/open25/app/dating/src/main/java/com/spandev/dating/helper/add_users/m_status.txt";
         try (BufferedReader br = new BufferedReader(new InputStreamReader(
@@ -119,11 +119,11 @@ public class StatusUtil {
             e.printStackTrace();
         }
 
-        if (gender.equals("f") && years < 35) {
+        if (gender == 2 && years < 35) {
 
             lines = lines.subList(0, lines.size() - 31);
         }
-        if (gender.equals("m") && years < 40) {
+        if (gender == 1 && years < 40) {
 
             lines = lines.subList(0, lines.size() - 3);
         }

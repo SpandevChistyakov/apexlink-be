@@ -1,13 +1,16 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.ConfirmRegDto;
+import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.UserRegDto;
 import com.spandev.dating.entity.ReservedUser;
 import com.spandev.dating.entity.Role;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.Goal;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.repository.ReservedUserRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.Status;
 import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.service.iface.RegisterService;
 import com.spandev.dating.service.iface.RoleService;
@@ -26,12 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 import static com.spandev.dating.constant.Constants.SIMPLE_USER_ROLE;
 
@@ -118,10 +116,10 @@ public class RegisterServiceImpl implements RegisterService {
                         .setGender(reservedUser.getGender())
                         .setUuidId(reservedUser.getUuidId())
                         .setName(reservedUser.getName())
-                        .setBirthDate(String.valueOf(reservedUser.getBirthDate()))
+                        .setBirthDate(reservedUser.getBirthDate())
                         .setEmail(reservedUser.getEmail())
                         .setPass(reservedUser.getPass())
-                        .setGoal(reservedUser.getGoal())
+                        .setGoal(reservedUser.getGoals().get(0).getId())
                         .setCityId(reservedUser.getCityId())
                         .setEmail(reservedUser.getEmail());
 
@@ -148,18 +146,18 @@ public class RegisterServiceImpl implements RegisterService {
 
     @Override
     @Transactional
-    public HttpStatus reserveUser(UserRegDto userRegDto) {
+    public ServerResponse<Status> reserveUser(UserRegDto userRegDto) {
 
         if (!newUserValidator.validateNewUserData(userRegDto)) {
 
-            return HttpStatus.BAD_REQUEST;
+            return new ServerResponse<Status>().setStatus(Status.DATA_VALIDATION_ERROR);
         }
 
         boolean reserveGranted = checkBeforeReserve(userRegDto);
 
         if (!reserveGranted) {
 
-            return HttpStatus.CONFLICT;
+            return new ServerResponse<Status>().setStatus(Status.CONFLICT);
         }
 
         String pass = genPass();
@@ -172,7 +170,7 @@ public class RegisterServiceImpl implements RegisterService {
 
         log.info("УСПЕШНО! ReservedUser сохранил. ID: {}", reservedUser.getId());
 
-        return HttpStatus.OK;
+        return new ServerResponse<Status>().setPayload(Status.SUCCESS).setStatus(Status.SUCCESS);
     }
 
     private boolean checkBeforeReserve(UserRegDto userRegDto) {
@@ -195,17 +193,17 @@ public class RegisterServiceImpl implements RegisterService {
 
         int randomNum = 10000 + (int) (Math.random() * 90000);
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-        LocalDate date = LocalDate.parse(userRegDto.getBirthDate(), formatter);
+//        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+//        LocalDate date = LocalDate.parse(userRegDto.getBirthDate(), formatter);
 
         ReservedUser reservedUser =
                 new ReservedUser()
                         .setUuidId(UUID.randomUUID())
                         .setGender(userRegDto.getGender())
                         .setName(userRegDto.getName())
-                        .setBirthDate(date)
+                        .setBirthDate(userRegDto.getBirthDate())
                         .setPass(encoder.encode(pass))
-                        .setGoal(userRegDto.getGoal())
+                        .setGoals(Collections.singletonList(Goal.fromId(userRegDto.getGoal())))
                         .setCityId(userRegDto.getCityId())
                         .setEmail(userRegDto.getEmail())
                         .setTimeMark(userRegDto.getTimeMark())

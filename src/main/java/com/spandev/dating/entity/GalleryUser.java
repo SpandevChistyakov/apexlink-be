@@ -1,5 +1,7 @@
 package com.spandev.dating.entity;
 
+import com.spandev.dating.converter.GoalsListConverter;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Id;
 import lombok.Getter;
 import lombok.Setter;
@@ -26,8 +28,8 @@ public class GalleryUser {
     @Field(type = FieldType.Text)
     private String name;
 
-    @Field(type = FieldType.Text)
-    private String gender;
+    @Field(type = FieldType.Integer)
+    private Integer gender;
 
     @Field(type = FieldType.Integer)
     private Integer picsCnt;
@@ -56,59 +58,59 @@ public class GalleryUser {
     @Field(type = FieldType.Integer)
     private List<Integer> secondaryCities;
 
-    @Field(type = FieldType.Keyword)
-    private List<String> languages;
+    @Field(type = FieldType.Integer)
+    private List<Integer> languages;
 
-    @Field(type = FieldType.Keyword)
-    private List<String> goals;
+    @Field(type = FieldType.Integer)
+    private List<Integer> goals;
 
-    @Field(type = FieldType.Keyword)
-    private List<String> interests;
+    @Field(type = FieldType.Integer)
+    private List<Integer> interests;
 
-    @Field(type = FieldType.Keyword)
-    private List<String> sports;
+    @Field(type = FieldType.Integer)
+    private List<Integer> sports;
 
-    @Field(type = FieldType.Keyword)
-    private List<String> bodyFeatures;
+    @Field(type = FieldType.Integer)
+    private List<Integer> bodyFeatures;
 
-    @Field(type = FieldType.Keyword)
-    private List<String> activities;
+    @Field(type = FieldType.Integer)
+    private List<Integer> professions;
 
-    @Field(type = FieldType.Text)
-    private String relations;
+    @Field(type = FieldType.Integer)
+    private Integer relations;
 
-    @Field(type = FieldType.Text)
-    private String children;
+    @Field(type = FieldType.Integer)
+    private Integer children;
 
-    @Field(type = FieldType.Text)
-    private String education;
+    @Field(type = FieldType.Integer)
+    private Integer education;
 
-    @Field(type = FieldType.Text)
-    private String wealth;
+    @Field(type = FieldType.Integer)
+    private Integer wealth;
 
-    @Field(type = FieldType.Text)
-    private String smoking;
+    @Field(type = FieldType.Integer)
+    private Integer smoking;
 
-    @Field(type = FieldType.Text)
-    private String alcohol;
+    @Field(type = FieldType.Integer)
+    private Integer alcohol;
 
-    @Field(type = FieldType.Text)
-    private String zodiac;
+    @Field(type = FieldType.Integer)
+    private Integer zodiac;
 
-    @Field(type = FieldType.Keyword)
-    private String eyes;
+    @Field(type = FieldType.Integer)
+    private Integer eyes;
 
-    @Field(type = FieldType.Keyword)
-    private String hair;
+    @Field(type = FieldType.Integer)
+    private Integer hair;
 
-    @Field(type = FieldType.Text)
-    private String pets;
+    @Field(type = FieldType.Integer)
+    private Integer pets;
 
-    @Field(type = FieldType.Text)
-    private String house;
+    @Field(type = FieldType.Integer)
+    private Integer house;
 
-    @Field(type = FieldType.Text)
-    private String auto;
+    @Field(type = FieldType.Integer)
+    private Integer auto;
 
     @Field(type = FieldType.Integer)
     private Integer weight;
@@ -116,8 +118,8 @@ public class GalleryUser {
     @Field(type = FieldType.Integer)
     private Integer height;
 
-    @Field(type = FieldType.Text)
-    private String body;
+    @Field(type = FieldType.Integer)
+    private Integer bodyType;
 
     @Field(type = FieldType.Long)
     private Long premium;

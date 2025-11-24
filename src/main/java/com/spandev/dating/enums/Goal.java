@@ -2,43 +2,60 @@ package com.spandev.dating.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import lombok.Getter;
 
+import java.util.HashMap;
+import java.util.Map;
+
+@Getter
 public enum Goal {
 
-    ROMANCE("ROMANCE"),
-    MARRIAGE("MARRIAGE"),
-    FRIENDSHIP("FRIENDSHIP"),
-    OPEN("OPEN"),
-    SERIOUS("SERIOUS"),
-    FLIRT("FLIRT");
+    SERIOUS(1, "Серьёзные отношения"),
+    FRIENDSHIP(2, "Дружба"),
+    FLIRT(3, "Флирт"),
+    ROMANCE(4, "Романтика"),
+    MARRIAGE(5, "Создание семьи"),
+    OPEN(6, "Свободные отношения"),
+    TRIP(7, "Совместное путешествие"),
+    RENT(8, "Совместная аренда жилья"),
+    NA(9999, "Не указано");
 
-    private final String code;
+    private static final Map<Integer, Goal> BY_ID = new HashMap<>();
 
-    Goal(String code) {
-
-        this.code = code;
+    static {
+        for (Goal goal : values()) {
+            BY_ID.put(goal.id, goal);
+        }
     }
 
-    @JsonValue
-    public String getCode() {
+    private final Integer id;
 
-        return code;
+    private final String name;
+
+    Goal(Integer id, String name) {
+
+        this.id = id;
+        this.name = name;
     }
 
     @JsonCreator
-    public static Goal fromCode(String code) {
+    public static Goal fromId(Integer id) {
 
-        if (code == null) return null;
-        for (Goal l : values()) {
-            if (l.code.equalsIgnoreCase(code)) return l;
+        if (id == null) {
+            return null;
         }
-        throw new IllegalArgumentException("Неизвестный Goal code: " + code);
+        return BY_ID.get(id);
+    }
+
+    @JsonValue
+    public Integer getId() {
+
+        return id;
     }
 
     @Override
     public String toString() {
 
-        return code;
+        return name;
     }
-
 }

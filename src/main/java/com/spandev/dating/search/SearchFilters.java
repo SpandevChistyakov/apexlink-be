@@ -15,7 +15,7 @@ import java.util.List;
 @Accessors(chain = true)
 public class SearchFilters {
 
-    private String gender;
+    private int gender;
 
     private IntegerRange age;
 
@@ -33,44 +33,42 @@ public class SearchFilters {
 
     private List<Integer> cities;
 
-    private List<String> goals;
+    private List<Integer> goals;
 
-    private List<String> relations;
+    private List<Integer> relations;
 
-    private List<String> children;
+    private List<Integer> children;
 
-    private List<String> pets;
+    private List<Integer> pets;
 
-    private List<String> languages;
+    private List<Integer> languages;
 
-    private List<String> smoking;
+    private List<Integer> smoking;
 
-    private List<String> alcohol;
+    private List<Integer> alcohol;
 
-    private List<String> bodyTypes;
+    private List<Integer> bodyTypes;
 
-    private List<String> eyes;
+    private List<Integer> eyes;
 
-    private List<String> hairs;
+    private List<Integer> hairs;
 
-    private List<String> bodyFeatures;
+    private List<Integer> bodyFeatures;
 
-    private List<String> zodiacs;
+    private List<Integer> zodiacs;
 
-    private List<String> interests;
+    private List<Integer> interests;
 
-    private List<String> education;
+    private List<Integer> education;
 
-    private List<String> activities;
+    private List<Integer> professions;
 
-//    private List<String> industries;
+    private List<Integer> wealth;
 
-    private List<String> incomeLevels;
+    private List<Integer> homeStatuses;
 
-    private List<String> homeStatuses;
+    private List<Integer> cars;
 
-    private List<String> cars;
-
-    private List<String> sports;
+    private List<Integer> sports;
 
 }

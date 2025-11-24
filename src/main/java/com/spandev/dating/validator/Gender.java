@@ -4,27 +4,30 @@ import lombok.Getter;
 
 @Getter
 public enum Gender {
-    FEMALE("f"),
-    MALE("m");
+    FEMALE(2),
+    MALE(1);
 
-    private final String value;
+    private final int value;
 
-    Gender(String value) {
+    Gender(int value) {
+
         this.value = value;
     }
 
-    public static Gender fromValue(String value) {
-        if (value == null) return null;
+    public static Gender fromValue(int value) {
+
+        if (value > 2 || value < 1) return null;
 
         for (Gender gender : values()) {
-            if (gender.value.equals(value.toLowerCase())) {
+            if (gender.value == value) {
                 return gender;
             }
         }
         return null;
     }
 
-    public static boolean isValid(String value) {
+    public static boolean isValid(int value) {
+
         return fromValue(value) != null;
     }
 }

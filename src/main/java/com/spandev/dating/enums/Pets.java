@@ -3,45 +3,57 @@ package com.spandev.dating.enums;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public enum Pets {
 
-    DOG("DOG"),
-    CAT("CAT"),
-    HOM("HOM"),
-    PARROT("PARROT"),
-    FISH("FISH"),
-    REPTILE("REPTILE"),
-    OTHER("OTHER"),
-    NO("NO"),
-    NOANDDONTWANT("NOANDDONTWANT");
+    NONE(1, "Нет"),
+    NONE_AND_DOES_NOT_WANT(2, "Нет, и не хочет"),
+    CAT(3, "Кошка"),
+    DOG(4, "Собака"),
+    VARIOUS(5, "Есть разные"),
+    NA(9999, "Не указано");
 
-    private final String code;
+    private static final Map<Integer, Pets> BY_ID = new HashMap<>();
 
-    Pets(String code) {
-
-        this.code = code;
+    static {
+        for (Pets pet : values()) {
+            BY_ID.put(pet.id, pet);
+        }
     }
 
-    @JsonValue
-    public String getCode() {
+    private final Integer id;
 
-        return code;
+    private final String name;
+
+    Pets(Integer id, String name) {
+
+        this.id = id;
+        this.name = name;
     }
 
     @JsonCreator
-    public static Pets fromCode(String code) {
+    public static Pets fromId(Integer id) {
 
-        if (code == null) return null;
-        for (Pets l : values()) {
-            if (l.code.equalsIgnoreCase(code)) return l;
+        if (id == null) return null;
+        Pets result = BY_ID.get(id);
+        if (result == null) {
+            throw new IllegalArgumentException("Неизвестный Pets ID: " + id);
         }
-        throw new IllegalArgumentException("Неизвестный Pets code: " + code);
+        return result;
+    }
+
+    @JsonValue
+    public Integer getId() {
+
+        return id;
     }
 
     @Override
     public String toString() {
 
-        return code;
+        return name;
     }
 
 }
