@@ -1,7 +1,5 @@
 package com.spandev.dating.entity;
 
-import com.spandev.dating.converter.GoalsListConverter;
-import jakarta.persistence.Convert;
 import jakarta.persistence.Id;
 import lombok.Getter;
 import lombok.Setter;
