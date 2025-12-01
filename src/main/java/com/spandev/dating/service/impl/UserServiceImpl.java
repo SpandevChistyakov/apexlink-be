@@ -7,8 +7,9 @@ import com.spandev.dating.dto.user.*;
 import com.spandev.dating.entity.AutoPortrait;
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.enums.ZodiacSign;
+import com.spandev.dating.enums.*;
 import com.spandev.dating.events.UserEvents;
+import com.spandev.dating.exception.UserNotFoundException;
 import com.spandev.dating.mapper.CityMapper;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
@@ -110,26 +111,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
-    public UserProfileDto updateUser(UserUpdDto userUpdDto, String currentUserLogin) {
-
-        log.info("Обновление данных пользователя: {}, инициатор: {}",
-                userUpdDto.getLogin(), currentUserLogin);
-
-//        User user = getUser(userUpdDto.getLogin());
-//        Range range = rangeRepository.findByUser(user);
-//        AutoPortrait portrait = autoPortraitRepository.findByUser(user);
-//
-//        userMapper.updateUserFromDto(userUpdDto, user);
-//        userMapper.updateRangeFromDto(userUpdDto, range);
-//
-//        log.info("Данные пользователя {} успешно обновлены", userUpdDto.getLogin());
-//
-//        return userMapper.buildUserProfileDto(user, portrait, currentUserLogin);
-        return null;
-    }
-
-    @Override
     @Transactional(readOnly = true)
     public ServerResponse<UserProfileDto> buildUserProfileDto(UUID uuid, String currentUserEmail) {
 
@@ -211,7 +192,7 @@ public class UserServiceImpl implements UserService {
             String zodiacName = utilService.getZodiacSign(dto.getBirthDate());
             userEntity.setZodiac(ZodiacSign.fromName(zodiacName));
 
-            userRepository.save(userEntity); // Явное сохранение не обязательно в @Transactional, но для ясности
+            //userRepository.save(userEntity); // Явное сохранение не обязательно в @Transactional, но для ясности
             applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
 
             return Status.SUCCESS;
@@ -235,6 +216,74 @@ public class UserServiceImpl implements UserService {
         }
 
         return Status.INTERNAL_SERVER_ERROR;
+    }
+
+    @Override
+    @Transactional
+    public ServerResponse<UserProfileDto> updateMainData(UserProfileDto dto, User currentUser) {
+
+        User userEntity = userRepository.findByUuidId(currentUser.getUuidId())
+                .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с UUID " + currentUser.getUuidId()));
+
+        List<Goal> userGoals = new ArrayList<>();
+        for (int goal : dto.getGoals()) {
+            userGoals.add(Goal.fromId(goal));
+        }
+
+        List<BodyFeatures> userBodyFeatures = new ArrayList<>();
+        for (int feature : dto.getBodyFeatures()) {
+            userBodyFeatures.add(BodyFeatures.fromId(feature));
+        }
+
+        List<Sports> userSports = new ArrayList<>();
+        for (int sport : dto.getSports()) {
+            userSports.add(Sports.fromId(sport));
+        }
+
+        List<Professions> userProfessions = new ArrayList<>();
+        for (int profession : dto.getProfessions()) {
+            userProfessions.add(Professions.fromId(profession));
+        }
+
+        List<Interests> userInterests = new ArrayList<>();
+        for (int interest : dto.getInterests()) {
+            userInterests.add(Interests.fromId(interest));
+        }
+
+        List<Languages> userLanguages = new ArrayList<>();
+        for (int language : dto.getLanguages()) {
+            userLanguages.add(Languages.fromId(language));
+        }
+
+        userEntity
+                .setPartnerAgeFrom(dto.getPartnerAgeFrom())
+                .setPartnerAgeTo(dto.getPartnerAgeTo())
+                .setRelations(Relations.fromId(dto.getRelations()))
+                .setChildren(Children.fromId(dto.getChildren()))
+                .setGoals(userGoals)
+                .setBodyType(BodyType.fromId(dto.getBodyType()))
+                .setHeight(dto.getHeight())
+                .setWeight(dto.getWeight())
+                .setEyes(Eyes.fromId(dto.getEyes()))
+                .setHair(Hair.fromId(dto.getHair()))
+                .setBodyFeatures(userBodyFeatures)
+                .setSports(userSports)
+                .setSmoking(Smoking.fromId(dto.getSmoking()))
+                .setAlcohol(Alcohol.fromId(dto.getAlcohol()))
+                .setHouse(House.fromId(dto.getHouse()))
+                .setAuto(Auto.fromId(dto.getAuto()))
+                .setPets(Pets.fromId(dto.getPets()))
+                .setEducation(Education.fromId(dto.getEducation()))
+                .setProfessions(userProfessions)
+                .setWealth(Wealth.fromId(dto.getWealth()))
+                .setInterests(userInterests)
+                .setLanguages(userLanguages);
+
+        UserProfileDto newUser = userMapper.buildUserProfileDto(userEntity, null, userEntity.getEmail());
+        applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
+
+        return new ServerResponse<UserProfileDto>().setPayload(newUser).setStatus(Status.SUCCESS);
+
     }
 
     /**

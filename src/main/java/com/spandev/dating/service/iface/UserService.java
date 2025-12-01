@@ -19,11 +19,11 @@ public interface UserService {
 
     List<UserGalleryDto> buildGalleryUsersList();
 
-    UserProfileDto updateUser(UserUpdDto userUpdDto, String currentUserLogin);
-
     ServerResponse<UserProfileDto> buildUserProfileDto(UUID uuid, String currentUserEmail);
 
     Status updatePersonalData(PersonalDataDto dto, User currentUser);
 
     Status updateUserProfileStatus(String status, User currentUser);
+
+    ServerResponse<UserProfileDto> updateMainData(UserProfileDto dto, User currentUser);
 }

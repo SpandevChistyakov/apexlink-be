@@ -57,6 +57,12 @@ public class GalleryUser {
     private List<Integer> secondaryCities;
 
     @Field(type = FieldType.Integer)
+    private Integer partnerAgeFrom;
+
+    @Field(type = FieldType.Integer)
+    private Integer partnerAgeTo;
+
+    @Field(type = FieldType.Integer)
     private List<Integer> languages;
 
     @Field(type = FieldType.Integer)

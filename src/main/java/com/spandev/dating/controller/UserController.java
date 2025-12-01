@@ -48,14 +48,6 @@ public class UserController {
         return new ResponseEntity<>(users, HttpStatus.OK);
     }
 
-    @PutMapping
-    public ResponseEntity<UserProfileDto> updUser(@RequestBody UserUpdDto userUpdDto, @AuthenticationPrincipal Principal principal) {
-
-        UserProfileDto updated = userService.updateUser(userUpdDto, principal.getName());
-
-        return new ResponseEntity<>(updated, HttpStatus.OK);
-    }
-
     @GetMapping("/profileData/{uuid}")
     public ResponseEntity<ServerResponse<UserProfileDto>> getUser(@PathVariable String uuid, Authentication authentication) {
 
@@ -73,6 +65,16 @@ public class UserController {
         User currentUser = (User) authentication.getPrincipal();
 
         Status res = userService.updatePersonalData(dto, currentUser);
+
+        return new ResponseEntity<>(res, HttpStatus.OK);
+    }
+
+    @PutMapping("/mainData")
+    public ResponseEntity<ServerResponse<UserProfileDto>> updateMainData(@RequestBody UserProfileDto dto, Authentication authentication) {
+
+        User currentUser = (User) authentication.getPrincipal();
+
+        ServerResponse<UserProfileDto> res = userService.updateMainData(dto, currentUser);
 
         return new ResponseEntity<>(res, HttpStatus.OK);
     }

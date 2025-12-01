@@ -43,6 +43,8 @@ public abstract class GalleryUserMapper {
     @Mapping(target = "smoking", source = "smoking", qualifiedByName = "mapToSmoking")
     @Mapping(target = "sports", source = "sports", qualifiedByName = "mapToSports")
     @Mapping(target = "wealth", source = "wealth", qualifiedByName = "mapToWealth")
+    @Mapping(target = "partnerAgeFrom", source = "partnerAgeFrom")
+    @Mapping(target = "partnerAgeTo", source = "partnerAgeTo")
     public abstract GalleryUser userToGalleryUser(User user);
 
     @Named("mapToWealth")

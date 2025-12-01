@@ -58,6 +58,7 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.GET, "/users/profileData/**").authenticated()
                                 .requestMatchers(HttpMethod.PUT, "/users/personalData").authenticated()
                                 .requestMatchers(HttpMethod.PUT, "/users/profileStatus").authenticated()
+                                .requestMatchers(HttpMethod.PUT, "/users/mainData").authenticated()
                                 .requestMatchers(HttpMethod.POST, "/users/**").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/users/search").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/users/a-search").authenticated()
