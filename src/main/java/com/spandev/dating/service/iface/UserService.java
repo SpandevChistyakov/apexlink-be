@@ -26,4 +26,6 @@ public interface UserService {
     Status updateUserProfileStatus(String status, User currentUser);
 
     ServerResponse<UserProfileDto> updateMainData(UserProfileDto dto, User currentUser);
+
+    ServerResponse<UserProfileDto> updateUserData(ProfileFieldDto data, User currentUser);
 }

@@ -39,6 +39,7 @@ public class AuthController {
         AuthResponse tokenPairDto = tokenService.refreshToken(refreshToken);
 
         ResponseCookie cookie = getCookie(tokenPairDto.getRefreshToken(), ttlRefreshToken);
+        tokenPairDto.setRefreshToken(null);
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
@@ -59,6 +60,7 @@ public class AuthController {
         }
 
         ResponseCookie cookie = getCookie(tokenPairDto.getRefreshToken(), ttlRefreshToken);
+        tokenPairDto.setRefreshToken(null);
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())

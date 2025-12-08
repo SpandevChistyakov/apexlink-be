@@ -13,10 +13,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.Principal;
 import java.util.List;
 import java.util.UUID;
 
@@ -65,6 +63,16 @@ public class UserController {
         User currentUser = (User) authentication.getPrincipal();
 
         Status res = userService.updatePersonalData(dto, currentUser);
+
+        return new ResponseEntity<>(res, HttpStatus.OK);
+    }
+
+    @PutMapping("/field")
+    public ResponseEntity<ServerResponse<UserProfileDto>> updateProfileField(@RequestBody ProfileFieldDto data, Authentication authentication) {
+
+        User currentUser = (User) authentication.getPrincipal();
+
+        ServerResponse<UserProfileDto> res = userService.updateUserData(data, currentUser);
 
         return new ResponseEntity<>(res, HttpStatus.OK);
     }

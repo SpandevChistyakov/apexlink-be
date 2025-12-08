@@ -17,6 +17,7 @@ import com.spandev.dating.repository.AutoPortraitRepository;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.Status;
+import com.spandev.dating.service.UtilService;
 import com.spandev.dating.service.iface.UserService;
 import com.spandev.dating.validator.iface.CityValidator;
 import com.spandev.dating.validator.iface.PersonalDataValidator;
@@ -50,7 +51,9 @@ public class UserServiceImpl implements UserService {
 
     private final CityRepository cityRepository;
 
-    private final UserUtilService utilService;
+    private final UserUtilService userUtilService;
+
+    private final UtilService utilService;
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
@@ -189,7 +192,7 @@ public class UserServiceImpl implements UserService {
                     .setBirthDate(dto.getBirthDate())
                     .setMainCity(mainCity); // Убедитесь, что mainCity тоже управляемый entity
 
-            String zodiacName = utilService.getZodiacSign(dto.getBirthDate());
+            String zodiacName = userUtilService.getZodiacSign(dto.getBirthDate());
             userEntity.setZodiac(ZodiacSign.fromName(zodiacName));
 
             //userRepository.save(userEntity); // Явное сохранение не обязательно в @Transactional, но для ясности
@@ -284,6 +287,51 @@ public class UserServiceImpl implements UserService {
 
         return new ServerResponse<UserProfileDto>().setPayload(newUser).setStatus(Status.SUCCESS);
 
+    }
+
+    @Override
+    @Transactional
+    public ServerResponse<UserProfileDto> updateUserData(ProfileFieldDto dto, User currentUser) {
+
+        String data = utilService.sanitizeProfileFieldText(dto.getData());
+
+        try {
+
+            log.info("Иду за пользователем в базу. ID: {}", currentUser.getId());
+            User userEntity = userRepository.findByUuidId(currentUser.getUuidId())
+                    .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с UUID " + currentUser.getUuidId()));
+
+            log.info("Пользователя получил.");
+
+            updField(dto.getField(), data, userEntity);
+
+            log.debug("Хочу смапить пользователя на UserProfileDto");
+            UserProfileDto newUser = userMapper.buildUserProfileDto(userEntity, null, userEntity.getEmail());
+            log.debug("УСПЕШНО! UserProfileDto создал. Возвращаю");
+
+            return new ServerResponse<UserProfileDto>().setPayload(newUser).setStatus(Status.SUCCESS);
+        } catch (UserNotFoundException e) {
+
+            log.error("Не нашел пользователя с ID {}, {}", currentUser.getId(), e.getMessage());
+            return new ServerResponse<UserProfileDto>().setStatus(Status.USER_NOT_FOUND);
+        } catch (Exception e) {
+
+            log.error("ОШИБКА. {}", e.getMessage());
+            return new ServerResponse<UserProfileDto>().setStatus(Status.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    private void updField(String field, String data, User userEntity) {
+
+        if (field.equals("aboutMe")) {
+
+            log.debug("Хочу обновить поле aboutMe");
+            userEntity.setAboutMe(data.isEmpty() ? null : data);
+        } else if (field.equals("aboutPartner")) {
+
+            log.debug("Хочу обновить поле aboutPartner");
+            userEntity.setAboutPartner(data.isEmpty() ? null : data);
+        }
     }
 
     /**

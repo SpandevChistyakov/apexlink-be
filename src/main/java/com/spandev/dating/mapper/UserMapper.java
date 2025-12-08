@@ -1,5 +1,6 @@
 package com.spandev.dating.mapper;
 
+import com.spandev.dating.dto.CityDto;
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.gift.ProfileGiftDto;
 import com.spandev.dating.dto.user.UserEntityDto;
@@ -10,6 +11,7 @@ import com.spandev.dating.entity.Gift;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.enums.*;
+import com.spandev.dating.exception.CityNotFoundException;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
 import org.mapstruct.Context;
@@ -43,9 +45,9 @@ public abstract class UserMapper {
         this.userRepository = userRepository;
     }
 
-    //    @Mapping(target = "cities", source = "user", qualifiedByName = "mapToCity")
-    @Mapping(target = "mainCity", ignore = true)
-    @Mapping(target = "secondaryCities", ignore = true)
+    @Mapping(target = "mainCity", source = "user", qualifiedByName = "mapToMainCity")
+    @Mapping(target = "secondaryCities", source = "user", qualifiedByName = "mapToSecondaryCities")
+    @Mapping(target = "uuid", source = "user", qualifiedByName = "mapToUuid")
     @Mapping(target = "userPhotos", source = "user", qualifiedByName = "mapToPhoto")
     @Mapping(target = "gifts", source = "user", qualifiedByName = "mapToGifts")
     @Mapping(target = "premium", source = "user", qualifiedByName = "mapToPremium")
@@ -91,6 +93,42 @@ public abstract class UserMapper {
     PortraitDto mapToAutoPortrait(PortraitDto dto) {
 
         return dto;
+    }
+
+    @Named("mapToUuid")
+    UUID mapToUuid(User user) {
+
+        return user.getUuidId();
+    }
+
+    @Named("mapToMainCity")
+    CityDto mapToMainCity(User user) {
+
+        City city = cityRepository.findById(user.getMainCity().getId())
+                .orElseThrow(() -> new CityNotFoundException("Не могу найти город с ID " + user.getMainCity().getId()));
+
+        return new CityDto().setId(city.getId()).setName(city.getName()).setAreaName(city.getArea().getName());
+    }
+
+    @Named("mapToSecondaryCities")
+    List<CityDto> mapToSecondaryCities(User user) {
+
+        List<CityDto> dtos = new ArrayList<>();
+
+        for (City c : user.getSecondaryCities()) {
+
+            City city = cityRepository.findById(c.getId())
+                    .orElseThrow(() -> new CityNotFoundException("Не могу найти город с ID " + user.getMainCity().getId()));
+
+            dtos.add(
+                    new CityDto()
+                            .setId(city.getId())
+                            .setName(city.getName())
+                            .setAreaName(city.getArea().getName())
+            );
+        }
+
+        return dtos;
     }
 
 //    @Named("mapToCity")
