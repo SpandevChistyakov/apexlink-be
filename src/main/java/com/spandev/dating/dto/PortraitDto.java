@@ -136,11 +136,4 @@ public class PortraitDto {
     @JsonProperty("oneRuleAsRuler")
     private String oneRuleAsRuler; // Если бы вы были правителем...
 
-    // === МЕТАДАННЫЕ (опционально, можно не включать в API) ===
-
-    @JsonProperty("createdAt")
-    private String createdAt; // Дата создания
-
-    @JsonProperty("updatedAt")
-    private String updatedAt; // Дата обновления
 }

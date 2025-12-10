@@ -89,29 +89,29 @@ public class UserServiceImpl implements UserService {
         return user;
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public UserEntityDto buildUserEntityDto(UUID uuid) {
+//    @Override
+//    @Transactional(readOnly = true)
+//    public UserEntityDto buildUserEntityDto(UUID uuid) {
+//
+//        log.info("Создание UserEntityDto для пользователя: {}", uuid);
+//
+//        return findByUuidId(uuid)
+//                .map(user -> {
+//                    UserEntityDto dto = userMapper.userToEntityDto(user);
+//                    dto.setUserId(user.getId());
+//                    return dto;
+//                })
+//                .orElse(null);
+//    }
 
-        log.info("Создание UserEntityDto для пользователя: {}", uuid);
-
-        return findByUuidId(uuid)
-                .map(user -> {
-                    UserEntityDto dto = userMapper.userToEntityDto(user);
-                    dto.setUserId(user.getId());
-                    return dto;
-                })
-                .orElse(null);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<UserGalleryDto> buildGalleryUsersList() {
-
-        log.info("Построение галереи пользователей");
-
-        return List.of(new UserGalleryDto());
-    }
+//    @Override
+//    @Transactional(readOnly = true)
+//    public List<UserGalleryDto> buildGalleryUsersList() {
+//
+//        log.info("Построение галереи пользователей");
+//
+//        return List.of(new UserGalleryDto());
+//    }
 
     @Override
     @Transactional(readOnly = true)
@@ -124,7 +124,7 @@ public class UserServiceImpl implements UserService {
 
             User user = getUser(uuid);
             AutoPortrait portrait = autoPortraitRepository.findByUser(user);
-            PortraitDto dto = portraitMapper.portraitToDto(portrait);
+            PortraitDto dto = portraitMapper.toDto(portrait);
             UserProfileDto userProfileDto = userMapper.buildUserProfileDto(user, dto, currentUserEmail);
             List<CityDto> cityDtoList = buildCityDtoList(user);
             CityDto mainCity = cityMapper.cityToCityDto(user.getMainCity());

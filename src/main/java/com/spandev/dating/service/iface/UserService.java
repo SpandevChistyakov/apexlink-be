@@ -15,9 +15,9 @@ public interface UserService {
 
     Optional<User> findByEmail(String email);
 
-    UserEntityDto buildUserEntityDto(UUID uuid);
+//    UserEntityDto buildUserEntityDto(UUID uuid);
 
-    List<UserGalleryDto> buildGalleryUsersList();
+//    List<UserGalleryDto> buildGalleryUsersList();
 
     ServerResponse<UserProfileDto> buildUserProfileDto(UUID uuid, String currentUserEmail);
 

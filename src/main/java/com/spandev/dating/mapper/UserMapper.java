@@ -3,7 +3,7 @@ package com.spandev.dating.mapper;
 import com.spandev.dating.dto.CityDto;
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.gift.ProfileGiftDto;
-import com.spandev.dating.dto.user.UserEntityDto;
+//import com.spandev.dating.dto.user.UserEntityDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.dto.user.UserRegDto;
 import com.spandev.dating.entity.City;
@@ -87,7 +87,7 @@ public abstract class UserMapper {
 //    @Mapping(target = "premium", source = "user", qualifiedByName = "mapToPremium")
 //    public abstract UserGalleryDto userToUserGalleryDto(User user);
 
-    public abstract UserEntityDto userToEntityDto(User user);
+//    public abstract UserEntityDto userToEntityDto(User user);
 
     @Named("mapToAutoPortrait")
     PortraitDto mapToAutoPortrait(PortraitDto dto) {

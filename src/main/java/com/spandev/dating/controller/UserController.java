@@ -2,7 +2,9 @@ package com.spandev.dating.controller;
 
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.dto.user.*;
+import com.spandev.dating.dto.user.PersonalDataDto;
+import com.spandev.dating.dto.user.ProfileFieldDto;
+import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.helper.add_users.AddUsers;
 import com.spandev.dating.service.Status;
@@ -15,7 +17,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -30,21 +31,21 @@ public class UserController {
 
     private final AddUsers addUsersService;
 
-    @GetMapping("/{uuidId}")
-    public ResponseEntity<UserEntityDto> getUserByUuid(@PathVariable UUID uuidId) {
+//    @GetMapping("/{uuidId}")
+//    public ResponseEntity<UserEntityDto> getUserByUuid(@PathVariable UUID uuidId) {
+//
+//        UserEntityDto user = userService.buildUserEntityDto(uuidId);
+//
+//        return new ResponseEntity<>(user, user != null ? HttpStatus.OK : HttpStatus.NOT_FOUND);
+//    }
 
-        UserEntityDto user = userService.buildUserEntityDto(uuidId);
-
-        return new ResponseEntity<>(user, user != null ? HttpStatus.OK : HttpStatus.NOT_FOUND);
-    }
-
-    @GetMapping("/gallery")
-    public ResponseEntity<List<UserGalleryDto>> getUsersGallery() {
-
-        List<UserGalleryDto> users = userService.buildGalleryUsersList();
-
-        return new ResponseEntity<>(users, HttpStatus.OK);
-    }
+//    @GetMapping("/gallery")
+//    public ResponseEntity<List<UserGalleryDto>> getUsersGallery() {
+//
+//        List<UserGalleryDto> users = userService.buildGalleryUsersList();
+//
+//        return new ResponseEntity<>(users, HttpStatus.OK);
+//    }
 
     @GetMapping("/profileData/{uuid}")
     public ResponseEntity<ServerResponse<UserProfileDto>> getUser(@PathVariable String uuid, Authentication authentication) {
@@ -97,10 +98,15 @@ public class UserController {
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
-    @PutMapping("/portrait/{userId}")
-    public ResponseEntity<Status> updPortrait(@PathVariable Long userId, @RequestBody PortraitDto portraitDto) {
+    @PutMapping("/portrait/{userUuid}")
+    public ResponseEntity<ServerResponse<PortraitDto>> updPortrait(
+            @PathVariable UUID userUuid,
+            @RequestBody PortraitDto portraitDto,
+            Authentication authentication) {
 
-        Status res = portraitService.updPortrait(userId, portraitDto);
+        User currentUser = (User) authentication.getPrincipal();
+
+        ServerResponse<PortraitDto> res = portraitService.updPortrait(userUuid, portraitDto, currentUser);
 
         return new ResponseEntity<>(res, HttpStatus.OK);
     }

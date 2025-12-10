@@ -1,7 +1,6 @@
 package com.spandev.dating.mapper;
 
 import com.spandev.dating.dto.PortraitDto;
-import com.spandev.dating.dto.user.UserUpdDto;
 import com.spandev.dating.entity.AutoPortrait;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.repository.UserRepository;
@@ -17,14 +16,16 @@ public abstract class PortraitMapper {
     protected UserRepository userRepository;
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "id", ignore = true)
     @Mapping(target = "user", source = "user", qualifiedByName = "idToUser")
-    public abstract void updatePortraitFromDto(PortraitDto dto, @MappingTarget AutoPortrait entity);
+    public abstract AutoPortrait updateFromDto(PortraitDto dto, @MappingTarget AutoPortrait entity);
 
+    @Mapping(target = "id", ignore = true)
     @Mapping(target = "user", source = "user", qualifiedByName = "idToUser")
-    public abstract AutoPortrait dtoToPortrait(PortraitDto dto);
+    public abstract AutoPortrait toEntity(PortraitDto dto);
 
     @Mapping(target = "user", source = "user", qualifiedByName = "userToId")
-    public abstract PortraitDto portraitToDto(AutoPortrait portrait);
+    public abstract PortraitDto toDto(AutoPortrait portrait);
 
     @Named("idToUser")
     protected User idToUser(Long userId) {

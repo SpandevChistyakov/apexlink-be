@@ -8,13 +8,8 @@ import com.spandev.dating.service.iface.UserSearchService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-
-import java.security.Principal;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/users")
@@ -32,7 +27,6 @@ public class UserSearchController {
             @RequestParam(defaultValue = "30") int size,
             Authentication authentication) {
 
-        // authentication.getPrincipal() - это уже User!
         User currentUser = (User) authentication.getPrincipal();
 
         UserSearchResponse result = userSearchService.search(
