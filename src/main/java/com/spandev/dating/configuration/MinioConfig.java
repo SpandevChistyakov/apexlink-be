@@ -10,13 +10,13 @@ import org.springframework.context.annotation.Configuration;
 @Slf4j
 public class MinioConfig {
 
-    @Value("${minio.endpoint}")
+    @Value("${app.minio.endpoint}")
     private String minioEndpoint;
 
-    @Value("${minio.access.key}")
+    @Value("${app.minio.access.key}")
     private String minioAccessKey;
 
-    @Value("${minio.secret.key}")
+    @Value("${app.minio.secret.key}")
     private String minioSecretKey;
 
     @Bean

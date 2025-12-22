@@ -33,7 +33,9 @@ import java.util.stream.Collectors;
 public class UserSearchServiceImpl implements UserSearchService {
 
     private final ElasticsearchOperations elasticsearchOperations;
+
     private final CityCache cityCache;
+
     private final CityRepository cityRepository;
 
     @Override
@@ -67,16 +69,10 @@ public class UserSearchServiceImpl implements UserSearchService {
 
         Integer minAge = filters.getAge() != null ? filters.getAge().getMin() : null;
         Integer maxAge = filters.getAge() != null ? filters.getAge().getMax() : null;
-        Integer minHeight = filters.getHeight() != null ? filters.getHeight().getMin() : null;
-        Integer maxHeight = filters.getHeight() != null ? filters.getHeight().getMax() : null;
-        Integer minWeight = filters.getWeight() != null ? filters.getWeight().getMin() : null;
-        Integer maxWeight = filters.getWeight() != null ? filters.getWeight().getMax() : null;
 
         // Строим базовый JSON
         String baseJsonQuery = buildSimpleJsonQuery(
                 minAge, maxAge,
-                minHeight, maxHeight,
-                minWeight, maxWeight,
                 filters.getGender(),
                 filters.getRegions(),
                 filters.getCities(),
@@ -84,20 +80,11 @@ public class UserSearchServiceImpl implements UserSearchService {
                 filters.getGoals(),
                 filters.getInterests(),
                 filters.getRelations(),
-                filters.getEducation(),
                 filters.getProfessions(),
-                filters.getWealth(),
-                filters.getHomeStatuses(),
-                filters.getCars(),
                 filters.getChildren(),
                 filters.getPets(),
                 filters.getAlcohol(),
                 filters.getSmoking(),
-                filters.getBodyTypes(),
-                filters.getSports(),
-                filters.getHairs(),
-                filters.getEyes(),
-                filters.getBodyFeatures(),
                 currentUser
         );
 
@@ -110,8 +97,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                 System.out.println("Using cursor: " + cursorTimestampSeconds + " (from ms: " + cursorTimestampMs + ")");
 
                 String cursorFilter = String.format("""
-                {"range": {"lastActive": {"lt": %d}}}
-                """, cursorTimestampSeconds);
+                        {"range": {"lastActive": {"lt": %d}}}
+                        """, cursorTimestampSeconds);
 
                 // Вставляем курсорный фильтр в JSON
                 baseJsonQuery = baseJsonQuery.replace(
@@ -171,7 +158,6 @@ public class UserSearchServiceImpl implements UserSearchService {
         }
 
         return new UserGalleryDto()
-                .setId(Long.parseLong(galleryUser.getId()))
                 .setUuidId(UUID.fromString(galleryUser.getUuidId()))
                 .setName(galleryUser.getName())
                 .setGender(galleryUser.getGender())
@@ -231,8 +217,6 @@ public class UserSearchServiceImpl implements UserSearchService {
 
     private String buildSimpleJsonQuery(
             Integer fromYears, Integer toYears,
-            Integer minHeight, Integer maxHeight,
-            Integer minWeight, Integer maxWeight,
             int gender,
             List<Integer> regions,
             List<Integer> filterCities,
@@ -240,36 +224,27 @@ public class UserSearchServiceImpl implements UserSearchService {
             List<Integer> goals,
             List<Integer> interests,
             List<Integer> relations,
-            List<Integer> education,
             List<Integer> professions,
-            List<Integer> wealth,
-            List<Integer> homeStatuses,
-            List<Integer> cars,
             List<Integer> children,
             List<Integer> pets,
             List<Integer> alcohol,
             List<Integer> smoking,
-            List<Integer> bodyTypes,
-            List<Integer> sports,
-            List<Integer> hairs,
-            List<Integer> eyes,
-            List<Integer> bodyFeatures,
             User currentUser) {
 
         StringBuilder sb = new StringBuilder();
         sb.append("""
-            {
-                "bool": {
-                    "filter": [
-            """);
+                {
+                    "bool": {
+                        "filter": [
+                """);
 
         List<String> filters = new ArrayList<>();
 
         // Пол - добавляем только если задан и не пустой
         if (gender != 0) {
             String genderFilter = String.format("""
-            {"term": {"gender": %d}}
-            """, gender);
+                    {"term": {"gender": %d}}
+                    """, gender);
             filters.add(genderFilter);
         }
 
@@ -285,28 +260,6 @@ public class UserSearchServiceImpl implements UserSearchService {
                     }}}
                     """, minBirthDate.toString(), maxBirthDate.toString());
             filters.add(ageRange);
-        }
-
-        // Рост - добавляем только если ОБА значения заданы
-        if (minHeight != null && maxHeight != null) {
-            String range = String.format("""
-                    {"range": {"height": {
-                        "gte": %d,
-                        "lte": %d
-                    }}}
-                    """, minHeight, maxHeight);
-            filters.add(range);
-        }
-
-        // Вес - добавляем только если ОБА значения заданы
-        if (minWeight != null && maxWeight != null) {
-            String range = String.format("""
-                    {"range": {"weight": {
-                        "gte": %d,
-                        "lte": %d
-                    }}}
-                    """, minWeight, maxWeight);
-            filters.add(range);
         }
 
         // Регион - только если не пустой массив
@@ -344,20 +297,11 @@ public class UserSearchServiceImpl implements UserSearchService {
         addTermsFilter(filters, "goals", goals);
         addTermsFilter(filters, "interests", interests);
         addTermsFilter(filters, "relations", relations);
-        addTermsFilter(filters, "education", education);
         addTermsFilter(filters, "professions", professions);
-        addTermsFilter(filters, "wealth", wealth);
-        addTermsFilter(filters, "homeStatuses", homeStatuses);
-        addTermsFilter(filters, "cars", cars);
         addTermsFilter(filters, "children", children);
         addTermsFilter(filters, "pets", pets);
         addTermsFilter(filters, "alcohol", alcohol);
         addTermsFilter(filters, "smoking", smoking);
-        addTermsFilter(filters, "bodyTypes", bodyTypes);
-        addTermsFilter(filters, "sports", sports);
-        addTermsFilter(filters, "hairs", hairs);
-        addTermsFilter(filters, "eyes", eyes);
-        addTermsFilter(filters, "bodyFeatures", bodyFeatures);
 
         // Если фильтров нет вообще - возвращаем всех пользователей
         if (filters.isEmpty()) {
@@ -378,6 +322,7 @@ public class UserSearchServiceImpl implements UserSearchService {
      * Упрощенный метод для добавления terms фильтра для списков Integer
      */
     private void addTermsFilter(List<String> filters, String fieldName, List<Integer> values) {
+
         if (values != null && !values.isEmpty()) {
             String valuesJson = values.stream()
                     .map(String::valueOf)

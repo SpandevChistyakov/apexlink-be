@@ -1,9 +1,10 @@
 package com.spandev.dating.service.iface;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.multipart.MultipartFile;
+import com.spandev.dating.dto.FileUploadRequest;
+import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.entity.User;
 
 public interface FileService {
 
-    HttpStatus uploadFile(MultipartFile multipartFile);
+    ServerResponse<Void> uploadFile(FileUploadRequest request, User currentUser);
 }

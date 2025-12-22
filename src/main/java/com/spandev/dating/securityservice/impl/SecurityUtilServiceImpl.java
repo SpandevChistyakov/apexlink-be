@@ -2,14 +2,20 @@ package com.spandev.dating.securityservice.impl;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.spandev.dating.dto.security.AuthResponse;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.entity.UserPhoto;
+import com.spandev.dating.enums.PhotoSize;
+import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.securityservice.iface.SecurityUtilService;
+import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
@@ -26,14 +32,21 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
 
     private final UserService userService;
 
+    private final MinioService minioService;
+
+    private final UserPhotoRepository userPhotoRepository;
+
     @Value("${security.jwt.token.secret-key:secret-key}")
     private String secretKey;
 
-    @Value("${ttl.token.refresh}")
+    @Value("${app.security.jwt.refresh-token-ttl}")
     private Integer ttlRefreshToken;
 
-    @Value("${ttl.token.access}")
+    @Value("${app.security.jwt.access-token-ttl}")
     private Integer ttlAccessToken;
+
+    @Value("${app.cache.url-ttl}")
+    private Integer presignedUrlTtl;
 
     @Override
     public String createRefreshToken(User user) {
@@ -58,6 +71,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public User fetchUser(String email) {
 
         log.info("fetchUser Хочу получить пользователя по E-mail {}", email);
@@ -79,11 +93,35 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
                 .withClaim("userId", user.getId())
                 .withClaim("avatar", user.getAvatar())
                 .withClaim("gender", user.getGender())
-//                .withClaim("mainCity", user.getMainCity().toString())
-//                .withClaim("secondaryCities", user.getSecondaryCities().toString())
-                .withIssuer("open25.ru")
+                .withIssuer("apexlink.ru")
                 .withIssuedAt(now)
                 .withExpiresAt(validity)
                 .sign(algorithm);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AuthResponse buildTokenDto(User user) {
+
+        String thumbNailUrl = "default";
+
+        String newAccessToken = createAccessToken(user);
+        String newRefreshToken = createRefreshToken(user);
+
+        String userAva = user.getAvatar().equals("default") ? null : user.getAvatar();
+        UserPhoto avaPhoto = userPhotoRepository.getByDir(user.getAvatar());
+
+        if (avaPhoto != null) {
+
+            String objectName = user.getUuidId() + "/" + userAva + "/" + PhotoSize.AVATAR_HD_2X.getName() + avaPhoto.getExtension();
+            thumbNailUrl = userAva == null ? null : minioService.generatePresignedUrl(objectName, presignedUrlTtl);
+        }
+
+        return new AuthResponse()
+                .setUserId(user.getId())
+                .setUserName(user.getName())
+                .setThumbnailUrl(thumbNailUrl)
+                .setRefreshToken(newRefreshToken)
+                .setAccessToken(newAccessToken);
     }
 }

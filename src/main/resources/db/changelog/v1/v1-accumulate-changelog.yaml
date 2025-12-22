@@ -9,7 +9,7 @@ databaseChangeLog:
       file: v1-3-create-cities-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-4-create-users.sql
+      file: v1-4-create-users-table.sql
       relativeToChangelogFile: true
   - include:
       file: v1-5-create-roles.sql

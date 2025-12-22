@@ -28,7 +28,7 @@ public class TokenServiceImpl implements TokenService {
 
     private final UserRepository userRepository;
 
-    @Value("${ttl.token.refresh}")
+    @Value("${app.security.jwt.refresh-token-ttl}")
     private Integer ttlRefreshToken;
 
     @Override
@@ -71,17 +71,13 @@ public class TokenServiceImpl implements TokenService {
                 return new AuthResponse().setErrorMessage(TOKEN_REFRESH_ERROR);
             }
 
-            // 5. Генерируем новые токены
-            String newAccessToken = utilService.createAccessToken(user);
-            String newRefreshToken = utilService.createRefreshToken(user);
+            AuthResponse response = utilService.buildTokenDto(user);
 
-            user.setRefreshToken(encoder.encode(newRefreshToken));
+            user.setRefreshToken(encoder.encode(response.getRefreshToken()));
             user.setTokenExpires(LocalDateTime.now().plusSeconds(ttlRefreshToken));
             userRepository.save(user);
 
-            return new AuthResponse()
-                    .setRefreshToken(newRefreshToken)
-                    .setAccessToken(newAccessToken);
+            return response;
 
         } catch (Exception e) {
             log.warn("ERROR! RefreshToken. Ошибка обновления токена: {}", e.getMessage());

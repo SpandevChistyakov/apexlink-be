@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -24,14 +25,15 @@ public class CityServiceImpl implements CityService {
     private final CityMapper cityMapper;
 
     @Override
-    @Cacheable("cities")
+    @Transactional(readOnly = true)
+    @Cacheable(value = "cities", key = "#subString")
     public List<CityDto> findCitiesBySubString(String subString) {
 
-        if (subString == null || subString.trim().isEmpty() || subString.length() > 50) {
+        if (subString == null || subString.trim().isEmpty() || subString.length() > 20) {
             return Collections.emptyList();
         }
 
-        // Разрешаем русские буквы, пробелы, дефисы и букву ё
+        // Разрешаем русские буквы, пробелы, дефисы
         if (!subString.matches("^[а-яА-ЯёЁ\\s\\-]+$")) {
             return Collections.emptyList();
         }

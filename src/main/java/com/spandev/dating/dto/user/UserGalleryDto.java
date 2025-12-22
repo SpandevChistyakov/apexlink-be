@@ -13,8 +13,6 @@ import java.util.UUID;
 @Accessors(chain = true)
 public class UserGalleryDto {
 
-    private Long id;
-
     private UUID uuidId;
 
     private String name;

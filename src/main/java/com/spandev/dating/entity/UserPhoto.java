@@ -28,15 +28,19 @@ public class UserPhoto {
     @Column(name = "dir", nullable = false)
     private String dir;
 
+    @Column(name = "extension", nullable = false)
+    private String extension;
+
     @Column(name = "uploaded_at", nullable = false)
     private LocalDateTime uploadedAt;
 
     @Column(name = "is_avatar", nullable = false)
     private Boolean isAvatar;
 
+    @Column(name = "description")
+    private String description;
+
     @OneToMany(mappedBy = "photo", fetch = FetchType.LAZY)
     private List<Likes> likes;
 
-//    @OneToMany(mappedBy = "photo", fetch = FetchType.LAZY)
-//    private List<PhotoItem> items;
 }

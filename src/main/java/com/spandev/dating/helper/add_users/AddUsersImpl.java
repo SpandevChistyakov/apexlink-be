@@ -63,7 +63,6 @@ public class AddUsersImpl implements AddUsers {
                             .setActive(true)
                             .setAvatar("default")
                             .setVerified(false)
-                            .setVip(randomPremium >= 80 ? LocalDateTime.now().plusDays(730) : LocalDateTime.now())
                             .setCreatedAt(LocalDateTime.now())
                             .setPremium(randomPremium >= 80 ? LocalDateTime.now().plusDays(730) : LocalDateTime.now())
                             .setBirthDate(birthDate)

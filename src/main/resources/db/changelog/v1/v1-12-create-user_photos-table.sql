@@ -11,8 +11,10 @@ CREATE TABLE v1.user_photos
 id BIGINT PRIMARY KEY DEFAULT nextval('v1.USER_PHOTOS_SEQ'::regclass),
 user_id BIGINT NOT NULL,
 dir VARCHAR(64) NOT NULL,
+extension VARCHAR(10),
 uploaded_at TIMESTAMP NOT NULL,
-is_avatar BOOLEAN NOT NULL
+is_avatar BOOLEAN NOT NULL,
+description VARCHAR(50)
 );
 
 ALTER TABLE v1.user_photos

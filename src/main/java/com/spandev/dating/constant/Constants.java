@@ -2,6 +2,8 @@ package com.spandev.dating.constant;
 
 public class Constants {
 
+    public static final String SPRING = "spring";
+
     public static String BAD_CREDENTIALS = "BAD_CREDENTIALS";
 
     public static String SIMPLE_USER_ROLE = "ROLE_SIMPLE";
@@ -19,4 +21,8 @@ public class Constants {
     public static final int RESERVE_NEW_USER_MIN_TOKEN_VALUE = 10_000;
 
     public static final int RESERVE_NEW_USER_MAX_TOKEN_VALUE = 99_999;
+
+    public static final String USER_PHOTO_URL_KEY = "apex:user:photo:url:";
+
+    public static final String USER_FULL_PHOTO_URL_KEY = "apex:user:full-photo:url:";
 }

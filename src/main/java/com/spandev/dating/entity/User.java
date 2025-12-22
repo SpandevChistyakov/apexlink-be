@@ -1,6 +1,9 @@
 package com.spandev.dating.entity;
 
-import com.spandev.dating.converter.*;
+import com.spandev.dating.converter.GoalsListConverter;
+import com.spandev.dating.converter.InterestsListConverter;
+import com.spandev.dating.converter.LanguagesListConverter;
+import com.spandev.dating.converter.ProfessionsListConverter;
 import com.spandev.dating.enums.*;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
@@ -64,7 +67,7 @@ public class User {
     @JoinColumn(name = "main_city")
     private City mainCity;
 
-    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "user_city", schema = "v1",
             joinColumns = @JoinColumn(name = "user_id"),
@@ -99,14 +102,6 @@ public class User {
     @Convert(converter = InterestsListConverter.class)
     private List<Interests> interests;
 
-    @Column(name = "sports")
-    @Convert(converter = SportsListConverter.class)
-    private List<Sports> sports;
-
-    @Column(name = "body_features")
-    @Convert(converter = BodyFeaturesListConverter.class)
-    private List<BodyFeatures> bodyFeatures;
-
     @Column(name = "professions")
     @Convert(converter = ProfessionsListConverter.class)
     private List<Professions> professions;
@@ -119,14 +114,6 @@ public class User {
     @Convert(converter = ChildrenConverter.class)
     private Children children;
 
-    @Column(name = "education")
-    @Convert(converter = EducationConverter.class)
-    private Education education;
-
-    @Column(name = "wealth")
-    @Convert(converter = WealthConverter.class)
-    private Wealth wealth;
-
     @Column(name = "smoking")
     @Convert(converter = SmokingConverter.class)
     private Smoking smoking;
@@ -135,54 +122,12 @@ public class User {
     @Convert(converter = AlcoholConverter.class)
     private Alcohol alcohol;
 
-    @Column(name = "zodiac")
-    @Convert(converter = ZodiacSignConverter.class)
-    private ZodiacSign zodiac;
-
-    @Column(name = "eyes")
-    @Convert(converter = EyesConverter.class)
-    private Eyes eyes;
-
-    @Column(name = "hair")
-    @Convert(converter = HairConverter.class)
-    private Hair hair;
-
     @Column(name = "pets")
     @Convert(converter = PetsConverter.class)
     private Pets pets;
 
-    @Column(name = "house")
-    @Convert(converter = HouseConverter.class)
-    private House house;
-
-    @Column(name = "college")
-    private String college;
-
-    @Column(name = "year_of_issue")
-    private Integer yearOfIssue;
-
-    @Column(name = "job_title")
-    private String jobTitle;
-
-    @Column(name = "auto")
-    @Convert(converter = AutoConverter.class)
-    private Auto auto;
-
-    @Column(name = "weight")
-    private Integer weight;
-
-    @Column(name = "height")
-    private Integer height;
-
-    @Column(name = "body_type")
-    @Convert(converter = BodyTypeConverter.class)
-    private BodyType bodyType;
-
     @Column(name = "premium", nullable = false)
     private LocalDateTime premium;
-
-    @Column(name = "vip", nullable = false)
-    private LocalDateTime vip;
 
     @Column(name = "verified", nullable = false)
     private Boolean verified;
@@ -199,6 +144,12 @@ public class User {
     @Column(name = "token_expires")
     private LocalDateTime tokenExpires;
 
+    @Column(name = "profile_version")
+    private Integer profileVersion;
+
+    @Column(name = "photo_access_version")
+    private Integer photoAccessVersion;
+
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<UserPhoto> userPhotos;
 
@@ -208,13 +159,13 @@ public class User {
     @OneToMany(mappedBy = "userTarget", fetch = FetchType.LAZY)
     private List<Likes> userLikesTarget;
 
-    @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "user")
     private AutoPortrait autoPortrait;
 
     @OneToMany(mappedBy = "toUser", fetch = FetchType.LAZY)
     private List<Gift> gifts;
 
-    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "user_role", schema = "v1",
             joinColumns = @JoinColumn(name = "user_id"),

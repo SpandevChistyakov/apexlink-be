@@ -2,16 +2,17 @@ package com.spandev.dating.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.spandev.dating.entity.User;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import java.io.Serializable;
+
 @Getter
 @Setter
 @Accessors(chain = true)
-@JsonInclude(JsonInclude.Include.NON_NULL) // Не сериализуем null поля
-public class PortraitDto {
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class PortraitDto implements Serializable {
 
     @JsonProperty("user")
     private Long user;

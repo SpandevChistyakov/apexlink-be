@@ -1,16 +1,16 @@
 package com.spandev.dating.mapper;
 
 import com.spandev.dating.dto.CityDto;
-import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.gift.ProfileGiftDto;
-//import com.spandev.dating.dto.user.UserEntityDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.dto.user.UserRegDto;
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.Gift;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.entity.UserPhoto;
-import com.spandev.dating.enums.*;
+import com.spandev.dating.enums.Goal;
+import com.spandev.dating.enums.Interests;
+import com.spandev.dating.enums.Languages;
+import com.spandev.dating.enums.Professions;
 import com.spandev.dating.exception.CityNotFoundException;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
@@ -48,52 +48,26 @@ public abstract class UserMapper {
     @Mapping(target = "mainCity", source = "user", qualifiedByName = "mapToMainCity")
     @Mapping(target = "secondaryCities", source = "user", qualifiedByName = "mapToSecondaryCities")
     @Mapping(target = "uuid", source = "user", qualifiedByName = "mapToUuid")
-    @Mapping(target = "userPhotos", source = "user", qualifiedByName = "mapToPhoto")
+    @Mapping(target = "autoPortrait", ignore = true)
     @Mapping(target = "gifts", source = "user", qualifiedByName = "mapToGifts")
     @Mapping(target = "premium", source = "user", qualifiedByName = "mapToPremium")
-    @Mapping(target = "vip", source = "user", qualifiedByName = "mapToVip")
-    @Mapping(target = "autoPortrait", source = "portrait", qualifiedByName = "mapToAutoPortrait")
+    @Mapping(target = "avatar", source = "user.avatar")
     @Mapping(target = "age", source = "user.birthDate", qualifiedByName = "mapToAge")
     @Mapping(target = "goals", source = "user", qualifiedByName = "mapToIntGoalList")
-    @Mapping(target = "zodiac", source = "user", qualifiedByName = "mapToZodiac")
     @Mapping(target = "alcohol", source = "user", qualifiedByName = "mapToAlcohol")
-    @Mapping(target = "auto", source = "user", qualifiedByName = "mapToAuto")
-    @Mapping(target = "bodyFeatures", source = "user", qualifiedByName = "mapToBodyFeatures")
-    @Mapping(target = "bodyType", source = "user", qualifiedByName = "mapToBodyType")
     @Mapping(target = "children", source = "user", qualifiedByName = "mapToChildren")
-    @Mapping(target = "education", source = "user", qualifiedByName = "mapToEducation")
-    @Mapping(target = "eyes", source = "user", qualifiedByName = "mapToEyes")
-    @Mapping(target = "hair", source = "user", qualifiedByName = "mapToHair")
-    @Mapping(target = "house", source = "user", qualifiedByName = "mapToHouse")
     @Mapping(target = "interests", source = "user", qualifiedByName = "mapToInterests")
     @Mapping(target = "languages", source = "user", qualifiedByName = "mapToLanguages")
     @Mapping(target = "pets", source = "user", qualifiedByName = "mapToPets")
     @Mapping(target = "professions", source = "user", qualifiedByName = "mapToProfessions")
     @Mapping(target = "relations", source = "user", qualifiedByName = "mapToRelations")
     @Mapping(target = "smoking", source = "user", qualifiedByName = "mapToSmoking")
-    @Mapping(target = "sports", source = "user", qualifiedByName = "mapToSports")
-    @Mapping(target = "wealth", source = "user", qualifiedByName = "mapToWealth")
-    public abstract UserProfileDto buildUserProfileDto(User user, PortraitDto portrait, @Context String currentUserEmail);
+    public abstract UserProfileDto buildUserProfileDto(User user, @Context String currentUserEmail);
 
     @Mapping(target = "birthDate", source = "birthDate", qualifiedByName = "strToLocalDate")
     @Mapping(target = "mainCity", source = "cityId", qualifiedByName = "idToCity")
     @Mapping(target = "goals", source = "goal", qualifiedByName = "mapToGoalList")
     public abstract User dtoToUser(UserRegDto dto);
-
-//    @Mapping(target = "picsCnt", source = ".", qualifiedByName = "mapPicsCnt")
-//    @Mapping(target = "age", source = ".", qualifiedByName = "mapAge")
-//    @Mapping(target = "status", source = ".", qualifiedByName = "mapLastActive")
-//    @Mapping(target = "cities", source = ".", qualifiedByName = "mapToCityNames")
-//    @Mapping(target = "premium", source = "user", qualifiedByName = "mapToPremium")
-//    public abstract UserGalleryDto userToUserGalleryDto(User user);
-
-//    public abstract UserEntityDto userToEntityDto(User user);
-
-    @Named("mapToAutoPortrait")
-    PortraitDto mapToAutoPortrait(PortraitDto dto) {
-
-        return dto;
-    }
 
     @Named("mapToUuid")
     UUID mapToUuid(User user) {
@@ -129,42 +103,6 @@ public abstract class UserMapper {
         }
 
         return dtos;
-    }
-
-//    @Named("mapToCity")
-//    List<String> mapToCity(User user) {
-//
-//        if (user.getCities() == null) {
-//            return new ArrayList<>();
-//        }
-//        return user.getCities().stream()
-//                .map(City::getName)
-//                .toList();
-//    }
-
-//    @Named("mapToCityNames")
-//    List<String> mapToCityNames(User user) {
-//
-//        if (user.getCities() == null) {
-//            return new ArrayList<>();
-//        }
-//        return user.getCities().stream()
-//                .map(City::getName)
-//                .toList();
-//    }
-
-    @Named("mapToWealth")
-    Integer mapToWealth(User user) {
-
-        if (user.getWealth() == null) return null;
-        return user.getWealth().getId();
-    }
-
-    @Named("mapToSports")
-    List<Integer> mapToSports(User user) {
-
-        if (user.getSports() == null || user.getSports().isEmpty()) return null;
-        return user.getSports().stream().map(Sports::getId).toList();
     }
 
     @Named("mapToSmoking")
@@ -209,53 +147,11 @@ public abstract class UserMapper {
         return user.getInterests().stream().map(Interests::getId).toList();
     }
 
-    @Named("mapToHouse")
-    Integer mapToHouse(User user) {
-
-        if (user.getHouse() == null) return null;
-        return user.getHouse().getId();
-    }
-
-    @Named("mapToHair")
-    Integer mapToHair(User user) {
-
-        if (user.getHair() == null) return null;
-        return user.getHair().getId();
-    }
-
-    @Named("mapToEyes")
-    Integer mapToEyes(User user) {
-
-        if (user.getEyes() == null) return null;
-        return user.getEyes().getId();
-    }
-
-    @Named("mapToEducation")
-    Integer mapToEducation(User user) {
-
-        if (user.getEducation() == null) return null;
-        return user.getEducation().getId();
-    }
-
     @Named("mapToChildren")
     Integer mapToChildren(User user) {
 
         if (user.getChildren() == null) return null;
         return user.getChildren().getId();
-    }
-
-    @Named("mapToBodyType")
-    Integer mapToBodyType(User user) {
-
-        if (user.getBodyType() == null) return null;
-        return user.getBodyType().getId();
-    }
-
-    @Named("mapToBodyFeatures")
-    List<Integer> mapToBodyFeatures(User user) {
-
-        if (user.getBodyFeatures() == null || user.getBodyFeatures().isEmpty()) return null;
-        return user.getBodyFeatures().stream().map(BodyFeatures::getId).toList();
     }
 
     @Named("mapToAlcohol")
@@ -265,34 +161,10 @@ public abstract class UserMapper {
         return user.getAlcohol().getId();
     }
 
-    @Named("mapToAuto")
-    Integer mapToAuto(User user) {
-
-        if (user.getAuto() == null) return null;
-        return user.getAuto().getId();
-    }
-
-    @Named("mapToPhoto")
-    List<String> mapToPhoto(User user) {
-
-        if (user.getUserPhotos() == null) {
-            return new ArrayList<>();
-        }
-        return user.getUserPhotos().stream()
-                .map(UserPhoto::getDir)
-                .toList();
-    }
-
     @Named("mapToPremium")
     boolean mapToPremium(User user) {
 
         return user.getPremium() != null && user.getPremium().isAfter(LocalDateTime.now());
-    }
-
-    @Named("mapToVip")
-    boolean mapToVip(User user) {
-
-        return user.getVip() != null && user.getVip().isAfter(LocalDateTime.now());
     }
 
     @Named("mapToGifts")
@@ -356,15 +228,6 @@ public abstract class UserMapper {
                 .orElseThrow(() -> new NoSuchElementException("Не могу найти город с ID " + id));
     }
 
-//    @Named("mapPicsCnt")
-//    int mapPicsCnt(User user) {
-//
-//        if (user.getUserPhotos() == null) {
-//            return 0;
-//        }
-//        return user.getUserPhotos().size();
-//    }
-
     @Named("mapAge")
     int mapAge(User user) {
 
@@ -373,25 +236,6 @@ public abstract class UserMapper {
         }
         return Period.between(user.getBirthDate(), LocalDate.now()).getYears();
     }
-
-//    @Named("mapLastActive")
-//    String mapLastActive(User user) {
-//
-//        if (user.getLastActive() == null) {
-//            return LaEnum.OFFLINE.name();
-//        }
-//
-//        long seconds = System.currentTimeMillis() / 1000 - user.getLastActive();
-//
-//        if (seconds <= 300) {
-//            return LaEnum.ONLINE.name();
-//        } else if (seconds <= 600) {
-//            return LaEnum.WAS_JUST_NOW.name();
-//        } else if (seconds <= 1800) {
-//            return LaEnum.WAS_RECENTLY.name();
-//        }
-//        return LaEnum.OFFLINE.name();
-//    }
 
     @Named("strToLocalDate")
     LocalDate strToLocalDate(String date) {
@@ -413,12 +257,6 @@ public abstract class UserMapper {
     List<Integer> mapToIntGoalList(User user) {
 
         return user.getGoals().stream().map(Goal::getId).toList();
-    }
-
-    @Named("mapToZodiac")
-    int mapToZodiac(User user) {
-
-        return user.getZodiac().getId();
     }
 
     @Named("mapToAge")

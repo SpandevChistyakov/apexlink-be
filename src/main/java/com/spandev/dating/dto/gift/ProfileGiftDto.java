@@ -4,10 +4,12 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import java.io.Serializable;
+
 @Getter
 @Setter
 @Accessors(chain = true)
-public class ProfileGiftDto {
+public class ProfileGiftDto implements Serializable {
 
     private Long fromUser;
 

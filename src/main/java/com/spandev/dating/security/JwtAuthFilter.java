@@ -98,11 +98,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 || path.startsWith("/register/reserve")
                 || path.startsWith("/ws")
                 || path.startsWith("/users/gallery")
-                // УБРАТЬ отсюда /users/profileData - он должен требовать аутентификацию!
-                // || path.startsWith("/users/profileData")
                 || path.startsWith("/api/users/search")
-//                || path.startsWith("/users/")
-                || path.startsWith("/cache/")
+                || path.startsWith("/api/cache/")
                 || path.startsWith("/static")
                 || path.startsWith("/register/deleteReservedUser")
                 || path.startsWith("/citiesUpload")

@@ -33,21 +33,21 @@ public class LoginServiceImpl implements LoginService {
     public AuthResponse login(CredentialsDto credentialsDto) {
 
         User user = new User();
-        AuthResponse tokenPairDto = new AuthResponse();
+        AuthResponse authResponse = new AuthResponse();
 
         try {
 
             dataValid(credentialsDto);
             user = utilService.fetchUser(credentialsDto.getEmail());
-            tokenPairDto = buildTokenDto(user);
+            authResponse = utilService.buildTokenDto(user);
         } catch (Exception e) {
 
-            tokenPairDto.setErrorMessage(BAD_CREDENTIALS);
+            authResponse.setErrorMessage(BAD_CREDENTIALS);
         }
 
-        passwordValid(credentialsDto.getPass(), user, tokenPairDto);
+        passwordValid(credentialsDto.getPass(), user, authResponse);
 
-        return tokenPairDto;
+        return authResponse;
     }
 
     @Override
@@ -83,16 +83,4 @@ public class LoginServiceImpl implements LoginService {
         }
     }
 
-    private AuthResponse buildTokenDto(User user) {
-
-        String newAccessToken = utilService.createAccessToken(user);
-        String newRefreshToken = utilService.createRefreshToken(user);
-
-        return new AuthResponse()
-                .setUserId(user.getId())
-                .setUserName(user.getName())
-                .setAvatarDir(user.getAvatar())
-                .setRefreshToken(newRefreshToken)
-                .setAccessToken(newAccessToken);
-    }
 }

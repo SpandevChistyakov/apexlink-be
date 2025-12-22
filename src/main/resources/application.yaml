@@ -1,3 +1,6 @@
+# =======================================================
+# SERVER CONFIGURATION
+# =======================================================
 server:
   port: 8443
   host: localhost:3000
@@ -7,40 +10,76 @@ server:
     key-store: classpath:server.p12
     key-store-password: ${key_store_pass:}
 
+# =======================================================
+# SPRING APPLICATION CONFIGURATION
+# =======================================================
 spring:
+  # -----------------------------------------------------
+  # DATABASE CONFIGURATION
+  # -----------------------------------------------------
   datasource:
-    url: ${pg_url:jdbc:postgresql://localhost:5400/post}
-    username: ${pg_user:post}
-    password: ${pg_pass:post}
+    url: jdbc:postgresql://localhost:5400/apexlink
+    username: post
+    password: post
     driver-class-name: org.postgresql.Driver
-
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  
+  # -----------------------------------------------------
+  # JPA / HIBERNATE CONFIGURATION
+  # -----------------------------------------------------
   jpa:
+    hibernate:
+      ddl-auto: update
     properties:
       hibernate:
         default_schema: v1
-
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        show_sql: false
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+        generate_statistics: false
+  
+  # -----------------------------------------------------
+  # LIQUIBASE CONFIGURATION
+  # -----------------------------------------------------
   liquibase:
     change-log: classpath:db/changelog/master.yaml
+    enabled: true
+  
+  # -----------------------------------------------------
+  # DATA STORES CONFIGURATION
+  # -----------------------------------------------------
+  data:
+    # Redis Connection Configuration
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:redis123}
+      database: 0
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1ms
 
-  cloud:
-    vault:
-      uri: http://localhost:8200
-      #      authentication: approle
-      #      app-role:
-      #        role-id: d3cf43ec-2626-af38-a1e8-0b4aa0a3991d
-      #        secret-id: 97a93daa-300f-a76a-1564-ced31a3af948
-      #        role: admin
-      #        app-role-path: approle/
-      authentication: token
-      token: hvs.aT7rIdZZlvMK5wb30u0CubXj
-      kv:
+    # Elasticsearch Configuration
+    elasticsearch:
+      repositories:
         enabled: true
-        backend: open25
-        default-context: develop
-        version: 2
-  config:
-    import: vault://open25/develop
 
+  # -----------------------------------------------------
+  # KAFKA CONFIGURATION
+  # -----------------------------------------------------
   kafka:
     bootstrap-servers: localhost:9092
     producer:
@@ -52,35 +91,296 @@ spring:
         batch.size: 16384
         linger.ms: 1
         buffer.memory: 33554432
+        compression.type: snappy
     consumer:
-      group-id: my-consumer-group
+      group-id: apex-consumer-group
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
       enable-auto-commit: false
+      max-poll-records: 500
+      fetch-min-size: 1
+      fetch-max-wait: 500
     listener:
       ack-mode: manual_immediate
+      concurrency: 3
 
-  # тестовый почтовый сервер
+  # -----------------------------------------------------
+  # MAIL CONFIGURATION
+  # -----------------------------------------------------
   mail:
     host: localhost
     port: 1025
-    username: "support@open25.ru"  # не требуется
-    password: ""  # не требуется
+    username: "support@apexlink.ru"
+    password: ""
+    protocol: smtp
     properties:
       mail:
         smtp:
           auth: false
           starttls:
             enable: false
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
 
-minio:
-  profile.bucket: ${user_photos_bucket:user-photos}
-  endpoint: ${minio_endpoint:http://localhost:9000}
-  access.key: ${minio_root_access_key:minio}
-  secret.key: ${minio_root_secret_key:minio123}
+  # -----------------------------------------------------
+  # ELASTICSEARCH CONNECTION CONFIGURATION
+  # -----------------------------------------------------
+  elasticsearch:
+    uris: http://localhost:9200
+    connection-timeout: 10s
+    socket-timeout: 30s
+    # username: ${ELASTIC_USERNAME:}
+    # password: ${ELASTIC_PASSWORD:}
 
-ttl:
-  token:
-    access: 600000 # 10 минут
-    refresh: 1209600 # 2 недели
+  # -----------------------------------------------------
+  # MULTIPART FILE UPLOAD CONFIGURATION
+  # -----------------------------------------------------
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+      enabled: true
+      file-size-threshold: 0
+      location: ${java.io.tmpdir}
+
+  # -----------------------------------------------------
+  # WEB CONFIGURATION
+  # -----------------------------------------------------
+  web:
+    resources:
+      static-locations: classpath:/static/
+
+  # -----------------------------------------------------
+  # APPLICATION NAME
+  # -----------------------------------------------------
+  application:
+    name: apex-app
+# =======================================================
+# CUSTOM APPLICATION PROPERTIES
+# =======================================================
+app:
+  # -----------------------------------------------------
+  # STATIC FILES CONFIGURATION
+  # -----------------------------------------------------
+  static:
+    models: static/models
+
+  # -----------------------------------------------------
+  # PHOTOS CONFIGURATION
+  # -----------------------------------------------------
+  photos:
+    max-per-user: 12
+    allowed-extensions: .jpg,.jpeg,.png,.webp
+    max-size-mb: 10
+
+  # -----------------------------------------------------
+  # CACHE CONFIGURATION
+  # -----------------------------------------------------
+  cache:
+    # Основные кэши
+    default-ttl: 1800        # 30 минут - для всех неспецифицированных кэшей
+    profiles-ttl: 3600       # 1 час для профилей
+    cities-ttl: 86400        # 24 часа для городов (меняются редко)
+    url-ttl: 1800            # 30 минут для URL фото
+    sessions-ttl: 1800       # 30 минут для сессий
+    feed-ttl: 300            # 5 минут для ленты (часто обновляется)
+
+    # Дополнительные кэши
+    recommendations-ttl: 600   # 10 минут для рекомендаций
+    statistics-ttl: 3600       # 1 час для статистики
+
+    keys:
+      prefix: "apex:"
+
+  # -----------------------------------------------------
+  # MINIO (S3-совместимое хранилище)
+  # -----------------------------------------------------
+  minio:
+    endpoint: http://localhost:9000
+    access.key: ${MINIO_ACCESS_KEY:minio}
+    secret.key: ${MINIO_SECRET_KEY:minio123}
+    user.photos.bucket: user-photos
+    region: ""
+    connect-timeout: 10000
+    write-timeout: 60000
+    read-timeout: 10000
+
+  # -----------------------------------------------------
+  # JWT TOKENS CONFIGURATION
+  # -----------------------------------------------------
+  security:
+    jwt:
+      secret: ${JWT_SECRET:your-256-bit-secret-key-change-in-production}
+      access-token-ttl: 600000        # 10 минут в миллисекундах
+      refresh-token-ttl: 1209600      # 14 дней в секундах
+      issuer: dating-app
+      audience: dating-app-users
+
+  # -----------------------------------------------------
+  # FEED / RECOMMENDATIONS CONFIGURATION
+  # -----------------------------------------------------
+  feed:
+    page-size: 20
+    max-distance-km: 100
+    cache-size: 100
+    refresh-interval: 300      # секунды (5 минут)
+
+  # -----------------------------------------------------
+  # NOTIFICATIONS CONFIGURATION
+  # -----------------------------------------------------
+  notifications:
+    email:
+      enabled: true
+      from: "noreply@apexlink.com"
+    push:
+      enabled: false
+    webhook:
+      enabled: true
+      url: ${WEBHOOK_URL:}
+
+  # -----------------------------------------------------
+  # MONITORING & METRICS
+  # -----------------------------------------------------
+  monitoring:
+    enabled: true
+    prometheus:
+      enabled: true
+    health:
+      check-interval: 30000    # миллисекунды
+
+# =======================================================
+# LOGGING CONFIGURATION
+# =======================================================
+logging:
+  level:
+    # Application packages
+    com.spandev.dating: INFO
+    com.spandev.dating.service: INFO
+    com.spandev.dating.repository: INFO
+    com.spandev.dating.controller: INFO
+
+    # Spring packages
+    org.springframework.data.redis: INFO
+    org.springframework.cache: INFO
+    org.springframework.kafka: INFO
+    org.springframework.transaction: WARN
+
+    # Database
+    org.hibernate.SQL: INFO
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN
+    org.hibernate.stat: WARN
+
+    # Security (раскомментировать при необходимости)
+    # org.springframework.security: TRACE
+    # com.auth0.jwt: TRACE
+
+    # Elasticsearch
+    org.springframework.data.elasticsearch: WARN
+    org.elasticsearch: WARN
+
+    # Root
+    root: INFO
+
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+  file:
+    name: logs/dating-app.log
+    max-size: 10MB
+    max-history: 30
+    total-size-cap: 1GB
+
+# =======================================================
+# ACTUATOR (MONITORING ENDPOINTS)
+# =======================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,caches,beans
+      base-path: /management
+      path-mapping:
+        health: healthcheck
+
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+    caches:
+      enabled: true
+
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+        step: 1m
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+    web:
+      server:
+        request:
+          autotime:
+            enabled: true
+
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+    os:
+      enabled: true
+
+# =======================================================
+# PROFILES CONFIGURATION
+# =======================================================
+# Профили активируются через spring.profiles.active
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  jpa:
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+
+logging:
+  level:
+    com.spandev.dating: INFO
+    org.springframework: INFO
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  jpa:
+    properties:
+      hibernate:
+        show_sql: false
+        format_sql: false
+
+  cache:
+    redis:
+      time-to-live: 1800  # 30 минут в production
+
+logging:
+  level:
+    com.spandev.dating: INFO
+    org.springframework: INFO
+  
+  file:
+    name: /var/log/dating-app/application.log

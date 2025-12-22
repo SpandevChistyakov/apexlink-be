@@ -1,20 +1,51 @@
 package com.spandev.dating.controller;
 
+import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.helper.cache.iface.CacheService;
+import com.spandev.dating.model.UserPhotoUrl;
+import com.spandev.dating.service.iface.AsyncPhotoService;
+import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.UserCacheService;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/api/cache")
 public class CacheController {
 
     private final CacheService cacheService;
+
+    private final UserCacheService userCacheService;
+
+    private final MinioService minioService;
+
+    private final AsyncPhotoService asyncPhotoService;
+
+    @GetMapping("/createFullViewUrls/{userUuid}")
+    public void createUserFullViewUrls(@PathVariable UUID userUuid) {
+
+        asyncPhotoService.generateAndCachePhotoUrls(userUuid);
+    }
+
+    @DeleteMapping("/cache/evictPhotoCache")
+    @Operation(description = "Удалить все данные из кэша URL ссылок")
+    public void evictAllPhotoUrlCache() {
+
+        minioService.evictAllPhotoUrlCache();
+    }
+
+    @GetMapping("/fullViewUrl/{userUuid}")
+    public ResponseEntity<ServerResponse<UserPhotoUrl>> getUserFullViewUrls(@PathVariable UUID userUuid) {
+
+        return userCacheService.generateUserFullViewPhotoUrls(userUuid);
+    }
 
     @GetMapping("/cache/stats/{cacheName}")
     public Map<String, Object> getCacheStats(@PathVariable String cacheName) {
@@ -34,7 +65,10 @@ public class CacheController {
 
         Map<String, Object> allStats = new HashMap<>();
         allStats.put("cities", cacheService.getCacheStats("cities"));
-        // Добавить другие кэши по мере необходимости
+        allStats.put("profiles", cacheService.getCacheStats("profiles"));
+        allStats.put("photoUrls", cacheService.getCacheStats("photoUrls"));
+        allStats.put("usersPhotoMetaInfo", cacheService.getCacheStats("usersPhotoMetaInfo"));
+
         return allStats;
     }
 }

@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -16,10 +17,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @Accessors(chain = true)
-public class UserProfileDto {
-
-    @JsonProperty("id")
-    private Long id;
+public class UserProfileDto implements Serializable {
 
     @JsonProperty("uuid")
     private UUID uuid;
@@ -79,14 +77,6 @@ public class UserProfileDto {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<Integer> interests;
 
-    @JsonProperty("sports")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<Integer> sports;
-
-    @JsonProperty("bodyFeatures")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<Integer> bodyFeatures;
-
     @JsonProperty("professions")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<Integer> professions;
@@ -99,14 +89,6 @@ public class UserProfileDto {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private Integer children;
 
-    @JsonProperty("education")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private Integer education;
-
-    @JsonProperty("wealth")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private Integer wealth;
-
     @JsonProperty("smoking")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private Integer smoking;
@@ -115,65 +97,21 @@ public class UserProfileDto {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private Integer alcohol;
 
-    @JsonProperty("zodiac")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private int zodiac;
-
-    @JsonProperty("eyes")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private Integer eyes;
-
-    @JsonProperty("hair")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private Integer hair;
-
     @JsonProperty("pets")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private Integer pets;
 
-    @JsonProperty("house")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private Integer house;
-
-    @JsonProperty("college")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String college;
-
-    @JsonProperty("yearOfIssue")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private Integer yearOfIssue;
-
-    @JsonProperty("jobTitle")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String jobTitle;
-
-    @JsonProperty("auto")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private Integer auto;
-
-    @JsonProperty("weight")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private Integer weight;
-
-    @JsonProperty("height")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private Integer height;
-
-    @JsonProperty("bodyType")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private Integer bodyType;
-
     @JsonProperty("premium")
     private boolean premium;
-
-    @JsonProperty("vip")
-    private boolean vip;
 
     @JsonProperty("verified")
     private boolean verified;
 
-    @JsonProperty("userPhotos")
-    private List<String> userPhotos;
+    @JsonProperty("profileVersion")
+    private Integer profileVersion;
+
+    @JsonProperty("photoAccessVersion")
+    private Integer photoAccessVersion;
 
     @JsonProperty("gifts")
     private List<ProfileGiftDto> gifts;

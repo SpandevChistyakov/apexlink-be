@@ -1,33 +1,44 @@
 package com.spandev.dating.service.impl;
 
+import com.spandev.dating.dto.FileUploadRequest;
 import com.spandev.dating.dto.MinioTransferDto;
+import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.GetBytesException;
+import com.spandev.dating.exception.InvalidPhotoDescriptionException;
+import com.spandev.dating.exception.NotCorrectImageException;
+import com.spandev.dating.exception.UserNotFoundException;
+import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.Status;
 import com.spandev.dating.service.iface.FileService;
 import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.validator.iface.PersonalDataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.imageio.ImageIO;
+import javax.imageio.spi.IIORegistry;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import static com.spandev.dating.constant.Constants.USER_FULL_PHOTO_URL_KEY;
+import static com.spandev.dating.constant.Constants.USER_PHOTO_URL_KEY;
 
 @Slf4j
 @Service
@@ -40,102 +51,184 @@ public class FileServiceImpl implements FileService {
 
     private final UserPhotoRepository userPhotoRepository;
 
+    private final PersonalDataValidator validator;
+
     private final ApplicationEventPublisher applicationEventPublisher;
 
-    @Value("${minio.profile.bucket}")
+    private final RedisTemplate<String, UserPhotoUrl> userPhotoUrlRedisTemplate;
+
+    @Value("${app.minio.user.photos.bucket}")
     private String minioProfileBucket;
 
-    @Value("${user.photos}")
-    private String userPhotosPath;
+    private static volatile boolean webPInitialized = false;
+
+    private static synchronized void initWebPSupport() {
+
+        if (!webPInitialized) {
+            try {
+                log.info("Initializing WebP image support...");
+
+                // Сканирую все доступные плагины
+                ImageIO.scanForPlugins();
+
+                // Пытаюсь зарегистрировать WebP провайдер
+                try {
+                    Class<?> webpClass = Class.forName("com.twelvemonkeys.imageio.plugins.webp.WebPImageReaderSpi");
+                    javax.imageio.spi.ImageReaderSpi provider =
+                            (javax.imageio.spi.ImageReaderSpi) webpClass.getDeclaredConstructor().newInstance();
+                    IIORegistry.getDefaultInstance().registerServiceProvider(provider);
+                    log.info("Успешно зарегистрировал WebPImageReaderSpi");
+                } catch (ClassNotFoundException e) {
+                    log.warn("Не могу найти класс WebPImageReaderSpi, {}", e.getMessage());
+                } catch (Exception e) {
+                    log.warn("Ошибка при регистрации WebPImageReaderSpi: {}", e.getMessage());
+                }
+
+                webPInitialized = true;
+                log.info("ImageIO readers available: {}",
+                        String.join(", ", ImageIO.getReaderFormatNames()));
+
+            } catch (Exception e) {
+                log.error("Error initializing WebP support: {}", e.getMessage(), e);
+            }
+        }
+    }
 
     @Override
     @Transactional
-    public HttpStatus uploadFile(MultipartFile multipartFile) {
+    public ServerResponse<Void> uploadFile(FileUploadRequest request, User currentUser) {
 
-        Map<String, String> fileMeta = getFileMeta(multipartFile);
+        User user = userRepository.findByUuidId(currentUser.getUuidId()).orElseThrow(
+                () -> new UserNotFoundException("Не могу найти пользователя")
+        );
 
-        User currentUser = findCurrentUser();
+        MultipartFile multipartFile = request.getUserPic();
+        String description = request.getDescription();
 
-        saveUserPhoto(currentUser, fileMeta);
+        try {
+            checkDescription(description);
+            validateImage(multipartFile);
+        } catch (InvalidPhotoDescriptionException e) {
+            return new ServerResponse<Void>().setStatus(Status.FILE_DESCRIPTION_ERROR);
+        } catch (NotCorrectImageException | IOException e) {
+            log.warn("Ошибка при валидации файла: {}", e.getMessage());
+            return new ServerResponse<Void>().setStatus(Status.DATA_VALIDATION_ERROR);
+        }
 
-        saveLocal(multipartFile, currentUser.getId(), fileMeta);
+        String originalFilename = multipartFile.getOriginalFilename();
+        if (originalFilename == null || !originalFilename.contains("__")) {
+            return new ServerResponse<Void>().setStatus(Status.DATA_VALIDATION_ERROR);
+        }
 
-        MinioTransferDto dto = buildDto(multipartFile, currentUser.getId());
+        Map<String, String> fileMeta = getFileMeta(multipartFile, description);
 
+        saveUserPhoto(user, fileMeta);
+        updateUserVersionFields(user);
+
+        MinioTransferDto dto = buildDto(multipartFile, user.getUuidId());
         minioService.uploadFile(dto);
-        applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(currentUser.getId()));
+        clearPhotoUrlCache(user.getUuidId());
+        applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
 
-        return HttpStatus.OK;
+        return new ServerResponse<Void>().setStatus(Status.SUCCESS);
     }
 
-    private Map<String, String> getFileMeta(MultipartFile multipartFile) {
+    private void clearPhotoUrlCache(UUID userUuid) {
+
+        String cacheKey = USER_PHOTO_URL_KEY + userUuid;
+        String viewPhotosKey = USER_FULL_PHOTO_URL_KEY + userUuid;
+        try {
+            Boolean deleted1 = userPhotoUrlRedisTemplate.delete(cacheKey);
+            Boolean deleted2 = userPhotoUrlRedisTemplate.delete(viewPhotosKey);
+            if (deleted1 && deleted2) {
+                log.debug("✅ Кэш фото пользователя {} очищен", userUuid);
+            }
+        } catch (Exception e) {
+            log.error("❌ Ошибка при очистке кэша пользователя {}: {}",
+                    userUuid, e.getMessage());
+        }
+    }
+
+    private void updateUserVersionFields(User currentUser) {
+
+        int profileVersion = currentUser.getProfileVersion();
+        int photoAccessVersion = currentUser.getPhotoAccessVersion();
+
+        currentUser.setProfileVersion(++profileVersion);
+        currentUser.setPhotoAccessVersion(++photoAccessVersion);
+    }
+
+    private Map<String, String> getFileMeta(MultipartFile multipartFile, String description) {
 
         Map<String, String> meta = new HashMap<>();
 
-        String dir = Objects.requireNonNull(multipartFile.getOriginalFilename()).split("__")[0];
-        String[] fileNameParts = Objects.requireNonNull(multipartFile.getOriginalFilename()).split("__")[1].split("\\.");
-        String fileName = fileNameParts[0];
-        String ext = fileNameParts[1];
+        String originalFilename = multipartFile.getOriginalFilename();
+        if (originalFilename == null) {
+            throw new NotCorrectImageException("Имя файла не может быть null");
+        }
+
+        String[] parts = originalFilename.split("__");
+        if (parts.length != 2) {
+            throw new NotCorrectImageException("Некорректный формат имени файла");
+        }
+
+        String dir = parts[0];
+        String filePart = parts[1];
+        int dotIndex = filePart.lastIndexOf('.');
+        String fileName;
+        String ext;
+
+        if (dotIndex > 0 && dotIndex < filePart.length() - 1) {
+            fileName = filePart.substring(0, dotIndex);
+            ext = filePart.substring(dotIndex + 1).toLowerCase();
+        } else {
+            fileName = filePart;
+            ext = "webp"; // fallback
+        }
 
         meta.put("dir", dir);
         meta.put("name", fileName);
         meta.put("ext", ext);
+        meta.put("description", description);
 
         return meta;
     }
 
-    private void saveLocal(MultipartFile multipartFile, Long currentUserId, Map<String, String> fileMeta) {
+    private void checkDescription(String description) {
 
-        String filePath = fileMeta.get("dir") + "/" + fileMeta.get("name") + "." + fileMeta.get("ext");
-
-        try {
-            Path userDir = Paths.get("static", "user-photos", String.valueOf(currentUserId)).toAbsolutePath().normalize();
-
-            // Собираем целевой путь и нормализуем
-            Path target = userDir.resolve(filePath).toAbsolutePath().normalize();
-
-            // Защита от path traversal: результат должен лежать внутри userDir
-            if (!target.startsWith(userDir)) {
-                log.warn("Attempt to save file outside user directory: picName='{}', userDir='{}', resolved='{}'",
-                        filePath, userDir, target);
-                throw new IllegalArgumentException("Invalid file name");
-            }
-
-            // Создаем родительские директории файла, если их нет
-            Path parent = target.getParent();
-            if (parent != null && Files.notExists(parent)) {
-                Files.createDirectories(parent);
-            }
-
-            // Копируем поток, перезаписывая при необходимости
-            try (InputStream input = multipartFile.getInputStream()) {
-                Files.copy(input, target, StandardCopyOption.REPLACE_EXISTING);
-            }
-
-            log.info("File saved locally at {}", target);
-        } catch (IOException e) {
-            log.error("Failed to save file locally", e);
-            throw new RuntimeException("Failed to save file locally", e);
+        if (description == null) {
+            return;
+        }
+        if (!validator.validatePhotoDescription(description)) {
+            throw new InvalidPhotoDescriptionException("Некорректное описание файла");
         }
     }
 
     private String getExtension(MultipartFile multipartFile) {
 
-        String extension = Objects.requireNonNull(multipartFile.getContentType()).split("/")[1];
+        String originalFilename = multipartFile.getOriginalFilename();
+        if (originalFilename == null) {
+            return ".webp"; // fallback webp
+        }
 
-        if (extension.equals("webp") || extension.equals("jpg") || extension.equals("png")) {
+        int lastDotIndex = originalFilename.lastIndexOf('.');
+        if (lastDotIndex == -1 || lastDotIndex == originalFilename.length() - 1) {
+            return ".webp"; // fallback webp
+        }
 
+        String extension = originalFilename.substring(lastDotIndex + 1).toLowerCase();
+
+        if (extension.equals("webp") || extension.equals("jpg") || extension.equals("jpeg") || extension.equals("png")) {
             return "." + extension;
         }
 
-        return ".jpg";
+        return ".webp"; // fallback webp
     }
 
     private void saveUserPhoto(User currentUser, Map<String, String> fileMeta) {
 
         savePhoto(currentUser, fileMeta);
         if (currentUser.getAvatar().equals("default")) {
-
             currentUser.setAvatar(fileMeta.get("dir"));
         }
     }
@@ -146,10 +239,11 @@ public class FileServiceImpl implements FileService {
         Optional<UserPhoto> userPhotoList = userPhotoRepository.findFirstByUser(currentUser);
 
         if (mbUserPhoto.isEmpty()) {
-
             UserPhoto userPhoto = new UserPhoto()
                     .setUser(currentUser)
                     .setDir(fileMeta.get("dir"))
+                    .setExtension(fileMeta.get("ext"))
+                    .setDescription(fileMeta.get("description"))
                     .setUploadedAt(LocalDateTime.now())
                     .setIsAvatar(userPhotoList.isEmpty());
 
@@ -157,40 +251,113 @@ public class FileServiceImpl implements FileService {
         }
     }
 
-    private User findCurrentUser() {
-
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String email = ((User) (authentication.getPrincipal())).getEmail();
-
-        Optional<User> mbUser = userRepository.findByEmail(email);
-
-        if (mbUser.isEmpty()) {
-
-            throw new NoSuchElementException("Не могу найти пользователя");
-        }
-
-        return mbUser.get();
-    }
-
-    private MinioTransferDto buildDto(MultipartFile multipartFile, Long userId) {
+    private MinioTransferDto buildDto(MultipartFile multipartFile, UUID userUuid) {
 
         String extension = getExtension(multipartFile);
 
-        String[] parts = Objects.requireNonNull(multipartFile.getOriginalFilename()).split("__");
+        String originalFilename = multipartFile.getOriginalFilename();
+        if (originalFilename == null || !originalFilename.contains("__")) {
+            throw new NotCorrectImageException("Некорректный формат имени файла");
+        }
 
-        log.info("Хочу создать MinioTransferDto");
+        String[] parts = originalFilename.split("__");
+        if (parts.length != 2) {
+            throw new NotCorrectImageException("Некорректный формат имени файла");
+        }
+
+        log.debug("Creating MinioTransferDto for file: {}", originalFilename);
 
         MinioTransferDto dto =
                 new MinioTransferDto()
                         .setFileData(getBytes(multipartFile))
                         .setExtension(extension)
-                        .setPath(userId.toString() + "/" + parts[0] + "/")
+                        .setPath(userUuid + "/" + parts[0] + "/")
                         .setFileName(parts[1])
                         .setBucket(minioProfileBucket);
 
-        log.info("MinioTransferDto создал. Ext: {}, path: {}, fileName: {}", dto.getExtension(), dto.getPath(), dto.getFileName());
+        log.debug("MinioTransferDto created. Ext: {}, path: {}, fileName: {}",
+                dto.getExtension(), dto.getPath(), dto.getFileName());
 
         return dto;
+    }
+
+    private void validateImage(MultipartFile file) throws IOException {
+        // Инициализируем поддержку WebP при первом вызове
+        initWebPSupport();
+
+        String filename = file.getOriginalFilename();
+        String fileExtension = getFileExtension(filename);
+
+        log.debug("Validating image: {} ({} bytes, extension: {})",
+                filename, file.getSize(), fileExtension);
+
+        try (InputStream is = file.getInputStream()) {
+            BufferedImage image = ImageIO.read(is);
+
+            if (image == null) {
+                log.error("Failed to read image as BufferedImage: {} (extension: {})",
+                        filename, fileExtension);
+                throw new NotCorrectImageException("Файл не является корректным изображением или поврежден");
+            }
+
+            int width = image.getWidth();
+            int height = image.getHeight();
+
+            log.debug("Image read successfully: {}x{} pixels ({}), format: {}",
+                    width, height, filename, fileExtension);
+
+            if (width <= 0 || height <= 0) {
+                throw new NotCorrectImageException("Некорректные размеры изображения");
+            }
+
+            // 1. Проверка МАКСИМАЛЬНОГО размера (по большей стороне ≤ 4000)
+            int maxSide = Math.max(width, height);
+            if (maxSide > 4000) {
+                throw new NotCorrectImageException(
+                        String.format("Размер изображения превышает допустимые значения. " +
+                                "Текущий размер: %dx%d, максимальная сторона: 4000px", width, height)
+                );
+            }
+
+            // 2. Проверка соотношения сторон (0.5-2.0)
+            float ratio = (float) width / height;
+            if (ratio < 0.5f || ratio > 2.0f) {
+                throw new NotCorrectImageException(
+                        String.format("Некорректное соотношение сторон: %.2f. " +
+                                "Допустимо от 0.5 до 2.0", ratio)
+                );
+            }
+
+            // 3. Проверка размера файла (10MB)
+            long maxSizeBytes = 10 * 1024L * 1024L;
+            if (file.getSize() > maxSizeBytes) {
+                throw new NotCorrectImageException(
+                        String.format("Размер файла превышает допустимый лимит. " +
+                                        "Текущий: %.2fMB, максимум: 10MB",
+                                file.getSize() / (1024.0 * 1024.0))
+                );
+            }
+
+            log.debug("Image validation passed: {}", filename);
+
+        } catch (IOException e) {
+            log.error("IO error validating image {}: {}", filename, e.getMessage(), e);
+            throw e;
+        } catch (NotCorrectImageException e) {
+            log.warn("Image validation failed for {}: {}", filename, e.getMessage());
+            throw e;
+        }
+    }
+
+    private String getFileExtension(String filename) {
+
+        if (filename == null) {
+            return "unknown";
+        }
+        int dotIndex = filename.lastIndexOf('.');
+        return (dotIndex > 0 && dotIndex < filename.length() - 1)
+                ? filename.substring(dotIndex + 1).toLowerCase()
+                : "unknown";
     }
 
     private byte[] getBytes(MultipartFile multipartFile) {
@@ -201,7 +368,6 @@ public class FileServiceImpl implements FileService {
         } catch (IOException e) {
             throw new GetBytesException(e.getMessage());
         }
-
         return bytes;
     }
 }

@@ -72,12 +72,6 @@ public class GalleryUser {
     private List<Integer> interests;
 
     @Field(type = FieldType.Integer)
-    private List<Integer> sports;
-
-    @Field(type = FieldType.Integer)
-    private List<Integer> bodyFeatures;
-
-    @Field(type = FieldType.Integer)
     private List<Integer> professions;
 
     @Field(type = FieldType.Integer)
@@ -87,49 +81,16 @@ public class GalleryUser {
     private Integer children;
 
     @Field(type = FieldType.Integer)
-    private Integer education;
-
-    @Field(type = FieldType.Integer)
-    private Integer wealth;
-
-    @Field(type = FieldType.Integer)
     private Integer smoking;
 
     @Field(type = FieldType.Integer)
     private Integer alcohol;
 
     @Field(type = FieldType.Integer)
-    private Integer zodiac;
-
-    @Field(type = FieldType.Integer)
-    private Integer eyes;
-
-    @Field(type = FieldType.Integer)
-    private Integer hair;
-
-    @Field(type = FieldType.Integer)
     private Integer pets;
-
-    @Field(type = FieldType.Integer)
-    private Integer house;
-
-    @Field(type = FieldType.Integer)
-    private Integer auto;
-
-    @Field(type = FieldType.Integer)
-    private Integer weight;
-
-    @Field(type = FieldType.Integer)
-    private Integer height;
-
-    @Field(type = FieldType.Integer)
-    private Integer bodyType;
 
     @Field(type = FieldType.Long)
     private Long premium;
-
-    @Field(type = FieldType.Long)
-    private Long vip;
 
     @Field(type = FieldType.Boolean)
     private Boolean verified;

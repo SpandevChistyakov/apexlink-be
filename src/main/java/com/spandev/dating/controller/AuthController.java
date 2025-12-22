@@ -1,10 +1,13 @@
 package com.spandev.dating.controller;
 
+import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.security.AuthResponse;
 import com.spandev.dating.dto.security.CredentialsDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.securityservice.iface.LoginService;
 import com.spandev.dating.securityservice.iface.TokenService;
+import com.spandev.dating.service.Status;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,8 +19,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.Principal;
-
 import static com.spandev.dating.constant.Constants.BAD_CREDENTIALS;
 
 @Slf4j
@@ -26,7 +27,7 @@ import static com.spandev.dating.constant.Constants.BAD_CREDENTIALS;
 @RequiredArgsConstructor
 public class AuthController {
 
-    @Value("${ttl.token.refresh}")
+    @Value("${app.security.jwt.refresh-token-ttl}")
     private Integer ttlRefreshToken;
 
     private final TokenService tokenService;
@@ -34,50 +35,72 @@ public class AuthController {
     private final LoginService loginService;
 
     @PostMapping("/refresh")
-    public ResponseEntity<AuthResponse> refreshToken(@CookieValue(name = "refreshToken", required = false) String refreshToken) {
+    public ResponseEntity<ServerResponse<AuthResponse>> refreshToken(@CookieValue(name = "refreshToken", required = false) String refreshToken) {
 
         AuthResponse tokenPairDto = tokenService.refreshToken(refreshToken);
+        ServerResponse<AuthResponse> response = new ServerResponse<AuthResponse>().setPayload(tokenPairDto).setStatus(Status.SUCCESS);
 
         ResponseCookie cookie = getCookie(tokenPairDto.getRefreshToken(), ttlRefreshToken);
         tokenPairDto.setRefreshToken(null);
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(tokenPairDto);
+                .body(response);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@RequestBody CredentialsDto credentialsDto) {
+    public ResponseEntity<ServerResponse<AuthResponse>> login(@RequestBody CredentialsDto credentialsDto, HttpServletRequest httpRequest) {
 
+//        String ip = getClientIp(httpRequest);
         AuthResponse tokenPairDto = loginService.login(credentialsDto);
+        ServerResponse<AuthResponse> response = new ServerResponse<AuthResponse>().setPayload(tokenPairDto).setStatus(Status.SUCCESS);
 
         if (tokenPairDto.getErrorMessage() != null && tokenPairDto.getErrorMessage().equals(BAD_CREDENTIALS)) {
 
             tokenPairDto
                     .setRefreshToken(null)
                     .setAccessToken(null);
-            return new ResponseEntity<>(tokenPairDto, HttpStatus.OK);
+            return new ResponseEntity<>(response, HttpStatus.OK);
         }
 
         ResponseCookie cookie = getCookie(tokenPairDto.getRefreshToken(), ttlRefreshToken);
         tokenPairDto.setRefreshToken(null);
-
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(tokenPairDto);
+                .body(response);
     }
 
-    @PostMapping("/logout")
-    public ResponseEntity<Void> logout(Principal principal) {
-        try {
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+//    private String getClientIp(HttpServletRequest request) {
+//        String ip = request.getHeader("X-Forwarded-For");
+//
+//        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+//            ip = request.getHeader("Proxy-Client-IP");
+//        }
+//        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+//            ip = request.getHeader("WL-Proxy-Client-IP");
+//        }
+//        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+//            ip = request.getHeader("HTTP_CLIENT_IP");
+//        }
+//        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+//            ip = request.getHeader("HTTP_X_FORWARDED_FOR");
+//        }
+//        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+//            ip = request.getRemoteAddr();
+//        }
+//
+//        // Если несколько IP через запятую (цепочка прокси), берем первый
+//        if (ip != null && ip.contains(",")) {
+//            ip = ip.split(",")[0].trim();
+//        }
+//
+//        return ip;
+//    }
 
-            if (authentication == null ||
-                    !authentication.isAuthenticated() ||
-                    authentication.getPrincipal() == null ||
-                    !(authentication.getPrincipal() instanceof User)) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-            }
+    @PostMapping("/logout")
+    public ResponseEntity<ServerResponse<Void>> logout(Authentication authentication) {
+
+        try {
 
             User user = (User) authentication.getPrincipal();
             Long userId = user.getId();
@@ -87,8 +110,9 @@ public class AuthController {
             SecurityContextHolder.clearContext();
 
             ResponseCookie cookie = getCookie("", 0);
+            ServerResponse<Void> response = new ServerResponse<Void>().setStatus(Status.SUCCESS);
 
-            return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).build();
+            return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(response);
 
         } catch (Exception e) {
             log.error("Error during logout", e);

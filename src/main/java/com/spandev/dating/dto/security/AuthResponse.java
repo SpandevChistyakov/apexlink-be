@@ -13,7 +13,7 @@ public class AuthResponse {
 
     private String userName;
 
-    private String avatarDir;
+    private String thumbnailUrl;
 
     private String accessToken;
 

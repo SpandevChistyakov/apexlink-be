@@ -129,9 +129,30 @@ public class PersonalDataValidatorImpl implements PersonalDataValidator {
             return false;
         }
 
-        // Проверка на допустимые символы (теперь с кириллицей)
+        // Проверка на допустимые символы (с кириллицей)
         if (!status.matches("^[\\p{L}\\p{N}\\p{P}\\p{S}\\x20-\\x7E]+$")) {
             log.warn("Статус содержит недопустимые символы");
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    public boolean validatePhotoDescription(String description) {
+
+        if (description == null || description.isBlank()) {
+            log.warn("Описание не может быть пустым или null");
+            return false;
+        }
+
+        if (description.length() < 2 || description.length() > 50) {
+            log.warn("Некорректная длина описания: {}. Должно быть от 2 до 50 символов", description.length());
+            return false;
+        }
+
+        if (!description.matches("^[\\p{L}\\p{N}\\p{P}\\p{S}\\x20-\\x7E]+$")) {
+            log.warn("Описание содержит недопустимые символы");
             return false;
         }
 

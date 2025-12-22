@@ -1,0 +1,187 @@
+package com.spandev.dating.service.impl;
+
+import com.spandev.dating.dto.CityDto;
+import com.spandev.dating.dto.PortraitDto;
+import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.dto.user.UserProfileDto;
+import com.spandev.dating.entity.AutoPortrait;
+import com.spandev.dating.entity.City;
+import com.spandev.dating.entity.User;
+import com.spandev.dating.entity.UserPhoto;
+import com.spandev.dating.enums.PhotoSize;
+import com.spandev.dating.exception.UserHasNoPhotoException;
+import com.spandev.dating.exception.UserNotFoundException;
+import com.spandev.dating.mapper.CityMapper;
+import com.spandev.dating.mapper.PortraitMapper;
+import com.spandev.dating.mapper.UserMapper;
+import com.spandev.dating.model.UserPhotoUrl;
+import com.spandev.dating.repository.AutoPortraitRepository;
+import com.spandev.dating.repository.UserPhotoRepository;
+import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.CacheUtilService;
+import com.spandev.dating.service.Status;
+import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.UserCacheService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+
+import static com.spandev.dating.constant.Constants.USER_FULL_PHOTO_URL_KEY;
+import static com.spandev.dating.constant.Constants.USER_PHOTO_URL_KEY;
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
+public class UserCacheServiceImpl implements UserCacheService {
+
+    private final UserRepository userRepository;
+
+    private final UserMapper userMapper;
+
+    private final AutoPortraitRepository autoPortraitRepository;
+
+    private final PortraitMapper portraitMapper;
+
+    private final CityMapper cityMapper;
+
+    private final CacheUtilService cacheUtilService;
+
+    private final RedisTemplate<String, UserPhotoUrl> redisTemplate;
+
+    @Value("${app.cache.url-ttl}")
+    private int urlTtl;
+
+    @Override
+    @Transactional(readOnly = true)
+    @Cacheable(value = "profiles", key = "{#uuid}")
+    public UserProfileDto buildProfileDtoCached(UUID uuid, User currentUser) {
+
+        log.info("Cache miss - создаю DTO пользователя с UUID: {}", uuid);
+        return buildProfileDto(uuid, currentUser);
+    }
+
+    private UserProfileDto buildProfileDto(UUID uuid, User currentUser) {
+
+        log.info("Пошел в базу за пользователем");
+        User user = getUser(uuid);
+        AutoPortrait portrait = autoPortraitRepository.findByUser(user);
+        PortraitDto portraitDto = portraitMapper.toDto(portrait);
+        UserProfileDto userProfileDto = userMapper.buildUserProfileDto(user, currentUser.getEmail());
+        userProfileDto.setAutoPortrait(portraitDto);
+        List<CityDto> cityDtoList = buildCityDtoList(user);
+        CityDto mainCity = cityMapper.cityToCityDto(user.getMainCity());
+        userProfileDto
+                .setSecondaryCities(cityDtoList)
+                .setMainCity(mainCity);
+
+        return userProfileDto;
+    }
+
+    private User getUser(UUID uuid) {
+
+        log.debug("Получение пользователя по UUID: {}", uuid);
+
+        return userRepository.findByUuidId(uuid)
+                .orElseThrow(() -> {
+                    log.error("Пользователь с UUID {} не найден", uuid);
+                    return new NoSuchElementException("Не могу найти пользователя с UUID " + uuid);
+                });
+    }
+
+    private List<CityDto> buildCityDtoList(User user) {
+
+        List<CityDto> list = new ArrayList<>();
+
+        if (!user.getSecondaryCities().isEmpty()) {
+
+            for (City c : user.getSecondaryCities()) {
+
+                CityDto dto = cityMapper.cityToCityDto(c);
+                list.add(dto);
+            }
+        }
+
+        return list;
+    }
+
+    @Override
+    public ResponseEntity<ServerResponse<UserPhotoUrl>> generateUserFullViewPhotoUrls(UUID userUuid) {
+
+        String cacheKey = USER_FULL_PHOTO_URL_KEY + userUuid;
+        UserPhotoUrl cachedUrl = redisTemplate.opsForValue().get(cacheKey);
+
+        if (cachedUrl != null && cachedUrl.getExpiresAt() > System.currentTimeMillis()) {
+
+            log.info("Cache hit для FULL VIEW PhotoUrls пользователя {}", userUuid);
+            ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>()
+                    .setPayload(cachedUrl)
+                    .setStatus(Status.SUCCESS);
+
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        }
+
+        try {
+
+            User user = userRepository.findByUuidId(userUuid)
+                    .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с uuidId " + userUuid));
+
+            if (user.getAvatar().equals("default")) {
+
+                throw new UserHasNoPhotoException("Пользователь еще не загрузил фото");
+            }
+
+            UserPhotoUrl photoUrl = new UserPhotoUrl();
+            TreeMap<String, Map<String, String>> photos = new TreeMap<>();
+            photoUrl.setPhotoUrls(photos);
+
+            cacheUtilService.setPhotoUrls(user, photos);
+            photoUrl.setPhotoAccessVersion(user.getPhotoAccessVersion());
+
+            photoUrl
+                    .setUserUuid(user.getUuidId())
+                    .setExpiresAt(System.currentTimeMillis() + (urlTtl * 1000L));
+
+            cacheUtilService.saveToCache(user.getUuidId(), photoUrl);
+
+            ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>().setPayload(photoUrl).setStatus(Status.SUCCESS);
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        } catch (UserNotFoundException e) {
+
+            log.error("Не могу найти пользователя с uuidId {}", userUuid);
+            ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>().setStatus(Status.USER_NOT_FOUND);
+            return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+        } catch (UserHasNoPhotoException e) {
+
+            log.info("Пользователь с uuidId {} еще не загрузил фото", userUuid);
+            ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>().setStatus(Status.USER_HAS_NO_PHOTO);
+            return new ResponseEntity<>(response, HttpStatus.UNPROCESSABLE_ENTITY);
+        }
+    }
+
+
+
+    @Override
+    @CacheEvict(value = "profiles", key = "{#uuid}")
+    public void evictProfileCache(UUID uuid) {
+
+        log.info("Кэш профиля инвалидирован для UUID: {}", uuid);
+    }
+
+    @Override
+    @CacheEvict(value = "profiles", allEntries = true)
+    public void evictAllProfilesCache() {
+
+        log.warn("Весь кэш профилей инвалидирован!");
+    }
+}

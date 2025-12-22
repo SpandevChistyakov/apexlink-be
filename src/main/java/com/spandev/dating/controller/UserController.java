@@ -7,9 +7,9 @@ import com.spandev.dating.dto.user.ProfileFieldDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.helper.add_users.AddUsers;
-import com.spandev.dating.service.Status;
 import com.spandev.dating.service.iface.PortraitService;
 import com.spandev.dating.service.iface.UserService;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -31,44 +31,30 @@ public class UserController {
 
     private final AddUsers addUsersService;
 
-//    @GetMapping("/{uuidId}")
-//    public ResponseEntity<UserEntityDto> getUserByUuid(@PathVariable UUID uuidId) {
-//
-//        UserEntityDto user = userService.buildUserEntityDto(uuidId);
-//
-//        return new ResponseEntity<>(user, user != null ? HttpStatus.OK : HttpStatus.NOT_FOUND);
-//    }
-
-//    @GetMapping("/gallery")
-//    public ResponseEntity<List<UserGalleryDto>> getUsersGallery() {
-//
-//        List<UserGalleryDto> users = userService.buildGalleryUsersList();
-//
-//        return new ResponseEntity<>(users, HttpStatus.OK);
-//    }
-
     @GetMapping("/profileData/{uuid}")
+    @Operation(description = "Получить данные пользователя")
     public ResponseEntity<ServerResponse<UserProfileDto>> getUser(@PathVariable String uuid, Authentication authentication) {
 
         User currentUser = (User) authentication.getPrincipal();
-        String currentUserEmail = currentUser.getEmail();
+        log.info("Иду за пользователем {}", currentUser.getUuidId());
 
-        ServerResponse<UserProfileDto> result = userService.buildUserProfileDto(UUID.fromString(uuid), currentUserEmail);
+        return userService.buildUserProfileDto(UUID.fromString(uuid), currentUser);
 
-        return new ResponseEntity<>(result, HttpStatus.OK);
     }
 
     @PutMapping("/personalData")
-    public ResponseEntity<Status> updatePersonalData(@RequestBody PersonalDataDto dto, Authentication authentication) {
+    @Operation(description = "")
+    public ResponseEntity<ServerResponse<UserProfileDto>> updatePersonalData(@RequestBody PersonalDataDto dto, Authentication authentication) {
 
         User currentUser = (User) authentication.getPrincipal();
 
-        Status res = userService.updatePersonalData(dto, currentUser);
+        ServerResponse<UserProfileDto> response = userService.updatePersonalData(dto, currentUser);
 
-        return new ResponseEntity<>(res, HttpStatus.OK);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @PutMapping("/field")
+    @Operation(description = "")
     public ResponseEntity<ServerResponse<UserProfileDto>> updateProfileField(@RequestBody ProfileFieldDto data, Authentication authentication) {
 
         User currentUser = (User) authentication.getPrincipal();
@@ -79,6 +65,7 @@ public class UserController {
     }
 
     @PutMapping("/mainData")
+    @Operation(description = "")
     public ResponseEntity<ServerResponse<UserProfileDto>> updateMainData(@RequestBody UserProfileDto dto, Authentication authentication) {
 
         User currentUser = (User) authentication.getPrincipal();
@@ -89,16 +76,18 @@ public class UserController {
     }
 
     @PutMapping("/profileStatus")
-    public ResponseEntity<Status> updateUserProfileStatus(@RequestBody String status, Authentication authentication) {
+    @Operation(description = "")
+    public ResponseEntity<ServerResponse<Void>> updateUserProfileStatus(@RequestBody String status, Authentication authentication) {
 
         User currentUser = (User) authentication.getPrincipal();
 
-        Status res = userService.updateUserProfileStatus(status, currentUser);
+        ServerResponse<Void> response = userService.updateUserProfileStatus(status, currentUser);
 
-        return new ResponseEntity<>(res, HttpStatus.OK);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @PutMapping("/portrait/{userUuid}")
+    @Operation(description = "")
     public ResponseEntity<ServerResponse<PortraitDto>> updPortrait(
             @PathVariable UUID userUuid,
             @RequestBody PortraitDto portraitDto,
@@ -112,6 +101,7 @@ public class UserController {
     }
 
     @PostMapping("/{cnt}/{city}")
+    @Operation(description = "")
     public ResponseEntity<Void> addUsers(@PathVariable Long cnt, @PathVariable Long city) {
 
         addUsersService.add(cnt, city);

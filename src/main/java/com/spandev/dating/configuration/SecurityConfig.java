@@ -54,6 +54,7 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.GET, "/allocation/**").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/error").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/files/upload").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/files/url/**").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/users/gallery/**").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/users/profileData/**").authenticated()
                                 .requestMatchers(HttpMethod.PUT, "/users/personalData").authenticated()
@@ -62,7 +63,8 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.POST, "/users/**").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/users/search").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/users/a-search").authenticated()
-                                .requestMatchers(HttpMethod.GET, "/cache/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/cache/**").permitAll()
+                                .requestMatchers(HttpMethod.DELETE, "/api/cache/**").permitAll()
                                 .requestMatchers(HttpMethod.PUT, "/users/portrait/**").hasRole("SIMPLE")
                                 .requestMatchers("/ws/**").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/swagger-ui/**", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**").permitAll()
@@ -88,8 +90,7 @@ public class SecurityConfig {
                 "ROLE_SUPER > ROLE_ADMIN " +
                         "ROLE_ADMIN > ROLE_MODER " +
                         "ROLE_MODER > ROLE_PREMIUM " +
-                        "ROLE_PREMIUM > ROLE_VIP " +
-                        "ROLE_VIP > ROLE_SIMPLE";
+                        "ROLE_PREMIUM > ROLE_SIMPLE ";
         roleHierarchy.setHierarchy(hierarchy);
         return roleHierarchy;
     }

@@ -1,11 +1,17 @@
 package com.spandev.dating.service.iface;
 
 import com.spandev.dating.dto.MinioTransferDto;
-import org.springframework.http.HttpStatus;
 
 public interface MinioService {
 
-    boolean createBucket(String bucketName);
+    void createBucket(String bucketName);
 
-    HttpStatus uploadFile(MinioTransferDto dto);
+    void uploadFile(MinioTransferDto dto);
+
+    String generatePresignedUrl(String objectName, int expirySeconds);
+
+    void evictAllPhotoUrlCache();
+
+    void evictAllUsersPhotoMetaInfo();
+
 }
