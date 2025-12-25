@@ -80,7 +80,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
                     .setUserUuid(user.getUuidId())
                     .setExpiresAt(System.currentTimeMillis() + (urlTtl * 1000L));
 
-            saveToCache(user.getUuidId(), photoUrl);
+            saveToCache(user.getUuidId(), photoUrl, cacheKey);
 
             ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>().setPayload(photoUrl).setStatus(Status.SUCCESS);
             return new ResponseEntity<>(response, HttpStatus.OK);
@@ -97,9 +97,8 @@ public class UrlProviderServiceImpl implements UrlProviderService {
         }
     }
 
-    private void saveToCache(UUID userUuid, UserPhotoUrl photoUrl) {
+    private void saveToCache(UUID userUuid, UserPhotoUrl photoUrl, String cacheKey) {
 
-        String cacheKey = USER_PHOTO_URL_KEY + userUuid;
         userPhotoUrlRedisTemplate.opsForValue().set(
                 cacheKey,
                 photoUrl,
@@ -113,11 +112,10 @@ public class UrlProviderServiceImpl implements UrlProviderService {
     @Transactional(readOnly = true)
     public ResponseEntity<ServerResponse<String>> getHeaderAvatarUrl(User currentUser) {
 
-        List<UserPhoto> userPhotoList = photoRepository.getUserPhotosOrderedById(currentUser.getId());
+        UserPhoto avatar = photoRepository.findByUserAndDir(currentUser, currentUser.getAvatar()).orElseThrow();
 
-        UserPhoto photo = userPhotoList.get(0);
-        String headerAvaName = PhotoSize.AVATAR_HD_2X.getName() + photo.getExtension();
-        String obj = currentUser.getUuidId() + "/" + photo.getDir() + "/" + headerAvaName;
+        String headerAvaName = PhotoSize.AVATAR_HD_2X.getName() + avatar.getExtension();
+        String obj = currentUser.getUuidId() + "/" + avatar.getDir() + "/" + headerAvaName;
         String headerAvaUrl2x = minioService.generatePresignedUrl(obj, urlTtl);
 
         ServerResponse<String> response = new ServerResponse<String>().setPayload(headerAvaUrl2x).setStatus(Status.SUCCESS);

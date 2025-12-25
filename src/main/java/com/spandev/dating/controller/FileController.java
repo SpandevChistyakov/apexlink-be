@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,12 +35,12 @@ public class FileController {
     public ResponseEntity<ServerResponse<Void>> uploadPic(
             @Valid @ModelAttribute FileUploadRequest request,
             BindingResult bindingResult,
-            Authentication authentication) {
+            @AuthenticationPrincipal User currentUser) {
 
         ServerResponse<Void> response;
         HttpStatus status = HttpStatus.OK;
 
-        User currentUser = (User) authentication.getPrincipal();
+//        User currentUser = (User) authentication.getPrincipal();
 
         log.info("Загружается файл: {}, описание: {}",
                 request.getUserPic() != null ? request.getUserPic().getOriginalFilename() : "null",
@@ -59,13 +60,13 @@ public class FileController {
     }
 
     @GetMapping("/url/{userUuid}/{breakPoint}")
-    @Operation(description = "")
+    @Operation(description = "Получить ссылки на фото профиля - главную и миниатюры")
     public ResponseEntity<ServerResponse<UserPhotoUrl>> getUserPhotoUrls(
             @PathVariable UUID userUuid,
             @PathVariable String breakPoint,
-            Authentication authentication) {
+            @AuthenticationPrincipal User currentUser) {
 
-        User currentUser = (User) authentication.getPrincipal();
+//        User currentUser = (User) authentication.getPrincipal();
 
         return urlProviderService.getUserPhotoUrls(userUuid, currentUser, breakPoint);
     }

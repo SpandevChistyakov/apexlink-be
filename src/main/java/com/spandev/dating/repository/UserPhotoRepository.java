@@ -14,6 +14,9 @@ public interface UserPhotoRepository extends JpaRepository<UserPhoto, Long> {
 
     Optional<UserPhoto> findFirstByUser(User user);
 
+    @Query("SELECT u FROM UserPhoto u WHERE u.user.id = :userId AND u.dir <> :avatar ORDER BY u.id LIMIT 1")
+    UserPhoto findFirstByUserNotMain(@Param("userId") Long userId, @Param("avatar") String avatar);
+
     Optional<UserPhoto> findByUserAndDir(User currentUser, String dir);
 
     @Transactional(readOnly = true)
@@ -23,5 +26,8 @@ public interface UserPhotoRepository extends JpaRepository<UserPhoto, Long> {
     @Query("SELECT u FROM UserPhoto u WHERE u.user.id = :userId ORDER BY u.id")
     List<UserPhoto> getUserPhotosOrderedById(@Param("userId") Long userId);
 
-    UserPhoto getByDir(String avatar);
+    Optional<UserPhoto> findByUserAndId(User currentUser, Long photoId);
+
+    @Query("SELECT COUNT(u.id) FROM UserPhoto u WHERE u.user.id = :userId")
+    int getPhotoCountByUser(@Param("userId") Long userId);
 }

@@ -4,10 +4,10 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.helper.cache.iface.CacheService;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.service.iface.AsyncPhotoService;
-import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/cache")
@@ -24,8 +25,6 @@ public class CacheController {
 
     private final UserCacheService userCacheService;
 
-    private final MinioService minioService;
-
     private final AsyncPhotoService asyncPhotoService;
 
     @GetMapping("/createFullViewUrls/{userUuid}")
@@ -34,17 +33,17 @@ public class CacheController {
         asyncPhotoService.generateAndCachePhotoUrls(userUuid);
     }
 
-    @DeleteMapping("/cache/evictPhotoCache")
-    @Operation(description = "Удалить все данные из кэша URL ссылок")
-    public void evictAllPhotoUrlCache() {
-
-        minioService.evictAllPhotoUrlCache();
-    }
-
     @GetMapping("/fullViewUrl/{userUuid}")
     public ResponseEntity<ServerResponse<UserPhotoUrl>> getUserFullViewUrls(@PathVariable UUID userUuid) {
 
         return userCacheService.generateUserFullViewPhotoUrls(userUuid);
+    }
+
+    @DeleteMapping("/url/{userUuid}")
+    @Operation(description = "Удалить все данные из кэша URL ссылок пользователя по userUuid")
+    public void deleteFullPhotoUrls(@PathVariable UUID userUuid) {
+
+        userCacheService.evictAllPhotoUrlsCacheByUserUuid(userUuid);
     }
 
     @GetMapping("/cache/stats/{cacheName}")

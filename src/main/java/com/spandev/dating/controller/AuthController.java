@@ -37,6 +37,7 @@ public class AuthController {
     @PostMapping("/refresh")
     public ResponseEntity<ServerResponse<AuthResponse>> refreshToken(@CookieValue(name = "refreshToken", required = false) String refreshToken) {
 
+        log.info("refreshToken: {}", refreshToken);
         AuthResponse tokenPairDto = tokenService.refreshToken(refreshToken);
         ServerResponse<AuthResponse> response = new ServerResponse<AuthResponse>().setPayload(tokenPairDto).setStatus(Status.SUCCESS);
 

@@ -10,8 +10,4 @@ public interface MinioService {
 
     String generatePresignedUrl(String objectName, int expirySeconds);
 
-    void evictAllPhotoUrlCache();
-
-    void evictAllUsersPhotoMetaInfo();
-
 }

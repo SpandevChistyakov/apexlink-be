@@ -16,6 +16,6 @@ public interface PersonalDataValidator {
 
     boolean validateProfileStatus(String status);
 
-    boolean validatePhotoDescription(String description);
+    void validatePhotoDescription(String description);
 
 }

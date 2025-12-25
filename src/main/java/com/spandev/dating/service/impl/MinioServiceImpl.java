@@ -67,20 +67,6 @@ public class MinioServiceImpl implements MinioService {
         }
     }
 
-    @Override
-    @CacheEvict(value = "photoUrls", allEntries = true)
-    public void evictAllPhotoUrlCache() {
-
-        log.warn("Весь кэш ссылок на фото инвалидирован!");
-    }
-
-    @Override
-    @CacheEvict(value = "usersPhotoMetaInfo", allEntries = true)
-    public void evictAllUsersPhotoMetaInfo() {
-
-        log.warn("Весь кэш usersPhotoMetaInfo инвалидирован!");
-    }
-
 //    @Override
 //    public Map<String, String> generateUserPhotoUrls(Long userId) {
 //

@@ -1,0 +1,142 @@
+package com.spandev.dating.service.impl;
+
+import com.spandev.dating.dto.PhotoDescriptionDto;
+import com.spandev.dating.dto.ProcessPhotoDto;
+import com.spandev.dating.entity.User;
+import com.spandev.dating.entity.UserPhoto;
+import com.spandev.dating.events.UserEvents;
+import com.spandev.dating.exception.ActionNotAllowedException;
+import com.spandev.dating.exception.OnlyOnePhotoException;
+import com.spandev.dating.exception.PhotoNotFoundException;
+import com.spandev.dating.exception.UserNotFoundException;
+import com.spandev.dating.repository.UserPhotoRepository;
+import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.iface.UserCacheService;
+import com.spandev.dating.service.iface.UserPhotoService;
+import com.spandev.dating.validator.iface.PersonalDataValidator;
+import com.spandev.dating.validator.iface.UserDataValidator;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class UserPhotoServiceImpl implements UserPhotoService {
+
+    private final UserRepository userRepository;
+
+    private final UserDataValidator userDataValidator;
+
+    private final UserCacheService userCacheService;
+
+    private final UserPhotoRepository userPhotoRepository;
+
+    private final PersonalDataValidator validator;
+
+    private final ApplicationEventPublisher eventPublisher;
+
+    @Override
+    @Transactional
+    public void setMainPhoto(UUID userUuid, User currentUser, Long photoId) {
+
+        ProcessPhotoDto photoDto = userDataValidator.validateSetMainPhotoPermission(userUuid, currentUser, photoId);
+        User user = userRepository.findByUuidId(userUuid)
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + userUuid));
+
+        photoDto.getMain().setIsAvatar(false);
+        photoDto.getCandidate().setIsAvatar(true);
+        user.setAvatar(photoDto.getCandidate().getDir());
+
+        // Сохраняем изменения!
+        userPhotoRepository.save(photoDto.getMain());
+        userPhotoRepository.save(photoDto.getCandidate());
+        userRepository.save(user);
+
+        userCacheService.evictProfileCache(user.getUuidId());
+        userCacheService.evictAllPhotoUrlsCacheByUserUuid(user.getUuidId());
+
+        eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+
+        log.info("Main photo set to {} for user {}", photoId, userUuid);
+    }
+
+    @Override
+    @Transactional
+    public void deletePhoto(UUID userUuid, User currentUser, Long photoId) {
+
+        if (!userUuid.equals(currentUser.getUuidId())) {
+            log.warn("Попытка удалить фото. Запрещено! Инициатор: {}. Photo ID: {}",
+                    currentUser.getUuidId(), photoId);
+            throw new ActionNotAllowedException("Попытка удалить фото. Запрещено!");
+        }
+
+        User user = userRepository.findByUuidId(userUuid)
+                .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя: " + userUuid));
+
+        int photoCount = userPhotoRepository.getPhotoCountByUser(user.getId());
+        if (photoCount <= 1) {
+            throw new OnlyOnePhotoException("У пользователя только одно фото. Удаление запрещено");
+        }
+
+        UserPhoto photoToDelete = userPhotoRepository.findByUserAndId(user, photoId)
+                .orElseThrow(() -> new PhotoNotFoundException("Не могу найти фото: " + photoId));
+
+        userPhotoRepository.delete(photoToDelete);
+
+        boolean wasAvatar = photoToDelete.getDir().equals(user.getAvatar());
+        if (wasAvatar) {
+            changeMainPhoto(user);
+        }
+
+        userCacheService.evictProfileCache(user.getUuidId());
+        userCacheService.evictAllPhotoUrlsCacheByUserUuid(user.getUuidId());
+
+        eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+
+        log.info("Фото {} удалено пользователем {}", photoId, userUuid);
+    }
+
+    @Override
+    @Transactional
+    public void updatePhotoDescription(User currentUser, PhotoDescriptionDto descriptionDto) {
+
+        String rawDescription = descriptionDto.getDescription();
+        String description = rawDescription == null || rawDescription.isBlank() ? null : rawDescription.trim();
+        validator.validatePhotoDescription(description);
+
+        UserPhoto photo = userPhotoRepository
+                .findByUserAndId(currentUser, descriptionDto.getPhotoId())
+                .orElseThrow(() -> new PhotoNotFoundException(
+                        "Не могу найти фото: " + descriptionDto.getPhotoId()
+                ));
+
+        photo.setDescription(description);
+        userCacheService.evictAllPhotoUrlsCacheByUserUuid(currentUser.getUuidId());
+
+        log.info("Описание фото обновлено. Фото: {}, Пользователь: {}",
+                descriptionDto.getPhotoId(), currentUser.getUuidId());
+    }
+
+    private void changeMainPhoto(User user) {
+
+        UserPhoto newMain = userPhotoRepository.findFirstByUserNotMain(user.getId(), user.getAvatar());
+
+        if (newMain == null) {
+            // Ищем любую другую фото пользователя
+            newMain = userPhotoRepository.findFirstByUser(user)
+                    .orElseThrow(() -> new IllegalStateException(
+                            "Не могу найти фото пользователя после удаления " + user.getId()
+                    ));
+        }
+
+        newMain.setIsAvatar(true);
+        user.setAvatar(newMain.getDir());
+
+        log.debug("Main photo changed for user {}", user.getId());
+    }
+}

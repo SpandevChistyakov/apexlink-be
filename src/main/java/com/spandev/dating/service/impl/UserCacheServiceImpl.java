@@ -7,8 +7,6 @@ import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.AutoPortrait;
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.entity.UserPhoto;
-import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.exception.UserHasNoPhotoException;
 import com.spandev.dating.exception.UserNotFoundException;
 import com.spandev.dating.mapper.CityMapper;
@@ -16,11 +14,9 @@ import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.AutoPortraitRepository;
-import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.CacheUtilService;
 import com.spandev.dating.service.Status;
-import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,12 +26,10 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 
 import static com.spandev.dating.constant.Constants.USER_FULL_PHOTO_URL_KEY;
 import static com.spandev.dating.constant.Constants.USER_PHOTO_URL_KEY;
@@ -121,7 +115,13 @@ public class UserCacheServiceImpl implements UserCacheService {
         String cacheKey = USER_FULL_PHOTO_URL_KEY + userUuid;
         UserPhotoUrl cachedUrl = redisTemplate.opsForValue().get(cacheKey);
 
-        if (cachedUrl != null && cachedUrl.getExpiresAt() > System.currentTimeMillis()) {
+        log.info("cachedUrl == null {}", cachedUrl == null);
+        if(cachedUrl != null){
+            log.info("cachedUrl.getExpiresAt() > (System.currentTimeMillis() + 5000) {}",cachedUrl.getExpiresAt() > (System.currentTimeMillis()));
+            log.info("DIRRERENCE {}", (cachedUrl.getExpiresAt() - System.currentTimeMillis()));
+        }
+
+        if (cachedUrl != null && cachedUrl.getExpiresAt() > (System.currentTimeMillis())) {
 
             log.info("Cache hit для FULL VIEW PhotoUrls пользователя {}", userUuid);
             ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>()
@@ -169,6 +169,12 @@ public class UserCacheServiceImpl implements UserCacheService {
         }
     }
 
+    @Override
+    public void evictAllPhotoUrlsCacheByUserUuid(UUID userUuid) {
+
+        redisTemplate.delete(USER_FULL_PHOTO_URL_KEY + userUuid);
+        redisTemplate.delete(USER_PHOTO_URL_KEY + userUuid);
+    }
 
 
     @Override

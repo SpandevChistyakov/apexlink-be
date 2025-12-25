@@ -22,6 +22,7 @@ import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.Date;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -109,11 +110,12 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
         String newRefreshToken = createRefreshToken(user);
 
         String userAva = user.getAvatar().equals("default") ? null : user.getAvatar();
-        UserPhoto avaPhoto = userPhotoRepository.getByDir(user.getAvatar());
+        Optional<UserPhoto> avaPhoto = userPhotoRepository.findByUserAndDir(user, user.getAvatar());
 
-        if (avaPhoto != null) {
+        if (avaPhoto.isPresent()) {
 
-            String objectName = user.getUuidId() + "/" + userAva + "/" + PhotoSize.AVATAR_HD_2X.getName() + avaPhoto.getExtension();
+            UserPhoto ava = avaPhoto.get();
+            String objectName = user.getUuidId() + "/" + userAva + "/" + PhotoSize.AVATAR_HD_2X.getName() + ava.getExtension();
             thumbNailUrl = userAva == null ? null : minioService.generatePresignedUrl(objectName, presignedUrlTtl);
         }
 

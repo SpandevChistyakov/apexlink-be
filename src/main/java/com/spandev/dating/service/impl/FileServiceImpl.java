@@ -6,10 +6,7 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.events.UserEvents;
-import com.spandev.dating.exception.GetBytesException;
-import com.spandev.dating.exception.InvalidPhotoDescriptionException;
-import com.spandev.dating.exception.NotCorrectImageException;
-import com.spandev.dating.exception.UserNotFoundException;
+import com.spandev.dating.exception.*;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
@@ -103,20 +100,25 @@ public class FileServiceImpl implements FileService {
         );
 
         MultipartFile multipartFile = request.getUserPic();
-        String description = request.getDescription();
+        String rawDescription = request.getDescription();
+        String description = rawDescription == null || rawDescription.isBlank() ? null : rawDescription.trim();
 
         try {
-            checkDescription(description);
+            validator.validatePhotoDescription(description);
+
             validateImage(multipartFile);
-        } catch (InvalidPhotoDescriptionException e) {
-            return new ServerResponse<Void>().setStatus(Status.FILE_DESCRIPTION_ERROR);
-        } catch (NotCorrectImageException | IOException e) {
+        } catch (PhotoDescriptionEmptyException | PhotoDescriptionLengthException |
+                 PhotoDescriptionSymbolsException e) {
+
+            description = null;
+        } catch (IOException e) {
             log.warn("Ошибка при валидации файла: {}", e.getMessage());
             return new ServerResponse<Void>().setStatus(Status.DATA_VALIDATION_ERROR);
         }
 
         String originalFilename = multipartFile.getOriginalFilename();
         if (originalFilename == null || !originalFilename.contains("__")) {
+
             return new ServerResponse<Void>().setStatus(Status.DATA_VALIDATION_ERROR);
         }
 
@@ -192,16 +194,6 @@ public class FileServiceImpl implements FileService {
         meta.put("description", description);
 
         return meta;
-    }
-
-    private void checkDescription(String description) {
-
-        if (description == null) {
-            return;
-        }
-        if (!validator.validatePhotoDescription(description)) {
-            throw new InvalidPhotoDescriptionException("Некорректное описание файла");
-        }
     }
 
     private String getExtension(MultipartFile multipartFile) {

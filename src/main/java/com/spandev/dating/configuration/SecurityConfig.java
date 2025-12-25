@@ -40,8 +40,7 @@ public class SecurityConfig {
                 .addFilterBefore(jwtAuthFilter, BasicAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                                 .requestMatchers(HttpMethod.POST, "/register/**").permitAll()
-                                .requestMatchers(HttpMethod.POST, "/auth/logout").authenticated()
-                                .requestMatchers(HttpMethod.POST, "/auth/**").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/register/**").permitAll()
                                 .requestMatchers(HttpMethod.DELETE, "/register/deleteReservedUser").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/secure/restorePassQuery").permitAll()
@@ -49,13 +48,16 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.POST, "/secure/confirmRestore").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/secure/changePassword").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/secure/validateResetPassToken").permitAll()
-                                .requestMatchers(HttpMethod.GET, "/citiesUpload").permitAll()
-                                .requestMatchers(HttpMethod.GET, "/static/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/static/models/**").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/allocation/**").permitAll()
-                                .requestMatchers(HttpMethod.GET, "/error").permitAll()
-                                .requestMatchers(HttpMethod.POST, "/files/upload").permitAll()
+//                                .requestMatchers(HttpMethod.GET, "/error").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/users/offer/**").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/auth/refresh").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/files/url/**").permitAll()
-                                .requestMatchers(HttpMethod.GET, "/users/gallery/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/static/**").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/auth/logout").authenticated()
+                                .requestMatchers(HttpMethod.GET, "/users/a-offer/**").authenticated()
+                                .requestMatchers(HttpMethod.POST, "/files/upload").authenticated()
                                 .requestMatchers(HttpMethod.GET, "/users/profileData/**").authenticated()
                                 .requestMatchers(HttpMethod.PUT, "/users/personalData").authenticated()
                                 .requestMatchers(HttpMethod.PUT, "/users/profileStatus").authenticated()
@@ -63,6 +65,13 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.POST, "/users/**").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/users/search").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/users/a-search").authenticated()
+                                .requestMatchers(HttpMethod.DELETE, "/api/photo/**").authenticated()
+                                //************************ тестовые
+                                //************************ тестовые
+                                // изменение главного фото
+
+                                //*********************************
+                                //*********************************
                                 .requestMatchers(HttpMethod.GET, "/api/cache/**").permitAll()
                                 .requestMatchers(HttpMethod.DELETE, "/api/cache/**").permitAll()
                                 .requestMatchers(HttpMethod.PUT, "/users/portrait/**").hasRole("SIMPLE")

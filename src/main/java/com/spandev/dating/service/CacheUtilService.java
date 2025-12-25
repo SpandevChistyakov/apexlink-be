@@ -63,6 +63,7 @@ public class CacheUtilService {
             photoMap.put("view2x", view2xUrl);
             photoMap.put("view3x", view3xUrl);
             photoMap.put("description", photo.getDescription());
+            photoMap.put("avatar", photo.getDir().equals(user.getAvatar()) ? "y" : "n");
 
             photos.put(String.valueOf(photo.getId()), photoMap);
         }

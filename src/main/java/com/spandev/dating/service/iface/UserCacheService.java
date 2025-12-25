@@ -16,5 +16,7 @@ public interface UserCacheService {
 
     ResponseEntity<ServerResponse<UserPhotoUrl>> generateUserFullViewPhotoUrls(UUID userUuid);
 
+    void evictAllPhotoUrlsCacheByUserUuid(UUID userUuid);
+
     void evictAllProfilesCache();
 }

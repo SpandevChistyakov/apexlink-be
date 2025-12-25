@@ -1,6 +1,8 @@
 package com.spandev.dating.validator.impl;
 
 import com.spandev.dating.dto.user.PersonalDataDto;
+import com.spandev.dating.exception.PhotoDescriptionLengthException;
+import com.spandev.dating.exception.PhotoDescriptionSymbolsException;
 import com.spandev.dating.validator.Gender;
 import com.spandev.dating.validator.iface.PersonalDataValidator;
 import lombok.RequiredArgsConstructor;
@@ -139,23 +141,20 @@ public class PersonalDataValidatorImpl implements PersonalDataValidator {
     }
 
     @Override
-    public boolean validatePhotoDescription(String description) {
+    public void validatePhotoDescription(String description) {
 
         if (description == null || description.isBlank()) {
-            log.warn("Описание не может быть пустым или null");
-            return false;
+            return;
         }
 
-        if (description.length() < 2 || description.length() > 50) {
+        if (description.length() == 1 || description.length() > 50) {
             log.warn("Некорректная длина описания: {}. Должно быть от 2 до 50 символов", description.length());
-            return false;
+            throw new PhotoDescriptionLengthException("Некорректная длина описания: " + description.length() + ". Должно быть от 2 до 50 символов");
         }
 
         if (!description.matches("^[\\p{L}\\p{N}\\p{P}\\p{S}\\x20-\\x7E]+$")) {
             log.warn("Описание содержит недопустимые символы");
-            return false;
+            throw new PhotoDescriptionSymbolsException("Описание содержит недопустимые символы");
         }
-
-        return true;
     }
 }

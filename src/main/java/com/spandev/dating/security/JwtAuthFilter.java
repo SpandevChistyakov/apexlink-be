@@ -89,7 +89,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 || path.startsWith("/webjars/")
                 || path.startsWith("/auth/login")
                 || path.startsWith("/register/new")
-                || path.startsWith("/register/loginAvailable/")
                 || path.startsWith("/register/emailAvailable/")
                 || path.startsWith("/secure/restorePassQuery")
                 || path.startsWith("/secure/confirmRestore")
@@ -97,12 +96,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 || path.startsWith("/secure/changePassword")
                 || path.startsWith("/register/reserve")
                 || path.startsWith("/ws")
-                || path.startsWith("/users/gallery")
+                // ********* тестовые
+                // ********* тестовые
+
+                // ******************
+                // ******************
+//                || path.startsWith("/users/gallery")
                 || path.startsWith("/api/users/search")
                 || path.startsWith("/api/cache/")
-                || path.startsWith("/static")
+                || path.startsWith("/static/models")
                 || path.startsWith("/register/deleteReservedUser")
-                || path.startsWith("/citiesUpload")
                 || path.startsWith("/allocation")
                 || path.startsWith("/auth/refresh");
     }
