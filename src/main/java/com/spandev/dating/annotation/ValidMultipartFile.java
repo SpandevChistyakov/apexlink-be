@@ -14,7 +14,7 @@ public @interface ValidMultipartFile {
 
     String message() default "Некорректный файл";
 
-    long maxSize() default 10485760; // 10MB
+    long maxSize() default 1024 * 1024 * 10; // 10MB
 
     String[] allowedTypes() default {
             "image/jpeg", "image/png", "image/webp"

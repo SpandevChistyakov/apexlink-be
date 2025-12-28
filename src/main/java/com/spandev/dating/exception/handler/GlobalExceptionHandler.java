@@ -69,7 +69,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ServerResponse<Void>> handleMaxSizeException(MaxUploadSizeExceededException ex) {
 
         log.error("Файл слишком большой: {}", ex.getMessage());
-        ServerResponse<Void> response = new ServerResponse<Void>().setStatus(Status.PAYLOAD_TOO_LARGE);
+        ServerResponse<Void> response = new ServerResponse<Void>().setStatus(Status.FILE_SIZE_EXCEEDED);
 
         return new ResponseEntity<>(response, HttpStatus.PAYLOAD_TOO_LARGE);
     }

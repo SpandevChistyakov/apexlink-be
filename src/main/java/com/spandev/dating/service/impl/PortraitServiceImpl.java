@@ -9,6 +9,7 @@ import com.spandev.dating.repository.AutoPortraitRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.Status;
 import com.spandev.dating.service.iface.PortraitService;
+import com.spandev.dating.service.iface.UserCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,8 @@ public class PortraitServiceImpl implements PortraitService {
     private final UserRepository userRepository;
 
     private final AutoPortraitRepository portraitRepository;
+
+    private final UserCacheService userCacheService;
 
     @Override
     @Transactional
@@ -57,6 +60,7 @@ public class PortraitServiceImpl implements PortraitService {
         currentUser.setAutoPortrait(portrait);
         userRepository.save(currentUser);
         PortraitDto updatedDto = portraitMapper.toDto(portrait);
+        userCacheService.evictProfileCache(currentUser.getUuidId());
 
         log.debug("УСПЕШНО! Портрет обновил");
 
@@ -67,38 +71,36 @@ public class PortraitServiceImpl implements PortraitService {
 
         if (dto == null) return;
 
-        dto.setEducation(trimAndLimit(dto.getEducation()));
-        dto.setReligionImportance(trimAndLimit(dto.getReligionImportance()));
+        dto.setBackground(trimAndLimit(dto.getBackground()));
+        dto.setWorldView(trimAndLimit(dto.getWorldView()));
         dto.setLifeMotto(trimAndLimit(dto.getLifeMotto()));
         dto.setFormativeEvent(trimAndLimit(dto.getFormativeEvent()));
         dto.setSuccessDefinition(trimAndLimit(dto.getSuccessDefinition()));
-        dto.setVirtues(trimAndLimit(dto.getVirtues()));
-        dto.setFlaws(trimAndLimit(dto.getFlaws()));
+        dto.setStrengths(trimAndLimit(dto.getStrengths()));
+        dto.setGrowthAreas(trimAndLimit(dto.getGrowthAreas()));
         dto.setValuedQualitiesInOthers(trimAndLimit(dto.getValuedQualitiesInOthers()));
         dto.setForgivenessBoundaries(trimAndLimit(dto.getForgivenessBoundaries()));
-        dto.setDealbreakersInPeople(trimAndLimit(dto.getDealbreakersInPeople()));
         dto.setConflictStyle(trimAndLimit(dto.getConflictStyle()));
+        dto.setCommunicationStyle(trimAndLimit(dto.getCommunicationStyle()));
         dto.setWorkPassion(trimAndLimit(dto.getWorkPassion()));
         dto.setHobbies(trimAndLimit(dto.getHobbies()));
-        dto.setEnergySourcesDrains(trimAndLimit(dto.getEnergySourcesDrains()));
+        dto.setEnergySources(trimAndLimit(dto.getEnergySources()));
+        dto.setEnergyDrains(trimAndLimit(dto.getEnergyDrains()));
         dto.setMorningRitual(trimAndLimit(dto.getMorningRitual()));
-        dto.setAttitudeToSwearing(trimAndLimit(dto.getAttitudeToSwearing()));
-        dto.setOpinionOnTv(trimAndLimit(dto.getOpinionOnTv()));
-        dto.setFavoriteMusic(trimAndLimit(dto.getFavoriteMusic()));
-        dto.setFavoriteMovies(trimAndLimit(dto.getFavoriteMovies()));
-        dto.setFavoriteBooks(trimAndLimit(dto.getFavoriteBooks()));
-        dto.setFavoriteFood(trimAndLimit(dto.getFavoriteFood()));
-        dto.setNostalgicFood(trimAndLimit(dto.getNostalgicFood()));
-        dto.setFavoritePlaces(trimAndLimit(dto.getFavoritePlaces()));
+        dto.setWeekendIdeal(trimAndLimit(dto.getWeekendIdeal()));
+        dto.setDigitalLife(trimAndLimit(dto.getDigitalLife()));
+        dto.setCulturalTaste(trimAndLimit(dto.getCulturalTaste()));
+        dto.setFoodPreferences(trimAndLimit(dto.getFoodPreferences()));
+        dto.setTravelStyle(trimAndLimit(dto.getTravelStyle()));
         dto.setSpecialPlaces(trimAndLimit(dto.getSpecialPlaces()));
-        dto.setFavoriteScent(trimAndLimit(dto.getFavoriteScent()));
+        dto.setSensoryPreferences(trimAndLimit(dto.getSensoryPreferences()));
         dto.setFavoriteFlowers(trimAndLimit(dto.getFavoriteFlowers()));
-        dto.setMostAdventurousAct(trimAndLimit(dto.getMostAdventurousAct()));
-        dto.setChildhoodDreamJob(trimAndLimit(dto.getChildhoodDreamJob()));
+        dto.setProudestMoment(trimAndLimit(dto.getProudestMoment()));
+        dto.setAdventurousAct(trimAndLimit(dto.getAdventurousAct()));
+        dto.setChildhoodDream(trimAndLimit(dto.getChildhoodDream()));
+        dto.setCurrentDream(trimAndLimit(dto.getCurrentDream()));
         dto.setHappinessDefinition(trimAndLimit(dto.getHappinessDefinition()));
-        dto.setBestInLife(trimAndLimit(dto.getBestInLife()));
-        dto.setWorstInLife(trimAndLimit(dto.getWorstInLife()));
-        dto.setBiggestFear(trimAndLimit(dto.getBiggestFear()));
+        dto.setFears(trimAndLimit(dto.getFears()));
         dto.setChosenSuperpower(trimAndLimit(dto.getChosenSuperpower()));
         dto.setTimeTravelDestination(trimAndLimit(dto.getTimeTravelDestination()));
         dto.setDreamDinnerGuest(trimAndLimit(dto.getDreamDinnerGuest()));

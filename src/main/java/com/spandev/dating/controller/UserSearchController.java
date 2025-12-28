@@ -9,14 +9,13 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserSearchController {
-
-    private final UserRepository userRepository;
 
     private final UserSearchService userSearchService;
 
@@ -25,9 +24,7 @@ public class UserSearchController {
             @RequestBody @Valid UserSearchRequest request,
             @RequestParam(required = false) String cursor,
             @RequestParam(defaultValue = "30") int size,
-            Authentication authentication) {
-
-        User currentUser = (User) authentication.getPrincipal();
+            @AuthenticationPrincipal User currentUser) {
 
         UserSearchResponse result = userSearchService.search(
                 request.getFilters(),

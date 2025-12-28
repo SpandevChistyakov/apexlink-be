@@ -22,7 +22,4 @@ public class Constants {
 
     public static final int RESERVE_NEW_USER_MAX_TOKEN_VALUE = 99_999;
 
-    public static final String USER_PHOTO_URL_KEY = "apex:user:photo:url:";
-
-    public static final String USER_FULL_PHOTO_URL_KEY = "apex:user:full-photo:url:";
 }

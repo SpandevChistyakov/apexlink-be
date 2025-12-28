@@ -26,7 +26,9 @@ import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-@Mapper(componentModel = "spring")
+import static com.spandev.dating.constant.Constants.SPRING;
+
+@Mapper(componentModel = SPRING)
 public abstract class UserMapper {
 
     protected CityRepository cityRepository;

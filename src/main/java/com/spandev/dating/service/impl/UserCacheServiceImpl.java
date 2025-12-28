@@ -3,20 +3,25 @@ package com.spandev.dating.service.impl;
 import com.spandev.dating.dto.CityDto;
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.dto.VideoAnswerDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.AutoPortrait;
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.entity.VideoAnswer;
 import com.spandev.dating.exception.UserHasNoPhotoException;
 import com.spandev.dating.exception.UserNotFoundException;
 import com.spandev.dating.mapper.CityMapper;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
+import com.spandev.dating.mapper.VideoAnswerMapper;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.AutoPortraitRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.repository.VideoAnswerRepository;
 import com.spandev.dating.service.CacheUtilService;
 import com.spandev.dating.service.Status;
+import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,8 +36,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
-import static com.spandev.dating.constant.Constants.USER_FULL_PHOTO_URL_KEY;
-import static com.spandev.dating.constant.Constants.USER_PHOTO_URL_KEY;
+import static com.spandev.dating.constant.RedisKey.USER_FULL_PHOTO_URL_KEY;
+import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
 
 @Service
 @Slf4j
@@ -51,10 +56,22 @@ public class UserCacheServiceImpl implements UserCacheService {
 
     private final CacheUtilService cacheUtilService;
 
+    private final VideoAnswerRepository videoAnswerRepository;
+
+    private final VideoAnswerMapper videoAnswerMapper;
+
+    private final MinioService minioService;
+
     private final RedisTemplate<String, UserPhotoUrl> redisTemplate;
 
-    @Value("${app.cache.url-ttl}")
+    @Value("${app.cache.photo-url-ttl}")
     private int urlTtl;
+
+    @Value("${app.cache.video-url-ttl}")
+    private int videoUrlTtl;
+
+    @Value("${app.minio.user.videos.bucket}")
+    private String userVideoBucket;
 
     @Override
     @Transactional(readOnly = true)
@@ -115,12 +132,6 @@ public class UserCacheServiceImpl implements UserCacheService {
         String cacheKey = USER_FULL_PHOTO_URL_KEY + userUuid;
         UserPhotoUrl cachedUrl = redisTemplate.opsForValue().get(cacheKey);
 
-        log.info("cachedUrl == null {}", cachedUrl == null);
-        if(cachedUrl != null){
-            log.info("cachedUrl.getExpiresAt() > (System.currentTimeMillis() + 5000) {}",cachedUrl.getExpiresAt() > (System.currentTimeMillis()));
-            log.info("DIRRERENCE {}", (cachedUrl.getExpiresAt() - System.currentTimeMillis()));
-        }
-
         if (cachedUrl != null && cachedUrl.getExpiresAt() > (System.currentTimeMillis())) {
 
             log.info("Cache hit для FULL VIEW PhotoUrls пользователя {}", userUuid);
@@ -170,15 +181,49 @@ public class UserCacheServiceImpl implements UserCacheService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    @Cacheable(value = "videos", key = "{#userUuid}")
+    public List<VideoAnswerDto> generateUserVideoUrls(UUID userUuid) {
+
+        List<VideoAnswerDto> resList = new ArrayList<>();
+
+        log.info("Cache miss. Генерирую ссылки на видео пользователя {}", userUuid);
+        List<VideoAnswer> answers = videoAnswerRepository.findByUserUuid(userUuid);
+
+        if (!answers.isEmpty()) {
+
+            for (VideoAnswer answer : answers) {
+
+                String path = userUuid + "/" + answer.getFileName();
+                String url = minioService.generatePresignedUrl(userVideoBucket, path, videoUrlTtl);
+
+                VideoAnswerDto answerDto = videoAnswerMapper.toDto(answer);
+                answerDto.setUrl(url);
+
+                resList.add(answerDto);
+            }
+        }
+
+        return resList;
+    }
+
+    @Override
     public void evictAllPhotoUrlsCacheByUserUuid(UUID userUuid) {
 
         redisTemplate.delete(USER_FULL_PHOTO_URL_KEY + userUuid);
         redisTemplate.delete(USER_PHOTO_URL_KEY + userUuid);
     }
 
+    @Override
+    @CacheEvict(value = "videos", key = "#uuid")
+    public void evictVideoCache(UUID uuid) {
+
+        log.info("Кэш видео инвалидирован для UUID: {}", uuid);
+    }
+
 
     @Override
-    @CacheEvict(value = "profiles", key = "{#uuid}")
+    @CacheEvict(value = "profiles", key = "#uuid")
     public void evictProfileCache(UUID uuid) {
 
         log.info("Кэш профиля инвалидирован для UUID: {}", uuid);

@@ -14,16 +14,16 @@ import java.io.Serializable;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class PortraitDto implements Serializable {
 
-    @JsonProperty("user")
-    private Long user;
+    @JsonProperty("userId")
+    private Long userId;
 
     // === 1. ФУНДАМЕНТ: ПРОШЛОЕ, ОБРАЗОВАНИЕ, МИРОВОЗЗРЕНИЕ ===
 
-    @JsonProperty("education")
-    private String education; // Ваше образование
+    @JsonProperty("background")
+    private String background; // Бэкграунд (образование, знания)
 
-    @JsonProperty("religionImportance")
-    private String religionImportance; // Какое место занимает в вашей жизни религия
+    @JsonProperty("worldView")
+    private String worldView; // Мировоззрение и базовые ценности
 
     @JsonProperty("lifeMotto")
     private String lifeMotto; // Жизненный девиз
@@ -36,92 +36,86 @@ public class PortraitDto implements Serializable {
 
     // === 2. ЛИЧНОСТЬ: ЧЕРТЫ ХАРАКТЕРА И ПРИНЦИПЫ ===
 
-    @JsonProperty("virtues")
-    private String virtues; // Ваши достоинства
+    @JsonProperty("strengths")
+    private String strengths; // Ваши сильные стороны
 
-    @JsonProperty("flaws")
-    private String flaws; // Ваши недостатки
+    @JsonProperty("growthAreas")
+    private String growthAreas; // Над чем вы работаете. Какие качества хотите развить?
 
     @JsonProperty("valuedQualitiesInOthers")
     private String valuedQualitiesInOthers; // Какие качества вы цените в людях
 
     @JsonProperty("forgivenessBoundaries")
-    private String forgivenessBoundaries; // Что вы могли бы простить, а что нет
-
-    @JsonProperty("dealbreakersInPeople")
-    private String dealbreakersInPeople; // Неприемлемое в людях
+    private String forgivenessBoundaries; // Что вы точно не потерпите в отношениях?
 
     @JsonProperty("conflictStyle")
-    private String conflictStyle; // В конфликте я...
+    private String conflictStyle; // Как вы ведете себя в конфликтах?
+
+    @JsonProperty("communicationStyle")
+    private String communicationStyle; // Удобные форматы общения (сообщения/звонки/встречи)
 
     // === 3. ПОВСЕДНЕВНОСТЬ: РАБОТА, ОТДЫХ И ПРИВЫЧКИ ===
 
     @JsonProperty("workPassion")
-    private String workPassion; // Чем интересна ваша работа
+    private String workPassion; // Что вас вдохновляет в работе (главном занятии)?
 
     @JsonProperty("hobbies")
     private String hobbies; // Любимые занятия
 
-    @JsonProperty("energySourcesDrains")
-    private String energySourcesDrains; // Источник энергии: что заряжает и что истощает
+    @JsonProperty("energySources")
+    private String energySources; // Источник энергии: что заряжает
+
+    @JsonProperty("energyDrains")
+    private String energyDrains; // Что вас истощает?
 
     @JsonProperty("morningRitual")
-    private String morningRitual; // Утренний ритуал
+    private String morningRitual; // Идеальное утро. Как начинается ваш лучший день?
 
-    @JsonProperty("attitudeToSwearing")
-    private String attitudeToSwearing; // Как вы относитесь к мату
+    @JsonProperty("weekendIdeal")
+    private String weekendIdeal; // Идеальные выходные
 
-    @JsonProperty("opinionOnTv")
-    private String opinionOnTv; // Что вам нравится или не нравится в телевизоре
+    @JsonProperty("digitalLife")
+    private String digitalLife; // Часто ли в телефоне/компьютере? Отдыхаете ли от гаджетов?
 
     // === 4. ВКУСЫ И ПРЕДПОЧТЕНИЯ: ЧТО МЕНЯ ВДОХНОВЛЯЕТ ===
 
-    @JsonProperty("favoriteMusic")
-    private String favoriteMusic; // Любимая музыка
+    @JsonProperty("culturalTaste")
+    private String culturalTaste; // Что вас вдохновляет (кино, музыка, книги)
 
-    @JsonProperty("favoriteMovies")
-    private String favoriteMovies; // Любимые фильмы
+    @JsonProperty("foodPreferences")
+    private String foodPreferences; // Отношение к еде. Любимая кухня, отношение к готовке
 
-    @JsonProperty("favoriteBooks")
-    private String favoriteBooks; // Любимые книги
-
-    @JsonProperty("favoriteFood")
-    private String favoriteFood; // Любимые блюда
-
-    @JsonProperty("nostalgicFood")
-    private String nostalgicFood; // Вкус детства
-
-    @JsonProperty("favoritePlaces")
-    private String favoritePlaces; // Любимые города и страны
+    @JsonProperty("travelStyle")
+    private String travelStyle; // Как вы любите отдыхать?
 
     @JsonProperty("specialPlaces")
-    private String specialPlaces; // Любимые места (конкретные локации)
+    private String specialPlaces; // Места, где вы чувствуете себя "в своей тарелке"
 
-    @JsonProperty("favoriteScent")
-    private String favoriteScent; // Любимый запах
+    @JsonProperty("sensoryPreferences")
+    private String sensoryPreferences; // Что радует ваши чувства? Любимые запахи, текстуры, звуки
 
     @JsonProperty("favoriteFlowers")
     private String favoriteFlowers; // Любимые цветы - выводится для девушки
 
     // === 5. ЖИЗНЕННЫЙ ОПЫТ И ПОСТУПКИ ===
 
-    @JsonProperty("mostAdventurousAct")
-    private String mostAdventurousAct; // Самый авантюрный поступок
+    @JsonProperty("proudestMoment")
+    private String proudestMoment; // Момент, которым вы гордитесь
 
-    @JsonProperty("childhoodDreamJob")
-    private String childhoodDreamJob; // Детская мечта (профессия)
+    @JsonProperty("adventurousAct")
+    private String adventurousAct; // Самый смелый поступок
+
+    @JsonProperty("childhoodDream")
+    private String childhoodDream; // О чем вы мечтали в детстве
+
+    @JsonProperty("currentDream")
+    private String currentDream; // О чем мечтаете сейчас
 
     @JsonProperty("happinessDefinition")
-    private String happinessDefinition; // Определение счастья
+    private String happinessDefinition; // Из чего складывается ваше счастье
 
-    @JsonProperty("bestInLife")
-    private String bestInLife; // Самое хорошее в жизни
-
-    @JsonProperty("worstInLife")
-    private String worstInLife; // Самое ужасное в жизни
-
-    @JsonProperty("biggestFear")
-    private String biggestFear; // Главный страх
+    @JsonProperty("fears")
+    private String fears; // Чего вы боитесь или чего избегаете
 
     // === 6. ГИПОТЕТИЧЕСКОЕ И ФИЛОСОФСКОЕ ===
 

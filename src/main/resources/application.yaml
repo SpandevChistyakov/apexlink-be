@@ -139,8 +139,8 @@ spring:
   # -----------------------------------------------------
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 20MB
+      max-file-size: 100MB
+      max-request-size: 100MB
       enabled: true
       file-size-threshold: 0
       location: ${java.io.tmpdir}
@@ -181,9 +181,10 @@ app:
   cache:
     # Основные кэши
     default-ttl: 1800        # 30 минут - для всех неспецифицированных кэшей
-    profiles-ttl: 3600       # 1 час для профилей
+    profiles-ttl: 900         # 15 минут для профилей
     cities-ttl: 86400        # 24 часа для городов (меняются редко)
-    url-ttl: 900             # 15 минут для URL фото
+    photo-url-ttl: 900              # 15 минут для URL фото
+    video-url-ttl: 60        # 60 минут для URL видео
     sessions-ttl: 1800       # 30 минут для сессий
     feed-ttl: 300            # 5 минут для ленты (часто обновляется)
 
@@ -202,6 +203,7 @@ app:
     access.key: ${MINIO_ACCESS_KEY:minio}
     secret.key: ${MINIO_SECRET_KEY:minio123}
     user.photos.bucket: user-photos
+    user.videos.bucket: user-videos
     region: ""
     connect-timeout: 10000
     write-timeout: 60000
@@ -213,7 +215,7 @@ app:
   security:
     jwt:
       secret: ${JWT_SECRET:your-256-bit-secret-key-change-in-production}
-      access-token-ttl: 900000        # 15 минут в миллисекундах
+      access-token-ttl: 30000        # 15 минут в миллисекундах
       refresh-token-ttl: 1209600      # 14 дней в секундах
       issuer: dating-app
       audience: dating-app-users

@@ -45,8 +45,8 @@ public class RedisConfig {
     @Value("${app.cache.cities-ttl}")
     private int citiesTtl;
 
-    @Value("${app.cache.url-ttl}")
-    private int urlTtl;
+    @Value("${app.cache.video-url-ttl}")
+    private int videoUrlTtl;
 
     @Bean
     public JedisConnectionFactory jedisConnectionFactory() {
@@ -63,7 +63,7 @@ public class RedisConfig {
     @Bean
     public <T> RedisTemplate<String, T> redisTemplate() {
 
-        log.info("✅ Создаю RedisTemplate...");
+        log.info("Создаю RedisTemplate...");
 
         RedisTemplate<String, T> template = new RedisTemplate<>();
         template.setConnectionFactory(jedisConnectionFactory());
@@ -80,14 +80,14 @@ public class RedisConfig {
 
         template.afterPropertiesSet();
 
-        log.info("✅ RedisTemplate создан с JavaTimeModule");
+        log.info("RedisTemplate создан с JavaTimeModule");
         return template;
     }
 
     @Bean
     public CacheManager cacheManager() {
 
-        log.info("✅ Создаю CacheManager...");
+        log.info("Создаю CacheManager...");
 
         ObjectMapper objectMapper = createObjectMapper();
 
@@ -108,8 +108,7 @@ public class RedisConfig {
         Map<String, RedisCacheConfiguration> cacheConfigs = new HashMap<>();
         cacheConfigs.put("profiles", defaultConfig.entryTtl(Duration.ofSeconds(profilesTtl)));
         cacheConfigs.put("cities", defaultConfig.entryTtl(Duration.ofSeconds(citiesTtl)));
-        cacheConfigs.put("photoUrls", defaultConfig.entryTtl(Duration.ofSeconds(urlTtl)));
-        cacheConfigs.put("usersPhotoMetaInfo", defaultConfig.entryTtl(Duration.ofSeconds(urlTtl)));
+        cacheConfigs.put("videos", defaultConfig.entryTtl(Duration.ofSeconds(videoUrlTtl)));
 
         CacheManager cacheManager = RedisCacheManager.builder(jedisConnectionFactory())
                 .cacheDefaults(defaultConfig)
@@ -117,14 +116,14 @@ public class RedisConfig {
                 .transactionAware()
                 .build();
 
-        log.info("✅ CacheManager создан с JavaTimeModule");
+        log.info("CacheManager создан с JavaTimeModule");
         return cacheManager;
     }
 
     @Bean
     public RedisTemplate<String, Object> objectRedisTemplate() {
 
-        log.info("✅ Создаю objectRedisTemplate...");
+        log.info("Создаю objectRedisTemplate...");
 
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(jedisConnectionFactory());
@@ -141,13 +140,13 @@ public class RedisConfig {
 
         template.afterPropertiesSet();
 
-        log.info("✅ objectRedisTemplate создан с JavaTimeModule");
+        log.info("objectRedisTemplate создан с JavaTimeModule");
         return template;
     }
 
     private ObjectMapper createObjectMapper() {
 
-        log.info("🛠️ Создаю ObjectMapper с JavaTimeModule...");
+        log.info("Создаю ObjectMapper с JavaTimeModule...");
 
         ObjectMapper objectMapper = new ObjectMapper();
 
@@ -164,7 +163,7 @@ public class RedisConfig {
                 JsonTypeInfo.As.PROPERTY
         );
 
-        log.info("✅ ObjectMapper создан с JavaTimeModule");
+        log.info("ObjectMapper создан с JavaTimeModule");
         return objectMapper;
     }
 }

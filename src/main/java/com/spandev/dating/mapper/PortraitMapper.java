@@ -17,14 +17,14 @@ public abstract class PortraitMapper {
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "user", source = "user", qualifiedByName = "idToUser")
+    @Mapping(target = "user", source = "userId", qualifiedByName = "idToUser")
     public abstract AutoPortrait updateFromDto(PortraitDto dto, @MappingTarget AutoPortrait entity);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "user", source = "user", qualifiedByName = "idToUser")
+    @Mapping(target = "user", source = "userId", qualifiedByName = "idToUser")
     public abstract AutoPortrait toEntity(PortraitDto dto);
 
-    @Mapping(target = "user", source = "user", qualifiedByName = "userToId")
+    @Mapping(target = "userId", source = "user", qualifiedByName = "userToId")
     public abstract PortraitDto toDto(AutoPortrait portrait);
 
     @Named("idToUser")

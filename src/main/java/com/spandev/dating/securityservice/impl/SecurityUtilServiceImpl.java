@@ -46,8 +46,11 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
     @Value("${app.security.jwt.access-token-ttl}")
     private Integer ttlAccessToken;
 
-    @Value("${app.cache.url-ttl}")
+    @Value("${app.cache.photo-url-ttl}")
     private Integer presignedUrlTtl;
+
+    @Value("${app.minio.user.photos.bucket}")
+    private String userPhotosBucket;
 
     @Override
     public String createRefreshToken(User user) {
@@ -116,7 +119,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
 
             UserPhoto ava = avaPhoto.get();
             String objectName = user.getUuidId() + "/" + userAva + "/" + PhotoSize.AVATAR_HD_2X.getName() + ava.getExtension();
-            thumbNailUrl = userAva == null ? null : minioService.generatePresignedUrl(objectName, presignedUrlTtl);
+            thumbNailUrl = userAva == null ? null : minioService.generatePresignedUrl(userPhotosBucket, objectName, presignedUrlTtl);
         }
 
         return new AuthResponse()

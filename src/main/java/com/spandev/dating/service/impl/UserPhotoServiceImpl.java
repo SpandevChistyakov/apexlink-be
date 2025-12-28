@@ -1,5 +1,6 @@
 package com.spandev.dating.service.impl;
 
+import com.spandev.dating.dto.MinioTransferDto;
 import com.spandev.dating.dto.PhotoDescriptionDto;
 import com.spandev.dating.dto.ProcessPhotoDto;
 import com.spandev.dating.entity.User;
@@ -11,12 +12,14 @@ import com.spandev.dating.exception.PhotoNotFoundException;
 import com.spandev.dating.exception.UserNotFoundException;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserPhotoService;
 import com.spandev.dating.validator.iface.PersonalDataValidator;
 import com.spandev.dating.validator.iface.UserDataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,7 +41,12 @@ public class UserPhotoServiceImpl implements UserPhotoService {
 
     private final PersonalDataValidator validator;
 
+    private final MinioService minioService;
+
     private final ApplicationEventPublisher eventPublisher;
+
+    @Value("${app.minio.user.photos.bucket}")
+    private String photoBucket;
 
     @Override
     @Transactional
@@ -87,6 +95,7 @@ public class UserPhotoServiceImpl implements UserPhotoService {
                 .orElseThrow(() -> new PhotoNotFoundException("Не могу найти фото: " + photoId));
 
         userPhotoRepository.delete(photoToDelete);
+        deletePhotoFromMinio(photoToDelete);
 
         boolean wasAvatar = photoToDelete.getDir().equals(user.getAvatar());
         if (wasAvatar) {
@@ -99,6 +108,17 @@ public class UserPhotoServiceImpl implements UserPhotoService {
         eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
 
         log.info("Фото {} удалено пользователем {}", photoId, userUuid);
+    }
+
+    private void deletePhotoFromMinio(UserPhoto photo) {
+
+        String path = photo.getUser().getUuidId() + "/" + photo.getDir();
+
+        MinioTransferDto dto = new MinioTransferDto()
+                .setBucket(photoBucket)
+                .setPath(path);
+
+        minioService.deletePhoto(dto);
     }
 
     @Override

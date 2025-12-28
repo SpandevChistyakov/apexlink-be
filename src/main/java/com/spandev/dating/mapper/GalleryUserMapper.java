@@ -12,7 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Mapper(componentModel = "spring")
+import static com.spandev.dating.constant.Constants.SPRING;
+
+@Mapper(componentModel = SPRING)
 public abstract class GalleryUserMapper {
 
     @Mapping(target = "mainCity", source = ".", qualifiedByName = "mapToMainCity")

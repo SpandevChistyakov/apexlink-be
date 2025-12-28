@@ -33,11 +33,11 @@ public class AutoPortrait {
 
     // === 1. ФУНДАМЕНТ: ПРОШЛОЕ, ОБРАЗОВАНИЕ, МИРОВОЗЗРЕНИЕ ===
 
-    @Column(name = "education", length = 500)
-    private String education; // Ваше образование
+    @Column(name = "background", length = 500)
+    private String background; // Бэкграунд (образование, знания)
 
-    @Column(name = "religion_importance", length = 500)
-    private String religionImportance; // Какое место занимает в вашей жизни религия
+    @Column(name = "world_view", length = 500)
+    private String worldView; // Мировоззрение и базовые ценности
 
     @Column(name = "life_motto", length = 500)
     private String lifeMotto; // Жизненный девиз
@@ -46,96 +46,90 @@ public class AutoPortrait {
     private String formativeEvent; // Формирующее событие
 
     @Column(name = "success_definition", length = 500)
-    private String successDefinition; // Критерий успеха
+    private String successDefinition; // Что для вас успех?
 
     // === 2. ЛИЧНОСТЬ: ЧЕРТЫ ХАРАКТЕРА И ПРИНЦИПЫ ===
 
-    @Column(name = "virtues", length = 500)
-    private String virtues; // Ваши достоинства
+    @Column(name = "strengths", length = 500)
+    private String strengths; // Ваши сильные стороны
 
-    @Column(name = "flaws", length = 500)
-    private String flaws; // Ваши недостатки
+    @Column(name = "growth_areas", length = 500)
+    private String growthAreas; // Над чем вы работаете. Какие качества хотите развить?
 
     @Column(name = "valued_qualities_in_others", length = 500)
     private String valuedQualitiesInOthers; // Какие качества вы цените в людях
 
     @Column(name = "forgiveness_boundaries", length = 500)
-    private String forgivenessBoundaries; // Что вы могли бы простить, а что нет
-
-    @Column(name = "dealbreakers_in_people", length = 500)
-    private String dealbreakersInPeople; // Неприемлемое в людях
+    private String forgivenessBoundaries; // Что вы точно не потерпите в отношениях?
 
     @Column(name = "conflict_style", length = 500)
-    private String conflictStyle; // В конфликте я...
+    private String conflictStyle; // Как вы ведете себя в конфликтах?
+
+    @Column(name = "communication_style", length = 500)
+    private String communicationStyle; // Удобные форматы общения (сообщения/звонки/встречи)
 
     // === 3. ПОВСЕДНЕВНОСТЬ: РАБОТА, ОТДЫХ И ПРИВЫЧКИ ===
 
     @Column(name = "work_passion", length = 500)
-    private String workPassion; // Чем интересна ваша работа
+    private String workPassion; // Что вас вдохновляет в работе (главном занятии)?
 
     @Column(name = "hobbies", length = 500)
     private String hobbies; // Любимые занятия
 
-    @Column(name = "energy_sources_drains", length = 500)
-    private String energySourcesDrains; // Источник энергии: что заряжает и что истощает
+    @Column(name = "energy_sources", length = 500)
+    private String energySources; // Источник энергии: что заряжает
+
+    @Column(name = "energy_drains", length = 500)
+    private String energyDrains; // Что вас истощает?
 
     @Column(name = "morning_ritual", length = 500)
-    private String morningRitual; // Утренний ритуал
+    private String morningRitual; // Идеальное утро. Как начинается ваш лучший день?
 
-    @Column(name = "attitude_to_swearing", length = 500)
-    private String attitudeToSwearing; // Как вы относитесь к мату
+    @Column(name = "weekend_ideal", length = 500)
+    private String weekendIdeal; // Идеальные выходные
 
-    @Column(name = "opinion_on_tv", length = 500)
-    private String opinionOnTv; // Что вам нравится или не нравится в телевизоре
+    @Column(name = "digital_life", length = 500)
+    private String digitalLife; // Часто ли в телефоне/компьютере? Отдыхаете ли от гаджетов?
 
     // === 4. ВКУСЫ И ПРЕДПОЧТЕНИЯ: ЧТО МЕНЯ ВДОХНОВЛЯЕТ ===
 
-    @Column(name = "favorite_music", length = 500)
-    private String favoriteMusic; // Любимая музыка
+    @Column(name = "cultural_taste", length = 500)
+    private String culturalTaste; // Что вас вдохновляет (кино, музыка, книги)
 
-    @Column(name = "favorite_movies", length = 500)
-    private String favoriteMovies; // Любимые фильмы
+    @Column(name = "food_preferences", length = 500)
+    private String foodPreferences; // Отношение к еде. Любимая кухня, отношение к готовке
 
-    @Column(name = "favorite_books", length = 500)
-    private String favoriteBooks; // Любимые книги
-
-    @Column(name = "favorite_food", length = 500)
-    private String favoriteFood; // Любимые блюда
-
-    @Column(name = "nostalgic_food", length = 500)
-    private String nostalgicFood; // Вкус детства
-
-    @Column(name = "favorite_places", length = 500)
-    private String favoritePlaces; // Любимые города и страны
+    @Column(name = "travel_style", length = 500)
+    private String travelStyle; // Как вы любите отдыхать?
 
     @Column(name = "special_places", length = 500)
-    private String specialPlaces; // Любимые места (конкретные локации)
+    private String specialPlaces; // Места, где вы чувствуете себя "в своей тарелке"
 
-    @Column(name = "favorite_scent", length = 500)
-    private String favoriteScent; // Любимый запах
+    @Column(name = "sensory_preferences", length = 500)
+    private String sensoryPreferences; // Что радует ваши чувства? Любимые запахи, текстуры, звуки
 
     @Column(name = "favorite_flowers", length = 500)
     private String favoriteFlowers; // Любимые цветы - выводится для девушки
 
     // === 5. ЖИЗНЕННЫЙ ОПЫТ И ПОСТУПКИ ===
 
-    @Column(name = "most_adventurous_act", length = 500)
-    private String mostAdventurousAct; // Самый авантюрный поступок
+    @Column(name = "proudest_moment", length = 500)
+    private String proudestMoment; // Момент, которым вы гордитесь
 
-    @Column(name = "childhood_dream_job", length = 500)
-    private String childhoodDreamJob; // Детская мечта (профессия)
+    @Column(name = "adventurous_act", length = 500)
+    private String adventurousAct; // Самый смелый поступок
+
+    @Column(name = "childhood_dream", length = 500)
+    private String childhoodDream; // О чем вы мечтали в детстве
+
+    @Column(name = "current_dream", length = 500)
+    private String currentDream; // О чем мечтаете сейчас
 
     @Column(name = "happiness_definition", length = 500)
-    private String happinessDefinition; // Определение счастья
+    private String happinessDefinition; // Из чего складывается ваше счастье
 
-    @Column(name = "best_in_life", length = 500)
-    private String bestInLife; // Самое хорошее в жизни
-
-    @Column(name = "worst_in_life", length = 500)
-    private String worstInLife; // Самое ужасное в жизни
-
-    @Column(name = "biggest_fear", length = 500)
-    private String biggestFear; // Главный страх
+    @Column(name = "fears", length = 500)
+    private String fears; // Чего вы боитесь или чего избегаете
 
     // === 6. ГИПОТЕТИЧЕСКОЕ И ФИЛОСОФСКОЕ ===
 

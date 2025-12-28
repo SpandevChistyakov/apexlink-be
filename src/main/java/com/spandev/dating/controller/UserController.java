@@ -14,7 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -33,9 +33,10 @@ public class UserController {
 
     @GetMapping("/profileData/{uuid}")
     @Operation(description = "Получить данные пользователя")
-    public ResponseEntity<ServerResponse<UserProfileDto>> getUser(@PathVariable String uuid, Authentication authentication) {
+    public ResponseEntity<ServerResponse<UserProfileDto>> getUser(
+            @PathVariable String uuid,
+            @AuthenticationPrincipal User currentUser) {
 
-        User currentUser = (User) authentication.getPrincipal();
         log.info("Иду за пользователем {}", currentUser.getUuidId());
 
         return userService.buildUserProfileDto(UUID.fromString(uuid), currentUser);
@@ -44,9 +45,9 @@ public class UserController {
 
     @PutMapping("/personalData")
     @Operation(description = "")
-    public ResponseEntity<ServerResponse<UserProfileDto>> updatePersonalData(@RequestBody PersonalDataDto dto, Authentication authentication) {
-
-        User currentUser = (User) authentication.getPrincipal();
+    public ResponseEntity<ServerResponse<UserProfileDto>> updatePersonalData(
+            @RequestBody PersonalDataDto dto,
+            @AuthenticationPrincipal User currentUser) {
 
         ServerResponse<UserProfileDto> response = userService.updatePersonalData(dto, currentUser);
 
@@ -55,9 +56,9 @@ public class UserController {
 
     @PutMapping("/field")
     @Operation(description = "")
-    public ResponseEntity<ServerResponse<UserProfileDto>> updateProfileField(@RequestBody ProfileFieldDto data, Authentication authentication) {
-
-        User currentUser = (User) authentication.getPrincipal();
+    public ResponseEntity<ServerResponse<UserProfileDto>> updateProfileField(
+            @RequestBody ProfileFieldDto data,
+            @AuthenticationPrincipal User currentUser) {
 
         ServerResponse<UserProfileDto> res = userService.updateUserData(data, currentUser);
 
@@ -66,9 +67,9 @@ public class UserController {
 
     @PutMapping("/mainData")
     @Operation(description = "")
-    public ResponseEntity<ServerResponse<UserProfileDto>> updateMainData(@RequestBody UserProfileDto dto, Authentication authentication) {
-
-        User currentUser = (User) authentication.getPrincipal();
+    public ResponseEntity<ServerResponse<UserProfileDto>> updateMainData(
+            @RequestBody UserProfileDto dto,
+            @AuthenticationPrincipal User currentUser) {
 
         ServerResponse<UserProfileDto> res = userService.updateMainData(dto, currentUser);
 
@@ -77,9 +78,9 @@ public class UserController {
 
     @PutMapping("/profileStatus")
     @Operation(description = "")
-    public ResponseEntity<ServerResponse<Void>> updateUserProfileStatus(@RequestBody String status, Authentication authentication) {
-
-        User currentUser = (User) authentication.getPrincipal();
+    public ResponseEntity<ServerResponse<Void>> updateUserProfileStatus(
+            @RequestBody String status,
+            @AuthenticationPrincipal User currentUser) {
 
         ServerResponse<Void> response = userService.updateUserProfileStatus(status, currentUser);
 
@@ -91,9 +92,7 @@ public class UserController {
     public ResponseEntity<ServerResponse<PortraitDto>> updPortrait(
             @PathVariable UUID userUuid,
             @RequestBody PortraitDto portraitDto,
-            Authentication authentication) {
-
-        User currentUser = (User) authentication.getPrincipal();
+            @AuthenticationPrincipal User currentUser) {
 
         ServerResponse<PortraitDto> res = portraitService.updPortrait(userUuid, portraitDto, currentUser);
 

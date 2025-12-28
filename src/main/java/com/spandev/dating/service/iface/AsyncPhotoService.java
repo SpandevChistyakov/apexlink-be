@@ -6,4 +6,6 @@ import java.util.concurrent.CompletableFuture;
 public interface AsyncPhotoService {
 
     CompletableFuture<Void> generateAndCachePhotoUrls(UUID userUuid);
+
+    CompletableFuture<Void> generateAndCacheVideoUrls(UUID userUuid);
 }

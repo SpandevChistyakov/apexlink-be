@@ -13,6 +13,7 @@ import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.Status;
 import com.spandev.dating.service.iface.FileService;
 import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.validator.iface.PersonalDataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,8 +35,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.spandev.dating.constant.Constants.USER_FULL_PHOTO_URL_KEY;
-import static com.spandev.dating.constant.Constants.USER_PHOTO_URL_KEY;
+import static com.spandev.dating.constant.RedisKey.USER_FULL_PHOTO_URL_KEY;
+import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
 
 @Slf4j
 @Service
@@ -51,6 +52,8 @@ public class FileServiceImpl implements FileService {
     private final PersonalDataValidator validator;
 
     private final ApplicationEventPublisher applicationEventPublisher;
+
+    private final UserCacheService userCacheService;
 
     private final RedisTemplate<String, UserPhotoUrl> userPhotoUrlRedisTemplate;
 
@@ -95,9 +98,13 @@ public class FileServiceImpl implements FileService {
     @Transactional
     public ServerResponse<Void> uploadFile(FileUploadRequest request, User currentUser) {
 
-        User user = userRepository.findByUuidId(currentUser.getUuidId()).orElseThrow(
-                () -> new UserNotFoundException("Не могу найти пользователя")
-        );
+        User user = userRepository.findByUuidId(currentUser.getUuidId()).orElseGet(() -> null);
+
+        if (user == null) {
+
+            log.warn("Не могу найти пользователя с UUID: {}", currentUser.getUuidId());
+            return new ServerResponse<Void>().setStatus(Status.NOT_FOUND);
+        }
 
         MultipartFile multipartFile = request.getUserPic();
         String rawDescription = request.getDescription();
@@ -130,6 +137,7 @@ public class FileServiceImpl implements FileService {
         MinioTransferDto dto = buildDto(multipartFile, user.getUuidId());
         minioService.uploadFile(dto);
         clearPhotoUrlCache(user.getUuidId());
+        userCacheService.evictProfileCache(user.getUuidId());
         applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
 
         return new ServerResponse<Void>().setStatus(Status.SUCCESS);
@@ -143,10 +151,10 @@ public class FileServiceImpl implements FileService {
             Boolean deleted1 = userPhotoUrlRedisTemplate.delete(cacheKey);
             Boolean deleted2 = userPhotoUrlRedisTemplate.delete(viewPhotosKey);
             if (deleted1 && deleted2) {
-                log.debug("✅ Кэш фото пользователя {} очищен", userUuid);
+                log.debug("Кэш фото пользователя {} очищен", userUuid);
             }
         } catch (Exception e) {
-            log.error("❌ Ошибка при очистке кэша пользователя {}: {}",
+            log.error("Ошибка при очистке кэша пользователя {}: {}",
                     userUuid, e.getMessage());
         }
     }

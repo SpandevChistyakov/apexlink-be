@@ -106,6 +106,7 @@ public class UserServiceImpl implements UserService {
             resultDto.setPayload(userProfileDto);
 
             asyncPhotoService.generateAndCachePhotoUrls(uuid);
+            asyncPhotoService.generateAndCacheVideoUrls(uuid);
         } catch (Exception e) {
 
             log.error("ОШИБКА! Не могу собрать юзера {}", e.getMessage());

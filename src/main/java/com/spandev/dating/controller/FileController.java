@@ -2,18 +2,19 @@ package com.spandev.dating.controller;
 
 import com.spandev.dating.dto.FileUploadRequest;
 import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.dto.VideoUploadRequest;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.service.Status;
 import com.spandev.dating.service.iface.FileService;
 import com.spandev.dating.service.iface.UrlProviderService;
+import com.spandev.dating.service.iface.VideoFileService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -22,16 +23,18 @@ import java.util.UUID;
 
 @Slf4j
 @RestController
-@RequestMapping("/files")
+@RequestMapping("/api/img")
 @RequiredArgsConstructor
 public class FileController {
 
     private final FileService fileService;
 
+    private final VideoFileService videoFileService;
+
     private final UrlProviderService urlProviderService;
 
     @PostMapping("/upload")
-    @Operation(description = "")
+    @Operation(description = "Загрузка фото")
     public ResponseEntity<ServerResponse<Void>> uploadPic(
             @Valid @ModelAttribute FileUploadRequest request,
             BindingResult bindingResult,
@@ -39,8 +42,6 @@ public class FileController {
 
         ServerResponse<Void> response;
         HttpStatus status = HttpStatus.OK;
-
-//        User currentUser = (User) authentication.getPrincipal();
 
         log.info("Загружается файл: {}, описание: {}",
                 request.getUserPic() != null ? request.getUserPic().getOriginalFilename() : "null",
@@ -73,9 +74,7 @@ public class FileController {
 
     @GetMapping("/headerAvatarUrl")
     @Operation(description = "")
-    public ResponseEntity<ServerResponse<String>> getHeaderAvatarUrl(Authentication authentication) {
-
-        User currentUser = (User) authentication.getPrincipal();
+    public ResponseEntity<ServerResponse<String>> getHeaderAvatarUrl(@AuthenticationPrincipal User currentUser) {
 
         return urlProviderService.getHeaderAvatarUrl(currentUser);
     }

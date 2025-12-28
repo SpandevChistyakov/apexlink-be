@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-import static com.spandev.dating.constant.Constants.USER_FULL_PHOTO_URL_KEY;
+import static com.spandev.dating.constant.RedisKey.USER_FULL_PHOTO_URL_KEY;
 
 @Service
 @Slf4j
@@ -32,8 +32,11 @@ public class CacheUtilService {
 
     private final UserPhotoRepository photoRepository;
 
-    @Value("${app.cache.url-ttl}")
+    @Value("${app.cache.photo-url-ttl}")
     private int urlTtl;
+
+    @Value("${app.minio.user.photos.bucket}")
+    private String userPhotosBucket;
 
     public void saveToCache(UUID userUuid, UserPhotoUrl photoUrl) {
 
@@ -74,6 +77,6 @@ public class CacheUtilService {
         String fileName = size.getName() + photo.getExtension();
         String objectName = user.getUuidId() + "/" + photo.getDir() + "/" + fileName;
 
-        return minioService.generatePresignedUrl(objectName, urlTtl);
+        return minioService.generatePresignedUrl(userPhotosBucket, objectName, urlTtl);
     }
 }

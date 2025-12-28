@@ -57,7 +57,7 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.GET, "/static/**").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/auth/logout").authenticated()
                                 .requestMatchers(HttpMethod.GET, "/users/a-offer/**").authenticated()
-                                .requestMatchers(HttpMethod.POST, "/files/upload").authenticated()
+                                .requestMatchers(HttpMethod.POST, "/files/**").authenticated()
                                 .requestMatchers(HttpMethod.GET, "/users/profileData/**").authenticated()
                                 .requestMatchers(HttpMethod.PUT, "/users/personalData").authenticated()
                                 .requestMatchers(HttpMethod.PUT, "/users/profileStatus").authenticated()
@@ -66,6 +66,7 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.POST, "/api/users/search").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/users/a-search").authenticated()
                                 .requestMatchers(HttpMethod.DELETE, "/api/photo/**").authenticated()
+                                .requestMatchers(HttpMethod.DELETE, "/api/video/**").authenticated()
                                 //************************ тестовые
                                 //************************ тестовые
                                 // изменение главного фото
@@ -73,6 +74,7 @@ public class SecurityConfig {
                                 //*********************************
                                 //*********************************
                                 .requestMatchers(HttpMethod.GET, "/api/cache/**").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/api/cache/**").permitAll()
                                 .requestMatchers(HttpMethod.DELETE, "/api/cache/**").permitAll()
                                 .requestMatchers(HttpMethod.PUT, "/users/portrait/**").hasRole("SIMPLE")
                                 .requestMatchers("/ws/**").permitAll()

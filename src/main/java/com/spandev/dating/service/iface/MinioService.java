@@ -8,6 +8,10 @@ public interface MinioService {
 
     void uploadFile(MinioTransferDto dto);
 
-    String generatePresignedUrl(String objectName, int expirySeconds);
+    void deletePhoto(MinioTransferDto dto);
+
+    void deleteObject(String bucket, String objName);
+
+    String generatePresignedUrl(String bucket, String objectName, int expirySeconds);
 
 }

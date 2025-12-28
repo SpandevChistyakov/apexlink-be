@@ -165,6 +165,9 @@ public class User {
     @OneToMany(mappedBy = "toUser", fetch = FetchType.LAZY)
     private List<Gift> gifts;
 
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private List<VideoAnswer> videoAnswers;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "user_role", schema = "v1",

@@ -1,0 +1,31 @@
+package com.spandev.dating.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+import java.io.Serializable;
+
+@Getter
+@Setter
+@Accessors(chain = true)
+@AllArgsConstructor
+@NoArgsConstructor
+public class VideoAnswerDto implements Serializable {
+
+    private long id;
+
+    private String userUuid;
+
+    private String fileName;
+
+    private Integer answerType;
+
+    private long fileSize;
+
+    private long duration;
+
+    private String url;
+}

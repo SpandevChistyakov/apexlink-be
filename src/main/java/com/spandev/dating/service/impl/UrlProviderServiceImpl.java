@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
-import static com.spandev.dating.constant.Constants.USER_PHOTO_URL_KEY;
+import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
 
 @Service
 @Slf4j
@@ -39,8 +39,11 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
     private final RedisTemplate<String, UserPhotoUrl> userPhotoUrlRedisTemplate;
 
-    @Value("${app.cache.url-ttl}")
+    @Value("${app.cache.photo-url-ttl}")
     private int urlTtl;
+
+    @Value("${app.minio.user.photos.bucket}")
+    private String userPhotosBucket;
 
     @Override
     @Transactional(readOnly = true)
@@ -116,7 +119,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
         String headerAvaName = PhotoSize.AVATAR_HD_2X.getName() + avatar.getExtension();
         String obj = currentUser.getUuidId() + "/" + avatar.getDir() + "/" + headerAvaName;
-        String headerAvaUrl2x = minioService.generatePresignedUrl(obj, urlTtl);
+        String headerAvaUrl2x = minioService.generatePresignedUrl(userPhotosBucket, obj, urlTtl);
 
         ServerResponse<String> response = new ServerResponse<String>().setPayload(headerAvaUrl2x).setStatus(Status.SUCCESS);
         return new ResponseEntity<>(response, HttpStatus.OK);
@@ -161,7 +164,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
         String fileName = size.getName() + photo.getExtension();
         String objectName = user.getUuidId() + "/" + photo.getDir() + "/" + fileName;
 
-        return minioService.generatePresignedUrl(objectName, urlTtl);
+        return minioService.generatePresignedUrl(userPhotosBucket, objectName, urlTtl);
     }
 
 }
