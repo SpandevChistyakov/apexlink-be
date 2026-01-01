@@ -29,17 +29,11 @@ public class GalleryUser {
     @Field(type = FieldType.Integer)
     private Integer gender;
 
-    @Field(type = FieldType.Integer)
-    private Integer picsCnt;
-
     @Field(type = FieldType.Text)
     private String avatar;
 
     @Field(type = FieldType.Long)
     private Long lastActive;
-
-    @Field(type = FieldType.Boolean)
-    private Boolean active;
 
     @Field(type = FieldType.Date)
     private LocalDate birthDate;
@@ -57,16 +51,19 @@ public class GalleryUser {
     private List<Integer> secondaryCities;
 
     @Field(type = FieldType.Integer)
+    private List<Integer> readinessStatuses;
+
+    @Field(type = FieldType.Integer)
     private Integer partnerAgeFrom;
 
     @Field(type = FieldType.Integer)
     private Integer partnerAgeTo;
 
     @Field(type = FieldType.Integer)
-    private List<Integer> languages;
+    private List<Integer> goals;
 
     @Field(type = FieldType.Integer)
-    private List<Integer> goals;
+    private List<Integer> languages;
 
     @Field(type = FieldType.Integer)
     private List<Integer> interests;
@@ -93,6 +90,21 @@ public class GalleryUser {
     private Long premium;
 
     @Field(type = FieldType.Boolean)
+    private Boolean active;
+
+    @Field(type = FieldType.Boolean)
     private Boolean verified;
+
+    @Field(type = FieldType.Boolean)
+    private Boolean hideFromUnregistered;
+
+    @Field(type = FieldType.Boolean)
+    private Boolean hideFromUnverified;
+
+    @Field(type = FieldType.Boolean)
+    private Boolean respectMyAgeRange;
+
+    @Field(type = FieldType.Integer)
+    private Integer picsCnt;
 
 }

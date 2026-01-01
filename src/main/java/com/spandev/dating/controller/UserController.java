@@ -17,11 +17,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserController {
 
@@ -76,15 +77,15 @@ public class UserController {
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
-    @PutMapping("/profileStatus")
+    @PutMapping("/readinessStatus")
     @Operation(description = "")
-    public ResponseEntity<ServerResponse<Void>> updateUserProfileStatus(
-            @RequestBody String status,
+    public ResponseEntity<Void> updateUserProfileStatus(
+            @RequestBody List<Integer> statuses,
             @AuthenticationPrincipal User currentUser) {
 
-        ServerResponse<Void> response = userService.updateUserProfileStatus(status, currentUser);
+        userService.updateUserProfileStatus(statuses, currentUser);
 
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/portrait/{userUuid}")

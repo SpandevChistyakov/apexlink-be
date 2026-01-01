@@ -34,6 +34,7 @@ public abstract class GalleryUserMapper {
     @Mapping(target = "professions", source = "professions", qualifiedByName = "mapToProfessions")
     @Mapping(target = "relations", source = "relations", qualifiedByName = "mapToRelations")
     @Mapping(target = "smoking", source = "smoking", qualifiedByName = "mapToSmoking")
+    @Mapping(target = "readinessStatuses", source = ".", qualifiedByName = "mapToReadinessStatuses")
     @Mapping(target = "partnerAgeFrom", source = "partnerAgeFrom")
     @Mapping(target = "partnerAgeTo", source = "partnerAgeTo")
     public abstract GalleryUser userToGalleryUser(User user);
@@ -158,5 +159,12 @@ public abstract class GalleryUserMapper {
 
         if (goals == null || goals.isEmpty()) return null;
         return goals.stream().map(Goal::getId).toList();
+    }
+
+    @Named("mapToReadinessStatuses")
+    List<Integer> mapToReadinessStatuses(User user) {
+
+        if (user.getReadinessStatuses() == null || user.getReadinessStatuses().isEmpty()) return null;
+        return user.getReadinessStatuses().stream().map(ReadinessStatuses::getId).toList();
     }
 }

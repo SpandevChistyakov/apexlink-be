@@ -76,6 +76,7 @@ public class UserSearchServiceImpl implements UserSearchService {
                 filters.getGender(),
                 filters.getRegions(),
                 filters.getCities(),
+                filters.getReadinessStatuses(),
                 filters.getLanguages(),
                 filters.getGoals(),
                 filters.getInterests(),
@@ -220,6 +221,7 @@ public class UserSearchServiceImpl implements UserSearchService {
             int gender,
             List<Integer> regions,
             List<Integer> filterCities,
+            List<Integer> readinessStatuses,
             List<Integer> languages,
             List<Integer> goals,
             List<Integer> interests,
@@ -293,6 +295,7 @@ public class UserSearchServiceImpl implements UserSearchService {
         }
 
         // Упрощенная генерация фильтров для списков Integer
+        addTermsFilter(filters, "readinessStatuses", readinessStatuses);
         addTermsFilter(filters, "languages", languages);
         addTermsFilter(filters, "goals", goals);
         addTermsFilter(filters, "interests", interests);

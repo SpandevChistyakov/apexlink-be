@@ -65,8 +65,8 @@ public class AutoPortrait {
     @Column(name = "conflict_style", length = 500)
     private String conflictStyle; // Как вы ведете себя в конфликтах?
 
-    @Column(name = "communication_style", length = 500)
-    private String communicationStyle; // Удобные форматы общения (сообщения/звонки/встречи)
+    @Column(name = "communication_formats", length = 500)
+    private String communicationFormats; // Удобные форматы общения (сообщения/звонки/встречи)
 
     // === 3. ПОВСЕДНЕВНОСТЬ: РАБОТА, ОТДЫХ И ПРИВЫЧКИ ===
 

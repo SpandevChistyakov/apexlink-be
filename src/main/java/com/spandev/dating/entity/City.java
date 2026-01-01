@@ -21,7 +21,7 @@ public class City {
     @Column(name = "source_id", nullable = false)
     private Long sourceId;
 
-    @Column(name = "name", nullable = false)
+    @Column(name = "name", nullable = false, length = 128)
     private String name;
 
     @ManyToOne(fetch = FetchType.LAZY)

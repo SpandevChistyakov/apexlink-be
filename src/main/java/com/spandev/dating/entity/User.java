@@ -1,9 +1,6 @@
 package com.spandev.dating.entity;
 
-import com.spandev.dating.converter.GoalsListConverter;
-import com.spandev.dating.converter.InterestsListConverter;
-import com.spandev.dating.converter.LanguagesListConverter;
-import com.spandev.dating.converter.ProfessionsListConverter;
+import com.spandev.dating.converter.*;
 import com.spandev.dating.enums.*;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
@@ -29,7 +26,7 @@ public class User {
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
 
-    @Column(name = "phone", unique = true)
+    @Column(name = "phone", unique = true, length = 64)
     private String phone;
 
     @Column(name = "uuid_id", unique = true)
@@ -38,27 +35,24 @@ public class User {
     @Column(name = "balance", nullable = false)
     private int balance;
 
-    @Column(name = "name", nullable = false)
+    @Column(name = "name", nullable = false, length = 50)
     private String name;
 
     @Email
-    @Column(name = "email", nullable = false, unique = true)
+    @Column(name = "email", nullable = false, unique = true, length = 64)
     private String email;
 
     @Column(name = "gender", nullable = false)
     private int gender;
 
-    @Column(name = "avatar", nullable = false)
+    @Column(name = "avatar", nullable = false, length = 64)
     private String avatar;
 
-    @Column(name = "pass", nullable = false)
+    @Column(name = "pass", nullable = false, length = 256)
     private String pass;
 
     @Column(name = "last_active", nullable = false)
     private Long lastActive;
-
-    @Column(name = "is_active", nullable = false)
-    private boolean active;
 
     @Column(name = "birth_date", nullable = false)
     private LocalDate birthDate;
@@ -75,13 +69,17 @@ public class User {
     )
     private List<City> secondaryCities;
 
-    @Column(name = "status")
-    private String status;
+    @Column(name = "readiness_statuses", length = 64)
+    @Convert(converter = ReadinessStatusesListConverter.class)
+    private List<ReadinessStatuses> readinessStatuses;
 
-    @Column(name = "about_me")
+    @Column(name = "readiness_statuses_set_at")
+    private LocalDateTime readinessStatusesSetAt;
+
+    @Column(name = "about_me", length = 1000)
     private String aboutMe;
 
-    @Column(name = "about_partner")
+    @Column(name = "about_partner", length = 1000)
     private String aboutPartner;
 
     @Column(name = "partner_age_from", nullable = false)
@@ -90,19 +88,19 @@ public class User {
     @Column(name = "partner_age_to", nullable = false)
     private int partnerAgeTo;
 
-    @Column(name = "goals")
+    @Column(name = "goals", length = 64)
     @Convert(converter = GoalsListConverter.class)
     private List<Goal> goals;
 
-    @Column(name = "languages")
+    @Column(name = "languages", length = 512)
     @Convert(converter = LanguagesListConverter.class)
     private List<Languages> languages;
 
-    @Column(name = "interests")
+    @Column(name = "interests", length = 512)
     @Convert(converter = InterestsListConverter.class)
     private List<Interests> interests;
 
-    @Column(name = "professions")
+    @Column(name = "professions", length = 256)
     @Convert(converter = ProfessionsListConverter.class)
     private List<Professions> professions;
 
@@ -129,8 +127,23 @@ public class User {
     @Column(name = "premium", nullable = false)
     private LocalDateTime premium;
 
+    @Column(name = "is_active", nullable = false)
+    private boolean active;
+
+    @Column(name = "incognito", nullable = false)
+    private Boolean incognito;
+
     @Column(name = "verified", nullable = false)
     private Boolean verified;
+
+    @Column(name = "hide_from_unregistered", nullable = false)
+    private Boolean hideFromUnregistered;
+
+    @Column(name = "hide_from_unverified", nullable = false)
+    private Boolean hideFromUnverified;
+
+    @Column(name = "respect_my_age_range", nullable = false)
+    private Boolean respectMyAgeRange;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
@@ -138,7 +151,7 @@ public class User {
     @Column(name = "deactivated_at")
     private LocalDateTime deactivatedAt;
 
-    @Column(name = "refresh_token")
+    @Column(name = "refresh_token", length = 1024)
     private String refreshToken;
 
     @Column(name = "token_expires")

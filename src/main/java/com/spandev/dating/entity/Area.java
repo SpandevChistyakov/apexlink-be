@@ -23,13 +23,13 @@ public class Area {
     @Column(name = "source_id", nullable = false, unique = true)
     private Long sourceId;
 
-    @Column(name = "name", nullable = false)
+    @Column(name = "name", nullable = false, length = 64)
     private String name;
 
-    @Column(name = "okrug", nullable = false)
+    @Column(name = "okrug", nullable = false, length = 128)
     private String okrug;
 
-    @Column(name = "country", nullable = false)
+    @Column(name = "country", nullable = false, length = 16)
     private String country;
 
     @OneToMany(mappedBy = "area", fetch = FetchType.LAZY)

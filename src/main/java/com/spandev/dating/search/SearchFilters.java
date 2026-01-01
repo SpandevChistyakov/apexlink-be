@@ -33,6 +33,8 @@ public class SearchFilters {
 
     private List<Integer> cities;
 
+    private List<Integer> readinessStatuses;
+
     private List<Integer> goals;
 
     private List<Integer> relations;

@@ -65,8 +65,8 @@ public class AddUsersImpl implements AddUsers {
                             .setVerified(false)
                             .setCreatedAt(LocalDateTime.now())
                             .setPremium(randomPremium >= 80 ? LocalDateTime.now().plusDays(730) : LocalDateTime.now())
-                            .setBirthDate(birthDate)
-                            .setStatus(statusUtil.getStatus(gender, birthDate, userCity.getName()));
+                            .setBirthDate(birthDate);
+//                            .setStatus(statusUtil.getStatus(gender, birthDate, userCity.getName()));
 
             saveUsers.saveUser(u);
 

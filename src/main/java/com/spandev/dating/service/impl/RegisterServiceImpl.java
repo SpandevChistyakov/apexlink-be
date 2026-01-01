@@ -81,10 +81,7 @@ public class RegisterServiceImpl implements RegisterService {
         reservedUserRepository.delete(reservedUser);
 
         User user = buildUser(userRegDto);
-
         setRole(user);
-        user.setBalance(0);
-
         user = saveUser(user);
         applicationEventPublisher.publishEvent(new UserEvents.UserCreatedEvent(user.getId()));
 

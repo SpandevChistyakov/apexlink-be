@@ -103,6 +103,11 @@ public class UserServiceImpl implements UserService {
                     uuid, currentUser.getUuidId(), currentUser.getEmail());
 
             UserProfileDto userProfileDto = userCacheService.buildProfileDtoCached(uuid, currentUser);
+
+            if (!uuid.equals(currentUser.getUuidId())) {
+                hideFieldsIfNotMyProfile(userProfileDto);
+            }
+
             resultDto.setPayload(userProfileDto);
 
             asyncPhotoService.generateAndCachePhotoUrls(uuid);
@@ -115,6 +120,22 @@ public class UserServiceImpl implements UserService {
         }
 
         return new ResponseEntity<>(resultDto, status);
+    }
+
+    private void hideFieldsIfNotMyProfile(UserProfileDto profileDto) {
+
+        profileDto
+                .setBalance(null)
+                .setEmail(null)
+                .setBirthDate(null)
+                .setActive(null)
+                .setIncognito(null)
+                .setHideFromNoPhoto(null)
+                .setHideFromUnregistered(null)
+                .setHideFromUnverified(null)
+                .setRespectMyAgeRange(null)
+                .setProfileVersion(null)
+                .setPhotoAccessVersion(null);
     }
 
     @Override
@@ -176,20 +197,18 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public ServerResponse<Void> updateUserProfileStatus(String status, User currentUser) {
+    public void updateUserProfileStatus(List<Integer> statuses, User currentUser) {
 
-        boolean statusValid = personalDataValidator.validateProfileStatus(status);
-
-        if (statusValid) {
-
-            User user = userRepository.findById(currentUser.getId()).orElseThrow();
-            user.setStatus(status);
-            userCacheService.evictProfileCache(user.getUuidId());
-
-            return new ServerResponse<Void>().setStatus(Status.SUCCESS);
+        List<ReadinessStatuses> userStatuses = new ArrayList<>();
+        for (int status : statuses) {
+            userStatuses.add(ReadinessStatuses.fromId(status));
         }
 
-        return new ServerResponse<Void>().setStatus(Status.INTERNAL_SERVER_ERROR);
+        User user = userRepository.findById(currentUser.getId()).orElseThrow();
+
+        user.setReadinessStatuses(userStatuses);
+        applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+        userCacheService.evictProfileCache(user.getUuidId());
     }
 
     @Override

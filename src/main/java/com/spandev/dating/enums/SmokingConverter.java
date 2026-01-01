@@ -3,7 +3,7 @@ package com.spandev.dating.enums;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
-@Converter(autoApply = true)
+@Converter
 public class SmokingConverter implements AttributeConverter<Smoking, Integer> {
 
     @Override

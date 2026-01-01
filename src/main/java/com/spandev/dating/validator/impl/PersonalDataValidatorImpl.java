@@ -118,29 +118,6 @@ public class PersonalDataValidatorImpl implements PersonalDataValidator {
     }
 
     @Override
-    public boolean validateProfileStatus(String status) {
-
-        if (status == null || status.isBlank()) {
-            log.warn("Статус не может быть пустым или null");
-            return false;
-        }
-
-        // Безопасное ограничение длины (защита от DoS)
-        if (status.length() < 2 || status.length() > 200) {
-            log.warn("Некорректная длина статуса: {}. Должно быть от 2 до 200 символов", status.length());
-            return false;
-        }
-
-        // Проверка на допустимые символы (с кириллицей)
-        if (!status.matches("^[\\p{L}\\p{N}\\p{P}\\p{S}\\x20-\\x7E]+$")) {
-            log.warn("Статус содержит недопустимые символы");
-            return false;
-        }
-
-        return true;
-    }
-
-    @Override
     public void validatePhotoDescription(String description) {
 
         if (description == null || description.isBlank()) {

@@ -24,7 +24,7 @@ CREATE TABLE v1.auto_portrait
     valued_qualities_in_others VARCHAR(500),
     forgiveness_boundaries     VARCHAR(500),
     conflict_style             VARCHAR(500),
-    communication_style        VARCHAR(500),
+    communication_formats      VARCHAR(500),
 
     /* === 3. ПОВСЕДНЕВНОСТЬ: РАБОТА, ОТДЫХ И ПРИВЫЧКИ === */
     work_passion               VARCHAR(500),

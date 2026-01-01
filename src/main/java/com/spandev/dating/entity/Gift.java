@@ -31,7 +31,7 @@ public class Gift {
     @Column(name = "gift_id", nullable = false)
     private Integer giftId;
 
-    @Column(name = "message")
+    @Column(name = "message", length = 128)
     private String message;
 
     @Column(name = "private_gift", nullable = false)

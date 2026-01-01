@@ -20,10 +20,10 @@ public class Role {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "role")
+    @Column(name = "role", length = 50)
     private String roleName;
 
-    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "role_authority", schema = "v1",
             joinColumns = @JoinColumn(name = "role_id"),
@@ -31,7 +31,7 @@ public class Role {
     )
     private List<Authority> authorityList;
 
-    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "user_role", schema = "v1",
             joinColumns = @JoinColumn(name = "role_id"),

@@ -26,14 +26,14 @@ public class VideoAnswer {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "file_name", nullable = false, unique = true)
+    @Column(name = "file_name", nullable = false, unique = true, length = 512)
     private String fileName;
 
     @Column(name = "answer_type")
     @Convert(converter = VideoAnswerTypeConverter.class)
     private VideoAnswerType answerType;
 
-    @Column(name = "video_hash", nullable = false, unique = true)
+    @Column(name = "video_hash", nullable = false, unique = true, length = 128)
     private String videoHash;
 
     @Column(name = "file_size", nullable = false)
@@ -45,7 +45,7 @@ public class VideoAnswer {
     @Column(name = "has_watermark")
     private Boolean hasWatermark = false;
 
-    @Column(name = "mime_type", nullable = false)
+    @Column(name = "mime_type", nullable = false, length = 32)
     private String mimeType;
 
     @Column(name = "created_at", nullable = false)

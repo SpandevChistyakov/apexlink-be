@@ -31,16 +31,16 @@ public class ReservedUser {
     @Column(name = "gender", nullable = false)
     private int gender;
 
-    @Column(name = "name", nullable = false, unique = true)
+    @Column(name = "name", nullable = false, length = 64)
     private String name;
 
     @Column(name = "birth_date", nullable = false)
     private LocalDate birthDate;
 
-    @Column(name = "pass", nullable = false)
+    @Column(name = "pass", nullable = false, length = 256)
     private String pass;
 
-    @Column(name = "goals")
+    @Column(name = "goals", length = 32)
     @Convert(converter = GoalsListConverter.class)
     private List<Goal> goals;
 
@@ -48,7 +48,7 @@ public class ReservedUser {
     private Long cityId;
 
     @Email
-    @Column(name = "email", nullable = false, unique = true)
+    @Column(name = "email", nullable = false, unique = true, length = 256)
     private String email;
 
     @Column(name = "time_mark", nullable = false)

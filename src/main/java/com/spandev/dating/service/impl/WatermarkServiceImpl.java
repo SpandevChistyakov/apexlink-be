@@ -67,13 +67,13 @@ public class WatermarkServiceImpl implements WatermarkService {
 
             initialized = true;
 
-            log.info("✅ Сервис водяных знаков инициализирован");
+            log.info("Сервис водяных знаков инициализирован");
             log.info("FFmpeg доступен: {}", ffmpegAvailable);
             log.info("Водяной знак загружен: {}",
                     watermarkFile != null ? watermarkFile.getAbsolutePath() : "НЕТ");
 
         } catch (Exception e) {
-            log.error("❌ Ошибка инициализации сервиса водяных знаков: {}", e.getMessage(), e);
+            log.error("Ошибка инициализации сервиса водяных знаков: {}", e.getMessage(), e);
             initialized = false;
         }
     }
@@ -128,7 +128,7 @@ public class WatermarkServiceImpl implements WatermarkService {
                     try (InputStream inputStream = resource.getInputStream()) {
                         Files.copy(inputStream, watermarkFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
                     }
-                    log.info("✅ Водяной знак загружен из classpath: {} ({} байт)",
+                    log.info("Водяной знак загружен из classpath: {} ({} байт)",
                             watermarkFile.getAbsolutePath(), watermarkFile.length());
                     return;
                 } else {
@@ -139,7 +139,7 @@ public class WatermarkServiceImpl implements WatermarkService {
                 File file = new File(watermarkPath);
                 if (file.exists() && file.isFile()) {
                     watermarkFile = file;
-                    log.info("✅ Водяной знак загружен из файла: {} ({} байт)",
+                    log.info("Водяной знак загружен из файла: {} ({} байт)",
                             file.getAbsolutePath(), file.length());
                     return;
                 } else {
@@ -191,11 +191,11 @@ public class WatermarkServiceImpl implements WatermarkService {
             // Сохраняем изображение
             ImageIO.write(image, "PNG", watermarkFile);
 
-            log.info("✅ Создан простой водяной знак: {} ({} байт)",
+            log.info("Создан простой водяной знак: {} ({} байт)",
                     watermarkFile.getAbsolutePath(), watermarkFile.length());
 
         } catch (Exception e) {
-            log.error("❌ Ошибка при создании водяного знака: {}", e.getMessage(), e);
+            log.error("Ошибка при создании водяного знака: {}", e.getMessage(), e);
             watermarkFile = null;
         }
     }
@@ -205,10 +205,10 @@ public class WatermarkServiceImpl implements WatermarkService {
             Path tempPath = Paths.get(tempDir);
             if (!Files.exists(tempPath)) {
                 Files.createDirectories(tempPath);
-                log.info("✅ Создана временная директория: {}", tempDir);
+                log.info("Создана временная директория: {}", tempDir);
             }
         } catch (IOException e) {
-            log.error("❌ Ошибка при создании временной директории: {}", e.getMessage(), e);
+            log.error("Ошибка при создании временной директории: {}", e.getMessage(), e);
         }
     }
 
@@ -228,8 +228,8 @@ public class WatermarkServiceImpl implements WatermarkService {
                         "Размер файла: %s\n" +
                         "Временная директория: %s\n" +
                         "Конфигурационный путь: %s",
-                initialized ? "✅ ДА" : "❌ НЕТ",
-                ffmpegAvailable ? "✅ ДА" : "❌ НЕТ",
+                initialized ? "ДА" : "НЕТ",
+                ffmpegAvailable ? "ДА" : "НЕТ",
                 watermarkFile != null ? watermarkFile.getAbsolutePath() : "не загружен",
                 watermarkFile != null && watermarkFile.exists() ? watermarkFile.length() + " байт" : "0 байт",
                 tempDir,
@@ -239,7 +239,7 @@ public class WatermarkServiceImpl implements WatermarkService {
 
     @Override
     public MultipartFile addWatermark(MultipartFile videoFile, String position, float opacity) throws IOException {
-        log.info("🎬 Наложение водяного знака на видео: {} ({} байт)",
+        log.info("Наложение водяного знака на видео: {} ({} байт)",
                 videoFile.getOriginalFilename(), videoFile.getSize());
 
         if (!isWatermarkAvailable()) {
@@ -283,7 +283,7 @@ public class WatermarkServiceImpl implements WatermarkService {
                 throw new IOException("Выходной файл пуст");
             }
 
-            log.info("✅ Водяной знак успешно наложен!");
+            log.info("Водяной знак успешно наложен!");
             log.info("Входной размер: {} байт, выходной: {} байт",
                     inputFile.length(), outputFile.length());
 
@@ -295,7 +295,7 @@ public class WatermarkServiceImpl implements WatermarkService {
             Thread.currentThread().interrupt();
             throw new IOException("Процесс наложения водяного знака прерван", e);
         } catch (Exception e) {
-            log.error("❌ Ошибка при наложении водяного знака: {}", e.getMessage(), e);
+            log.error("Ошибка при наложении водяного знака: {}", e.getMessage(), e);
             throw new IOException("Не удалось наложить водяной знак: " + e.getMessage(), e);
         } finally {
             // Очищаем временные файлы
@@ -386,12 +386,12 @@ public class WatermarkServiceImpl implements WatermarkService {
         int exitCode = process.waitFor();
 
         if (exitCode != 0) {
-            log.error("❌ FFmpeg завершился с ошибкой. Код: {}", exitCode);
+            log.error("FFmpeg завершился с ошибкой. Код: {}", exitCode);
             log.error("Вывод FFmpeg:\n{}", output);
             throw new IOException("FFmpeg завершился с ошибкой. Код: " + exitCode);
         }
 
-        log.info("✅ FFmpeg выполнен успешно");
+        log.info("FFmpeg выполнен успешно");
     }
 
     private File saveToTempFile(MultipartFile file, String prefix) throws IOException {

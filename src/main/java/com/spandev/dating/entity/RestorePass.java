@@ -22,10 +22,10 @@ public class RestorePass {
     private Long id;
 
     @Email
-    @Column(name = "email", nullable = false, unique = true)
+    @Column(name = "email", nullable = false, unique = true, length = 64)
     private String email;
 
-    @Column(name = "confirm_token", nullable = false)
+    @Column(name = "confirm_token", nullable = false, length = 128)
     private String confirmToken;
 
     @Column(name = "expires_at", nullable = false)

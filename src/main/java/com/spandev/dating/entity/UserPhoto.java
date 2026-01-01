@@ -25,10 +25,10 @@ public class UserPhoto {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "dir", nullable = false)
+    @Column(name = "dir", nullable = false, length = 64)
     private String dir;
 
-    @Column(name = "extension", nullable = false)
+    @Column(name = "extension", nullable = false, length = 10)
     private String extension;
 
     @Column(name = "uploaded_at", nullable = false)
@@ -37,7 +37,7 @@ public class UserPhoto {
     @Column(name = "is_avatar", nullable = false)
     private Boolean isAvatar;
 
-    @Column(name = "description")
+    @Column(name = "description", length = 50)
     private String description;
 
     @OneToMany(mappedBy = "photo", fetch = FetchType.LAZY)

@@ -81,7 +81,7 @@ public class PortraitServiceImpl implements PortraitService {
         dto.setValuedQualitiesInOthers(trimAndLimit(dto.getValuedQualitiesInOthers()));
         dto.setForgivenessBoundaries(trimAndLimit(dto.getForgivenessBoundaries()));
         dto.setConflictStyle(trimAndLimit(dto.getConflictStyle()));
-        dto.setCommunicationStyle(trimAndLimit(dto.getCommunicationStyle()));
+        dto.setCommunicationFormats(trimAndLimit(dto.getCommunicationFormats()));
         dto.setWorkPassion(trimAndLimit(dto.getWorkPassion()));
         dto.setHobbies(trimAndLimit(dto.getHobbies()));
         dto.setEnergySources(trimAndLimit(dto.getEnergySources()));

@@ -11,6 +11,7 @@ import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,8 +23,14 @@ public class UserProfileDto implements Serializable {
     @JsonProperty("uuid")
     private UUID uuid;
 
+    @JsonProperty("balance")
+    private Integer balance;
+
     @JsonProperty("name")
     private String name;
+
+    @JsonProperty("email")
+    private String email;
 
     @JsonProperty("gender")
     private int gender;
@@ -40,12 +47,6 @@ public class UserProfileDto implements Serializable {
     @JsonProperty("age")
     private int age;
 
-    @JsonProperty("partnerAgeFrom")
-    private int partnerAgeFrom;
-
-    @JsonProperty("partnerAgeTo")
-    private int partnerAgeTo;
-
     @JsonProperty("mainCity")
     private CityDto mainCity;
 
@@ -53,9 +54,13 @@ public class UserProfileDto implements Serializable {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<CityDto> secondaryCities;
 
-    @JsonProperty("status")
+    @JsonProperty("readinessStatuses")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private String status;
+    private List<Integer> readinessStatuses;
+
+    @JsonProperty("readinessStatusesSetAt")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private LocalDateTime readinessStatusesSetAt;
 
     @JsonProperty("aboutMe")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -65,13 +70,19 @@ public class UserProfileDto implements Serializable {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private String aboutPartner;
 
-    @JsonProperty("languages")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<Integer> languages;
+    @JsonProperty("partnerAgeFrom")
+    private int partnerAgeFrom;
+
+    @JsonProperty("partnerAgeTo")
+    private int partnerAgeTo;
 
     @JsonProperty("goals")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<Integer> goals;
+
+    @JsonProperty("languages")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private List<Integer> languages;
 
     @JsonProperty("interests")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -104,8 +115,26 @@ public class UserProfileDto implements Serializable {
     @JsonProperty("premium")
     private boolean premium;
 
+    @JsonProperty("active")
+    private Boolean active;
+
+    @JsonProperty("incognito")
+    private Boolean incognito;
+
     @JsonProperty("verified")
-    private boolean verified;
+    private Boolean verified;
+
+    @JsonProperty("hideFromUnregistered")
+    private Boolean hideFromUnregistered;
+
+    @JsonProperty("hideFromNoPhoto")
+    private Boolean hideFromNoPhoto;
+
+    @JsonProperty("hideFromUnverified")
+    private Boolean hideFromUnverified;
+
+    @JsonProperty("respectMyAgeRange")
+    private Boolean respectMyAgeRange;
 
     @JsonProperty("profileVersion")
     private Integer profileVersion;

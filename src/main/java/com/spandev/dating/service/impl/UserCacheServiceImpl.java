@@ -9,6 +9,8 @@ import com.spandev.dating.entity.AutoPortrait;
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.VideoAnswer;
+import com.spandev.dating.enums.ReadinessStatuses;
+import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.UserHasNoPhotoException;
 import com.spandev.dating.exception.UserNotFoundException;
 import com.spandev.dating.mapper.CityMapper;
@@ -28,12 +30,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 import static com.spandev.dating.constant.RedisKey.USER_FULL_PHOTO_URL_KEY;
@@ -64,6 +68,8 @@ public class UserCacheServiceImpl implements UserCacheService {
 
     private final RedisTemplate<String, UserPhotoUrl> redisTemplate;
 
+    private final ApplicationEventPublisher applicationEventPublisher;
+
     @Value("${app.cache.photo-url-ttl}")
     private int urlTtl;
 
@@ -74,7 +80,7 @@ public class UserCacheServiceImpl implements UserCacheService {
     private String userVideoBucket;
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     @Cacheable(value = "profiles", key = "{#uuid}")
     public UserProfileDto buildProfileDtoCached(UUID uuid, User currentUser) {
 
@@ -86,6 +92,8 @@ public class UserCacheServiceImpl implements UserCacheService {
 
         log.info("Пошел в базу за пользователем");
         User user = getUser(uuid);
+        correctCitiesAndStatuses(user);
+
         AutoPortrait portrait = autoPortraitRepository.findByUser(user);
         PortraitDto portraitDto = portraitMapper.toDto(portrait);
         UserProfileDto userProfileDto = userMapper.buildUserProfileDto(user, currentUser.getEmail());
@@ -108,6 +116,31 @@ public class UserCacheServiceImpl implements UserCacheService {
                     log.error("Пользователь с UUID {} не найден", uuid);
                     return new NoSuchElementException("Не могу найти пользователя с UUID " + uuid);
                 });
+    }
+
+    private void correctCitiesAndStatuses(User user) {
+
+        if (user.getPremium().isBefore(LocalDateTime.now())) {
+
+            boolean userChanged = false;
+            if (!user.getSecondaryCities().isEmpty()) {
+
+                user.setSecondaryCities(Collections.emptyList());
+                userChanged = true;
+            }
+
+            if (user.getReadinessStatuses().size() > 3) {
+
+                List<ReadinessStatuses> statuses = user.getReadinessStatuses().subList(0, 3);
+                user.setReadinessStatuses(statuses);
+                userChanged = true;
+            }
+
+            if (userChanged) {
+
+                applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+            }
+        }
     }
 
     private List<CityDto> buildCityDtoList(User user) {

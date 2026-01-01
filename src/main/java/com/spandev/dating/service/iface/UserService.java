@@ -7,6 +7,7 @@ import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.User;
 import org.springframework.http.ResponseEntity;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -20,7 +21,7 @@ public interface UserService {
 
     ServerResponse<UserProfileDto> updatePersonalData(PersonalDataDto dto, User currentUser);
 
-    ServerResponse<Void> updateUserProfileStatus(String status, User currentUser);
+    void updateUserProfileStatus(List<Integer> statuses, User currentUser);
 
     ServerResponse<UserProfileDto> updateMainData(UserProfileDto dto, User currentUser);
 

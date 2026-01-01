@@ -51,8 +51,8 @@ public class PortraitDto implements Serializable {
     @JsonProperty("conflictStyle")
     private String conflictStyle; // Как вы ведете себя в конфликтах?
 
-    @JsonProperty("communicationStyle")
-    private String communicationStyle; // Удобные форматы общения (сообщения/звонки/встречи)
+    @JsonProperty("communicationFormats")
+    private String communicationFormats; // Удобные форматы общения (сообщения/звонки/встречи)
 
     // === 3. ПОВСЕДНЕВНОСТЬ: РАБОТА, ОТДЫХ И ПРИВЫЧКИ ===
 

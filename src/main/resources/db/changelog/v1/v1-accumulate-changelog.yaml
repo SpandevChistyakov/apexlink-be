@@ -39,23 +39,17 @@ databaseChangeLog:
       file: v1-13-create-likes-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-14-create-uuid_ctl-table.sql
+      file: v1-14-create-gifts.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-15-create-lenta.sql
+      file: v1-15-create-auto-portrait.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-16-create-gifts.sql
+      file: v1-16-create-messages.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-17-create-auto-portrait.sql
+      file: v1-17-create-user-city-bind-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-18-create-messages.sql
-      relativeToChangelogFile: true
-  - include:
-      file: v1-19-create-user-city-bind-table.sql
-      relativeToChangelogFile: true
-  - include:
-      file: v1-20-create-video_answer.sql
+      file: v1-18-create-video_answer.sql
       relativeToChangelogFile: true

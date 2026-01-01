@@ -7,10 +7,7 @@ import com.spandev.dating.dto.user.UserRegDto;
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.Gift;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.enums.Goal;
-import com.spandev.dating.enums.Interests;
-import com.spandev.dating.enums.Languages;
-import com.spandev.dating.enums.Professions;
+import com.spandev.dating.enums.*;
 import com.spandev.dating.exception.CityNotFoundException;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
@@ -56,6 +53,7 @@ public abstract class UserMapper {
     @Mapping(target = "avatar", source = "user.avatar")
     @Mapping(target = "age", source = "user.birthDate", qualifiedByName = "mapToAge")
     @Mapping(target = "goals", source = "user", qualifiedByName = "mapToIntGoalList")
+    @Mapping(target = "readinessStatuses", source = "user", qualifiedByName = "mapToIntReadinessStatusesList")
     @Mapping(target = "alcohol", source = "user", qualifiedByName = "mapToAlcohol")
     @Mapping(target = "children", source = "user", qualifiedByName = "mapToChildren")
     @Mapping(target = "interests", source = "user", qualifiedByName = "mapToInterests")
@@ -253,6 +251,12 @@ public abstract class UserMapper {
     List<Goal> mapToGoalList(int goal) {
 
         return Collections.singletonList(Goal.fromId(goal));
+    }
+
+    @Named("mapToIntReadinessStatusesList")
+    List<Integer> mapToIntReadinessStatusesList(User user) {
+
+        return user.getReadinessStatuses().stream().map(ReadinessStatuses::getId).toList();
     }
 
     @Named("mapToIntGoalList")
