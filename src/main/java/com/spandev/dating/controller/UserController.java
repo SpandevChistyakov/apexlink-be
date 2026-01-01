@@ -4,6 +4,7 @@ import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.PersonalDataDto;
 import com.spandev.dating.dto.user.ProfileFieldDto;
+import com.spandev.dating.dto.user.ProfileVisibilitySettingsDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.helper.add_users.AddUsers;
@@ -98,6 +99,17 @@ public class UserController {
         ServerResponse<PortraitDto> res = portraitService.updPortrait(userUuid, portraitDto, currentUser);
 
         return new ResponseEntity<>(res, HttpStatus.OK);
+    }
+
+    @PatchMapping("/profileVisibility")
+    @Operation(description = "")
+    public ResponseEntity<ServerResponse<Void>> updProfileVisibility(
+            @RequestBody ProfileVisibilitySettingsDto visibilitySettingsDto,
+            @AuthenticationPrincipal User currentUser) {
+
+        userService.updVisibilitySettings(currentUser, visibilitySettingsDto);
+
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{cnt}/{city}")

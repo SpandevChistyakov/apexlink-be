@@ -215,7 +215,7 @@ app:
   security:
     jwt:
       secret: ${JWT_SECRET:your-256-bit-secret-key-change-in-production}
-      access-token-ttl: 30000        # 15 минут в миллисекундах
+      access-token-ttl: 600000        # 15 минут в миллисекундах
       refresh-token-ttl: 1209600      # 14 дней в секундах
       issuer: dating-app
       audience: dating-app-users

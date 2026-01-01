@@ -65,6 +65,7 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.POST, "/users/**").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/users/search").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/users/a-search").authenticated()
+                                .requestMatchers(HttpMethod.PATCH, "/api/users/profileVisibility").authenticated()
                                 .requestMatchers(HttpMethod.DELETE, "/api/photo/**").authenticated()
                                 .requestMatchers(HttpMethod.DELETE, "/api/video/**").authenticated()
                                 //************************ тестовые

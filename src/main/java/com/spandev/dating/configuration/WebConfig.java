@@ -31,7 +31,7 @@ public class WebConfig implements WebMvcConfigurer {
                 "http://127.0.0.1:3000",
                 "http://192.168.0.51:3000"
         ));
-        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept", "Cookie"));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);

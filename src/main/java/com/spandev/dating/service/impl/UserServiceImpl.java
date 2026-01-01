@@ -4,6 +4,7 @@ import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.PersonalDataDto;
 import com.spandev.dating.dto.user.ProfileFieldDto;
+import com.spandev.dating.dto.user.ProfileVisibilitySettingsDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
@@ -209,6 +210,23 @@ public class UserServiceImpl implements UserService {
         user.setReadinessStatuses(userStatuses);
         applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
         userCacheService.evictProfileCache(user.getUuidId());
+    }
+
+    @Override
+    @Transactional
+    public void updVisibilitySettings(User currentUser, ProfileVisibilitySettingsDto visibilitySettingsDto) {
+
+        User user = userRepository.findByUuidId(currentUser.getUuidId()).orElseThrow(() ->
+                new UserNotFoundException("Не могу найти пользователя с UUID " + currentUser.getUuidId())
+        );
+        user
+                .setHideFromUnregistered(visibilitySettingsDto.getHideFromUnregistered())
+                .setHideFromUnverified(visibilitySettingsDto.getHideFromUnverified())
+                .setRespectMyAgeRange(visibilitySettingsDto.getRespectMyAgeRange())
+                .setIncognito(visibilitySettingsDto.getIncognito());
+
+        userCacheService.evictProfileCache(user.getUuidId());
+        applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
     }
 
     @Override
