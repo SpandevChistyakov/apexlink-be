@@ -2,10 +2,7 @@ package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.dto.user.PersonalDataDto;
-import com.spandev.dating.dto.user.ProfileFieldDto;
-import com.spandev.dating.dto.user.ProfileVisibilitySettingsDto;
-import com.spandev.dating.dto.user.UserProfileDto;
+import com.spandev.dating.dto.user.*;
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
@@ -135,6 +132,10 @@ public class UserServiceImpl implements UserService {
                 .setHideFromUnregistered(null)
                 .setHideFromUnverified(null)
                 .setRespectMyAgeRange(null)
+                .setNotifyMessages(null)
+                .setNotifyGuests(null)
+                .setNotifyLikes(null)
+                .setNotifyGifts(null)
                 .setProfileVersion(null)
                 .setPhotoAccessVersion(null);
     }
@@ -309,6 +310,22 @@ public class UserServiceImpl implements UserService {
             log.error("ОШИБКА. {}", e.getMessage());
             return new ServerResponse<UserProfileDto>().setStatus(Status.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    @Override
+    @Transactional
+    public void updNotificationPolicies(User currentUser, NotificationPoliciesDto notificationPoliciesDto) {
+
+        User user = userRepository.findByUuidId(currentUser.getUuidId()).orElseThrow(() ->
+                new UserNotFoundException("Не могу найти пользователя с UUID " + currentUser.getUuidId())
+        );
+        user
+                .setNotifyMessages(notificationPoliciesDto.getNotifyMessages())
+                .setNotifyGuests(notificationPoliciesDto.getNotifyGuests())
+                .setNotifyLikes(notificationPoliciesDto.getNotifyLikes())
+                .setNotifyGifts(notificationPoliciesDto.getNotifyGifts());
+
+        userCacheService.evictProfileCache(user.getUuidId());
     }
 
     private void updField(String field, String data, User userEntity) {

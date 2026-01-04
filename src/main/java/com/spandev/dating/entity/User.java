@@ -145,6 +145,18 @@ public class User {
     @Column(name = "respect_my_age_range", nullable = false)
     private Boolean respectMyAgeRange;
 
+    @Column(name = "notify_messages", nullable = false)
+    private Boolean notifyMessages;
+
+    @Column(name = "notify_guests", nullable = false)
+    private Boolean notifyGuests;
+
+    @Column(name = "notify_likes", nullable = false)
+    private Boolean notifyLikes;
+
+    @Column(name = "notify_gifts", nullable = false)
+    private Boolean notifyGifts;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 

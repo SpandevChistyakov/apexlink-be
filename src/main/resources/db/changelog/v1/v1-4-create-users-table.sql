@@ -38,6 +38,10 @@ CREATE TABLE v1.users
     hide_from_unregistered    BOOLEAN      NOT NULL,
     hide_from_unverified      BOOLEAN      NOT NULL,
     respect_my_age_range      BOOLEAN      NOT NULL,
+    notify_messages           BOOLEAN      NOT NULL,
+    notify_guests             BOOLEAN      NOT NULL,
+    notify_likes              BOOLEAN      NOT NULL,
+    notify_gifts              BOOLEAN      NOT NULL,
     incognito                 BOOLEAN      NOT NULL,
     created_at                TIMESTAMP    NOT NULL DEFAULT NOW(),
     deactivated_at            TIMESTAMP,
@@ -48,7 +52,8 @@ CREATE TABLE v1.users
 );
 
 ALTER TABLE v1.users
-DROP CONSTRAINT IF EXISTS hide_from_unverified_requires_verification,
+DROP
+CONSTRAINT IF EXISTS hide_from_unverified_requires_verification,
 ADD CONSTRAINT hide_from_unverified_requires_verification_check CHECK (NOT hide_from_unverified OR verified);
 
 ALTER TABLE v1.users

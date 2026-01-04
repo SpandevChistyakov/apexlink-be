@@ -1,10 +1,7 @@
 package com.spandev.dating.service.iface;
 
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.dto.user.PersonalDataDto;
-import com.spandev.dating.dto.user.ProfileFieldDto;
-import com.spandev.dating.dto.user.ProfileVisibilitySettingsDto;
-import com.spandev.dating.dto.user.UserProfileDto;
+import com.spandev.dating.dto.user.*;
 import com.spandev.dating.entity.User;
 import org.springframework.http.ResponseEntity;
 
@@ -29,4 +26,6 @@ public interface UserService {
     ServerResponse<UserProfileDto> updateMainData(UserProfileDto dto, User currentUser);
 
     ServerResponse<UserProfileDto> updateUserData(ProfileFieldDto data, User currentUser);
+
+    void updNotificationPolicies(User currentUser, NotificationPoliciesDto notificationPoliciesDto);
 }

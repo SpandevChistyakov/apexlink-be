@@ -136,6 +136,18 @@ public class UserProfileDto implements Serializable {
     @JsonProperty("respectMyAgeRange")
     private Boolean respectMyAgeRange;
 
+    @JsonProperty("notifyMessages")
+    private Boolean notifyMessages;
+
+    @JsonProperty("notifyGuests")
+    private Boolean notifyGuests;
+
+    @JsonProperty("notifyLikes")
+    private Boolean notifyLikes;
+
+    @JsonProperty("notifyGifts")
+    private Boolean notifyGifts;
+
     @JsonProperty("profileVersion")
     private Integer profileVersion;
 

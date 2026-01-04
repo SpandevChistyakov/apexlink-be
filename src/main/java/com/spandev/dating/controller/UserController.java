@@ -2,10 +2,7 @@ package com.spandev.dating.controller;
 
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.dto.user.PersonalDataDto;
-import com.spandev.dating.dto.user.ProfileFieldDto;
-import com.spandev.dating.dto.user.ProfileVisibilitySettingsDto;
-import com.spandev.dating.dto.user.UserProfileDto;
+import com.spandev.dating.dto.user.*;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.helper.add_users.AddUsers;
 import com.spandev.dating.service.iface.PortraitService;
@@ -108,6 +105,17 @@ public class UserController {
             @AuthenticationPrincipal User currentUser) {
 
         userService.updVisibilitySettings(currentUser, visibilitySettingsDto);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/notificationPolicies")
+    @Operation(description = "Обновление политик уведомлений пользователя о событиях")
+    public ResponseEntity<ServerResponse<Void>> updNotificationPolicies(
+            @RequestBody NotificationPoliciesDto notificationPoliciesDto,
+            @AuthenticationPrincipal User currentUser) {
+
+        userService.updNotificationPolicies(currentUser, notificationPoliciesDto);
 
         return ResponseEntity.noContent().build();
     }

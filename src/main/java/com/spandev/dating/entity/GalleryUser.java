@@ -104,6 +104,9 @@ public class GalleryUser {
     @Field(type = FieldType.Boolean)
     private Boolean respectMyAgeRange;
 
+    @Field(type = FieldType.Boolean)
+    private Boolean incognito;
+
     @Field(type = FieldType.Integer)
     private Integer picsCnt;
 
