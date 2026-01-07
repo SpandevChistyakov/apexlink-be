@@ -17,7 +17,7 @@ CREATE TABLE v1.video_answer
     duration      BIGINT                   NOT NULL,
     has_watermark BOOLEAN,
     mime_type     VARCHAR(32)              NOT NULL,
-    created_at    TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() AT TIME ZONE 'UTC',
+    created_at    TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT (NOW() AT TIME ZONE 'UTC')
 );
 
 CREATE INDEX video_answer_user_idx ON v1.video_answer (user_id);

@@ -58,8 +58,8 @@ CREATE TABLE v1.auto_portrait
     one_rule_as_ruler          VARCHAR(500),
 
     /* === МЕТАДАННЫЕ === */
-    created_at                 TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() AT TIME ZONE 'UTC',
-    updated_at                 TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() AT TIME ZONE 'UTC',
+    created_at                 TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT (NOW() AT TIME ZONE 'UTC'),
+    updated_at                 TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT (NOW() AT TIME ZONE 'UTC'),
     version                    INTEGER                  NOT NULL DEFAULT 0,
 
     /* === ОГРАНИЧЕНИЯ И ИНДЕКСЫ === */

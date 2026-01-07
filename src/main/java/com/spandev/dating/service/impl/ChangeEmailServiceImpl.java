@@ -6,13 +6,12 @@ import com.auth0.jwt.interfaces.DecodedJWT;
 import com.spandev.dating.dto.ChangeEmailRequestDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.ChangeEmailRequest;
-import com.spandev.dating.entity.ReservedUser;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.exception.email.*;
 import com.spandev.dating.exception.security.PasswordNotCorrectException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.ChangeEmailRequestRepository;
-import com.spandev.dating.repository.ReservedUserRepository;
+import com.spandev.dating.repository.EmailAvailabilityRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.Status;
 import com.spandev.dating.service.UtilService;
@@ -54,7 +53,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private final UserCacheService userCacheService;
 
-    private final ReservedUserRepository reservedUserRepository;
+    private final EmailAvailabilityRepository emailAvailabilityRepository;
 
     private final ChangeCredentialsUtil changeCredentialsUtil;
 
@@ -108,11 +107,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private void validateNewEmail(String newEmail) {
 
-        Optional<ChangeEmailRequest> optChangeRequest = changeEmailRequestRepository.findFirstNotCompleteByEmail(newEmail);
-        Optional<User> optUser = userRepository.findByEmail(newEmail);
-        Optional<ReservedUser> optReservedUser = reservedUserRepository.findByEmail(newEmail);
-
-        if (optUser.isPresent() || optChangeRequest.isPresent() || optReservedUser.isPresent()) {
+        if (emailAvailabilityRepository.isEmailInUse(newEmail)) {
 
             throw new EmailAlreadyInUseException("Email уже используется");
         }
