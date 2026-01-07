@@ -7,7 +7,7 @@ import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
 import com.spandev.dating.events.UserEvents;
-import com.spandev.dating.exception.UserNotFoundException;
+import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.repository.CityRepository;

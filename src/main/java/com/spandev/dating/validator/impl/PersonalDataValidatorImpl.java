@@ -1,8 +1,8 @@
 package com.spandev.dating.validator.impl;
 
 import com.spandev.dating.dto.user.PersonalDataDto;
-import com.spandev.dating.exception.PhotoDescriptionLengthException;
-import com.spandev.dating.exception.PhotoDescriptionSymbolsException;
+import com.spandev.dating.exception.photo.PhotoDescriptionLengthException;
+import com.spandev.dating.exception.photo.PhotoDescriptionSymbolsException;
 import com.spandev.dating.validator.Gender;
 import com.spandev.dating.validator.iface.PersonalDataValidator;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 
 import static com.spandev.dating.constant.Constants.MAX_AGE;
@@ -82,7 +83,7 @@ public class PersonalDataValidatorImpl implements PersonalDataValidator {
     public boolean validateBirthDate(LocalDate birthDate) {
 
         try {
-            LocalDate today = LocalDate.now();
+            LocalDate today = LocalDate.now(ZoneId.of("UTC"));
 
             // Проверяем, что дата не в будущем
             if (birthDate.isAfter(today)) {

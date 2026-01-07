@@ -7,7 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-import java.time.LocalDate;
+import java.time.Instant;
 
 @Entity
 @Getter
@@ -48,7 +48,7 @@ public class VideoAnswer {
     @Column(name = "mime_type", nullable = false, length = 32)
     private String mimeType;
 
-    @Column(name = "created_at", nullable = false)
-    private LocalDate createdAt;
+    @Column(name = "created_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
+    private Instant createdAt;
 
 }

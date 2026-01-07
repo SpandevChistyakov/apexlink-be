@@ -18,7 +18,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Base64;
 import java.util.Date;
 import java.util.NoSuchElementException;
@@ -62,7 +64,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
         String tokenHash = encoder.encode(clientToken);
 
         user.setRefreshToken(tokenHash);
-        user.setTokenExpires(LocalDateTime.now().plusSeconds(ttlRefreshToken));
+        user.setTokenExpires(Instant.now().plusSeconds(ttlRefreshToken));
 
         return clientToken;
     }

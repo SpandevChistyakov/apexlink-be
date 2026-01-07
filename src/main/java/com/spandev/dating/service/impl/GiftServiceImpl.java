@@ -12,7 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -78,7 +78,7 @@ public class GiftServiceImpl implements GiftService {
                         .setAnonym(dto.isAnonym())
                         .setMsgSeen(dto.isMsgSeen())
                         .setAnonymToAll(dto.isAnonymToAll())
-                        .setGiftedAt(LocalDateTime.now());
+                        .setGiftedAt(Instant.now());
 
         log.info("УСПЕШНО! Gift создан");
 

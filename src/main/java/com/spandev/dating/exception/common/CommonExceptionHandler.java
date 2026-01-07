@@ -1,0 +1,56 @@
+package com.spandev.dating.exception.common;
+
+import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.service.Status;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+
+import java.security.NoSuchAlgorithmException;
+
+@Slf4j
+@Order(600)
+@ControllerAdvice
+public class CommonExceptionHandler {
+
+    @ExceptionHandler(ActionNotAllowedException.class)
+    public ResponseEntity<ServerResponse<Void>> handleActionNotAllowed(ActionNotAllowedException e) {
+
+        log.warn("Action not allowed: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.ACTION_NOT_ALLOWED_EXCEPTION);
+        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(GetBytesException.class)
+    public ResponseEntity<ServerResponse<Void>> handleGetBytesException(GetBytesException e) {
+
+        log.error("GetBytesException: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.FILE_READ_ERROR);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(NoSuchAlgorithmException.class)
+    public ResponseEntity<ServerResponse<Void>> handleNoSuchAlgorithmException(NoSuchAlgorithmException e) {
+
+        log.error("NoSuchAlgorithmException: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.NO_SUCH_ALGORITHM_EXCEPTION);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ServerResponse<Void>> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException e) {
+
+        log.warn("MaxUploadSizeExceededException: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.FILE_SIZE_EXCEEDED);
+        return new ResponseEntity<>(response, HttpStatus.PAYLOAD_TOO_LARGE);
+    }
+
+}

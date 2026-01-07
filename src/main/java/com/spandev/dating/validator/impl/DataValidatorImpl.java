@@ -91,8 +91,7 @@ public class DataValidatorImpl implements DataValidator {
             return false;
         }
 
-//        if (difference > RESERVE_NEW_USER_TOKEN_EXPIRATION_SECONDS) {
-            if (difference > 3000000) {
+        if (difference > RESERVE_NEW_USER_TOKEN_EXPIRATION_SECONDS) {
             log.warn("TimeMark просрочен. Срок действия - 5 минут");
             return false;
         }

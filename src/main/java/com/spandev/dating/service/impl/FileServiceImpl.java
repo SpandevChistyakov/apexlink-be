@@ -6,7 +6,11 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.events.UserEvents;
-import com.spandev.dating.exception.*;
+import com.spandev.dating.exception.common.GetBytesException;
+import com.spandev.dating.exception.photo.NotCorrectImageException;
+import com.spandev.dating.exception.photo.PhotoDescriptionEmptyException;
+import com.spandev.dating.exception.photo.PhotoDescriptionLengthException;
+import com.spandev.dating.exception.photo.PhotoDescriptionSymbolsException;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
@@ -29,7 +33,7 @@ import javax.imageio.spi.IIORegistry;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -244,7 +248,7 @@ public class FileServiceImpl implements FileService {
                     .setDir(fileMeta.get("dir"))
                     .setExtension(fileMeta.get("ext"))
                     .setDescription(fileMeta.get("description"))
-                    .setUploadedAt(LocalDateTime.now())
+                    .setUploadedAt(Instant.now())
                     .setIsAvatar(userPhotoList.isEmpty());
 
             userPhotoRepository.save(userPhoto);

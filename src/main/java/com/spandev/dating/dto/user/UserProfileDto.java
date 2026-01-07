@@ -10,8 +10,8 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -60,7 +60,7 @@ public class UserProfileDto implements Serializable {
 
     @JsonProperty("readinessStatusesSetAt")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private LocalDateTime readinessStatusesSetAt;
+    private Instant readinessStatusesSetAt;
 
     @JsonProperty("aboutMe")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)

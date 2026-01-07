@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Entity
 @Getter
@@ -46,6 +46,6 @@ public class Gift {
     @Column(name = "anonym_to_all", nullable = false)
     private boolean anonymToAll;
 
-    @Column(name = "gifted_at", nullable = false)
-    private LocalDateTime giftedAt;
+    @Column(name = "gifted_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
+    private Instant giftedAt;
 }

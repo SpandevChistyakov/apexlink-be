@@ -23,6 +23,7 @@ import java.io.StringReader;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -180,7 +181,7 @@ public class UserSearchServiceImpl implements UserSearchService {
 
         try {
             LocalDate birthDate = LocalDate.parse(birthDateStr);
-            LocalDate now = LocalDate.now();
+            LocalDate now = LocalDate.now(ZoneId.of("UTC"));
             return Period.between(birthDate, now).getYears();
         } catch (Exception e) {
             return 0;
@@ -252,7 +253,7 @@ public class UserSearchServiceImpl implements UserSearchService {
 
         // Возраст - добавляем только если ОБА значения заданы
         if (fromYears != null && toYears != null) {
-            LocalDate now = LocalDate.now();
+            LocalDate now = LocalDate.now(ZoneId.of("UTC"));
             LocalDate maxBirthDate = now.minusYears(fromYears);
             LocalDate minBirthDate = now.minusYears(toYears + 1).plusDays(1);
             String ageRange = String.format("""

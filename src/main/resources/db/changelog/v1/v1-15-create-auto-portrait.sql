@@ -8,8 +8,8 @@ CREATE SEQUENCE v1.AUTO_PORTRAIT_SEQ AS BIGINT START WITH 1 INCREMENT BY 1;
 
 CREATE TABLE v1.auto_portrait
 (
-    id                         BIGINT PRIMARY KEY DEFAULT nextval('v1.AUTO_PORTRAIT_SEQ'::regclass),
-    user_id                    BIGINT    NOT NULL UNIQUE,
+    id                         BIGINT PRIMARY KEY                DEFAULT nextval('v1.AUTO_PORTRAIT_SEQ'::regclass),
+    user_id                    BIGINT                   NOT NULL UNIQUE,
 
     /* === 1. ФУНДАМЕНТ: ПРОШЛОЕ, ОБРАЗОВАНИЕ, МИРОВОЗЗРЕНИЕ === */
     background                 VARCHAR(500),
@@ -58,9 +58,9 @@ CREATE TABLE v1.auto_portrait
     one_rule_as_ruler          VARCHAR(500),
 
     /* === МЕТАДАННЫЕ === */
-    created_at                 TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at                 TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    version                    INTEGER   NOT NULL DEFAULT 0,
+    created_at                 TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() AT TIME ZONE 'UTC',
+    updated_at                 TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW() AT TIME ZONE 'UTC',
+    version                    INTEGER                  NOT NULL DEFAULT 0,
 
     /* === ОГРАНИЧЕНИЯ И ИНДЕКСЫ === */
     CONSTRAINT fk_auto_portrait_user FOREIGN KEY (user_id)

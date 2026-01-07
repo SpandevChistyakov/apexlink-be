@@ -19,7 +19,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
 import java.util.List;
 
@@ -57,7 +60,7 @@ public class PasswordServiceImpl implements PasswordService {
                 RestorePass restorePass = new RestorePass()
                         .setEmail(restorePassDto.getEmail())
                         .setConfirmToken(encoder.encode(rawToken))
-                        .setExpiresAt(LocalDateTime.now().plusHours(1));
+                        .setExpiresAt(Instant.now().plus(1, ChronoUnit.HOURS));
 
                 restorePassRepository.save(restorePass);
                 sendRestoreEmail(restorePassDto.getEmail(), rawToken);
@@ -96,7 +99,7 @@ public class PasswordServiceImpl implements PasswordService {
             return HttpStatus.BAD_REQUEST;
         }
 
-        List<RestorePass> activeTokens = restorePassRepository.findAllByExpiresAtAfter(LocalDateTime.now());
+        List<RestorePass> activeTokens = restorePassRepository.findAllByExpiresAtAfter(Instant.now());
         int matches = getMatchCnt(rawToken, activeTokens);
 
         return switch (matches) {
@@ -118,7 +121,7 @@ public class PasswordServiceImpl implements PasswordService {
             return HttpStatus.BAD_REQUEST;
         }
 
-        List<RestorePass> activeTokens = restorePassRepository.findAllByExpiresAtAfter(LocalDateTime.now());
+        List<RestorePass> activeTokens = restorePassRepository.findAllByExpiresAtAfter(Instant.now());
 
         // Находим конкретный токен
         RestorePass targetRestorePass = activeTokens.stream()

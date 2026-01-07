@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 @Entity
@@ -31,8 +31,8 @@ public class UserPhoto {
     @Column(name = "extension", nullable = false, length = 10)
     private String extension;
 
-    @Column(name = "uploaded_at", nullable = false)
-    private LocalDateTime uploadedAt;
+    @Column(name = "uploaded_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
+    private Instant uploadedAt;
 
     @Column(name = "is_avatar", nullable = false)
     private Boolean isAvatar;

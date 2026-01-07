@@ -11,6 +11,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -22,7 +23,7 @@ public class StatusUtil {
 
     public String getStatus(int gender, LocalDate birthDate, String city) {
 
-        int years = Period.between(birthDate, LocalDate.now()).getYears();
+        int years = Period.between(birthDate, LocalDate.now(ZoneId.of("UTC"))).getYears();
 
         List<String> statusList = getLines(gender, years);
         int randomStatus = ThreadLocalRandom.current().nextInt(0, statusList.size());

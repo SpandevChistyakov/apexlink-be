@@ -11,6 +11,7 @@ import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.repository.ReservedUserRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.Status;
+import com.spandev.dating.service.UtilService;
 import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.service.iface.RegisterService;
 import com.spandev.dating.service.iface.RoleService;
@@ -44,7 +45,7 @@ public class RegisterServiceImpl implements RegisterService {
 
     private final UserService userService;
 
-    private final UserUtilService utilService;
+    private final UserUtilService userUtilService;
 
     private final PasswordEncoder encoder;
 
@@ -57,6 +58,8 @@ public class RegisterServiceImpl implements RegisterService {
     private final EmailService emailService;
 
     private final ApplicationEventPublisher applicationEventPublisher;
+
+    private final UtilService utilService;
 
     @Override
     @Transactional
@@ -127,7 +130,7 @@ public class RegisterServiceImpl implements RegisterService {
 
     private User buildUser(UserRegDto userRegDto) {
 
-        return utilService.buildUser(userRegDto);
+        return userUtilService.buildUser(userRegDto);
     }
 
     private User saveUser(User user) {
@@ -188,10 +191,7 @@ public class RegisterServiceImpl implements RegisterService {
 
         log.info("Хочу создать ReservedUser из DTO. Email: {}", userRegDto.getEmail());
 
-        int randomNum = 10000 + (int) (Math.random() * 90000);
-
-//        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-//        LocalDate date = LocalDate.parse(userRegDto.getBirthDate(), formatter);
+        int randomNum = utilService.generateConfirmCode();
 
         ReservedUser reservedUser =
                 new ReservedUser()

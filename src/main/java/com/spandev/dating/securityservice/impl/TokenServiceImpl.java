@@ -12,7 +12,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Optional;
 
 import static com.spandev.dating.constant.Constants.TOKEN_REFRESH_ERROR;
@@ -66,7 +68,7 @@ public class TokenServiceImpl implements TokenService {
             }
 
             // 4. Проверяем срок действия
-            if (user.getTokenExpires().isBefore(LocalDateTime.now())) {
+            if (user.getTokenExpires().isBefore(Instant.now())) {
                 log.info("ERROR! RefreshToken. Срок действия токена истёк");
                 return new AuthResponse().setErrorMessage(TOKEN_REFRESH_ERROR);
             }
@@ -74,7 +76,7 @@ public class TokenServiceImpl implements TokenService {
             AuthResponse response = utilService.buildTokenDto(user);
 
             user.setRefreshToken(encoder.encode(response.getRefreshToken()));
-            user.setTokenExpires(LocalDateTime.now().plusSeconds(ttlRefreshToken));
+            user.setTokenExpires(Instant.now().plusSeconds(ttlRefreshToken));
             userRepository.save(user);
 
             return response;

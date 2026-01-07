@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Entity
 @Getter
@@ -35,6 +35,6 @@ public class Likes {
     @JoinColumn(name = "photo_id")
     private UserPhoto photo;
 
-    @Column(name = "liked_at")
-    private LocalDateTime likedAt;
+    @Column(name = "liked_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant likedAt;
 }

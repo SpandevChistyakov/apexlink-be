@@ -12,7 +12,7 @@ import com.spandev.dating.entity.VideoAnswer;
 import com.spandev.dating.enums.ReadinessStatuses;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.UserHasNoPhotoException;
-import com.spandev.dating.exception.UserNotFoundException;
+import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.CityMapper;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
@@ -37,7 +37,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.*;
 
 import static com.spandev.dating.constant.RedisKey.USER_FULL_PHOTO_URL_KEY;
@@ -120,7 +122,7 @@ public class UserCacheServiceImpl implements UserCacheService {
 
     private void correctCitiesAndStatuses(User user) {
 
-        if (user.getPremium().isBefore(LocalDateTime.now())) {
+        if (user.getPremium().isBefore(Instant.now())) {
 
             boolean userChanged = false;
             if (!user.getSecondaryCities().isEmpty()) {

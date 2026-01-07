@@ -7,7 +7,11 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.VideoAnswer;
 import com.spandev.dating.enums.VideoAnswerType;
 import com.spandev.dating.events.UserEvents;
-import com.spandev.dating.exception.*;
+import com.spandev.dating.exception.common.GetBytesException;
+import com.spandev.dating.exception.video.InvalidVideoException;
+import com.spandev.dating.exception.video.VideoAlreadyExistsException;
+import com.spandev.dating.exception.video.VideoDurationException;
+import com.spandev.dating.exception.video.VideoNotFoundException;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.VideoAnswerRepository;
 import com.spandev.dating.service.Status;
@@ -31,7 +35,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -400,7 +404,7 @@ public class VideoFileServiceImpl implements VideoFileService {
                 .setDuration(duration)
                 .setMimeType(videoFile.getContentType())
                 .setHasWatermark(hasWatermark)
-                .setCreatedAt(LocalDate.now());
+                .setCreatedAt(Instant.now());
 
         videoAnswerRepository.save(videoAnswer);
 

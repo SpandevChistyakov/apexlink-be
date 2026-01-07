@@ -5,7 +5,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.exception.UserHasNoPhotoException;
-import com.spandev.dating.exception.UserNotFoundException;
+import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;

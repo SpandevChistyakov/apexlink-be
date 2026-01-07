@@ -1,15 +1,19 @@
 package com.spandev.dating.service;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class UtilService {
+
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private static final Pattern ALLOWED_CHARACTERS_PATTERN =
             Pattern.compile("[^\\p{L}\\p{N}\\p{P}\\p{S}\\x20-\\x7E]",
@@ -38,4 +42,57 @@ public class UtilService {
 
         return text;
     }
+
+    public int generateConfirmCode() {
+
+        return 10000 + (int) (Math.random() * 90000);
+    }
+
+    public String getClientIp(HttpServletRequest request) {
+
+        String ip = request.getHeader("X-Forwarded-For");
+
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("Proxy-Client-IP");
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("WL-Proxy-Client-IP");
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("HTTP_CLIENT_IP");
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("HTTP_X_FORWARDED_FOR");
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getRemoteAddr();
+        }
+
+        // Если несколько IP через запятую (цепочка прокси), берем первый
+        if (ip != null && ip.contains(",")) {
+            ip = ip.split(",")[0].trim();
+        }
+
+        return ip;
+    }
+
+    public String getUserAgent(HttpServletRequest request) {
+
+        if (request == null) {
+            return "Unknown";
+        }
+
+        String userAgent = request.getHeader("User-Agent");
+
+        if (userAgent == null || userAgent.trim().isEmpty()) {
+            return "Unknown";
+        }
+
+        if (userAgent.length() > 128) {
+            userAgent = userAgent.substring(0, 128);
+        }
+
+        return userAgent.trim();
+    }
+
 }

@@ -53,3 +53,6 @@ databaseChangeLog:
   - include:
       file: v1-18-create-video_answer.sql
       relativeToChangelogFile: true
+  - include:
+      file: v1-19-create-change_email_request.sql
+      relativeToChangelogFile: true

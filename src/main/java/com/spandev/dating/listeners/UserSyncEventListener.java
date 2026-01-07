@@ -5,14 +5,13 @@ import com.spandev.dating.entity.GalleryUser;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.events.UserEvents;
-import com.spandev.dating.exception.UserNotFoundException;
+import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.GalleryUserMapper;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.event.EventListener;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
@@ -79,7 +78,7 @@ public class UserSyncEventListener {
         return esUser;
     }
 
-    private void arrangeUser(User user){
+    private void arrangeUser(User user) {
 
         List<UserPhoto> photoList = photoRepository.getUserPhotos(user.getId());
         List<City> cityList = cityRepository.getUserSecondaryCities(user.getId());

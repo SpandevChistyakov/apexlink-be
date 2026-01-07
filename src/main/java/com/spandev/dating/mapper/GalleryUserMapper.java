@@ -139,7 +139,7 @@ public abstract class GalleryUserMapper {
     @Named("mapPremium")
     Long mapPremium(User user) {
 
-        return user.getPremium() != null ? user.getPremium().toEpochSecond(ZoneOffset.UTC) : 0L;
+        return user.getPremium() != null ? user.getPremium().getEpochSecond() : 0L;
     }
 
     @Named("mapPicsCnt")

@@ -8,19 +8,19 @@ CREATE SEQUENCE v1.USER_PHOTOS_SEQ AS BIGINT START WITH 1 INCREMENT BY 1;
 
 CREATE TABLE v1.user_photos
 (
-id BIGINT PRIMARY KEY DEFAULT nextval('v1.USER_PHOTOS_SEQ'::regclass),
-user_id BIGINT NOT NULL,
-dir VARCHAR(64) NOT NULL,
-extension VARCHAR(10),
-uploaded_at TIMESTAMP NOT NULL,
-is_avatar BOOLEAN NOT NULL,
-description VARCHAR(50)
+    id          BIGINT PRIMARY KEY DEFAULT nextval('v1.USER_PHOTOS_SEQ'::regclass),
+    user_id     BIGINT                   NOT NULL,
+    dir         VARCHAR(64)              NOT NULL,
+    extension   VARCHAR(10),
+    uploaded_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    is_avatar   BOOLEAN                  NOT NULL,
+    description VARCHAR(50)
 );
 
 ALTER TABLE v1.user_photos
-ADD CONSTRAINT FK_USER_PHOTOS_TO_USER FOREIGN KEY (user_id) REFERENCES v1.users (id);
+    ADD CONSTRAINT FK_USER_PHOTOS_TO_USER FOREIGN KEY (user_id) REFERENCES v1.users (id);
 
 ALTER TABLE v1.user_photos
-ADD CONSTRAINT uq_user_photos_user_dir UNIQUE (user_id, dir);
+    ADD CONSTRAINT uq_user_photos_user_dir UNIQUE (user_id, dir);
 
 /*--------------------------------------------------------------------------------------------------------------------*/

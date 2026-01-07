@@ -17,9 +17,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.Period;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -164,7 +162,7 @@ public abstract class UserMapper {
     @Named("mapToPremium")
     boolean mapToPremium(User user) {
 
-        return user.getPremium() != null && user.getPremium().isAfter(LocalDateTime.now());
+        return user.getPremium() != null && user.getPremium().isAfter(Instant.now());
     }
 
     @Named("mapToGifts")
@@ -234,7 +232,7 @@ public abstract class UserMapper {
         if (user.getBirthDate() == null) {
             return 0;
         }
-        return Period.between(user.getBirthDate(), LocalDate.now()).getYears();
+        return Period.between(user.getBirthDate(), LocalDate.now(ZoneId.of("UTC"))).getYears();
     }
 
     @Named("strToLocalDate")
@@ -268,7 +266,7 @@ public abstract class UserMapper {
     @Named("mapToAge")
     int mapToAge(LocalDate birthDate) {
 
-        return Period.between(birthDate, LocalDate.now()).getYears();
+        return Period.between(birthDate, LocalDate.now(ZoneId.of("UTC"))).getYears();
     }
 
 }

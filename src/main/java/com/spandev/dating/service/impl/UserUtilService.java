@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Collections;
 
 @Service
@@ -31,7 +31,7 @@ public class UserUtilService {
                 .setLastActive(System.currentTimeMillis() / 1000)
                 .setPartnerAgeFrom(18)
                 .setPartnerAgeTo(99)
-                .setPremium(LocalDateTime.now())
+                .setPremium(Instant.now())
                 .setActive(true)
                 .setIncognito(false)
                 .setVerified(false)
@@ -53,7 +53,7 @@ public class UserUtilService {
                 .setProfessions(Collections.singletonList(Professions.fromId(9999)))
                 .setRelations(Relations.fromId(9999))
                 .setSmoking(Smoking.fromId(9999))
-                .setCreatedAt(LocalDateTime.now())
+                .setCreatedAt(Instant.now())
                 .setProfileVersion(1)
                 .setPhotoAccessVersion(1);
 

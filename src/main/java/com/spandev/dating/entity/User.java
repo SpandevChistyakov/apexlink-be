@@ -8,8 +8,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -73,8 +73,8 @@ public class User {
     @Convert(converter = ReadinessStatusesListConverter.class)
     private List<ReadinessStatuses> readinessStatuses;
 
-    @Column(name = "readiness_statuses_set_at")
-    private LocalDateTime readinessStatusesSetAt;
+    @Column(name = "readiness_statuses_set_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant readinessStatusesSetAt;
 
     @Column(name = "about_me", length = 1000)
     private String aboutMe;
@@ -124,8 +124,8 @@ public class User {
     @Convert(converter = PetsConverter.class)
     private Pets pets;
 
-    @Column(name = "premium", nullable = false)
-    private LocalDateTime premium;
+    @Column(name = "premium", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
+    private Instant premium;
 
     @Column(name = "is_active", nullable = false)
     private boolean active;
@@ -157,17 +157,17 @@ public class User {
     @Column(name = "notify_gifts", nullable = false)
     private Boolean notifyGifts;
 
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
+    @Column(name = "created_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
+    private Instant createdAt;
 
-    @Column(name = "deactivated_at")
-    private LocalDateTime deactivatedAt;
+    @Column(name = "deactivated_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant deactivatedAt;
 
     @Column(name = "refresh_token", length = 1024)
     private String refreshToken;
 
-    @Column(name = "token_expires")
-    private LocalDateTime tokenExpires;
+    @Column(name = "token_expires", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant tokenExpires;
 
     @Column(name = "profile_version")
     private Integer profileVersion;

@@ -95,6 +95,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 || path.startsWith("/secure/validateResetPassToken")
                 || path.startsWith("/secure/changePassword")
                 || path.startsWith("/register/reserve")
+                || path.startsWith("/api/email/completeChange")
                 || path.startsWith("/ws")
                 // ********* тестовые
                 // ********* тестовые

@@ -1,0 +1,76 @@
+package com.spandev.dating.exception.photo;
+
+import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.service.Status;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+
+@Slf4j
+@Order(200)
+@ControllerAdvice
+public class PhotoExceptionHandler {
+
+    @ExceptionHandler(PhotoNotFoundException.class)
+    public ResponseEntity<ServerResponse<Void>> handlePhotoNotFound(PhotoNotFoundException e) {
+
+        log.warn("Photo not found: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.PHOTO_NOT_FOUND_EXCEPTION);
+        return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(PhotoAlreadyMainException.class)
+    public ResponseEntity<ServerResponse<Void>> handlePhotoAlreadyMain(PhotoAlreadyMainException e) {
+
+        log.warn("Photo already main: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.PHOTO_ALREADY_MAIN_EXCEPTION);
+        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(OnlyOnePhotoException.class)
+    public ResponseEntity<ServerResponse<Void>> handleOnlyOnePhoto(OnlyOnePhotoException e) {
+
+        log.warn("Only one photo error: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.ONLY_ONE_PHOTO_EXCEPTION);
+        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler({
+            PhotoDescriptionEmptyException.class,
+            PhotoDescriptionLengthException.class,
+            PhotoDescriptionSymbolsException.class
+    })
+    public ResponseEntity<ServerResponse<Void>> handlePhotoDescriptionValidation(Exception e) {
+
+        Status status = determineValidationStatus(e);
+        log.warn("Photo description validation failed: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>().setStatus(status);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(NotCorrectImageException.class)
+    public ResponseEntity<ServerResponse<Void>> handleNotCorrectImageException(NotCorrectImageException e) {
+
+        log.warn("Некорректный файл: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.DATA_VALIDATION_ERROR);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    private Status determineValidationStatus(Exception e) {
+
+        if (e instanceof PhotoDescriptionEmptyException) {
+            return Status.DESCRIPTION_EMPTY_EXCEPTION;
+        } else if (e instanceof PhotoDescriptionLengthException) {
+            return Status.DESCRIPTION_LENGTH_EXCEPTION;
+        } else {
+            return Status.DESCRIPTION_SYMBOL_EXCEPTION;
+        }
+    }
+}

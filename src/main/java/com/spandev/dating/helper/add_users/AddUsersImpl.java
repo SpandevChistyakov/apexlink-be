@@ -9,8 +9,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -63,8 +66,8 @@ public class AddUsersImpl implements AddUsers {
                             .setActive(true)
                             .setAvatar("default")
                             .setVerified(false)
-                            .setCreatedAt(LocalDateTime.now())
-                            .setPremium(randomPremium >= 80 ? LocalDateTime.now().plusDays(730) : LocalDateTime.now())
+                            .setCreatedAt(Instant.now())
+                            .setPremium(randomPremium >= 80 ? Instant.now().plus(730, ChronoUnit.DAYS) : Instant.now())
                             .setBirthDate(birthDate);
 //                            .setStatus(statusUtil.getStatus(gender, birthDate, userCity.getName()));
 
