@@ -3,7 +3,6 @@ package com.spandev.dating.entity;
 import com.spandev.dating.converter.GoalsListConverter;
 import com.spandev.dating.enums.Goal;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -47,9 +46,14 @@ public class ReservedUser {
     @Column(name = "city_id", nullable = false)
     private Long cityId;
 
-    @Email
-    @Column(name = "email", nullable = false, unique = true, length = 256)
-    private String email;
+    @Column(name = "email_encrypted", columnDefinition = "BYTEA")
+    private byte[] emailEncrypted;
+
+    @Column(name = "email_iv", columnDefinition = "BYTEA")
+    private byte[] emailIv;
+
+    @Column(name = "email_hash", length = 64, unique = true)
+    private String emailHash;
 
     @Column(name = "time_mark", nullable = false)
     private Long timeMark;

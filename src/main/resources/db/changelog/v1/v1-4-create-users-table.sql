@@ -10,7 +10,9 @@ CREATE TABLE v1.users
     uuid_id                   UUID UNIQUE,
     balance                   INTEGER                  NOT NULL,
     name                      VARCHAR(50)              NOT NULL,
-    email                     VARCHAR(64)              NOT NULL UNIQUE,
+    email_encrypted           BYTEA                    NOT NULL,
+    email_iv                  BYTEA                    NOT NULL,
+    email_hash                VARCHAR(64)              NOT NULL UNIQUE,
     gender                    INTEGER                  NOT NULL,
     avatar                    VARCHAR(64)              NOT NULL,
     pass                      VARCHAR(256)             NOT NULL,
@@ -34,9 +36,7 @@ CREATE TABLE v1.users
     pets                      INTEGER,
     premium                   TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
     is_active                 BOOLEAN                  NOT NULL DEFAULT TRUE,
-    verified                  BOOLEAN                  NOT NULL,
     hide_from_unregistered    BOOLEAN                  NOT NULL,
-    hide_from_unverified      BOOLEAN                  NOT NULL,
     respect_my_age_range      BOOLEAN                  NOT NULL,
     notify_messages           BOOLEAN                  NOT NULL,
     notify_guests             BOOLEAN                  NOT NULL,
@@ -50,11 +50,6 @@ CREATE TABLE v1.users
     profile_version           INTEGER                           DEFAULT 1,
     photo_access_version      INTEGER                           DEFAULT 1
 );
-
-ALTER TABLE v1.users
-DROP
-CONSTRAINT IF EXISTS hide_from_unverified_requires_verification,
-ADD CONSTRAINT hide_from_unverified_requires_verification_check CHECK (NOT hide_from_unverified OR verified);
 
 ALTER TABLE v1.users
     ADD CONSTRAINT token_expires_required CHECK (refresh_token IS NULL OR token_expires IS NOT NULL);

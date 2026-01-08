@@ -3,7 +3,6 @@ package com.spandev.dating.entity;
 import com.spandev.dating.converter.*;
 import com.spandev.dating.enums.*;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -38,9 +37,14 @@ public class User {
     @Column(name = "name", nullable = false, length = 50)
     private String name;
 
-    @Email
-    @Column(name = "email", nullable = false, unique = true, length = 64)
-    private String email;
+    @Column(name = "email_encrypted", columnDefinition = "BYTEA")
+    private byte[] emailEncrypted;
+
+    @Column(name = "email_iv", columnDefinition = "BYTEA")
+    private byte[] emailIv;
+
+    @Column(name = "email_hash", length = 64, unique = true)
+    private String emailHash;
 
     @Column(name = "gender", nullable = false)
     private int gender;
@@ -133,14 +137,8 @@ public class User {
     @Column(name = "incognito", nullable = false)
     private Boolean incognito;
 
-    @Column(name = "verified", nullable = false)
-    private Boolean verified;
-
     @Column(name = "hide_from_unregistered", nullable = false)
     private Boolean hideFromUnregistered;
-
-    @Column(name = "hide_from_unverified", nullable = false)
-    private Boolean hideFromUnverified;
 
     @Column(name = "respect_my_age_range", nullable = false)
     private Boolean respectMyAgeRange;

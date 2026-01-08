@@ -9,7 +9,7 @@ import lombok.experimental.Accessors;
 @Accessors(chain = true)
 public class RestorePassDto {
 
-    String email;
+    private String email;
 
-    Long timeMark;
+    private Long timeMark;
 }

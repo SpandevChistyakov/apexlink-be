@@ -13,6 +13,7 @@ import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.ChangeEmailRequestRepository;
 import com.spandev.dating.repository.EmailAvailabilityRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.EmailCrypto;
 import com.spandev.dating.service.Status;
 import com.spandev.dating.service.UtilService;
 import com.spandev.dating.service.iface.ChangeEmailService;
@@ -57,6 +58,8 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private final ChangeCredentialsUtil changeCredentialsUtil;
 
+    private final EmailCrypto emailCrypto;
+
     private final RedisTemplate<String, String> redisTemplate;
 
     private static final String REDIS_KEY_PREFIX = "email_change_expiry:";
@@ -82,16 +85,8 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
         ChangeEmailRequest requestToSave = buildRequestEntity(user, requestDto, randomNum, httpServletRequest);
         requestToSave = changeEmailRequestRepository.save(requestToSave);
         addToCache(requestToSave);
-        emailService.sendChangeEmailRequest(user.getEmail(), randomNum);
+        emailService.sendChangeEmailRequest(getEmailDecrypted(user.getEmailEncrypted(), user.getEmailIv()), randomNum);
         return new ServerResponse<Void>().setStatus(Status.SUCCESS);
-    }
-
-    private void addToCache(ChangeEmailRequest request) {
-
-        long expiryTimestamp = request.getCreatedAt().plus(72, ChronoUnit.HOURS).toEpochMilli() / 1000;
-        String redisKey = REDIS_KEY_PREFIX + request.getId();
-        redisTemplate.opsForValue().set(redisKey, String.valueOf(expiryTimestamp));
-        redisTemplate.expire(redisKey, 73, TimeUnit.HOURS);
     }
 
     private void checkPassword(String password, String encryptedPassword) {
@@ -137,16 +132,41 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
         String userAgent = utilService.getUserAgent(httpServletRequest);
         String ipAddress = utilService.getClientIp(httpServletRequest);
 
+        byte[] newEmailIv = emailCrypto.generateIv();
+        byte[] newEmailEncrypted = emailCrypto.encrypt(requestDto.getNewEmail(), newEmailIv);
+        String newEmailHash = emailCrypto.hmac(requestDto.getNewEmail());
+
+        byte[] oldEmailIv = user.getEmailIv();
+        byte[] oldEmailEncrypted = user.getEmailEncrypted();
+        String oldEmailHash = user.getEmailHash();
+
         return
                 new ChangeEmailRequest()
                         .setUser(user)
-                        .setNewEmail(requestDto.getNewEmail())
-                        .setOldEmail(user.getEmail())
+                        .setNewEmailIv(newEmailIv)
+                        .setNewEmailEncrypted(newEmailEncrypted)
+                        .setNewEmailHash(newEmailHash)
+                        .setOldEmailIv(oldEmailIv)
+                        .setOldEmailEncrypted(oldEmailEncrypted)
+                        .setOldEmailHash(oldEmailHash)
                         .setConfirmCode(randomNum)
                         .setCreatedAt(Instant.now())
                         .setAttemptsCnt(0)
                         .setUserAgent(userAgent)
                         .setIpAddress(ipAddress);
+    }
+
+    private void addToCache(ChangeEmailRequest request) {
+
+        long expiryTimestamp = request.getCreatedAt().plus(72, ChronoUnit.HOURS).toEpochMilli() / 1000;
+        String redisKey = REDIS_KEY_PREFIX + request.getId();
+        redisTemplate.opsForValue().set(redisKey, String.valueOf(expiryTimestamp));
+        redisTemplate.expire(redisKey, 73, TimeUnit.HOURS);
+    }
+
+    private String getEmailDecrypted(byte[] emailEncrypted, byte[] emailIv) {
+
+        return emailCrypto.decrypt(emailEncrypted, emailIv);
     }
 
     @Override
@@ -175,10 +195,16 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
             throw new EmailChangeConfirmationCodeExpiredException("Срок действия кода истёк");
         }
 
-        String confirmToken = generateToken(user, request.getId(), request.getNewEmail(), request.getOldEmail(), "confirm");
-        String cancelToken = generateToken(user, request.getId(), request.getNewEmail(), request.getOldEmail(), "cancel");
+        String confirmToken = generateToken(user, request.getId(), request.getNewEmailHash(), request.getOldEmailHash(), "confirm");
+        String cancelToken = generateToken(user, request.getId(), request.getNewEmailHash(), request.getOldEmailHash(), "cancel");
 
-        emailService.sendChangeEmailNotificationToOldMail(user, confirmToken, cancelToken, request.getNewEmail(), request.getOldEmail());
+        emailService.sendChangeEmailNotificationToOldMail(
+                user,
+                confirmToken,
+                cancelToken,
+                getEmailDecrypted(request.getNewEmailEncrypted(), request.getNewEmailIv()),
+                getEmailDecrypted(request.getOldEmailEncrypted(), request.getOldEmailIv())
+        );
         request
                 .setCodeConfirmed(Instant.now())
                 .setAttemptsCnt(++attemptsCnt);
@@ -196,8 +222,8 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
                 .verify(requestDto.getChangeEmailToken());
 
         Long requestId = decodedJWT.getClaim("requestId").asLong();
-        String newEmail = decodedJWT.getClaim("newEmail").asString();
-        String oldEmail = decodedJWT.getClaim("oldEmail").asString();
+        String newEmailHash = decodedJWT.getClaim("newEmailHash").asString();
+        String oldEmailHash = decodedJWT.getClaim("oldEmailHash").asString();
         String userUuid = decodedJWT.getClaim("userUuid").asString();
         String subject = decodedJWT.getSubject();
 
@@ -213,8 +239,8 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
             throw new EmailChangeConfirmationLinkExpiredException("Срок действия ссылки истёк");
         }
         Status status;
-        User user = userRepository.findByEmail(oldEmail).orElseThrow(
-                () -> new UserNotFoundException("Не могу найти пользователя с Email: " + oldEmail)
+        User user = userRepository.findByEmailHash(oldEmailHash).orElseThrow(
+                () -> new UserNotFoundException("Не могу найти пользователя с EmailHash: " + oldEmailHash)
         );
         changeRequest
                 .setCompleted(true);
@@ -224,7 +250,9 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
                     .setSuccess(true)
                     .setConfirmedFromOldMail(Instant.now());
             user
-                    .setEmail(newEmail);
+                    .setEmailIv(changeRequest.getNewEmailIv())
+                    .setEmailEncrypted(changeRequest.getNewEmailEncrypted())
+                    .setEmailHash(changeRequest.getNewEmailHash());
             status = Status.EMAIL_CHANGED;
             userCacheService.evictProfileCache(user.getUuidId());
         } else {
@@ -259,10 +287,13 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
         // если запрос подтверждён, то обновляю Email пользователя и завершаю процесс
         else if (timeOut && !notConfirmed && !request.isCompleted()) {
 
-            User user = userRepository.findByEmail(request.getOldEmail()).orElseThrow(
-                    () -> new UserNotFoundException("Не могу найти пользователя с email " + request.getOldEmail())
+            User user = userRepository.findByEmailHash(request.getOldEmailHash()).orElseThrow(
+                    () -> new UserNotFoundException("Не могу найти пользователя с email " + request.getOldEmailHash())
             );
-            user.setEmail(request.getNewEmail());
+            user
+                    .setEmailIv(request.getNewEmailIv())
+                    .setEmailEncrypted(request.getNewEmailEncrypted())
+                    .setEmailHash(request.getNewEmailHash());
             userCacheService.evictProfileCache(user.getUuidId());
             managedRequest
                     .setCompleted(true)
@@ -283,7 +314,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
         return new ServerResponse<Void>().setStatus(Status.SUCCESS);
     }
 
-    public String generateToken(User user, Long requestId, String newEmail, String oldEmail, String type) {
+    public String generateToken(User user, Long requestId, String newEmailHash, String oldEmailHash, String type) {
 
         Algorithm algorithm = Algorithm.HMAC256(secretKey);
 
@@ -294,8 +325,8 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
                 .withSubject(type)
                 .withClaim("requestId", requestId)
                 .withClaim("userUuid", String.valueOf(user.getUuidId()))
-                .withClaim("newEmail", newEmail)
-                .withClaim("oldEmail", oldEmail)
+                .withClaim("newEmailHash", newEmailHash)
+                .withClaim("oldEmailHash", oldEmailHash)
                 .withIssuer("apexlink.ru")
                 .withIssuedAt(Date.from(now))
                 .withExpiresAt(Date.from(expiresAt))

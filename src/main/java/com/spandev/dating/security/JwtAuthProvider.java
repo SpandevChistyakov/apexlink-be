@@ -55,7 +55,7 @@ public class JwtAuthProvider implements AuthenticationProvider {
             }
 
             User user = mbUser.get();
-            log.debug("User found: {} ({})", user.getEmail(), user.getUuidId());
+            log.debug("User found: {} ({})", user.getEmailHash(), user.getUuidId());
 
             // Создаем authorities для пользователя
             Collection<GrantedAuthority> authorities = getAuthorities(user);
@@ -68,7 +68,7 @@ public class JwtAuthProvider implements AuthenticationProvider {
                     authorities // authorities - роли пользователя
             );
 
-            log.info("JWT authentication SUCCESS for user: {}", user.getEmail());
+            log.info("JWT authentication SUCCESS for user: {}", user.getEmailHash());
             return auth;
 
         } catch (JWTVerificationException e) {
@@ -102,11 +102,11 @@ public class JwtAuthProvider implements AuthenticationProvider {
         }
 
         if (authorities.isEmpty()) {
-            log.warn("User {} has no authorities, using default ROLE_SIMPLE", user.getEmail());
+            log.warn("User {} has no authorities, using default ROLE_SIMPLE", user.getEmailHash());
             authorities.add(new SimpleGrantedAuthority("ROLE_SIMPLE"));
         }
 
-        log.info("User {} authorities: {}", user.getEmail(), authorities);
+        log.info("User {} authorities: {}", user.getEmailHash(), authorities);
         return authorities;
     }
 

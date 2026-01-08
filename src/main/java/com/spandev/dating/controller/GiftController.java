@@ -27,7 +27,7 @@ public class GiftController {
             @RequestBody PresentGiftDto dto,
             @AuthenticationPrincipal User currentUser) {
 
-        Status status = giftService.presentGift(dto, currentUser.getEmail());
+        Status status = giftService.presentGift(dto, currentUser);
 
         return new ResponseEntity<>(status, HttpStatus.OK);
     }

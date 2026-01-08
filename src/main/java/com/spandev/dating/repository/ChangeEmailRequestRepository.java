@@ -10,9 +10,6 @@ import java.util.Optional;
 
 public interface ChangeEmailRequestRepository extends JpaRepository<ChangeEmailRequest, Long> {
 
-    @Query("SELECT r FROM ChangeEmailRequest r WHERE r.completed = false AND r.newEmail = :mail")
-    Optional<ChangeEmailRequest> findFirstNotCompleteByEmail(@Param("mail") String mail);
-
     @Query("SELECT r FROM ChangeEmailRequest r WHERE r.completed = false AND r.user.id = :userId")
     Optional<ChangeEmailRequest> findFirstNotCompleteByUser(@Param("userId") Long userId);
 

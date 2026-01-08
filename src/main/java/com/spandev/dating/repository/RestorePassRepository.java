@@ -7,20 +7,13 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.List;
 
 public interface RestorePassRepository extends JpaRepository<RestorePass, Long> {
 
-//    Optional<RestorePass> findByEmail(String email);
-
     List<RestorePass> findAllByExpiresAtAfter(Instant instant);
 
-//    Optional<RestorePass> findByEmailAndConfirmTokenAndExpiresAt(String email, String token, LocalDateTime expiresAt);
-//
-//    void deleteByEmailAndExpiresAt(String email, LocalDateTime expiresAt);
-
     @Modifying
-    @Query("DELETE FROM RestorePass rp WHERE rp.email = :email")
-    void deleteByEmail(@Param("email") String email);
+    @Query("DELETE FROM RestorePass rp WHERE rp.emailHash = :emailHash")
+    void deleteByEmail(@Param("emailHash") String emailHash);
 }

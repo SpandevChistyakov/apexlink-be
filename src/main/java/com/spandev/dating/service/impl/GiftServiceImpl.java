@@ -50,7 +50,7 @@ public class GiftServiceImpl implements GiftService {
 
     @Override
     @Transactional
-    public Status presentGift(PresentGiftDto dto, String currentUserLogin) {
+    public Status presentGift(PresentGiftDto dto, User currentUser) {
 
         Optional<User> mbToUser = userRepository.findById(dto.getToUser());
         Optional<User> mbFromUser = userRepository.findById(dto.getFromUser());

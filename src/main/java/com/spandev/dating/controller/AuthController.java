@@ -52,7 +52,6 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<ServerResponse<AuthResponse>> login(@RequestBody CredentialsDto credentialsDto, HttpServletRequest httpRequest) {
 
-//        String ip = getClientIp(httpRequest);
         AuthResponse tokenPairDto = loginService.login(credentialsDto);
         ServerResponse<AuthResponse> response = new ServerResponse<AuthResponse>().setPayload(tokenPairDto).setStatus(Status.SUCCESS);
 
@@ -70,33 +69,6 @@ public class AuthController {
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(response);
     }
-
-//    private String getClientIp(HttpServletRequest request) {
-//        String ip = request.getHeader("X-Forwarded-For");
-//
-//        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
-//            ip = request.getHeader("Proxy-Client-IP");
-//        }
-//        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
-//            ip = request.getHeader("WL-Proxy-Client-IP");
-//        }
-//        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
-//            ip = request.getHeader("HTTP_CLIENT_IP");
-//        }
-//        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
-//            ip = request.getHeader("HTTP_X_FORWARDED_FOR");
-//        }
-//        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
-//            ip = request.getRemoteAddr();
-//        }
-//
-//        // Если несколько IP через запятую (цепочка прокси), берем первый
-//        if (ip != null && ip.contains(",")) {
-//            ip = ip.split(",")[0].trim();
-//        }
-//
-//        return ip;
-//    }
 
     @PostMapping("/logout")
     public ResponseEntity<ServerResponse<Void>> logout(Authentication authentication) {

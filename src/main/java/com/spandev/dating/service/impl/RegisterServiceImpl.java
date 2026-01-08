@@ -10,6 +10,7 @@ import com.spandev.dating.enums.Goal;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.repository.ReservedUserRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.EmailCrypto;
 import com.spandev.dating.service.Status;
 import com.spandev.dating.service.UtilService;
 import com.spandev.dating.service.iface.EmailService;
@@ -57,6 +58,8 @@ public class RegisterServiceImpl implements RegisterService {
 
     private final EmailService emailService;
 
+    private final EmailCrypto emailCrypto;
+
     private final ApplicationEventPublisher applicationEventPublisher;
 
     private final UtilService utilService;
@@ -70,7 +73,8 @@ public class RegisterServiceImpl implements RegisterService {
             return HttpStatus.BAD_REQUEST;
         }
 
-        Optional<ReservedUser> mbReservedUser = reservedUserRepository.findByEmailAndTimeMark(dto.getEmail(), dto.getTimeMark());
+        String emailHash = emailCrypto.hmac(dto.getEmail());
+        Optional<ReservedUser> mbReservedUser = reservedUserRepository.findByEmailHashAndTimeMark(emailHash, dto.getTimeMark());
 
         if (mbReservedUser.isEmpty() || mbReservedUser.get().getConfirmToken() != dto.getToken()) {
 
@@ -81,12 +85,17 @@ public class RegisterServiceImpl implements RegisterService {
 
         UserRegDto userRegDto = buildUserDto(reservedUser);
 
-        reservedUserRepository.delete(reservedUser);
-
         User user = buildUser(userRegDto);
         setRole(user);
+        user
+                .setEmailIv(reservedUser.getEmailIv())
+                .setEmailEncrypted(reservedUser.getEmailEncrypted())
+                .setEmailHash(reservedUser.getEmailHash());
+
         user = saveUser(user);
         applicationEventPublisher.publishEvent(new UserEvents.UserCreatedEvent(user.getId()));
+
+        reservedUserRepository.delete(reservedUser);
 
         return HttpStatus.OK;
     }
@@ -108,8 +117,8 @@ public class RegisterServiceImpl implements RegisterService {
 
     private UserRegDto buildUserDto(ReservedUser reservedUser) {
 
-        log.info("Хочу создать UserDto. На входе ReservedUser. ID: {}, Email: {}, Token: {}",
-                reservedUser.getId(), reservedUser.getEmail(), reservedUser.getConfirmToken());
+        log.info("Хочу создать UserDto. На входе ReservedUser. ID: {}, EmailHash: {}, Token: {}",
+                reservedUser.getId(), reservedUser.getEmailHash(), reservedUser.getConfirmToken());
 
         UserRegDto userRegDto =
                 new UserRegDto()
@@ -117,11 +126,9 @@ public class RegisterServiceImpl implements RegisterService {
                         .setUuidId(reservedUser.getUuidId())
                         .setName(reservedUser.getName())
                         .setBirthDate(reservedUser.getBirthDate())
-                        .setEmail(reservedUser.getEmail())
                         .setPass(reservedUser.getPass())
                         .setGoal(reservedUser.getGoals().get(0).getId())
-                        .setCityId(reservedUser.getCityId())
-                        .setEmail(reservedUser.getEmail());
+                        .setCityId(reservedUser.getCityId());
 
         log.info("УСПЕШНО! UserDto создал");
 
@@ -135,7 +142,7 @@ public class RegisterServiceImpl implements RegisterService {
 
     private User saveUser(User user) {
 
-        log.info("Хочу сохранить пользователя в базе. Email: {}, UUID: {}", user.getEmail(), user.getUuidId());
+        log.info("Хочу сохранить пользователя в базе. EmailHash: {}, UUID: {}", user.getEmailHash(), user.getUuidId());
 
         user = userRepository.save(user);
 
@@ -166,7 +173,8 @@ public class RegisterServiceImpl implements RegisterService {
         log.info("Хочу сохранить ReservedUser");
 
         reservedUser = reservedUserRepository.save(reservedUser);
-        emailService.sendNewUserEmail(reservedUser.getEmail(), reservedUser.getConfirmToken(), pass);
+        String email = emailCrypto.decrypt(reservedUser.getEmailEncrypted(), reservedUser.getEmailIv());
+        emailService.sendNewUserEmail(email, reservedUser.getConfirmToken(), pass);
 
         log.info("УСПЕШНО! ReservedUser сохранил. ID: {}", reservedUser.getId());
 
@@ -193,6 +201,10 @@ public class RegisterServiceImpl implements RegisterService {
 
         int randomNum = utilService.generateConfirmCode();
 
+        byte[] iv = emailCrypto.generateIv();
+        byte[] emailEncrypted = emailCrypto.encrypt(userRegDto.getEmail(), iv);
+        String emailHash = emailCrypto.hmac(userRegDto.getEmail());
+
         ReservedUser reservedUser =
                 new ReservedUser()
                         .setUuidId(UUID.randomUUID())
@@ -202,7 +214,9 @@ public class RegisterServiceImpl implements RegisterService {
                         .setPass(encoder.encode(pass))
                         .setGoals(Collections.singletonList(Goal.fromId(userRegDto.getGoal())))
                         .setCityId(userRegDto.getCityId())
-                        .setEmail(userRegDto.getEmail())
+                        .setEmailIv(iv)
+                        .setEmailEncrypted(emailEncrypted)
+                        .setEmailHash(emailHash)
                         .setTimeMark(userRegDto.getTimeMark())
                         .setConfirmToken(randomNum);
 
@@ -265,7 +279,8 @@ public class RegisterServiceImpl implements RegisterService {
 
         try {
 
-            reservedUserRepository.deleteByEmailAndTimeMark(userRegDto.getEmail(), userRegDto.getTimeMark());
+            String emailHash = emailCrypto.hmac(userRegDto.getEmail());
+            reservedUserRepository.deleteByEmailHashAndTimeMark(emailHash, userRegDto.getTimeMark());
             return HttpStatus.OK;
         } catch (DataAccessException e) {
 
@@ -279,28 +294,11 @@ public class RegisterServiceImpl implements RegisterService {
 
         log.info("Хочу получить данные из таблицы зарезервированных пользователей по email {}", email);
 
-        Optional<ReservedUser> mbUser = reservedUserRepository.findByEmail(email);
+        Optional<ReservedUser> mbUser = reservedUserRepository.findByEmailHash(emailCrypto.hmac(email));
 
         String logMsg = mbUser.isEmpty() ? "УСПЕШНО! Email {} свободен!" : "ОШИБКА! Email {} занят";
 
         log.info(logMsg, email);
-
-        return mbUser;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Optional<User> findByEmail(String email) {
-
-        log.info("Хочу получить пользователя из базы по email {}", email);
-
-        Optional<User> mbUser = userRepository.findByEmail(email);
-
-        String logMsg =
-                mbUser.map(user -> "УСПЕШНО! Пользователя получил. ID: " + user.getId())
-                        .orElseGet(() -> "ОШИБКА! Не могу найти пользователя с email " + email);
-
-        log.info(logMsg);
 
         return mbUser;
     }

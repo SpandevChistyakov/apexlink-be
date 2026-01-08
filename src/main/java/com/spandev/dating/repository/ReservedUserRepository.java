@@ -7,9 +7,9 @@ import java.util.Optional;
 
 public interface ReservedUserRepository extends JpaRepository<ReservedUser, Long> {
 
-    Optional<ReservedUser> findByEmailAndTimeMark(String login, long timeMark);
+    Optional<ReservedUser> findByEmailHashAndTimeMark(String emailHash, long timeMark);
 
-    Optional<ReservedUser> findByEmail(String email);
+    Optional<ReservedUser> findByEmailHash(String emailHash);
 
-    void deleteByEmailAndTimeMark(String email, long timeMark);
+    void deleteByEmailHashAndTimeMark(String emailHash, long timeMark);
 }

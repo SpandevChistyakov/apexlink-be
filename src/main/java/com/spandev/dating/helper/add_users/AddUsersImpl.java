@@ -4,6 +4,7 @@ import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.EmailCrypto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -11,8 +12,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -32,7 +31,7 @@ public class AddUsersImpl implements AddUsers {
 
     private final UserRepository userRepository;
 
-    private final StatusUtil statusUtil;
+    private final EmailCrypto emailCrypto;
 
     private final SaveUsers saveUsers;
 
@@ -53,19 +52,24 @@ public class AddUsersImpl implements AddUsers {
 
             LocalDate birthDate = birthDateUtil.getBirthDate();
 
+            byte[] iv = emailCrypto.generateIv();
+            byte[] emailEncrypted = emailCrypto.encrypt("__fake__@" + (initId + i) + ".ru", iv);
+            String emailHash = emailCrypto.hmac("__fake__@" + (initId + i) + ".ru");
+
             User u =
                     new User()
                             .setUuidId(UUID.randomUUID())
                             .setBalance(0)
                             .setGender(gender)
                             .setName(nameService.getName(gender))
-                            .setEmail("__fake__@" + (initId + i) + ".ru")
+                            .setEmailEncrypted(emailEncrypted)
+                            .setEmailIv(iv)
+                            .setEmailHash(emailHash)
                             .setMainCity(userCity)
                             .setPass(encoder.encode("ffffffff"))
                             .setLastActive(System.currentTimeMillis() / 1000)
                             .setActive(true)
                             .setAvatar("default")
-                            .setVerified(false)
                             .setCreatedAt(Instant.now())
                             .setPremium(randomPremium >= 80 ? Instant.now().plus(730, ChronoUnit.DAYS) : Instant.now())
                             .setBirthDate(birthDate);

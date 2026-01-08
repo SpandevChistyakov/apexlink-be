@@ -7,7 +7,5 @@ import java.util.List;
 
 public interface AreaRepository extends JpaRepository<Area, Long> {
 
-    Area findBySourceId(Long sourceId);
-
     List<Area> findByNameContainingIgnoreCase(String trim);
 }

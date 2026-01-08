@@ -7,7 +7,6 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.search.SearchFilters;
 import com.spandev.dating.search.UserSearchResponse;
-import com.spandev.dating.service.iface.CityCache;
 import com.spandev.dating.service.iface.UserSearchService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;

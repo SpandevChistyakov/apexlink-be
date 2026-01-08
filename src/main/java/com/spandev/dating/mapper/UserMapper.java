@@ -11,13 +11,17 @@ import com.spandev.dating.enums.*;
 import com.spandev.dating.exception.CityNotFoundException;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.EmailCrypto;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.time.*;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -30,6 +34,8 @@ public abstract class UserMapper {
 
     protected UserRepository userRepository;
 
+    protected EmailCrypto emailCrypto;
+
     @Autowired
     public void setCityRepository(CityRepository cityRepository) {
 
@@ -40,6 +46,12 @@ public abstract class UserMapper {
     public void setUserRepository(UserRepository userRepository) {
 
         this.userRepository = userRepository;
+    }
+
+    @Autowired
+    public void setEmailCrypto(EmailCrypto emailCrypto) {
+
+        this.emailCrypto = emailCrypto;
     }
 
     @Mapping(target = "mainCity", source = "user", qualifiedByName = "mapToMainCity")
@@ -60,12 +72,22 @@ public abstract class UserMapper {
     @Mapping(target = "professions", source = "user", qualifiedByName = "mapToProfessions")
     @Mapping(target = "relations", source = "user", qualifiedByName = "mapToRelations")
     @Mapping(target = "smoking", source = "user", qualifiedByName = "mapToSmoking")
-    public abstract UserProfileDto buildUserProfileDto(User user, @Context String currentUserEmail);
+    @Mapping(target = "email", source = "user", qualifiedByName = "mapToEmail")
+    public abstract UserProfileDto buildUserProfileDto(User user, @Context String currentUserEmailHash);
 
     @Mapping(target = "birthDate", source = "birthDate", qualifiedByName = "strToLocalDate")
     @Mapping(target = "mainCity", source = "cityId", qualifiedByName = "idToCity")
     @Mapping(target = "goals", source = "goal", qualifiedByName = "mapToGoalList")
+    @Mapping(target = "emailIv", ignore = true)
+    @Mapping(target = "emailEncrypted", ignore = true)
+    @Mapping(target = "emailHash", ignore = true)
     public abstract User dtoToUser(UserRegDto dto);
+
+    @Named("mapToEmail")
+    String mapToEmail(User user) {
+
+        return emailCrypto.decrypt(user.getEmailEncrypted(), user.getEmailIv());
+    }
 
     @Named("mapToUuid")
     UUID mapToUuid(User user) {
@@ -166,14 +188,14 @@ public abstract class UserMapper {
     }
 
     @Named("mapToGifts")
-    List<ProfileGiftDto> mapToGifts(User user, @Context String currentUserEmail) {
+    List<ProfileGiftDto> mapToGifts(User user, @Context String currentUserEmailHash) {
 
         if (user.getGifts() == null) {
             return new ArrayList<>();
         }
 
         List<ProfileGiftDto> giftsList = new ArrayList<>();
-        User currentUser = userRepository.findByEmail(currentUserEmail).orElse(new User().setId(-1L));
+        User currentUser = userRepository.findByEmailHash(currentUserEmailHash).orElse(new User().setId(-1L));
 
         for (Gift gift : user.getGifts()) {
             User fromUser = gift.getFromUser();

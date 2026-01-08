@@ -98,7 +98,7 @@ public class UserCacheServiceImpl implements UserCacheService {
 
         AutoPortrait portrait = autoPortraitRepository.findByUser(user);
         PortraitDto portraitDto = portraitMapper.toDto(portrait);
-        UserProfileDto userProfileDto = userMapper.buildUserProfileDto(user, currentUser.getEmail());
+        UserProfileDto userProfileDto = userMapper.buildUserProfileDto(user, currentUser.getEmailHash());
         userProfileDto.setAutoPortrait(portraitDto);
         List<CityDto> cityDtoList = buildCityDtoList(user);
         CityDto mainCity = cityMapper.cityToCityDto(user.getMainCity());

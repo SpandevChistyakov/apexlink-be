@@ -1,7 +1,6 @@
 package com.spandev.dating.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -21,9 +20,14 @@ public class RestorePass {
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
 
-    @Email
-    @Column(name = "email", nullable = false, unique = true, length = 64)
-    private String email;
+    @Column(name = "email_encrypted", columnDefinition = "BYTEA")
+    private byte[] emailEncrypted;
+
+    @Column(name = "email_iv", columnDefinition = "BYTEA")
+    private byte[] emailIv;
+
+    @Column(name = "email_hash", length = 64, unique = true)
+    private String emailHash;
 
     @Column(name = "confirm_token", nullable = false, length = 128)
     private String confirmToken;

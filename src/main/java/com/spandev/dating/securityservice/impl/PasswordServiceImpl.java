@@ -7,6 +7,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.repository.RestorePassRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.securityservice.iface.PasswordService;
+import com.spandev.dating.service.EmailCrypto;
 import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.validator.iface.DataValidator;
 import lombok.RequiredArgsConstructor;
@@ -20,8 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
 import java.util.List;
@@ -41,6 +40,8 @@ public class PasswordServiceImpl implements PasswordService {
 
     private final DataValidator dataValidator;
 
+    private final EmailCrypto emailCrypto;
+
     @Value("${server.host}")
     private String host;
 
@@ -49,16 +50,23 @@ public class PasswordServiceImpl implements PasswordService {
     public HttpStatus restorePass(RestorePassDto restorePassDto) {
 
         try {
+
             if (!dataValidator.validateEmail(restorePassDto.getEmail())) {
                 return HttpStatus.BAD_REQUEST;
             }
 
             // Всегда возвращаем OK, даже если email не найден
-            userRepository.findByEmail(restorePassDto.getEmail()).ifPresent(user -> {
+            String emailHash = emailCrypto.hmac(restorePassDto.getEmail());
+            userRepository.findByEmailHash(emailHash).ifPresent(user -> {
                 String rawToken = generateSecureToken();
 
+                byte[] iv = emailCrypto.generateIv();
+                byte[] emailEncrypted = emailCrypto.encrypt(restorePassDto.getEmail(), iv);
+
                 RestorePass restorePass = new RestorePass()
-                        .setEmail(restorePassDto.getEmail())
+                        .setEmailIv(iv)
+                        .setEmailEncrypted(emailEncrypted)
+                        .setEmailHash(emailHash)
                         .setConfirmToken(encoder.encode(rawToken))
                         .setExpiresAt(Instant.now().plus(1, ChronoUnit.HOURS));
 
@@ -140,7 +148,7 @@ public class PasswordServiceImpl implements PasswordService {
         }
 
         // Обновляем пароль пользователя
-        User user = userRepository.findByEmail(targetRestorePass.getEmail())
+        User user = userRepository.findByEmailHash(targetRestorePass.getEmailHash())
                 .orElse(null);
 
         if (user == null) {
@@ -152,9 +160,9 @@ public class PasswordServiceImpl implements PasswordService {
         userRepository.save(user);
 
         // Удаляем все токены с указанным email
-        restorePassRepository.deleteByEmail(targetRestorePass.getEmail());
+        restorePassRepository.deleteByEmail(targetRestorePass.getEmailHash());
 
-        log.info("Пароль успешно изменен для пользователя: {}", targetRestorePass.getEmail());
+        log.info("Пароль успешно изменен для пользователя: {}", targetRestorePass.getEmailHash());
         return HttpStatus.OK;
     }
 

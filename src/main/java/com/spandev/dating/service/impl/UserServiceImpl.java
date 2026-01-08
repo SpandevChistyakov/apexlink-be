@@ -12,6 +12,7 @@ import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.EmailCrypto;
 import com.spandev.dating.service.Status;
 import com.spandev.dating.service.UtilService;
 import com.spandev.dating.service.iface.AsyncPhotoService;
@@ -56,6 +57,8 @@ public class UserServiceImpl implements UserService {
 
     private final AsyncPhotoService asyncPhotoService;
 
+    private final EmailCrypto emailCrypto;
+
     private final ApplicationEventPublisher applicationEventPublisher;
 
     @Override
@@ -80,7 +83,8 @@ public class UserServiceImpl implements UserService {
 
         log.info("Поиск пользователя по email: {}", email);
 
-        Optional<User> user = userRepository.findByEmail(email);
+        String emailHash = emailCrypto.hmac(email);
+        Optional<User> user = userRepository.findByEmailHash(emailHash);
 
         log.info(user.isPresent()
                         ? "Найден пользователь с ID: {}"
@@ -97,8 +101,7 @@ public class UserServiceImpl implements UserService {
         ServerResponse<UserProfileDto> resultDto = new ServerResponse<UserProfileDto>().setStatus(Status.SUCCESS);
 
         try {
-            log.info("Построение профиля пользователя: {}, запросил: {} ({})",
-                    uuid, currentUser.getUuidId(), currentUser.getEmail());
+            log.info("Построение профиля пользователя: {}, запросил: {}", uuid, currentUser.getUuidId());
 
             UserProfileDto userProfileDto = userCacheService.buildProfileDtoCached(uuid, currentUser);
 
@@ -184,7 +187,7 @@ public class UserServiceImpl implements UserService {
             applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
 
             PortraitDto portraitDto = portraitMapper.toDto(userEntity.getAutoPortrait());
-            UserProfileDto userDto = userMapper.buildUserProfileDto(userEntity, userEntity.getEmail());
+            UserProfileDto userDto = userMapper.buildUserProfileDto(userEntity, userEntity.getEmailHash());
             userDto.setAutoPortrait(portraitDto);
 
             userCacheService.evictProfileCache(userEntity.getUuidId());
@@ -222,7 +225,6 @@ public class UserServiceImpl implements UserService {
         );
         user
                 .setHideFromUnregistered(visibilitySettingsDto.getHideFromUnregistered())
-                .setHideFromUnverified(visibilitySettingsDto.getHideFromUnverified())
                 .setRespectMyAgeRange(visibilitySettingsDto.getRespectMyAgeRange())
                 .setIncognito(visibilitySettingsDto.getIncognito());
 
@@ -270,7 +272,7 @@ public class UserServiceImpl implements UserService {
                 .setInterests(userInterests)
                 .setLanguages(userLanguages);
 
-        UserProfileDto newUser = userMapper.buildUserProfileDto(userEntity, userEntity.getEmail());
+        UserProfileDto newUser = userMapper.buildUserProfileDto(userEntity, userEntity.getEmailHash());
         userCacheService.evictProfileCache(userEntity.getUuidId());
         applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
 
@@ -295,7 +297,7 @@ public class UserServiceImpl implements UserService {
             updField(dto.getField(), data, userEntity);
 
             log.debug("Хочу смапить пользователя на UserProfileDto");
-            UserProfileDto newUser = userMapper.buildUserProfileDto(userEntity, userEntity.getEmail());
+            UserProfileDto newUser = userMapper.buildUserProfileDto(userEntity, userEntity.getEmailHash());
             log.debug("УСПЕШНО! UserProfileDto создал. Возвращаю");
 
             userCacheService.evictProfileCache(userEntity.getUuidId());

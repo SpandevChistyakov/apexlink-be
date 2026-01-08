@@ -161,6 +161,9 @@ spring:
 # CUSTOM APPLICATION PROPERTIES
 # =======================================================
 app:
+  encryption:
+    aes-key: some-key
+    hmac-key: another-key
   change-email-ttl: 259200 # 3 суток
   confirmation-code-ttl: 600 # 10 минут
   # -----------------------------------------------------

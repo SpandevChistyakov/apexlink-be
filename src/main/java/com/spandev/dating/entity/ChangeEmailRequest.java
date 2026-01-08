@@ -25,11 +25,23 @@ public class ChangeEmailRequest {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "new_email", nullable = false, length = 64)
-    private String newEmail;
+    @Column(name = "new_email_encrypted", columnDefinition = "BYTEA")
+    private byte[] newEmailEncrypted;
 
-    @Column(name = "old_email", nullable = false, length = 64)
-    private String oldEmail;
+    @Column(name = "new_email_iv", columnDefinition = "BYTEA")
+    private byte[] newEmailIv;
+
+    @Column(name = "new_email_hash", length = 64, unique = true)
+    private String newEmailHash;
+
+    @Column(name = "old_email_encrypted", columnDefinition = "BYTEA")
+    private byte[] oldEmailEncrypted;
+
+    @Column(name = "old_email_iv", columnDefinition = "BYTEA")
+    private byte[] oldEmailIv;
+
+    @Column(name = "old_email_hash", length = 64, unique = true)
+    private String oldEmailHash;
 
     @Column(name = "confirm_code", nullable = false)
     private int confirmCode;
