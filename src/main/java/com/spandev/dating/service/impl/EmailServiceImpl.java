@@ -26,6 +26,9 @@ public class EmailServiceImpl implements EmailService {
     @Value("${spring.mail.username}")
     private String fromEmail;
 
+    @Value("${server.host}")
+    private String host;
+
     @Override
     public void sendNewUserEmail(String to, int token, String pass) {
 
@@ -45,7 +48,10 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public void sendRestorePasswordEmail(String to, String resetLink) {
+    public void sendRestorePasswordEmail(String to, String token) {
+
+        String resetLink = "https://" + host + "/new-password?token=" + token;
+        log.info("Ссылка для восстановления пароля: {}", resetLink);
 
         try {
             String emailContent = loadEmailTemplate("reset-password-email.html")
@@ -81,8 +87,8 @@ public class EmailServiceImpl implements EmailService {
                                                      String newEmail, String oldEmail) {
 
         try {
-            String confirmLink = "https://localhost:3000/change-email?type=y&token=" + confirmToken;
-            String cancelLink = "https://localhost:3000/change-email?type=n&token=" + cancelToken;
+            String confirmLink = "https://" + host + "/change-email?token=" + confirmToken;
+            String cancelLink = "https://" + host + "/change-email?token=" + cancelToken;
 
             String emailContent = loadEmailTemplate("change-email-notification.html")
                     .replace("{{oldEmail}}", oldEmail)
@@ -95,6 +101,26 @@ public class EmailServiceImpl implements EmailService {
 
         } catch (Exception e) {
             log.error("Ошибка отправки письма на старый email: {}", oldEmail, e);
+            throw new RuntimeException("Не удалось отправить письмо с уведомлением", e);
+        }
+    }
+
+    @Override
+    public void sendChangePasswordInstruction(String to, String confirmToken, String cancelToken) {
+
+        try {
+            String confirmLink = "https://" + host + "/change-password?token=" + confirmToken;
+            String cancelLink = "https://" + host + "/change-password?token=" + cancelToken;
+
+            String emailContent = loadEmailTemplate("change-password-instructions.html")
+                    .replace("{{confirmLink}}", confirmLink)
+                    .replace("{{cancelLink}}", cancelLink);
+
+            sendEmail(to, "Запрос на смену пароля в ApexLink", emailContent);
+            log.info("Письмо с уведомлением о смене пароля отправлено на адрес: {}", to);
+
+        } catch (Exception e) {
+            log.error("Ошибка отправки письма на email: {}", to, e);
             throw new RuntimeException("Не удалось отправить письмо с уведомлением", e);
         }
     }

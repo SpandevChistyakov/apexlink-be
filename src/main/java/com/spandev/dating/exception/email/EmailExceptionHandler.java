@@ -59,12 +59,12 @@ public class EmailExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.REQUEST_TIMEOUT);
     }
 
-    @ExceptionHandler(EmailChangeConfirmationLinkExpiredException.class)
-    public ResponseEntity<ServerResponse<Void>> handleEmailChangeConfirmationLinkExpired(EmailChangeConfirmationLinkExpiredException e) {
+    @ExceptionHandler(EmailChangeTokenExpiredException.class)
+    public ResponseEntity<ServerResponse<Void>> handleEmailChangeTokenExpired(EmailChangeTokenExpiredException e) {
 
-        log.warn("Срок действия ссылки истёк: {}", e.getMessage());
+        log.warn("Срок действия токена истёк: {}", e.getMessage());
         ServerResponse<Void> response = new ServerResponse<Void>()
-                .setStatus(Status.CHANGE_EMAIL_CONFIRMATION_LINK_EXPIRED);
+                .setStatus(Status.CHANGE_EMAIL_TOKEN_EXPIRED);
         return new ResponseEntity<>(response, HttpStatus.REQUEST_TIMEOUT);
     }
 

@@ -1,29 +1,38 @@
 package com.spandev.dating.securityservice.impl;
 
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.TokenExpiredException;
+import com.auth0.jwt.interfaces.DecodedJWT;
+import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.security.ChangePassDto;
 import com.spandev.dating.dto.security.RestorePassDto;
 import com.spandev.dating.entity.RestorePass;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.exception.email.InvalidEmailException;
+import com.spandev.dating.exception.security.ChangePasswordRequestCompleteException;
+import com.spandev.dating.exception.security.ChangePasswordRequestTokenAlreadyUsedException;
+import com.spandev.dating.exception.security.ChangePasswordTokenExpiredException;
+import com.spandev.dating.exception.security.ChangePasswordTokenNotFoundException;
+import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.RestorePassRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.securityservice.iface.PasswordService;
 import com.spandev.dating.service.EmailCrypto;
+import com.spandev.dating.service.Status;
 import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.validator.iface.DataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.dao.DataAccessException;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.HexFormat;
-import java.util.List;
+import java.util.Date;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -42,146 +51,138 @@ public class PasswordServiceImpl implements PasswordService {
 
     private final EmailCrypto emailCrypto;
 
-    @Value("${server.host}")
-    private String host;
+    @Value("${security.jwt.token.secret-key:secret-key}")
+    private String secretKey;
 
     @Override
     @Transactional
-    public HttpStatus restorePass(RestorePassDto restorePassDto) {
+    public ServerResponse<Void> handleRestorePassQuery(RestorePassDto restorePassDto) {
 
-        try {
+        if (!dataValidator.validateEmail(restorePassDto.getEmail())) {
 
-            if (!dataValidator.validateEmail(restorePassDto.getEmail())) {
-                return HttpStatus.BAD_REQUEST;
+            throw new InvalidEmailException();
+        }
+
+        // Всегда возвращаем OK, даже если email не найден
+        String emailHash = emailCrypto.hmac(restorePassDto.getEmail());
+        userRepository.findByEmailHash(emailHash).ifPresent(user -> {
+
+            RestorePass activeRequest = restorePassRepository.findByConfirmedFalseAndCanceledFalseAndUser(user);
+            if(activeRequest != null){
+
+                activeRequest.setCanceled(true);
             }
 
-            // Всегда возвращаем OK, даже если email не найден
-            String emailHash = emailCrypto.hmac(restorePassDto.getEmail());
-            userRepository.findByEmailHash(emailHash).ifPresent(user -> {
-                String rawToken = generateSecureToken();
+            RestorePass restorePass = new RestorePass()
+                    .setUser(user)
+                    .setConfirmed(false)
+                    .setCanceled(false)
+                    .setExpiresAt(Instant.now().plus(15, ChronoUnit.MINUTES));
 
-                byte[] iv = emailCrypto.generateIv();
-                byte[] emailEncrypted = emailCrypto.encrypt(restorePassDto.getEmail(), iv);
+            restorePass = restorePassRepository.save(restorePass);
+            String token = generateToken(user, restorePass.getId());
+            sendRestoreEmail(restorePassDto.getEmail(), token);
 
-                RestorePass restorePass = new RestorePass()
-                        .setEmailIv(iv)
-                        .setEmailEncrypted(emailEncrypted)
-                        .setEmailHash(emailHash)
-                        .setConfirmToken(encoder.encode(rawToken))
-                        .setExpiresAt(Instant.now().plus(1, ChronoUnit.HOURS));
+            log.info("Токен восстановления отправлен для email: {}", restorePassDto.getEmail());
+        });
 
-                restorePassRepository.save(restorePass);
-                sendRestoreEmail(restorePassDto.getEmail(), rawToken);
-
-                log.info("Токен восстановления отправлен для email: {}", restorePassDto.getEmail());
-            });
-
-            return HttpStatus.OK;
-
-        } catch (DataAccessException e) {
-            log.error("ОШИБКА! Не могу сохранить RestorePass, email: {}", restorePassDto.getEmail(), e);
-            return HttpStatus.INTERNAL_SERVER_ERROR;
-        }
+        return new ServerResponse<Void>().setStatus(Status.PASSWORD_CHANGE_REQUEST_CREATED);
     }
 
-    private String generateSecureToken() {
+    private void sendRestoreEmail(String email, String token) {
 
-        byte[] tokenBytes = new byte[32];
-        new SecureRandom().nextBytes(tokenBytes);
-        return HexFormat.of().formatHex(tokenBytes);
-    }
-
-    private void sendRestoreEmail(String email, String rawToken) {
-
-        String resetLink = "https://" + host + "/new-password?token=" + rawToken;
-        log.info("Ссылка для восстановления пароля для {}: {}", email, resetLink);
-        emailService.sendRestorePasswordEmail(email, resetLink);
+        emailService.sendRestorePasswordEmail(email, token);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public HttpStatus validateResetPassToken(String rawToken) {
+    public ServerResponse<Void> validateRestorePasswordToken(String token) {
 
-        if (tokenFormatNotValid(rawToken)) {
+        DecodedJWT decodedJWT;
+        try {
 
-            return HttpStatus.BAD_REQUEST;
+            decodedJWT = JWT.require(Algorithm.HMAC256(secretKey))
+                    .withIssuer("apexlink.ru")
+                    .build()
+                    .verify(token);
+        } catch (TokenExpiredException e) {
+
+            throw new ChangePasswordTokenExpiredException();
         }
 
-        List<RestorePass> activeTokens = restorePassRepository.findAllByExpiresAtAfter(Instant.now());
-        int matches = getMatchCnt(rawToken, activeTokens);
+        Long requestId = decodedJWT.getClaim("requestId").asLong();
+        String userUuid = decodedJWT.getClaim("userUuid").asString();
 
-        return switch (matches) {
-            case 1 -> HttpStatus.OK;
-            case 0 -> HttpStatus.NOT_FOUND;
-            default -> {
-                log.warn("Найдено несколько совпадающих токенов: {}", matches);
-                yield HttpStatus.CONFLICT;
-            }
-        };
+        RestorePass restorePass = restorePassRepository.findByIdAndUser(requestId, UUID.fromString(userUuid));
+
+        if (restorePass == null) {
+
+            throw new ChangePasswordTokenNotFoundException();
+        }
+
+        if (restorePass.getCanceled() || restorePass.getConfirmed()) {
+
+            throw new ChangePasswordRequestTokenAlreadyUsedException();
+        }
+
+        return new ServerResponse<Void>().setStatus(Status.CHANGE_PASSWORD_TOKEN_VALID);
     }
 
     @Override
     @Transactional
-    public HttpStatus changePassword(ChangePassDto changePassDto) {
+    public ServerResponse<Void> changePassword(ChangePassDto changePassDto) {
 
-        if (tokenFormatNotValid(changePassDto.getToken())) {
+        DecodedJWT decodedJWT;
+        try {
 
-            return HttpStatus.BAD_REQUEST;
+            decodedJWT = JWT.require(Algorithm.HMAC256(secretKey))
+                    .withIssuer("apexlink.ru")
+                    .build()
+                    .verify(changePassDto.getToken());
+        } catch (TokenExpiredException e) {
+
+            throw new ChangePasswordTokenExpiredException();
         }
 
-        List<RestorePass> activeTokens = restorePassRepository.findAllByExpiresAtAfter(Instant.now());
+        Long requestId = decodedJWT.getClaim("requestId").asLong();
+        String userUuid = decodedJWT.getClaim("userUuid").asString();
 
-        // Находим конкретный токен
-        RestorePass targetRestorePass = activeTokens.stream()
-                .filter(t -> encoder.matches(changePassDto.getToken(), t.getConfirmToken()))
-                .findFirst()
-                .orElse(null);
+        User user = userRepository.findByUuidId(UUID.fromString(userUuid)).orElseThrow(UserNotFoundException::new);
+        RestorePass restorePass = restorePassRepository.findByIdAndUser(requestId, UUID.fromString(userUuid));
 
-        if (targetRestorePass == null) {
-            return HttpStatus.NOT_FOUND;
+        if (restorePass == null) {
+
+            throw new ChangePasswordRequestTokenAlreadyUsedException();
         }
 
-        // Проверяем, что нет дубликатов
-        if (getMatchCnt(changePassDto.getToken(), activeTokens) > 1) {
-            log.error("Обнаружено несколько активных токенов для смены пароля");
-            return HttpStatus.CONFLICT;
-        }
+        if (restorePass.getCanceled() || restorePass.getConfirmed()) {
 
-        // Обновляем пароль пользователя
-        User user = userRepository.findByEmailHash(targetRestorePass.getEmailHash())
-                .orElse(null);
-
-        if (user == null) {
-            return HttpStatus.NOT_FOUND;
+            throw new ChangePasswordRequestCompleteException();
         }
 
         user.setPass(encoder.encode(changePassDto.getNewPassword()));
         user.setRefreshToken(null);
         userRepository.save(user);
 
-        // Удаляем все токены с указанным email
-        restorePassRepository.deleteByEmail(targetRestorePass.getEmailHash());
+        restorePass.setConfirmed(true);
 
-        log.info("Пароль успешно изменен для пользователя: {}", targetRestorePass.getEmailHash());
-        return HttpStatus.OK;
+        log.info("Пароль изменен для пользователя: {}", user.getUuidId());
+        return new ServerResponse<Void>().setStatus(Status.PASSWORD_CHANGED);
     }
 
-    private int getMatchCnt(String rawToken, List<RestorePass> activeTokens) {
+    public String generateToken(User user, Long requestId) {
 
-        int matches = 0;
-        for (RestorePass restorePass : activeTokens) {
-            if (encoder.matches(rawToken, restorePass.getConfirmToken())) {
-                matches++;
-            }
-        }
-        return matches;
-    }
+        Algorithm algorithm = Algorithm.HMAC256(secretKey);
 
-    public boolean tokenFormatNotValid(String token) {
-        // Проверка длины
-        if (token.length() != 64) return true;
+        Instant now = Instant.now();
+        Instant expiresAt = now.plus(15, ChronoUnit.MINUTES);
 
-        // Проверка hex-формата
-        return !token.matches("^[a-f0-9]{64}$");
+        return JWT.create()
+                .withClaim("requestId", requestId)
+                .withClaim("userUuid", String.valueOf(user.getUuidId()))
+                .withIssuer("apexlink.ru")
+                .withIssuedAt(Date.from(now))
+                .withExpiresAt(Date.from(expiresAt))
+                .sign(algorithm);
     }
 }

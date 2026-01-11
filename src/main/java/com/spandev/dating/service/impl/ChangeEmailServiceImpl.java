@@ -2,6 +2,7 @@ package com.spandev.dating.service.impl;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.TokenExpiredException;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.spandev.dating.dto.ChangeEmailRequestDto;
 import com.spandev.dating.dto.ServerResponse;
@@ -78,15 +79,15 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
                 .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с UUID " + currentUser.getUuidId()));
 
         checkPassword(requestDto.getPass(), user.getPass());
-        validateNewEmail(requestDto.getNewEmail());
         searchForActiveRequest(user);
+        validateNewEmail(requestDto.getNewEmail());
 
         int randomNum = utilService.generateConfirmCode();
         ChangeEmailRequest requestToSave = buildRequestEntity(user, requestDto, randomNum, httpServletRequest);
         requestToSave = changeEmailRequestRepository.save(requestToSave);
         addToCache(requestToSave);
         emailService.sendChangeEmailRequest(getEmailDecrypted(user.getEmailEncrypted(), user.getEmailIv()), randomNum);
-        return new ServerResponse<Void>().setStatus(Status.SUCCESS);
+        return new ServerResponse<Void>().setStatus(Status.CHANGE_EMAIL_REQUEST_CREATED);
     }
 
     private void checkPassword(String password, String encryptedPassword) {
@@ -102,7 +103,8 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private void validateNewEmail(String newEmail) {
 
-        if (emailAvailabilityRepository.isEmailInUse(newEmail)) {
+        String emailHash = emailCrypto.hmac(newEmail);
+        if (emailAvailabilityRepository.isEmailInUse(emailHash)) {
 
             throw new EmailAlreadyInUseException("Email уже используется");
         }
@@ -118,13 +120,9 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
         Optional<ChangeEmailRequest> optChangeRequest = changeEmailRequestRepository.findFirstNotCompleteByUser(user.getId());
 
-        if (optChangeRequest.isPresent()) {
-
-            log.warn("Попытка создать запрос на изменение email пользователем {}. " +
-                    "Отказ! Есть активный запрос, id: {}", user.getUuidId(), optChangeRequest.get().getId());
-            throw new ChangeEmailRequestExistsException("ОШИБКА! У пользователя есть незавершенный запрос на изменение email." +
-                    "Пользователь: " + user.getUuidId());
-        }
+        optChangeRequest.ifPresent(changeEmailRequest -> changeEmailRequest
+                .setCompleted(true)
+                .setSuccess(false));
     }
 
     private ChangeEmailRequest buildRequestEntity(User user, ChangeEmailRequestDto requestDto, int randomNum, HttpServletRequest httpServletRequest) {
@@ -192,7 +190,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
                     .setAttemptsCnt(++attemptsCnt)
                     .setCompleted(true)
                     .setSuccess(false);
-            throw new EmailChangeConfirmationCodeExpiredException("Срок действия кода истёк");
+            throw new EmailChangeConfirmationCodeExpiredException("Срок действия кода подтверждения истёк");
         }
 
         String confirmToken = generateToken(user, request.getId(), request.getNewEmailHash(), request.getOldEmailHash(), "confirm");
@@ -216,32 +214,36 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
     @Transactional
     public ServerResponse<Void> handleCompleteChangeEmail(ChangeEmailRequestDto requestDto, HttpServletRequest httpRequest) {
 
-        DecodedJWT decodedJWT = JWT.require(Algorithm.HMAC256(secretKey))
-                .withIssuer("apexlink.ru")
-                .build()
-                .verify(requestDto.getChangeEmailToken());
+        DecodedJWT decodedJWT;
+        try {
+
+            decodedJWT = JWT.require(Algorithm.HMAC256(secretKey))
+                    .withIssuer("apexlink.ru")
+                    .build()
+                    .verify(requestDto.getChangeEmailToken());
+        } catch (TokenExpiredException e) {
+
+            throw new EmailChangeTokenExpiredException();
+        }
+
 
         Long requestId = decodedJWT.getClaim("requestId").asLong();
-        String newEmailHash = decodedJWT.getClaim("newEmailHash").asString();
         String oldEmailHash = decodedJWT.getClaim("oldEmailHash").asString();
-        String userUuid = decodedJWT.getClaim("userUuid").asString();
         String subject = decodedJWT.getSubject();
 
         if (!"confirm".equals(subject) && !"cancel".equals(subject)) {
 
-            throw new EmailChangeConfirmationTokenException("Неверный тип токена. Ожидается токен подтверждения");
+            throw new EmailChangeConfirmationTokenException("Неверный тип токена");
         }
 
         ChangeEmailRequest changeRequest = changeEmailRequestRepository.findById(requestId)
                 .orElseThrow(() -> new ChangeEmailRequestNotFoundException("Не могу найти запрос на изменение email с ID " + requestId));
-        if (changeRequest.getCreatedAt().plus(3, ChronoUnit.DAYS).isBefore(Instant.now())) {
 
-            throw new EmailChangeConfirmationLinkExpiredException("Срок действия ссылки истёк");
-        }
         Status status;
         User user = userRepository.findByEmailHash(oldEmailHash).orElseThrow(
                 () -> new UserNotFoundException("Не могу найти пользователя с EmailHash: " + oldEmailHash)
         );
+
         changeRequest
                 .setCompleted(true);
 

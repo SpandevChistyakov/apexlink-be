@@ -12,6 +12,7 @@ import java.security.NoSuchAlgorithmException;
 public class VideoHashCalculator {
 
     public static String calculateSHA256(File file) throws IOException, NoSuchAlgorithmException {
+
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
 
         try (FileInputStream fis = new FileInputStream(file)) {
@@ -28,6 +29,7 @@ public class VideoHashCalculator {
     }
 
     private static String bytesToHex(byte[] bytes) {
+
         StringBuilder hexString = new StringBuilder();
         for (byte b : bytes) {
             String hex = Integer.toHexString(0xff & b);

@@ -6,9 +6,11 @@ public interface EmailService {
 
     void sendNewUserEmail(String to, int token, String pass);
 
-    void sendRestorePasswordEmail(String to, String resetLink);
+    void sendRestorePasswordEmail(String to, String token);
 
     void sendChangeEmailRequest(String to, int token);
 
     void sendChangeEmailNotificationToOldMail(User user, String confirmToken, String cancelToken, String newEmail, String oldEmail);
+
+    void sendChangePasswordInstruction(String to, String confirmToken, String cancelToken);
 }

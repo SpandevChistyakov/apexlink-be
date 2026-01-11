@@ -33,7 +33,7 @@ public class ChangeEmailController {
 
         ServerResponse<Void> response = emailService.processChangeEmailRequest(currentUser, requestDto, httpRequest);
 
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PostMapping("/confirmationCode")
@@ -60,7 +60,7 @@ public class ChangeEmailController {
     }
 
     @PostMapping("/forceCompleteChange")
-    @Operation(description = "Деактивация запроса на изменения почты после истечения времени на ввод кода подтверждения или после 3 неверных попыток ввода")
+    @Operation(description = "Деактивация запроса на изменение почты после истечения времени на ввод кода подтверждения или после 3 неверных попыток ввода")
     public ResponseEntity<ServerResponse<Void>> forceCompleteChangeEmail(
             @AuthenticationPrincipal User currentUser,
             HttpServletRequest httpRequest) {

@@ -1,5 +1,9 @@
 package com.spandev.dating.validator.impl;
 
+import com.spandev.dating.exception.security.EmptyEndsPasswordException;
+import com.spandev.dating.exception.security.EmptyPasswordException;
+import com.spandev.dating.exception.security.PasswordContainsNotValidSymbolsException;
+import com.spandev.dating.exception.security.PasswordNotValidException;
 import com.spandev.dating.validator.iface.DataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,26 +51,29 @@ public class DataValidatorImpl implements DataValidator {
     }
 
     @Override
-    public boolean validatePass(String pass) {
+    public void validatePass(String pass) {
 
         if (pass == null || pass.isBlank()) {
             log.warn("Пароль не может быть пустым или null");
-            return false;
+            throw new EmptyPasswordException("Пароль не может быть пустым");
+        }
+
+        if (pass.startsWith(" ") || pass.endsWith(" ")) {
+            log.warn("Пароль не начинаться или заканчиваться пробелом");
+            throw new EmptyEndsPasswordException("Пароль не начинаться или заканчиваться пробелом");
         }
 
         // Безопасное ограничение длины (защита от DoS)
         if (pass.length() < 8 || pass.length() > 128) {
             log.warn("Некорректная длина пароля: {}. Должно быть от 8 до 128 символов", pass.length());
-            return false;
+            throw new PasswordNotValidException(String.format("Некорректная длина пароля: %s. Должно быть от 8 до 128 символов", pass.length()));
         }
 
         // Проверка на допустимые символы
         if (!pass.matches("^[\\x20-\\x7E]+$")) {
             log.warn("Пароль содержит недопустимые символы");
-            return false;
+            throw new PasswordContainsNotValidSymbolsException("Пароль содержит недопустимые символы");
         }
-
-        return true;
     }
 
     @Override

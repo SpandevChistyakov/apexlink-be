@@ -20,19 +20,17 @@ public class RestorePass {
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
 
-    @Column(name = "email_encrypted", columnDefinition = "BYTEA")
-    private byte[] emailEncrypted;
-
-    @Column(name = "email_iv", columnDefinition = "BYTEA")
-    private byte[] emailIv;
-
-    @Column(name = "email_hash", length = 64, unique = true)
-    private String emailHash;
-
-    @Column(name = "confirm_token", nullable = false, length = 128)
-    private String confirmToken;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_uuid", nullable = false, referencedColumnName = "uuid_id")
+    private User user;
 
     @Column(name = "expires_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
     private Instant expiresAt;
+
+    @Column(name = "confirmed")
+    private Boolean confirmed;
+
+    @Column(name = "canceled")
+    private Boolean canceled;
 
 }

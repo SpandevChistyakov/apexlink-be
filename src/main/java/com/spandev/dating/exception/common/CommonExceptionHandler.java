@@ -4,6 +4,7 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.service.Status;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -51,6 +52,14 @@ public class CommonExceptionHandler {
         ServerResponse<Void> response = new ServerResponse<Void>()
                 .setStatus(Status.FILE_SIZE_EXCEEDED);
         return new ResponseEntity<>(response, HttpStatus.PAYLOAD_TOO_LARGE);
+    }
+
+    @ExceptionHandler(DataAccessException.class)
+    public ResponseEntity<String> handleDataAccessException(DataAccessException e) {
+
+        log.warn("ОШИБКА! Не могу сохранить данные: {}", e.getMessage());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body("ОШИБКА! Не могу сохранить данные");
     }
 
 }

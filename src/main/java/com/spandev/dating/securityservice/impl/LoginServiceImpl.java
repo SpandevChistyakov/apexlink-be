@@ -66,11 +66,7 @@ public class LoginServiceImpl implements LoginService {
             throw new IllegalArgumentException("Невалидный E-mail");
         }
 
-        if (!dataValidator.validatePass(credentialsDto.getPass())) {
-
-            log.warn("Невалидный пароль");
-            throw new IllegalArgumentException("Невалидный пароль");
-        }
+        dataValidator.validatePass(credentialsDto.getPass());
     }
 
     private void passwordValid(String pass, User user, AuthResponse tokenPairDto) {

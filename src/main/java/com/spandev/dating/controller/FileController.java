@@ -2,13 +2,11 @@ package com.spandev.dating.controller;
 
 import com.spandev.dating.dto.FileUploadRequest;
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.dto.VideoUploadRequest;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.service.Status;
 import com.spandev.dating.service.iface.FileService;
 import com.spandev.dating.service.iface.UrlProviderService;
-import com.spandev.dating.service.iface.VideoFileService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,8 +26,6 @@ import java.util.UUID;
 public class FileController {
 
     private final FileService fileService;
-
-    private final VideoFileService videoFileService;
 
     private final UrlProviderService urlProviderService;
 
@@ -67,8 +63,6 @@ public class FileController {
             @PathVariable String breakPoint,
             @AuthenticationPrincipal User currentUser) {
 
-//        User currentUser = (User) authentication.getPrincipal();
-
         return urlProviderService.getUserPhotoUrls(userUuid, currentUser, breakPoint);
     }
 
@@ -79,11 +73,4 @@ public class FileController {
         return urlProviderService.getHeaderAvatarUrl(currentUser);
     }
 
-//    @PostMapping("/gifts/{userId}")
-//    public ResponseEntity<List<Gift>> fetchGifts(@PathVariable Long userId) {
-//
-//        HttpStatus status = fileService.uploadFile(file);
-//
-//        return new ResponseEntity<>(status);
-//    }
 }

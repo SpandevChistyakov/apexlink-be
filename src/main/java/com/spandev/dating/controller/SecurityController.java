@@ -1,51 +1,70 @@
 package com.spandev.dating.controller;
 
+import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.security.ChangePassDto;
 import com.spandev.dating.dto.security.RestorePassDto;
+import com.spandev.dating.entity.User;
+import com.spandev.dating.securityservice.iface.ChangePasswordService;
 import com.spandev.dating.securityservice.iface.PasswordService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 @RestController
-@RequestMapping("/secure")
+@RequestMapping("/api/secure")
 @RequiredArgsConstructor
 public class SecurityController {
 
     private final PasswordService passwordService;
 
-    @PostMapping(value = "/restorePassQuery", consumes = APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> restorePass(@RequestBody RestorePassDto restorePassDto) {
+    private final ChangePasswordService changePasswordService;
 
-        HttpStatus restorePass = passwordService.restorePass(restorePassDto);
+    @PostMapping(value = "/restorePasswordQuery", consumes = APPLICATION_JSON_VALUE)
+    public ResponseEntity<ServerResponse<Void>> restorePass(@RequestBody RestorePassDto restorePassDto) {
 
-        return new ResponseEntity<>(restorePass);
+        ServerResponse<Void> response = passwordService.handleRestorePassQuery(restorePassDto);
+
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    @GetMapping(value = "/validateResetPassToken")
-    public ResponseEntity<Void> validateResetPassToken(@RequestParam String token) {
+    @PostMapping(value = "/changePassRequest", consumes = APPLICATION_JSON_VALUE)
+    public ResponseEntity<ServerResponse<Void>> changePassRequest(
+            @RequestBody ChangePassDto changePassDto,
+            @AuthenticationPrincipal User currentuser) {
 
-        HttpStatus restorePass = passwordService.validateResetPassToken(token);
+        ServerResponse<Void> response = changePasswordService.handleChangePasswordRequest(currentuser, changePassDto);
 
-        return new ResponseEntity<>(restorePass);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PostMapping(value = "/changePassword", consumes = APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> changePassword(@RequestBody ChangePassDto changePassDto) {
+    public ResponseEntity<ServerResponse<Void>> changePassword(@RequestBody ChangePassDto changePassDto) {
 
-        HttpStatus passChanged = passwordService.changePassword(changePassDto);
+        ServerResponse<Void> response = changePasswordService.handleChangePassword(changePassDto);
 
-        return new ResponseEntity<>(passChanged);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @ExceptionHandler(DataAccessException.class)
-    public ResponseEntity<String> handleException(Exception e) {
+    @PostMapping(value = "/validateRestorePasswordToken")
+    public ResponseEntity<ServerResponse<Void>> validateRestorePasswordToken(@RequestBody String token) {
 
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("ОШИБКА! Не могу сохранить данные");
+        ServerResponse<Void> response = passwordService.validateRestorePasswordToken(token);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @PostMapping(value = "/restorePassword", consumes = APPLICATION_JSON_VALUE)
+    public ResponseEntity<ServerResponse<Void>> restorePassword(@RequestBody ChangePassDto changePassDto) {
+
+        ServerResponse<Void> response = passwordService.changePassword(changePassDto);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }

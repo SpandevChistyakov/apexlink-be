@@ -4,7 +4,7 @@ public interface DataValidator {
 
     boolean validateEmail(String email);
 
-    boolean validatePass(String pass);
+    void validatePass(String pass);
 
     boolean validateReserveNewUserToken(int token);
 
