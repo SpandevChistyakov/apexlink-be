@@ -1,19 +1,30 @@
 package com.spandev.dating.securityservice.impl;
 
+import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.security.AuthResponse;
 import com.spandev.dating.dto.security.CredentialsDto;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.entity.UserSession;
+import com.spandev.dating.events.UserEvents;
+import com.spandev.dating.exception.security.BadCredentialsException;
+import com.spandev.dating.repository.UserSessionRepository;
 import com.spandev.dating.securityservice.iface.LoginService;
 import com.spandev.dating.securityservice.iface.SecurityUtilService;
+import com.spandev.dating.service.iface.UserSessionService;
+import com.spandev.dating.service.util.HmacUtil;
+import com.spandev.dating.service.util.Status;
 import com.spandev.dating.validator.iface.DataValidator;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import static com.spandev.dating.constant.Constants.BAD_CREDENTIALS;
+import java.time.Instant;
+import java.util.Objects;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -26,36 +37,62 @@ public class LoginServiceImpl implements LoginService {
 
     private final DataValidator dataValidator;
 
-    private final UserRepository userRepository;
+    private final UserSessionService sessionService;
+
+    private final UserSessionRepository sessionRepository;
+
+    private final HmacUtil hmacUtil;
+
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Override
     @Transactional
-    public AuthResponse login(CredentialsDto credentialsDto) {
+    public ServerResponse<AuthResponse> login(CredentialsDto credentialsDto, HttpServletRequest httpRequest) {
 
-        User user = new User();
-        AuthResponse authResponse = new AuthResponse();
+        dataValid(credentialsDto);
+        User user = utilService.fetchUser(credentialsDto.getEmail());
+        UserSession session = new UserSession()
+                .setUser(user)
+                .setRefreshTokenHash("dummy")
+                .setExpiresAt(Instant.now())
+                .setCreatedAt(Instant.now())
+                .setUpdatedAt(Instant.now())
+                .setUserAgent("dummy")
+                .setIpAddress("dummy")
+                .setDeviceType("dummy")
+                .setOs("dummy")
+                .setDeviceFingerprint("dummy")
+                .setCountryCode("na")
+                .setCity("dummy");
+        sessionRepository.save(session);
+        AuthResponse authResponse = utilService.buildTokenDto(user, session.getId());
 
-        try {
+        passwordValid(credentialsDto.getPass(), user);
+        sessionService.createSession(user, session, authResponse, httpRequest);
 
-            dataValid(credentialsDto);
-            user = utilService.fetchUser(credentialsDto.getEmail());
-            authResponse = utilService.buildTokenDto(user);
-        } catch (Exception e) {
+        if (!user.isActive()) {
 
-            authResponse.setErrorMessage(BAD_CREDENTIALS);
+            user.setActive(true);
+            applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
         }
 
-        passwordValid(credentialsDto.getPass(), user, authResponse);
-
-        return authResponse;
+        return new ServerResponse<AuthResponse>().setPayload(authResponse).setStatus(Status.SUCCESS);
     }
 
     @Override
     @Transactional
-    public void deleteRefreshToken(Long userId) {
+    public void deleteRefreshToken(User currentUser, String refreshToken) {
 
-        User u = userRepository.findById(userId).orElseThrow();
-        u.setRefreshToken(null);
+        String tokenHashed = hmacUtil.hmac(refreshToken);
+        Optional<UserSession> optSession = sessionRepository.findByRefreshTokenHash(tokenHashed);
+
+        if (optSession.isEmpty()) return;
+
+        UserSession session = optSession.get();
+        if (Objects.equals(session.getUser().getId(), currentUser.getId())) {
+
+            sessionRepository.deleteByRefreshToken(tokenHashed);
+        }
     }
 
     private void dataValid(CredentialsDto credentialsDto) {
@@ -63,19 +100,17 @@ public class LoginServiceImpl implements LoginService {
         if (!dataValidator.validateEmail(credentialsDto.getEmail())) {
 
             log.warn("Невалидный E-mail: {}", credentialsDto.getEmail());
-            throw new IllegalArgumentException("Невалидный E-mail");
+            throw new BadCredentialsException();
         }
 
         dataValidator.validatePass(credentialsDto.getPass());
     }
 
-    private void passwordValid(String pass, User user, AuthResponse tokenPairDto) {
+    private void passwordValid(String pass, User user) {
 
-        boolean passwordMatches = encoder.matches(pass, user.getPass());
+        if (!encoder.matches(pass, user.getPasswordHash())) {
 
-        if (!passwordMatches) {
-
-            tokenPairDto.setErrorMessage(BAD_CREDENTIALS);
+            throw new BadCredentialsException();
         }
     }
 

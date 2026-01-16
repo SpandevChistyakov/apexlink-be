@@ -6,20 +6,17 @@ import com.spandev.dating.dto.security.CredentialsDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.securityservice.iface.LoginService;
 import com.spandev.dating.securityservice.iface.TokenService;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.Status;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-
-import static com.spandev.dating.constant.Constants.BAD_CREDENTIALS;
 
 @Slf4j
 @RestController
@@ -35,10 +32,12 @@ public class AuthController {
     private final LoginService loginService;
 
     @PostMapping("/refresh")
-    public ResponseEntity<ServerResponse<AuthResponse>> refreshToken(@CookieValue(name = "refreshToken", required = false) String refreshToken) {
+    public ResponseEntity<ServerResponse<AuthResponse>> refreshToken(
+            @CookieValue(name = "refreshToken", required = false) String refreshToken,
+            HttpServletRequest httpRequest) {
 
         log.info("refreshToken: {}", refreshToken);
-        AuthResponse tokenPairDto = tokenService.refreshToken(refreshToken);
+        AuthResponse tokenPairDto = tokenService.refreshToken(refreshToken, httpRequest);
         ServerResponse<AuthResponse> response = new ServerResponse<AuthResponse>().setPayload(tokenPairDto).setStatus(Status.SUCCESS);
 
         ResponseCookie cookie = getCookie(tokenPairDto.getRefreshToken(), ttlRefreshToken);
@@ -52,33 +51,24 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<ServerResponse<AuthResponse>> login(@RequestBody CredentialsDto credentialsDto, HttpServletRequest httpRequest) {
 
-        AuthResponse tokenPairDto = loginService.login(credentialsDto);
-        ServerResponse<AuthResponse> response = new ServerResponse<AuthResponse>().setPayload(tokenPairDto).setStatus(Status.SUCCESS);
+        ServerResponse<AuthResponse> response = loginService.login(credentialsDto, httpRequest);
 
-        if (tokenPairDto.getErrorMessage() != null && tokenPairDto.getErrorMessage().equals(BAD_CREDENTIALS)) {
-
-            tokenPairDto
-                    .setRefreshToken(null)
-                    .setAccessToken(null);
-            return new ResponseEntity<>(response, HttpStatus.OK);
-        }
-
-        ResponseCookie cookie = getCookie(tokenPairDto.getRefreshToken(), ttlRefreshToken);
-        tokenPairDto.setRefreshToken(null);
+        AuthResponse auth = response.getPayload();
+        ResponseCookie cookie = getCookie(auth.getRefreshToken(), ttlRefreshToken);
+        auth.setRefreshToken(null);
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(response);
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<ServerResponse<Void>> logout(Authentication authentication) {
+    public ResponseEntity<ServerResponse<Void>> logout(
+            @CookieValue(name = "refreshToken") String refreshToken,
+            @AuthenticationPrincipal User currentUser) {
 
         try {
 
-            User user = (User) authentication.getPrincipal();
-            Long userId = user.getId();
-
-            loginService.deleteRefreshToken(userId);
+            loginService.deleteRefreshToken(currentUser, refreshToken);
 
             SecurityContextHolder.clearContext();
 

@@ -161,9 +161,12 @@ spring:
 # CUSTOM APPLICATION PROPERTIES
 # =======================================================
 app:
+#  maxmind-db: classpath:geo/GeoLite2-City.mmdb
   encryption:
     aes-key: some-key
-    hmac-key: another-key
+    hmac:
+      refresh-token-key: "fVlVP4EfYFHYeq6ED4BONRrXCN184NU1hUdkltewk14="
+      email-key: "RfRfkWnuThV7Fk1AEXb0TXPZwe0BWrvkSiSRz9Xspf8="
   change-email-ttl: 259200 # 3 суток
   confirmation-code-ttl: 600 # 10 минут
   # -----------------------------------------------------
@@ -220,7 +223,7 @@ app:
   security:
     jwt:
       secret: ${JWT_SECRET:your-256-bit-secret-key-change-in-production}
-      access-token-ttl: 600000        # 15 минут в миллисекундах
+      access-token-ttl: 600000        # 10 минут в миллисекундах
       refresh-token-ttl: 1209600      # 14 дней в секундах
       issuer: dating-app
       audience: dating-app-users

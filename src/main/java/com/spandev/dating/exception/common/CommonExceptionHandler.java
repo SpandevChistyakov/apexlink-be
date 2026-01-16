@@ -1,7 +1,7 @@
 package com.spandev.dating.exception.common;
 
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.Status;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataAccessException;
@@ -25,6 +25,15 @@ public class CommonExceptionHandler {
         ServerResponse<Void> response = new ServerResponse<Void>()
                 .setStatus(Status.ACTION_NOT_ALLOWED_EXCEPTION);
         return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(ActionNotGrantedException.class)
+    public ResponseEntity<Void> handleActionNotGranted(ActionNotGrantedException e) {
+
+        log.warn("Недостаточно прав для совершения действия: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.ACTION_NOT_ALLOWED_EXCEPTION);
+        return new ResponseEntity<>(HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(GetBytesException.class)

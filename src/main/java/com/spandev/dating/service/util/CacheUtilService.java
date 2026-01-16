@@ -1,4 +1,4 @@
-package com.spandev.dating.service;
+package com.spandev.dating.service.util;
 
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;

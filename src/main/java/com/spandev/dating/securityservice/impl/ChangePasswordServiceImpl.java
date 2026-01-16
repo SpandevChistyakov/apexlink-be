@@ -13,8 +13,8 @@ import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.ChangePasswordRequestRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.securityservice.iface.ChangePasswordService;
-import com.spandev.dating.service.EmailCrypto;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.EmailCrypto;
+import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.validator.iface.DataValidator;
 import lombok.RequiredArgsConstructor;
@@ -67,7 +67,7 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
 
     private void checkPasswords(User currentUser, ChangePassDto changePassDto) {
 
-        if (!passwordEncoder.matches(changePassDto.getCurrentPassword(), currentUser.getPass())) {
+        if (!passwordEncoder.matches(changePassDto.getCurrentPassword(), currentUser.getPasswordHash())) {
 
             throw new PasswordNotCorrectException("Неверный пароль");
         }
@@ -164,7 +164,7 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
             changePasswordRequest
                     .setConfirmed(Instant.now());
             user
-                    .setPass(changePasswordRequest.getNewPassword());
+                    .setPasswordHash(changePasswordRequest.getNewPassword());
             status = Status.PASSWORD_CHANGED;
         } else {
 

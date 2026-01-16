@@ -20,7 +20,7 @@ public class UserRegDto {
 
     private LocalDate birthDate;
 
-    private String pass;
+    private String passwordHash;
 
     private int goal;
 

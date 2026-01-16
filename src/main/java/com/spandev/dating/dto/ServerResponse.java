@@ -1,6 +1,6 @@
 package com.spandev.dating.dto;
 
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.Status;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

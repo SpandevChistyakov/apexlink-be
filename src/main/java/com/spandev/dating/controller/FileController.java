@@ -4,7 +4,7 @@ import com.spandev.dating.dto.FileUploadRequest;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.model.UserPhotoUrl;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.iface.FileService;
 import com.spandev.dating.service.iface.UrlProviderService;
 import io.swagger.v3.oas.annotations.Operation;

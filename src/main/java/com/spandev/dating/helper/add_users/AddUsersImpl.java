@@ -4,7 +4,8 @@ import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.EmailCrypto;
+import com.spandev.dating.service.util.EmailCrypto;
+import com.spandev.dating.service.util.EmailHmacUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,6 +32,8 @@ public class AddUsersImpl implements AddUsers {
 
     private final UserRepository userRepository;
 
+    private final EmailHmacUtil emailHmacUtil;
+
     private final EmailCrypto emailCrypto;
 
     private final SaveUsers saveUsers;
@@ -54,7 +57,7 @@ public class AddUsersImpl implements AddUsers {
 
             byte[] iv = emailCrypto.generateIv();
             byte[] emailEncrypted = emailCrypto.encrypt("__fake__@" + (initId + i) + ".ru", iv);
-            String emailHash = emailCrypto.hmac("__fake__@" + (initId + i) + ".ru");
+            String emailHash = emailHmacUtil.hmac("__fake__@" + (initId + i) + ".ru");
 
             User u =
                     new User()
@@ -66,8 +69,7 @@ public class AddUsersImpl implements AddUsers {
                             .setEmailIv(iv)
                             .setEmailHash(emailHash)
                             .setMainCity(userCity)
-                            .setPass(encoder.encode("ffffffff"))
-                            .setLastActive(System.currentTimeMillis() / 1000)
+                            .setPasswordHash(encoder.encode("ffffffff"))
                             .setActive(true)
                             .setAvatar("default")
                             .setCreatedAt(Instant.now())

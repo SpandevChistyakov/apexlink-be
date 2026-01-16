@@ -1,4 +1,4 @@
-package com.spandev.dating.service;
+package com.spandev.dating.service.util;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -59,6 +59,11 @@ public class Status {
     public static final Status INVALID_PASSWORD_CHANGE_TOKEN = new Status(400, "INVALID_PASSWORD_CHANGE_TOKEN", "Недействительный токен изменения пароля");
     public static final Status PASSWORD_CHANGE_TOKEN_EXPIRED = new Status(410, "PASSWORD_CHANGE_TOKEN_EXPIRED", "Срок действия токена изменения пароля истёк");
     public static final Status PASSWORD_CHANGE_TOKEN_ALREADY_USED = new Status(409, "PASSWORD_CHANGE_TOKEN_ALREADY_USED", "Токен недействителен. Работа с запросом завершена");
+    public static final Status REFRESH_TOKEN_INVALID_FORMAT = new Status(400, "REFRESH_TOKEN_INVALID_FORMAT", "Неверный формат токена");
+    public static final Status NO_ACTIVE_SESSION = new Status(401, "NO_ACTIVE_SESSION", "Сессия отсутствует");
+    public static final Status REFRESH_TOKEN_EXPIRED = new Status(401, "REFRESH_TOKEN_EXPIRED", "Срок действия токена истёк");
+    public static final Status BAD_CREDENTIALS = new Status(401, "BAD_CREDENTIALS", "Проверьте введённые данные");
+    public static final Status SESSION_NOT_FOUND = new Status(404, "SESSION_NOT_FOUND", "Сессия не найдена");
     public static final Status PASSWORD_CHANGE_REQUEST_NOT_FOUND = new Status(404, "PASSWORD_CHANGE_REQUEST_NOT_FOUND", "Запрос на изменение пароля не найден");
     public static final Status PASSWORD_CHANGE_REQUEST_ALREADY_COMPLETED = new Status(409, "PASSWORD_CHANGE_REQUEST_ALREADY_COMPLETED", "Запрос на изменение пароля уже был обработан");
     public static final Status INCORRECT_CURRENT_PASSWORD = new Status(401, "INCORRECT_CURRENT_PASSWORD", "Текущий пароль указан неверно");
@@ -86,7 +91,7 @@ public class Status {
     public static final Status USER_HAS_NO_PHOTO = new Status(404, "USER_HAS_NO_PHOTO", "У пользователя нет фотографии");
     public static final Status PHOTO_NOT_FOUND_EXCEPTION = new Status(404, "PHOTO_NOT_FOUND_EXCEPTION", "Фото не найдено");
     public static final Status VIDEO_NOT_FOUND = new Status(404, "VIDEO_NOT_FOUND", "Видео не найдено");
-    public static final Status CHANGE_EMAIL_REQUEST_NOT_FOUND = new Status(404, "CHANGE_EMAIL_REQUEST_NOT_FOUND", "Ошибка! Запрос на редактирование Email не найден");
+    public static final Status CHANGE_EMAIL_REQUEST_NOT_FOUND = new Status(404, "CHANGE_EMAIL_REQUEST_NOT_FOUND", "Ошибка! Запрос не найден");
 
     // Конфликты (409)
     public static final Status CONFLICT = new Status(409, "CONFLICT", "Конфликт данных");

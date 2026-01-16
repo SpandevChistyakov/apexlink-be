@@ -5,11 +5,9 @@ import com.spandev.dating.entity.User;
 
 public interface SecurityUtilService {
 
-    String createRefreshToken(User user);
-
-    String createAccessToken(User user);
+    String createAccessToken(User user, Long sessionId);
 
     User fetchUser(String email);
 
-    AuthResponse buildTokenDto(User user);
+    AuthResponse buildTokenDto(User user, Long sessionId);
 }

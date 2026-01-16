@@ -5,7 +5,7 @@ import com.spandev.dating.entity.Gift;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.repository.GiftRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.iface.GiftService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

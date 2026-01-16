@@ -52,11 +52,8 @@ public class User {
     @Column(name = "avatar", nullable = false, length = 64)
     private String avatar;
 
-    @Column(name = "pass", nullable = false, length = 256)
-    private String pass;
-
-    @Column(name = "last_active", nullable = false)
-    private Long lastActive;
+    @Column(name = "password_hash", nullable = false, length = 256)
+    private String passwordHash;
 
     @Column(name = "birth_date", nullable = false)
     private LocalDate birthDate;
@@ -160,12 +157,6 @@ public class User {
 
     @Column(name = "deactivated_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
     private Instant deactivatedAt;
-
-    @Column(name = "refresh_token", length = 1024)
-    private String refreshToken;
-
-    @Column(name = "token_expires", columnDefinition = "TIMESTAMP WITH TIME ZONE")
-    private Instant tokenExpires;
 
     @Column(name = "profile_version")
     private Integer profileVersion;

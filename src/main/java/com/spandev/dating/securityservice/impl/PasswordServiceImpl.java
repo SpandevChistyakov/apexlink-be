@@ -17,10 +17,11 @@ import com.spandev.dating.exception.security.ChangePasswordTokenNotFoundExceptio
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.RestorePassRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.repository.UserSessionRepository;
 import com.spandev.dating.securityservice.iface.PasswordService;
-import com.spandev.dating.service.EmailCrypto;
-import com.spandev.dating.service.Status;
 import com.spandev.dating.service.iface.EmailService;
+import com.spandev.dating.service.util.EmailHmacUtil;
+import com.spandev.dating.service.util.Status;
 import com.spandev.dating.validator.iface.DataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,7 +50,9 @@ public class PasswordServiceImpl implements PasswordService {
 
     private final DataValidator dataValidator;
 
-    private final EmailCrypto emailCrypto;
+    private final EmailHmacUtil emailHmacUtil;
+
+    private final UserSessionRepository sessionRepository;
 
     @Value("${security.jwt.token.secret-key:secret-key}")
     private String secretKey;
@@ -64,11 +67,11 @@ public class PasswordServiceImpl implements PasswordService {
         }
 
         // Всегда возвращаем OK, даже если email не найден
-        String emailHash = emailCrypto.hmac(restorePassDto.getEmail());
+        String emailHash = emailHmacUtil.hmac(restorePassDto.getEmail());
         userRepository.findByEmailHash(emailHash).ifPresent(user -> {
 
             RestorePass activeRequest = restorePassRepository.findByConfirmedFalseAndCanceledFalseAndUser(user);
-            if(activeRequest != null){
+            if (activeRequest != null) {
 
                 activeRequest.setCanceled(true);
             }
@@ -160,11 +163,11 @@ public class PasswordServiceImpl implements PasswordService {
             throw new ChangePasswordRequestCompleteException();
         }
 
-        user.setPass(encoder.encode(changePassDto.getNewPassword()));
-        user.setRefreshToken(null);
+        user.setPasswordHash(encoder.encode(changePassDto.getNewPassword()));
         userRepository.save(user);
 
         restorePass.setConfirmed(true);
+        sessionRepository.deleteAllByUser(user.getUuidId());
 
         log.info("Пароль изменен для пользователя: {}", user.getUuidId());
         return new ServerResponse<Void>().setStatus(Status.PASSWORD_CHANGED);

@@ -3,7 +3,7 @@ package com.spandev.dating.controller;
 import com.spandev.dating.dto.ConfirmRegDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.UserRegDto;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.iface.EmailAvailabilityService;
 import com.spandev.dating.service.iface.RegisterService;
 import io.swagger.v3.oas.annotations.Operation;

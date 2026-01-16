@@ -21,8 +21,8 @@ import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.AutoPortraitRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.VideoAnswerRepository;
-import com.spandev.dating.service.CacheUtilService;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.CacheUtilService;
+import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import lombok.RequiredArgsConstructor;
@@ -38,8 +38,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.*;
 
 import static com.spandev.dating.constant.RedisKey.USER_FULL_PHOTO_URL_KEY;

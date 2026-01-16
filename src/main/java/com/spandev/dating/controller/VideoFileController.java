@@ -3,7 +3,7 @@ package com.spandev.dating.controller;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.VideoUploadRequest;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.iface.VideoFileService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;

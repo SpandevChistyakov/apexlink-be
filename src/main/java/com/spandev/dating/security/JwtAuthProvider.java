@@ -30,7 +30,6 @@ import java.util.stream.Collectors;
 public class JwtAuthProvider implements AuthenticationProvider {
 
     private final UserService userService;
-    private final AppUserDetailsService appUserDetailsService;
 
     @Value("${security.jwt.token.secret-key:secret-key}")
     private String secretKey;

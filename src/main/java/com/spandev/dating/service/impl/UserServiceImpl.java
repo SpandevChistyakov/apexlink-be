@@ -7,17 +7,19 @@ import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
 import com.spandev.dating.events.UserEvents;
+import com.spandev.dating.exception.security.PasswordNotCorrectException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.EmailCrypto;
-import com.spandev.dating.service.Status;
-import com.spandev.dating.service.UtilService;
+import com.spandev.dating.repository.UserSessionRepository;
 import com.spandev.dating.service.iface.AsyncPhotoService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserService;
+import com.spandev.dating.service.util.EmailHmacUtil;
+import com.spandev.dating.service.util.Status;
+import com.spandev.dating.service.util.UtilService;
 import com.spandev.dating.validator.iface.CityValidator;
 import com.spandev.dating.validator.iface.PersonalDataValidator;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +43,8 @@ import java.util.stream.Collectors;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+
+    private final UserSessionRepository sessionRepository;
 
     private final UserMapper userMapper;
 
@@ -57,7 +62,9 @@ public class UserServiceImpl implements UserService {
 
     private final AsyncPhotoService asyncPhotoService;
 
-    private final EmailCrypto emailCrypto;
+    private final EmailHmacUtil emailHmacUtil;
+
+    private final PasswordEncoder passwordEncoder;
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
@@ -83,7 +90,7 @@ public class UserServiceImpl implements UserService {
 
         log.info("Поиск пользователя по email: {}", email);
 
-        String emailHash = emailCrypto.hmac(email);
+        String emailHash = emailHmacUtil.hmac(email);
         Optional<User> user = userRepository.findByEmailHash(emailHash);
 
         log.info(user.isPresent()
@@ -164,7 +171,7 @@ public class UserServiceImpl implements UserService {
 
             // Загружаем User вместе с secondaryCities
             User userEntity = userRepository.findByIdWithSecondaryCities(currentUser.getId())
-                    .orElseThrow(() -> new RuntimeException("User not found"));
+                    .orElseThrow(UserNotFoundException::new);
 
             // Очищаем существующую коллекцию
             userEntity.getSecondaryCities().clear();
@@ -328,6 +335,42 @@ public class UserServiceImpl implements UserService {
                 .setNotifyGifts(notificationPoliciesDto.getNotifyGifts());
 
         userCacheService.evictProfileCache(user.getUuidId());
+    }
+
+    @Override
+    @Transactional
+    public ServerResponse<Void> freeze(User currentUser, String password) {
+
+        User user = userRepository.findByUuidId(currentUser.getUuidId()).orElseThrow(UserNotFoundException::new);
+
+        boolean passwordCorrect = passwordEncoder.matches(password, user.getPasswordHash());
+        if (!passwordCorrect) {
+
+            throw new PasswordNotCorrectException();
+        }
+
+        user.setActive(false);
+        sessionRepository.deleteAllByUser(user.getUuidId());
+        userCacheService.evictProfileCache(user.getUuidId());
+        applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+
+        return new ServerResponse<Void>().setStatus(Status.SUCCESS);
+    }
+
+    @Override
+    public ServerResponse<Void> delete(User currentUser, String password) {
+
+        User user = userRepository.findByUuidId(currentUser.getUuidId()).orElseThrow(UserNotFoundException::new);
+
+        boolean passwordCorrect = passwordEncoder.matches(password, user.getPasswordHash());
+        if (!passwordCorrect) {
+
+            throw new PasswordNotCorrectException();
+        }
+
+        //TODO реализовать удаление пользователя
+
+        return new ServerResponse<Void>().setStatus(Status.SUCCESS);
     }
 
     private void updField(String field, String data, User userEntity) {

@@ -3,9 +3,9 @@ package com.spandev.dating.service.impl;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.exception.email.EmailAlreadyInUseException;
 import com.spandev.dating.repository.EmailAvailabilityRepository;
-import com.spandev.dating.service.EmailCrypto;
-import com.spandev.dating.service.Status;
 import com.spandev.dating.service.iface.EmailAvailabilityService;
+import com.spandev.dating.service.util.EmailHmacUtil;
+import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -18,13 +18,13 @@ public class EmailAvailabilityServiceImpl implements EmailAvailabilityService {
 
     private final EmailAvailabilityRepository emailAvailabilityRepository;
 
-    private final EmailCrypto emailCrypto;
+    private final EmailHmacUtil emailHmacUtil;
 
     @Override
     @Transactional(readOnly = true)
     public ServerResponse<Void> emailAvailable(String email) {
 
-        String emailHash = emailCrypto.hmac(email);
+        String emailHash = emailHmacUtil.hmac(email);
         if (emailAvailabilityRepository.isEmailInUse(emailHash)) {
 
             throw new EmailAlreadyInUseException("Email уже используется");

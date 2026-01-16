@@ -43,7 +43,7 @@ public class AppUserDetails implements UserDetails {
     @Override
     public String getPassword() {
 
-        return user.getPass();
+        return user.getPasswordHash();
     }
 
     @Override

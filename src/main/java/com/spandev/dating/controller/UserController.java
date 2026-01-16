@@ -120,6 +120,28 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/freeze")
+    @Operation(description = "")
+    public ResponseEntity<ServerResponse<Void>> freezeAccount(
+            @AuthenticationPrincipal User currentUser,
+            @RequestBody String password) {
+
+        ServerResponse<Void> response = userService.freeze(currentUser, password);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @DeleteMapping
+    @Operation(description = "")
+    public ResponseEntity<ServerResponse<Void>> deleteAccount(
+            @AuthenticationPrincipal User currentUser,
+            @RequestBody String password) {
+
+        ServerResponse<Void> response = userService.delete(currentUser, password);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
     @PostMapping("/{cnt}/{city}")
     @Operation(description = "")
     public ResponseEntity<Void> addUsers(@PathVariable Long cnt, @PathVariable Long city) {

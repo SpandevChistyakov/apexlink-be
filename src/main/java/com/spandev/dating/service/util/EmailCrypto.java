@@ -1,4 +1,4 @@
-package com.spandev.dating.service;
+package com.spandev.dating.service.util;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -82,24 +82,24 @@ public class EmailCrypto {
     }
 
     // HMAC для поиска (упрощённая реализация)
-    public String hmac(String email) {
-
-        try {
-            javax.crypto.Mac hmac = javax.crypto.Mac.getInstance("HmacSHA256");
-            SecretKeySpec keySpec = new SecretKeySpec(hmacKey, "HmacSHA256");
-            hmac.init(keySpec);
-
-            String normalized = email.trim().toLowerCase();
-            byte[] hash = hmac.doFinal(normalized.getBytes(StandardCharsets.UTF_8));
-
-            // Конвертируем в HEX
-            StringBuilder hex = new StringBuilder();
-            for (byte b : hash) {
-                hex.append(String.format("%02x", b));
-            }
-            return hex.toString();
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to compute HMAC", e);
-        }
-    }
+//    public String hmac(String email) {
+//
+//        try {
+//            javax.crypto.Mac hmac = javax.crypto.Mac.getInstance("HmacSHA256");
+//            SecretKeySpec keySpec = new SecretKeySpec(hmacKey, "HmacSHA256");
+//            hmac.init(keySpec);
+//
+//            String normalized = email.trim().toLowerCase();
+//            byte[] hash = hmac.doFinal(normalized.getBytes(StandardCharsets.UTF_8));
+//
+//            // Конвертируем в HEX
+//            StringBuilder hex = new StringBuilder();
+//            for (byte b : hash) {
+//                hex.append(String.format("%02x", b));
+//            }
+//            return hex.toString();
+//        } catch (Exception e) {
+//            throw new RuntimeException("Failed to compute HMAC", e);
+//        }
+//    }
 }

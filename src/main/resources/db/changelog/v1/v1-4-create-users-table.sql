@@ -15,8 +15,7 @@ CREATE TABLE v1.users
     email_hash                VARCHAR(64)              NOT NULL UNIQUE,
     gender                    INTEGER                  NOT NULL,
     avatar                    VARCHAR(64)              NOT NULL,
-    pass                      VARCHAR(256)             NOT NULL,
-    last_active               BIGINT                   NOT NULL,
+    password_hash             VARCHAR(256)             NOT NULL,
     birth_date                DATE,
     main_city                 BIGINT                   NOT NULL,
     readiness_statuses        VARCHAR(64),
@@ -45,14 +44,9 @@ CREATE TABLE v1.users
     incognito                 BOOLEAN                  NOT NULL,
     created_at                TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
     deactivated_at            TIMESTAMP WITH TIME ZONE,
-    refresh_token             VARCHAR(1024),
-    token_expires             TIMESTAMP WITH TIME ZONE,
     profile_version           INTEGER                           DEFAULT 1,
     photo_access_version      INTEGER                           DEFAULT 1
 );
-
-ALTER TABLE v1.users
-    ADD CONSTRAINT token_expires_required CHECK (refresh_token IS NULL OR token_expires IS NOT NULL);
 
 ALTER TABLE v1.users
     ADD CONSTRAINT USER_MAIN_CITY_FK FOREIGN KEY (main_city) REFERENCES v1.cities (id);

@@ -1,7 +1,7 @@
 package com.spandev.dating.exception.security;
 
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.Status;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -19,7 +19,7 @@ public class SecurityExceptionHandler {
 
         log.warn("Неверный пароль: {}", e.getMessage());
         ServerResponse<Void> response = new ServerResponse<Void>()
-                .setStatus(Status.PASSWORD_NOT_CORRECT_EXCEPTION);
+                .setStatus(Status.BAD_CREDENTIALS);
         return new ResponseEntity<>(response, HttpStatus.UNAUTHORIZED);
     }
 
@@ -120,6 +120,51 @@ public class SecurityExceptionHandler {
         ServerResponse<Void> response = new ServerResponse<Void>()
                 .setStatus(Status.PASSWORD_CHANGE_TOKEN_ALREADY_USED);
         return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(RefreshTokenInvalidFormatException.class)
+    public ResponseEntity<ServerResponse<Void>> handleRefreshTokenInvalidFormat(RefreshTokenInvalidFormatException e) {
+
+        log.warn("Неверный формат токена: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.REFRESH_TOKEN_INVALID_FORMAT);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(NoActiveSessionException.class)
+    public ResponseEntity<ServerResponse<Void>> handleNoActiveSession(NoActiveSessionException e) {
+
+        log.warn("Сессия отсутствует: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.NO_ACTIVE_SESSION);
+        return new ResponseEntity<>(response, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(RefreshTokenExpiredException.class)
+    public ResponseEntity<ServerResponse<Void>> handleRefreshTokenExpired(RefreshTokenExpiredException e) {
+
+        log.warn("Токен просрочен: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.REFRESH_TOKEN_EXPIRED);
+        return new ResponseEntity<>(response, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ServerResponse<Void>> handleBadCredentials(BadCredentialsException e) {
+
+        log.warn("Неверный пароль или email: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.BAD_CREDENTIALS);
+        return new ResponseEntity<>(response, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(SessionNotFoundException.class)
+    public ResponseEntity<ServerResponse<Void>> handleSessionNotFound(SessionNotFoundException e) {
+
+        log.warn("Сессия на найдена: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.SESSION_NOT_FOUND);
+        return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
     }
 
 }

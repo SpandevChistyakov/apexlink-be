@@ -14,7 +14,7 @@ import com.spandev.dating.exception.photo.PhotoDescriptionSymbolsException;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.iface.FileService;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;

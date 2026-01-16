@@ -1,4 +1,4 @@
-package com.spandev.dating.service;
+package com.spandev.dating.service.util;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;

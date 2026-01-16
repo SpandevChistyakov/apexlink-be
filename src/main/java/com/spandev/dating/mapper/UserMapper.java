@@ -11,7 +11,7 @@ import com.spandev.dating.enums.*;
 import com.spandev.dating.exception.CityNotFoundException;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.EmailCrypto;
+import com.spandev.dating.service.util.EmailCrypto;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

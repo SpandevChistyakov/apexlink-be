@@ -22,7 +22,7 @@ CREATE TABLE v1.change_email_request
     canceled_from_old_mail  TIMESTAMP WITH TIME ZONE,
     created_at              TIMESTAMP WITH TIME ZONE NOT NULL,
     user_agent              VARCHAR(128)             NOT NULL,
-    ip_address              VARCHAR(32)              NOT NULL,
+    ip_address              VARCHAR(64)              NOT NULL,
     attempts_cnt            INTEGER                  NOT NULL DEFAULT 0,
     completed               BOOLEAN                  NOT NULL,
     success                 BOOLEAN

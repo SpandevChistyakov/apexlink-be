@@ -1,7 +1,7 @@
 package com.spandev.dating.exception.global;
 
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.Status;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;

@@ -1,4 +1,4 @@
-package com.spandev.dating.service;
+package com.spandev.dating.service.util;
 
 import lombok.experimental.UtilityClass;
 

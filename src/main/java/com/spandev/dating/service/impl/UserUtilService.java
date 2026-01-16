@@ -27,8 +27,6 @@ public class UserUtilService {
 
         user
                 .setUuidId(dto.getUuidId())
-                .setPass(user.getPass())
-                .setLastActive(System.currentTimeMillis() / 1000)
                 .setPartnerAgeFrom(18)
                 .setPartnerAgeTo(99)
                 .setPremium(Instant.now())

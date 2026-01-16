@@ -3,7 +3,6 @@ package com.spandev.dating.controller;
 import com.spandev.dating.dto.PhotoDescriptionDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.service.Status;
 import com.spandev.dating.service.iface.UserPhotoService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;

@@ -22,6 +22,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtAuthProvider provider;
 
+    private final FilterUtils filterUtils;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -31,7 +33,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         log.debug("JwtAuthFilter processing request: {}", path);
 
         // Для публичных путей пропускаем без проверки токена
-        if (isServicePath(path)) {
+        if (filterUtils.isServicePath(path)) {
             log.debug("Public path, skipping JWT validation: {}", path);
             filterChain.doFilter(request, response);
             return;
@@ -80,35 +82,5 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         SecurityContextHolder.clearContext();
         log.debug("Sent 401: {}", message);
-    }
-
-    private boolean isServicePath(String path) {
-        return path.startsWith("/swagger-ui/")
-                || path.startsWith("/v3/api-docs")
-                || path.startsWith("/swagger-resources/")
-                || path.startsWith("/webjars/")
-                || path.startsWith("/auth/login")
-                || path.startsWith("/register/new")
-                || path.startsWith("/register/emailAvailable/")
-                || path.startsWith("/api/secure/restorePasswordQuery")
-                || path.startsWith("/api/secure/restorePassword")
-                || path.startsWith("/api/secure/confirmRestore")
-                || path.startsWith("/api/secure/validateRestorePasswordToken")
-                || path.startsWith("/api/secure/changePassword")
-                || path.startsWith("/register/reserve")
-                || path.startsWith("/api/email/completeChange")
-                || path.startsWith("/ws")
-                // ********* тестовые
-                // ********* тестовые
-
-                // ******************
-                // ******************
-//                || path.startsWith("/users/gallery")
-                || path.startsWith("/api/users/search")
-                || path.startsWith("/api/cache/")
-                || path.startsWith("/static/models")
-                || path.startsWith("/register/deleteReservedUser")
-                || path.startsWith("/allocation")
-                || path.startsWith("/auth/refresh");
     }
 }

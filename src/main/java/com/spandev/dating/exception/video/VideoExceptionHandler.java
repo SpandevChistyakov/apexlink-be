@@ -3,7 +3,7 @@ package com.spandev.dating.exception.video;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.exception.photo.PhotoDescriptionEmptyException;
 import com.spandev.dating.exception.photo.PhotoDescriptionLengthException;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.Status;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;

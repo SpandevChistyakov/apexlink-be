@@ -1,7 +1,7 @@
 package com.spandev.dating.exception;
 
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.Status;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 

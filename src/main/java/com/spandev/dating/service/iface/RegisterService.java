@@ -4,7 +4,7 @@ import com.spandev.dating.dto.ConfirmRegDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.UserRegDto;
 import com.spandev.dating.entity.ReservedUser;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.Status;
 import org.springframework.http.HttpStatus;
 
 import java.util.Optional;

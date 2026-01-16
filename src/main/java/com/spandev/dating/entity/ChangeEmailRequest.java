@@ -62,7 +62,7 @@ public class ChangeEmailRequest {
     @Column(name = "user_agent", nullable = false, length = 128)
     private String userAgent;
 
-    @Column(name = "ip_address", nullable = false, length = 32)
+    @Column(name = "ip_address", nullable = false, length = 64)
     private String ipAddress;
 
     @Column(name = "attempts_cnt", nullable = false)

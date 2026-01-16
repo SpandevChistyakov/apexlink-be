@@ -3,7 +3,7 @@ package com.spandev.dating.service.iface;
 import com.spandev.dating.dto.gift.PresentGiftDto;
 import com.spandev.dating.entity.Gift;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.Status;
 
 import java.util.List;
 

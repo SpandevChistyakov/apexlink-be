@@ -14,12 +14,13 @@ import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.ChangeEmailRequestRepository;
 import com.spandev.dating.repository.EmailAvailabilityRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.EmailCrypto;
-import com.spandev.dating.service.Status;
-import com.spandev.dating.service.UtilService;
 import com.spandev.dating.service.iface.ChangeEmailService;
 import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.service.iface.UserCacheService;
+import com.spandev.dating.service.util.EmailCrypto;
+import com.spandev.dating.service.util.EmailHmacUtil;
+import com.spandev.dating.service.util.Status;
+import com.spandev.dating.service.util.UtilService;
 import com.spandev.dating.validator.iface.DataValidator;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -61,6 +62,8 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private final EmailCrypto emailCrypto;
 
+    private final EmailHmacUtil emailHmacUtil;
+
     private final RedisTemplate<String, String> redisTemplate;
 
     private static final String REDIS_KEY_PREFIX = "email_change_expiry:";
@@ -78,7 +81,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
         User user = userRepository.findByUuidId(currentUser.getUuidId())
                 .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с UUID " + currentUser.getUuidId()));
 
-        checkPassword(requestDto.getPass(), user.getPass());
+        checkPassword(requestDto.getPass(), user.getPasswordHash());
         searchForActiveRequest(user);
         validateNewEmail(requestDto.getNewEmail());
 
@@ -103,7 +106,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private void validateNewEmail(String newEmail) {
 
-        String emailHash = emailCrypto.hmac(newEmail);
+        String emailHash = emailHmacUtil.hmac(newEmail);
         if (emailAvailabilityRepository.isEmailInUse(emailHash)) {
 
             throw new EmailAlreadyInUseException("Email уже используется");
@@ -132,7 +135,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
         byte[] newEmailIv = emailCrypto.generateIv();
         byte[] newEmailEncrypted = emailCrypto.encrypt(requestDto.getNewEmail(), newEmailIv);
-        String newEmailHash = emailCrypto.hmac(requestDto.getNewEmail());
+        String newEmailHash = emailHmacUtil.hmac(requestDto.getNewEmail());
 
         byte[] oldEmailIv = user.getEmailIv();
         byte[] oldEmailEncrypted = user.getEmailEncrypted();

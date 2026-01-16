@@ -13,14 +13,10 @@ import com.spandev.dating.service.iface.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.Base64;
 import java.util.Date;
 import java.util.NoSuchElementException;
@@ -31,8 +27,6 @@ import java.util.Optional;
 @Slf4j
 public class SecurityUtilServiceImpl implements SecurityUtilService {
 
-    private final PasswordEncoder encoder;
-
     private final UserService userService;
 
     private final MinioService minioService;
@@ -41,9 +35,6 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
 
     @Value("${security.jwt.token.secret-key:secret-key}")
     private String secretKey;
-
-    @Value("${app.security.jwt.refresh-token-ttl}")
-    private Integer ttlRefreshToken;
 
     @Value("${app.security.jwt.access-token-ttl}")
     private Integer ttlAccessToken;
@@ -54,21 +45,6 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
     @Value("${app.minio.user.photos.bucket}")
     private String userPhotosBucket;
 
-    @Override
-    public String createRefreshToken(User user) {
-
-        log.info("Генерация refreshToken для пользователя {}", user.getUuidId());
-
-        String randomPart = generateRandomString();
-        String clientToken = user.getId() + "." + randomPart;
-        String tokenHash = encoder.encode(clientToken);
-
-        user.setRefreshToken(tokenHash);
-        user.setTokenExpires(Instant.now().plusSeconds(ttlRefreshToken));
-
-        return clientToken;
-    }
-
     private String generateRandomString() {
 
         byte[] bytes = new byte[32];
@@ -77,7 +53,6 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public User fetchUser(String email) {
 
         log.info("fetchUser Хочу получить пользователя по E-mail {}", email);
@@ -87,7 +62,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
     }
 
     @Override
-    public String createAccessToken(User user) {
+    public String createAccessToken(User user, Long sessionId) {
 
         Date now = new Date();
         Date validity = new Date(now.getTime() + ttlAccessToken);
@@ -96,7 +71,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
 
         return JWT.create()
                 .withSubject(String.valueOf(user.getUuidId()))
-                .withClaim("userId", user.getId())
+                .withClaim("sessionId", sessionId)
                 .withClaim("avatar", user.getAvatar())
                 .withClaim("gender", user.getGender())
                 .withIssuer("apexlink.ru")
@@ -107,12 +82,12 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
 
     @Override
     @Transactional(readOnly = true)
-    public AuthResponse buildTokenDto(User user) {
+    public AuthResponse buildTokenDto(User user, Long sessionId) {
 
         String thumbNailUrl = "default";
 
-        String newAccessToken = createAccessToken(user);
-        String newRefreshToken = createRefreshToken(user);
+        String newAccessToken = createAccessToken(user, sessionId);
+        String newRefreshToken = generateRandomString();
 
         String userAva = user.getAvatar().equals("default") ? null : user.getAvatar();
         Optional<UserPhoto> avaPhoto = userPhotoRepository.findByUserAndDir(user, user.getAvatar());

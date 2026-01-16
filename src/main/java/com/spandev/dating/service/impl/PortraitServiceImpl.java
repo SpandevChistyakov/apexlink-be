@@ -7,7 +7,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.repository.AutoPortraitRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.Status;
+import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.iface.PortraitService;
 import com.spandev.dating.service.iface.UserCacheService;
 import lombok.RequiredArgsConstructor;

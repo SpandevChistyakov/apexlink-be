@@ -10,13 +10,14 @@ import com.spandev.dating.enums.Goal;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.repository.ReservedUserRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.EmailCrypto;
-import com.spandev.dating.service.Status;
-import com.spandev.dating.service.UtilService;
 import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.service.iface.RegisterService;
 import com.spandev.dating.service.iface.RoleService;
 import com.spandev.dating.service.iface.UserService;
+import com.spandev.dating.service.util.EmailCrypto;
+import com.spandev.dating.service.util.EmailHmacUtil;
+import com.spandev.dating.service.util.Status;
+import com.spandev.dating.service.util.UtilService;
 import com.spandev.dating.validator.iface.DataValidator;
 import com.spandev.dating.validator.iface.NewUserValidator;
 import lombok.RequiredArgsConstructor;
@@ -60,6 +61,8 @@ public class RegisterServiceImpl implements RegisterService {
 
     private final EmailCrypto emailCrypto;
 
+    private final EmailHmacUtil emailHmacUtil;
+
     private final ApplicationEventPublisher applicationEventPublisher;
 
     private final UtilService utilService;
@@ -73,7 +76,7 @@ public class RegisterServiceImpl implements RegisterService {
             return HttpStatus.BAD_REQUEST;
         }
 
-        String emailHash = emailCrypto.hmac(dto.getEmail());
+        String emailHash = emailHmacUtil.hmac(dto.getEmail());
         Optional<ReservedUser> mbReservedUser = reservedUserRepository.findByEmailHashAndTimeMark(emailHash, dto.getTimeMark());
 
         if (mbReservedUser.isEmpty() || mbReservedUser.get().getConfirmToken() != dto.getToken()) {
@@ -126,7 +129,7 @@ public class RegisterServiceImpl implements RegisterService {
                         .setUuidId(reservedUser.getUuidId())
                         .setName(reservedUser.getName())
                         .setBirthDate(reservedUser.getBirthDate())
-                        .setPass(reservedUser.getPass())
+                        .setPasswordHash(reservedUser.getPass())
                         .setGoal(reservedUser.getGoals().get(0).getId())
                         .setCityId(reservedUser.getCityId());
 
@@ -203,7 +206,7 @@ public class RegisterServiceImpl implements RegisterService {
 
         byte[] iv = emailCrypto.generateIv();
         byte[] emailEncrypted = emailCrypto.encrypt(userRegDto.getEmail(), iv);
-        String emailHash = emailCrypto.hmac(userRegDto.getEmail());
+        String emailHash = emailHmacUtil.hmac(userRegDto.getEmail());
 
         ReservedUser reservedUser =
                 new ReservedUser()
@@ -279,7 +282,7 @@ public class RegisterServiceImpl implements RegisterService {
 
         try {
 
-            String emailHash = emailCrypto.hmac(userRegDto.getEmail());
+            String emailHash = emailHmacUtil.hmac(userRegDto.getEmail());
             reservedUserRepository.deleteByEmailHashAndTimeMark(emailHash, userRegDto.getTimeMark());
             return HttpStatus.OK;
         } catch (DataAccessException e) {
@@ -294,7 +297,7 @@ public class RegisterServiceImpl implements RegisterService {
 
         log.info("Хочу получить данные из таблицы зарезервированных пользователей по email {}", email);
 
-        Optional<ReservedUser> mbUser = reservedUserRepository.findByEmailHash(emailCrypto.hmac(email));
+        Optional<ReservedUser> mbUser = reservedUserRepository.findByEmailHash(emailHmacUtil.hmac(email));
 
         String logMsg = mbUser.isEmpty() ? "УСПЕШНО! Email {} свободен!" : "ОШИБКА! Email {} занят";
 
