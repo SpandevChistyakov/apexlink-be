@@ -1,12 +1,12 @@
-//package com.spandev.dating.repository;
-//
-//import com.spandev.dating.entity.GalleryUser;
-//import org.springframework.data.elasticsearch.repository.ElasticsearchRepository;
-//
-//import java.util.List;
-//
-//public interface GalleryUserRepository extends ElasticsearchRepository<GalleryUser, Long> {
-//
+package com.spandev.dating.repository;
+
+import com.spandev.dating.entity.GalleryUser;
+import org.springframework.data.elasticsearch.repository.ElasticsearchRepository;
+
+import java.util.List;
+
+public interface GalleryUserRepository extends ElasticsearchRepository<GalleryUser, Long> {
+
 //    List<GalleryUser> findComplexMatches(
 //            Integer fromYears, Integer toYears,
 //            Integer minHeight, Integer maxHeight,
@@ -33,4 +33,4 @@
 //            List<String> eyes,
 //            List<String> bodyFeatures
 //    );
-//}
+}

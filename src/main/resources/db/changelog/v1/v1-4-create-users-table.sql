@@ -35,6 +35,7 @@ CREATE TABLE v1.users
     pets                      INTEGER,
     premium                   TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
     is_active                 BOOLEAN                  NOT NULL DEFAULT TRUE,
+    last_active               BIGINT                   NOT NULL,
     hide_from_unregistered    BOOLEAN                  NOT NULL,
     respect_my_age_range      BOOLEAN                  NOT NULL,
     notify_messages           BOOLEAN                  NOT NULL,
@@ -43,7 +44,6 @@ CREATE TABLE v1.users
     notify_gifts              BOOLEAN                  NOT NULL,
     incognito                 BOOLEAN                  NOT NULL,
     created_at                TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-    deactivated_at            TIMESTAMP WITH TIME ZONE,
     profile_version           INTEGER                           DEFAULT 1,
     photo_access_version      INTEGER                           DEFAULT 1
 );

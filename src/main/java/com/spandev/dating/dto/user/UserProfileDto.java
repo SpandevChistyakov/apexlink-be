@@ -24,12 +24,14 @@ public class UserProfileDto implements Serializable {
     private UUID uuid;
 
     @JsonProperty("balance")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer balance;
 
     @JsonProperty("name")
     private String name;
 
     @JsonProperty("email")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private String email;
 
     @JsonProperty("gender")
@@ -39,9 +41,11 @@ public class UserProfileDto implements Serializable {
     private String avatar;
 
     @JsonProperty("lastActive")
-    private Long lastActive;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String lastActive;
 
     @JsonProperty("birthDate")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private LocalDate birthDate;
 
     @JsonProperty("age")
@@ -116,48 +120,63 @@ public class UserProfileDto implements Serializable {
     private boolean premium;
 
     @JsonProperty("active")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean active;
 
     @JsonProperty("incognito")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean incognito;
 
     @JsonProperty("verified")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean verified;
 
     @JsonProperty("hideFromUnregistered")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean hideFromUnregistered;
 
     @JsonProperty("hideFromNoPhoto")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean hideFromNoPhoto;
 
     @JsonProperty("hideFromUnverified")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean hideFromUnverified;
 
     @JsonProperty("respectMyAgeRange")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean respectMyAgeRange;
 
     @JsonProperty("notifyMessages")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean notifyMessages;
 
     @JsonProperty("notifyGuests")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean notifyGuests;
 
     @JsonProperty("notifyLikes")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean notifyLikes;
 
     @JsonProperty("notifyGifts")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean notifyGifts;
 
     @JsonProperty("profileVersion")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer profileVersion;
 
     @JsonProperty("photoAccessVersion")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer photoAccessVersion;
 
     @JsonProperty("gifts")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<ProfileGiftDto> gifts;
 
     @JsonProperty("autoPortrait")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private PortraitDto autoPortrait;
 
 }

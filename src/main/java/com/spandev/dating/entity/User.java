@@ -131,6 +131,9 @@ public class User {
     @Column(name = "is_active", nullable = false)
     private boolean active;
 
+    @Column(name = "last_active", nullable = false)
+    private long lastActive;
+
     @Column(name = "incognito", nullable = false)
     private Boolean incognito;
 
@@ -154,9 +157,6 @@ public class User {
 
     @Column(name = "created_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
     private Instant createdAt;
-
-    @Column(name = "deactivated_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
-    private Instant deactivatedAt;
 
     @Column(name = "profile_version")
     private Integer profileVersion;

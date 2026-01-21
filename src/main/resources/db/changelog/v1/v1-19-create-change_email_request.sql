@@ -9,7 +9,7 @@ CREATE SEQUENCE v1.change_email_request_seq AS BIGINT START WITH 1 INCREMENT BY 
 CREATE TABLE v1.change_email_request
 (
     id                      BIGINT PRIMARY KEY                DEFAULT nextval('v1.change_email_request_seq'::regclass),
-    user_id                 BIGINT                   NOT NULL,
+    user_uuid               UUID                     NOT NULL,
     new_email_encrypted     BYTEA                    NOT NULL,
     new_email_iv            BYTEA                    NOT NULL,
     new_email_hash          VARCHAR(64)              NOT NULL,
@@ -29,10 +29,10 @@ CREATE TABLE v1.change_email_request
 );
 
 ALTER TABLE v1.change_email_request
-    ADD CONSTRAINT change_email_request_to_user_fk FOREIGN KEY (user_id) REFERENCES v1.users (id) ON DELETE CASCADE;
+    ADD CONSTRAINT change_email_request_to_user_fk FOREIGN KEY (user_uuid) REFERENCES v1.users (uuid_id) ON DELETE CASCADE;
 
 CREATE UNIQUE INDEX idx_change_email_request_active_user
-    ON v1.change_email_request (user_id) WHERE NOT completed;
+    ON v1.change_email_request (user_uuid) WHERE NOT completed;
 
 ALTER TABLE v1.change_email_request
     ADD CONSTRAINT success_required CHECK (completed = FALSE OR success IS NOT NULL);

@@ -13,9 +13,11 @@ import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.ChangePasswordRequestRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.securityservice.iface.ChangePasswordService;
+import com.spandev.dating.service.iface.EmailService;
+import com.spandev.dating.service.iface.UserCacheService;
+import com.spandev.dating.service.iface.UserSessionService;
 import com.spandev.dating.service.util.EmailCrypto;
 import com.spandev.dating.service.util.Status;
-import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.validator.iface.DataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -43,6 +45,10 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
     private final EmailService emailService;
 
     private final EmailCrypto emailCrypto;
+
+    private final UserSessionService sessionService;
+
+    private final UserCacheService cacheService;
 
     private final ChangePasswordRequestRepository passwordRequestRepository;
 
@@ -87,7 +93,7 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
 
     private void completeActiveRequest(User user) {
 
-        ChangePasswordRequest activeRequest = passwordRequestRepository.findByCompletedFalseAndUserId(user.getId());
+        ChangePasswordRequest activeRequest = passwordRequestRepository.findByCompletedFalseAndUserUuidId(user.getUuidId());
         if (activeRequest != null) {
 
             activeRequest
@@ -151,7 +157,7 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
 
         User user = userRepository.findByUuidId(UUID.fromString(userUuid))
                 .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с UUID " + userUuid));
-        ChangePasswordRequest changePasswordRequest = passwordRequestRepository.findByIdAndCompletedFalseAndUserId(requestId, user.getId());
+        ChangePasswordRequest changePasswordRequest = passwordRequestRepository.findByIdAndCompletedFalseAndUserUuidId(requestId, user.getUuidId());
 
         validateData(changePasswordRequest, subject);
 
@@ -165,6 +171,8 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
                     .setConfirmed(Instant.now());
             user
                     .setPasswordHash(changePasswordRequest.getNewPassword());
+            cacheService.evictProfileCache(user.getUuidId());
+            sessionService.deleteAllByUser(user);
             status = Status.PASSWORD_CHANGED;
         } else {
 

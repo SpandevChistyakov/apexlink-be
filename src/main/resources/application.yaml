@@ -161,7 +161,7 @@ spring:
 # CUSTOM APPLICATION PROPERTIES
 # =======================================================
 app:
-#  maxmind-db: classpath:geo/GeoLite2-City.mmdb
+  #  maxmind-db: classpath:geo/GeoLite2-City.mmdb
   encryption:
     aes-key: some-key
     hmac:
@@ -195,6 +195,7 @@ app:
     video-url-ttl: 3600      # 60 минут для URL видео
     sessions-ttl: 1800       # 30 минут для сессий
     feed-ttl: 300            # 5 минут для ленты (часто обновляется)
+    last-seen-ttl: 7200      # 2 часа для времени последней активности. Redis
 
     # Дополнительные кэши
     recommendations-ttl: 600   # 10 минут для рекомендаций

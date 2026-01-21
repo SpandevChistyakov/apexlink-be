@@ -28,11 +28,9 @@ CREATE TABLE v1.user_sessions
 );
 
 ALTER TABLE v1.user_sessions
-    ADD CONSTRAINT user_sessions_to_user_fk FOREIGN KEY (user_uuid) REFERENCES v1.users (uuidId) ON DELETE CASCADE;
+    ADD CONSTRAINT user_sessions_to_user_fk FOREIGN KEY (user_uuid) REFERENCES v1.users (uuid_id) ON DELETE CASCADE;
 
-CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON v1.user_sessions(user_id);
-CREATE INDEX IF NOT EXISTS idx_user_sessions_refresh_token ON v1.user_sessions(refresh_token);
-CREATE INDEX IF NOT EXISTS idx_user_sessions_token_expires ON v1.user_sessions(expires_at);
+CREATE INDEX idx_user_sessions_user_uuid ON v1.user_sessions(user_uuid);
+CREATE INDEX idx_user_sessions_refresh_token_hash ON v1.user_sessions(refresh_token_hash);
+CREATE INDEX idx_user_sessions_expires_at ON v1.user_sessions(expires_at);
 CREATE INDEX idx_user_sessions_expires_active ON v1.user_sessions (expires_at) WHERE expires_at < NOW();
-
-/*--------------------------------------------------------------------------------------------------------------------*/

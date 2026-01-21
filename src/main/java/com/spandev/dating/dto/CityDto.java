@@ -19,5 +19,7 @@ public class CityDto implements Serializable {
 
     private String name;
 
+    private String inCity;
+
     private String areaName;
 }

@@ -121,7 +121,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private void searchForActiveRequest(User user) {
 
-        Optional<ChangeEmailRequest> optChangeRequest = changeEmailRequestRepository.findFirstNotCompleteByUser(user.getId());
+        Optional<ChangeEmailRequest> optChangeRequest = changeEmailRequestRepository.findFirstNotCompleteByUser(user.getUuidId());
 
         optChangeRequest.ifPresent(changeEmailRequest -> changeEmailRequest
                 .setCompleted(true)
@@ -176,7 +176,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
         User user = userRepository.findByUuidId(currentUser.getUuidId())
                 .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с UUID " + currentUser.getUuidId()));
-        ChangeEmailRequest request = changeEmailRequestRepository.findFirstNotCompleteByUser(user.getId())
+        ChangeEmailRequest request = changeEmailRequestRepository.findFirstNotCompleteByUser(user.getUuidId())
                 .orElseThrow(() -> new ChangeEmailRequestNotFoundException("Не могу найти запрос на изменение email от пользователя с UUID " + user.getUuidId()));
         int attemptsCnt = request.getAttemptsCnt();
 
@@ -277,8 +277,8 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
         Instant created = request.getCreatedAt();
         Instant confirmed = request.getCodeConfirmed();
 
-        boolean timeOut = created.plus(15, ChronoUnit.MINUTES).isBefore(Instant.now());
-        boolean notConfirmed = confirmed == null || created.plusSeconds(600).isBefore(confirmed);
+        boolean timeOut = created.plus(72, ChronoUnit.HOURS).isBefore(Instant.now());
+        boolean notConfirmed = confirmed == null || created.plusSeconds(900).isBefore(confirmed);
 
         ChangeEmailRequest managedRequest = changeEmailRequestRepository.findById(request.getId()).orElseThrow();
 
@@ -310,7 +310,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
     @Transactional
     public ServerResponse<Void> handleForceCompleteChangeEmail(User currentUser, HttpServletRequest httpRequest) {
 
-        ChangeEmailRequest request = changeEmailRequestRepository.findFirstNotCompleteByUser(currentUser.getId())
+        ChangeEmailRequest request = changeEmailRequestRepository.findFirstNotCompleteByUser(currentUser.getUuidId())
                 .orElseThrow(() -> new ChangeEmailRequestNotFoundException("Не могу найти запрос на изменение email"));
         request
                 .setCompleted(true)

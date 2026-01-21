@@ -1,17 +1,21 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.MinioTransferDto;
+import com.spandev.dating.entity.User;
 import com.spandev.dating.exception.UrlGenerateException;
 import com.spandev.dating.exception.minio.BucketCreateException;
+import com.spandev.dating.exception.minio.DirectoryDoesNotExistException;
 import com.spandev.dating.exception.minio.MinioStorageException;
 import com.spandev.dating.service.iface.MinioService;
 import io.minio.*;
+import io.minio.errors.ErrorResponseException;
 import io.minio.http.Method;
 import io.minio.messages.DeleteError;
 import io.minio.messages.DeleteObject;
 import io.minio.messages.Item;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayInputStream;
@@ -25,11 +29,11 @@ public class MinioServiceImpl implements MinioService {
 
     private final MinioClient minioClient;
 
-//    @Value("${app.minio.user.photos.bucket}")
-//    private String userPhotosBucket;
-//
-//    @Value("${app.minio.user.video.bucket}")
-//    private String userVideoBucket;
+    @Value("${app.minio.user.photos.bucket}")
+    private String userPhotosBucket;
+
+    @Value("${app.minio.user.videos.bucket}")
+    private String userVideoBucket;
 
     @Override
     public void uploadFile(MinioTransferDto dto) {
@@ -140,16 +144,6 @@ public class MinioServiceImpl implements MinioService {
         }
     }
 
-    // Дополнительно: метод для удаления только каталога (без файла)
-    public void deleteDirectory(String bucketName, String directoryPath) {
-
-        MinioTransferDto dto = new MinioTransferDto();
-        dto.setBucket(bucketName);
-        dto.setPath(directoryPath);
-        // fileName оставляем пустым, чтобы обозначить удаление каталога
-        deletePhoto(dto);
-    }
-
     @Override
     public String generatePresignedUrl(String bucket, String objectName, int expirySeconds) {
 
@@ -169,37 +163,110 @@ public class MinioServiceImpl implements MinioService {
         }
     }
 
-//    @Override
-//    public Map<String, String> generateUserPhotoUrls(Long userId) {
-//
-//        Map<String, String> urls = new HashMap<>();
-//
-//        // Для каждого типа фото пользователя
-//        String[] photoTypes = {"avatar", "photo1", "photo2", "photo3"};
-//
-//        for (String type : photoTypes) {
-//            String objectPath = String.format("user-%d/%s/profile_1200.jpg",
-//                    userId, type);
-//
-//            try {
-//                // Проверяем, существует ли файл
-//                minioClient.statObject(StatObjectArgs.builder()
-//                        .bucket(userPhotosBucket)
-//                        .object(objectPath)
-//                        .build());
-//
-//                // Генерируем ссылку если файл существует
-//                urls.put(type, generatePresignedUrl(objectPath, 30));
-//            } catch (ErrorResponseException e) {
-//                // Файл не существует - пропускаем
-//                continue;
-//            } catch (Exception e) {
-//                throw new RuntimeException("Error checking file existence", e);
-//            }
-//        }
-//
-//        return urls;
-//    }
+    private void deleteDirectory(String bucketName, String directoryPath) {
+
+        log.info("Удаление каталога из MinIO. Bucket: {}, Directory: {}", bucketName, directoryPath);
+
+        if (bucketName == null || bucketName.isBlank()) {
+            log.error("Имя bucket не может быть null или пустым");
+            throw new MinioStorageException("Имя bucket не может быть null или пустым");
+        }
+
+        if (directoryPath == null || directoryPath.isBlank()) {
+            log.error("Путь к каталогу не может быть null или пустым");
+            throw new MinioStorageException("Путь к каталогу не может быть null или пустым");
+        }
+
+        try {
+            // Убедимся, что путь заканчивается слешем для корректной работы с префиксом
+            String normalizedPath = directoryPath.endsWith("/") ? directoryPath : directoryPath + "/";
+
+            // Получаем список всех объектов в каталоге и его подкаталогах
+            List<String> objectsToDelete = new ArrayList<>();
+
+            try {
+                Iterable<Result<Item>> results = minioClient.listObjects(
+                        ListObjectsArgs.builder()
+                                .bucket(bucketName)
+                                .prefix(normalizedPath)
+                                .recursive(true)
+                                .build()
+                );
+
+                // Собираем список всех объектов для удаления
+                for (Result<Item> result : results) {
+                    Item item = result.get();
+                    objectsToDelete.add(item.objectName());
+                    log.debug("Найден объект для удаления: {}", item.objectName());
+                }
+            } catch (ErrorResponseException e) {
+                // Bucket может не существовать - это нормально, просто логируем
+                if ("NoSuchBucket".equals(e.errorResponse().code())) {
+                    log.info("Bucket {} не существует, удалять нечего", bucketName);
+                    return; // Прекращаем выполнение, так как bucket не существует
+                }
+                throw e; // Перебрасываем другие ошибки
+            }
+
+            // Если есть объекты для удаления
+            if (!objectsToDelete.isEmpty()) {
+                log.info("Найдено {} объектов для удаления в каталоге {}", objectsToDelete.size(), normalizedPath);
+
+                // Преобразуем в список DeleteObject
+                List<DeleteObject> deleteObjects = objectsToDelete.stream()
+                        .map(DeleteObject::new)
+                        .toList();
+
+                // Удаляем все объекты
+                Iterable<Result<DeleteError>> deleteResults = minioClient.removeObjects(
+                        RemoveObjectsArgs.builder()
+                                .bucket(bucketName)
+                                .objects(deleteObjects)
+                                .build()
+                );
+
+                // Логируем ошибки, если они есть
+                for (Result<DeleteError> deleteResult : deleteResults) {
+                    DeleteError error = deleteResult.get();
+                    if (error != null) {
+                        log.warn("Ошибка при удалении объекта {}: {}", error.objectName(), error.message());
+                    }
+                }
+
+                log.info("УСПЕШНО! Удалил каталог и все его содержимое: {}", normalizedPath);
+            } else {
+                // Проверяем, существует ли bucket
+                try {
+                    boolean bucketExists = minioClient.bucketExists(
+                            BucketExistsArgs.builder().bucket(bucketName).build()
+                    );
+
+                    if (!bucketExists) {
+                        log.info("Bucket {} не существует, удалять нечего", bucketName);
+                        return;
+                    }
+
+                    log.info("Каталог {} пуст или не существует в bucket {}", normalizedPath, bucketName);
+                } catch (Exception e) {
+                    log.warn("Не удалось проверить существование bucket {}: {}", bucketName, e.getMessage());
+                }
+            }
+
+        } catch (Exception e) {
+            // Логируем более информативное сообщение об ошибке
+            String errorMessage = e.getMessage() != null ? e.getMessage() : "Причина не указана";
+            log.error("ОШИБКА! Не могу удалить каталог {} из MinIO (Bucket: {}): {}",
+                    directoryPath, bucketName, errorMessage);
+            throw new MinioStorageException("Ошибка удаления каталога: " + errorMessage);
+        }
+    }
+
+    @Override
+    public void deleteUserData(String directory) {
+
+        deleteDirectory(userPhotosBucket, directory);
+        deleteDirectory(userVideoBucket, directory);
+    }
 
     @Override
     public void createBucket(String bucketName) {

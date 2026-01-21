@@ -32,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.util.*;
 
 import static com.spandev.dating.constant.Constants.SIMPLE_USER_ROLE;
@@ -93,7 +94,8 @@ public class RegisterServiceImpl implements RegisterService {
         user
                 .setEmailIv(reservedUser.getEmailIv())
                 .setEmailEncrypted(reservedUser.getEmailEncrypted())
-                .setEmailHash(reservedUser.getEmailHash());
+                .setEmailHash(reservedUser.getEmailHash())
+                .setLastActive(Instant.now().getEpochSecond());
 
         user = saveUser(user);
         applicationEventPublisher.publishEvent(new UserEvents.UserCreatedEvent(user.getId()));

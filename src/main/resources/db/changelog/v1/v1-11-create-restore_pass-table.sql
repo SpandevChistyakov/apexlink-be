@@ -16,6 +16,6 @@ CREATE TABLE v1.restore_pass
 );
 
 ALTER TABLE v1.restore_pass
-    ADD CONSTRAINT restore_pass_to_user_fk FOREIGN KEY (user_uuid) REFERENCES v1.users (uuid_id);
+    ADD CONSTRAINT restore_pass_to_user_fk FOREIGN KEY (user_uuid) REFERENCES v1.users (uuid_id) ON DELETE CASCADE;
 
 /*--------------------------------------------------------------------------------------------------------------------*/

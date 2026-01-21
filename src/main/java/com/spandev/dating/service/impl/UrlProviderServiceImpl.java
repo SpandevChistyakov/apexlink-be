@@ -9,9 +9,9 @@ import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UrlProviderService;
+import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -77,7 +77,11 @@ public class UrlProviderServiceImpl implements UrlProviderService {
             photoUrl.setPhotoUrls(photos);
 
             setPhotoUrls(user, photos, breakPoint);
-            photoUrl.setPhotoAccessVersion(user.getPhotoAccessVersion());
+
+            if (currentUser.getUuidId().equals(userUuid)) {
+
+                photoUrl.setPhotoAccessVersion(user.getPhotoAccessVersion());
+            }
 
             photoUrl
                     .setUserUuid(user.getUuidId())
@@ -138,14 +142,20 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
                 Map<String, String> photoMap = new HashMap<>();
 
-                String myProfileDt2xUrl = generatePhotoUrl(user, photo, PhotoSize.MY_PROFILE_DT_2X);
-                String myProfileDt3xUrl = generatePhotoUrl(user, photo, PhotoSize.MY_PROFILE_DT_3X);
-
                 String thumbnailUrl2x = generatePhotoUrl(user, photo, PhotoSize.THUMB_DT_2X);
                 String thumbnailUrl3x = generatePhotoUrl(user, photo, PhotoSize.THUMB_DT_3X);
 
                 // имена ключей не трогать или согласовывать с фронтом
                 if (user.getAvatar().equals(photo.getDir())) {
+
+                    String notMyProfileDt2xUrl = generatePhotoUrl(user, photo, PhotoSize.USER_PROFILE_DT_2X);
+                    String notMyProfileDt3xUrl = generatePhotoUrl(user, photo, PhotoSize.USER_PROFILE_DT_3X);
+
+                    String myProfileDt2xUrl = generatePhotoUrl(user, photo, PhotoSize.MY_PROFILE_DT_2X);
+                    String myProfileDt3xUrl = generatePhotoUrl(user, photo, PhotoSize.MY_PROFILE_DT_3X);
+
+                    photoMap.put("nmp2x", notMyProfileDt2xUrl);
+                    photoMap.put("nmp3x", notMyProfileDt3xUrl);
 
                     photoMap.put("mp2x", myProfileDt2xUrl);
                     photoMap.put("mp3x", myProfileDt3xUrl);

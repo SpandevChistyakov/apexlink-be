@@ -9,7 +9,7 @@ CREATE SEQUENCE v1.change_password_request_seq AS BIGINT START WITH 1 INCREMENT 
 CREATE TABLE v1.change_password_request
 (
     id           BIGINT PRIMARY KEY DEFAULT nextval('v1.change_password_request_seq'::regclass),
-    user_id      BIGINT      NOT NULL,
+    user_uuid    UUID        NOT NULL,
     new_password VARCHAR(64),
     confirmed    TIMESTAMPTZ,
     canceled     TIMESTAMPTZ,
@@ -19,10 +19,10 @@ CREATE TABLE v1.change_password_request
 );
 
 ALTER TABLE v1.change_password_request
-    ADD CONSTRAINT change_password_request_to_user_fk FOREIGN KEY (user_id) REFERENCES v1.users (id) ON DELETE CASCADE;
+    ADD CONSTRAINT change_password_request_to_user_fk FOREIGN KEY (user_uuid) REFERENCES v1.users (uuid_id) ON DELETE CASCADE;
 
 CREATE UNIQUE INDEX idx_change_password_request_active_user
-    ON v1.change_password_request (user_id) WHERE NOT completed;
+    ON v1.change_password_request (user_uuid) WHERE NOT completed;
 
 ALTER TABLE v1.change_password_request
     ADD CONSTRAINT change_password_request_success_required

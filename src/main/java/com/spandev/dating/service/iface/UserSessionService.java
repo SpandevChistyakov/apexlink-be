@@ -22,4 +22,6 @@ public interface UserSessionService {
     boolean checkAndUpdateSession(Long sessionId);
 
     void deleteOtherSessions(User currentUser, long currentSessionId);
+
+    void deleteAllByUser(User user);
 }

@@ -16,13 +16,18 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+
+import static com.spandev.dating.constant.RedisKey.LAST_SEEN_VALUE_PREFIX;
+import static com.spandev.dating.constant.RedisKey.LAST_SEEN_ZSET;
 
 @Slf4j
 @Service
@@ -45,8 +50,15 @@ public class UserSessionServiceImpl implements UserSessionService {
 
     private final UserSessionMapper sessionMapper;
 
+    private final RedisTemplate<String, String> redisTemplateZset;
+
+    private final RedisTemplate<String, String> redisTemplateValue;
+
     @Value("${app.security.jwt.refresh-token-ttl}")
     private Integer ttlRefreshToken;
+
+    @Value("${app.cache.last-seen-ttl}")
+    private Integer lastSeenTtlRedis;
 
     @Override
     public void createSession(User user, UserSession session, AuthResponse response, HttpServletRequest httpRequest) {
@@ -127,10 +139,27 @@ public class UserSessionServiceImpl implements UserSessionService {
     @Transactional
     public boolean checkAndUpdateSession(Long sessionId) {
 
-        Optional<UserSession> optSession = sessionRepository.findById(sessionId);
-        if (optSession.isPresent() && optSession.get().getExpiresAt().isAfter(Instant.now())) {
+        UserSession session = sessionRepository.findBySessionId(sessionId);
+        if (session != null && session.getExpiresAt().isAfter(Instant.now())) {
 
-            UserSession session = optSession.get();
+            UUID userUuid = session.getUser().getUuidId();
+            long currentTime = Instant.now().getEpochSecond();
+
+            // 1. Сохраняю в ZSet для быстрой выборки для обновления в ES
+            redisTemplateZset.opsForZSet().add(
+                    LAST_SEEN_ZSET,
+                    userUuid.toString(),
+                    currentTime
+            );
+
+            // 2. Сохраняю отдельно значение для быстрого чтения для страницы поиска и для профиля
+            redisTemplateValue.opsForValue().set(
+                    LAST_SEEN_VALUE_PREFIX + userUuid,
+                    String.valueOf(currentTime),
+                    lastSeenTtlRedis,
+                    TimeUnit.SECONDS
+            );
+
             session.setUpdatedAt(Instant.now());
             return true;
         }
@@ -149,5 +178,11 @@ public class UserSessionServiceImpl implements UserSessionService {
         }
 
         sessionRepository.deleteAllByIdNotIn(List.of(currentSessionId));
+    }
+
+    @Override
+    public void deleteAllByUser(User user) {
+
+        sessionRepository.deleteAllByUser(user.getUuidId());
     }
 }

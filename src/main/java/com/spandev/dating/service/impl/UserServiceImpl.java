@@ -15,6 +15,7 @@ import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.UserSessionRepository;
 import com.spandev.dating.service.iface.AsyncPhotoService;
+import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserService;
 import com.spandev.dating.service.util.EmailHmacUtil;
@@ -25,17 +26,21 @@ import com.spandev.dating.validator.iface.PersonalDataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
+import static com.spandev.dating.constant.RedisKey.LAST_SEEN_VALUE_PREFIX;
 
 @Service
 @Slf4j
@@ -65,6 +70,10 @@ public class UserServiceImpl implements UserService {
     private final EmailHmacUtil emailHmacUtil;
 
     private final PasswordEncoder passwordEncoder;
+
+    private final MinioService minioService;
+
+    private final RedisTemplate<String, String> redisTemplate;
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
@@ -111,6 +120,7 @@ public class UserServiceImpl implements UserService {
             log.info("Построение профиля пользователя: {}, запросил: {}", uuid, currentUser.getUuidId());
 
             UserProfileDto userProfileDto = userCacheService.buildProfileDtoCached(uuid, currentUser);
+            userProfileDto.setLastActive(getLastActive(uuid));
 
             if (!uuid.equals(currentUser.getUuidId())) {
                 hideFieldsIfNotMyProfile(userProfileDto);
@@ -148,6 +158,41 @@ public class UserServiceImpl implements UserService {
                 .setNotifyGifts(null)
                 .setProfileVersion(null)
                 .setPhotoAccessVersion(null);
+    }
+
+    private String getLastActive(UUID userUuid) {
+
+        String cacheKey = LAST_SEEN_VALUE_PREFIX + userUuid;
+
+        String rawValue = redisTemplate.opsForValue().get(cacheKey);
+        Long lastSeen = null;
+
+        if (rawValue != null) {
+
+            lastSeen = Long.parseLong(rawValue);
+        }
+
+        if (lastSeen == null) {
+
+            User user = userRepository.findByUuidId(userUuid)
+                    .orElseThrow(UserNotFoundException::new);
+            lastSeen = user.getLastActive();
+        }
+
+        long difference = Instant.now().getEpochSecond() - lastSeen;
+
+        String onlineStatus;
+        if (difference <= 300) {
+            onlineStatus = "online";
+        } else if (difference <= 900) {
+            onlineStatus = "was_just_online";
+        } else if (difference <= 3600) {
+            onlineStatus = "was_recently";
+        } else {
+            onlineStatus = "offline";
+        }
+
+        return onlineStatus;
     }
 
     @Override
@@ -358,6 +403,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public ServerResponse<Void> delete(User currentUser, String password) {
 
         User user = userRepository.findByUuidId(currentUser.getUuidId()).orElseThrow(UserNotFoundException::new);
@@ -368,7 +414,13 @@ public class UserServiceImpl implements UserService {
             throw new PasswordNotCorrectException();
         }
 
-        //TODO реализовать удаление пользователя
+        String dirToDelete = user.getUuidId().toString();
+        Long idToDelete = user.getId();
+
+        userCacheService.evictProfileCache(user.getUuidId());
+        userRepository.deleteByUuid(user.getUuidId());
+        applicationEventPublisher.publishEvent(new UserEvents.UserDeletedEvent(idToDelete));
+        minioService.deleteUserData(dirToDelete);
 
         return new ServerResponse<Void>().setStatus(Status.SUCCESS);
     }

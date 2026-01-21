@@ -14,4 +14,5 @@ public interface MinioService {
 
     String generatePresignedUrl(String bucket, String objectName, int expirySeconds);
 
+    void deleteUserData(String directory);
 }

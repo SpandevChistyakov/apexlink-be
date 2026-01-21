@@ -57,7 +57,8 @@ public class SecurityConfig {
                                 "/api/secure/restorePassword",
                                 "/api/secure/confirmRestore",
                                 "/api/secure/changePassword",
-                                "/api/secure/validateRestorePasswordToken"
+                                "/api/secure/validateRestorePasswordToken",
+                                "/api/email/completeChange"
                         ).permitAll()
 
                         .requestMatchers(HttpMethod.GET,
@@ -81,7 +82,6 @@ public class SecurityConfig {
                                 "/api/email",
                                 "/api/secure/changePassRequest",
                                 "/api/email/confirmationCode",
-                                "/api/email/completeChange",
                                 "/api/users/a-search"
                         ).authenticated()
 

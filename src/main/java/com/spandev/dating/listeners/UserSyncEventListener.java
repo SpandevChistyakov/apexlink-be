@@ -17,6 +17,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.time.Instant;
 import java.util.List;
 
 @Slf4j
@@ -44,6 +45,7 @@ public class UserSyncEventListener {
         arrangeUser(user);
 
         GalleryUser esUser = mapToGalleryUser(user);
+        esUser.setLastActive(Instant.now().getEpochSecond());
         elasticsearchOperations.save(esUser);
     }
 
@@ -57,6 +59,7 @@ public class UserSyncEventListener {
         arrangeUser(user);
 
         GalleryUser esUser = mapToGalleryUser(user);
+        esUser.setLastActive(Instant.now().getEpochSecond());
         elasticsearchOperations.save(esUser);
     }
 

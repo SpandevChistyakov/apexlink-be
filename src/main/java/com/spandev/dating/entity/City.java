@@ -24,6 +24,9 @@ public class City {
     @Column(name = "name", nullable = false, length = 128)
     private String name;
 
+    @Column(name = "in_city", nullable = false, length = 128)
+    private String inCity;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "area", nullable = false)
     private Area area;
