@@ -7206,3 +7206,5 @@ You may wish to exclude one of them to ensure predictable runtime behavior
 2026-02-13 22:54:43.596 [MessageBroker-17] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
 2026-02-13 22:54:43.729 [MessageBroker-12] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
 2026-02-13 22:54:43.729 [MessageBroker-12] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 2 ms
+2026-02-13 22:55:43.596 [MessageBroker-10] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-13 22:55:43.598 [MessageBroker-10] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
