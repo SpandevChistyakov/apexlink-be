@@ -142,6 +142,10 @@ public class UserServiceImpl implements UserService {
 
     private void hideFieldsIfNotMyProfile(UserProfileDto profileDto) {
 
+        if (profileDto.getAutoPortrait() != null) {
+            profileDto.getAutoPortrait().setUserId(null);
+        }
+
         profileDto
                 .setBalance(null)
                 .setEmail(null)

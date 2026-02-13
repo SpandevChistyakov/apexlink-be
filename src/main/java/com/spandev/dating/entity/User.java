@@ -1,6 +1,6 @@
 package com.spandev.dating.entity;
 
-import com.spandev.dating.converter.*;
+import com.spandev.dating.enumConverter.*;
 import com.spandev.dating.enums.*;
 import jakarta.persistence.*;
 import lombok.Getter;

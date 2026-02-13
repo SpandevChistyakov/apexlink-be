@@ -6,10 +6,9 @@ import com.spandev.dating.entity.AutoPortrait;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.repository.AutoPortraitRepository;
-import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.iface.PortraitService;
 import com.spandev.dating.service.iface.UserCacheService;
+import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -23,8 +22,6 @@ import java.util.UUID;
 public class PortraitServiceImpl implements PortraitService {
 
     private final PortraitMapper portraitMapper;
-
-    private final UserRepository userRepository;
 
     private final AutoPortraitRepository portraitRepository;
 
@@ -40,28 +37,32 @@ public class PortraitServiceImpl implements PortraitService {
             return new ServerResponse<>(null, Status.CONFLICT);
         }
 
+        PortraitDto updatedDto = new PortraitDto();
         sanitizeFields(portraitDto);
-
         AutoPortrait portrait = currentUser.getAutoPortrait();
 
-        if (portrait == null) {
+        if (dtoNotEmpty(portraitDto)) {
 
-            log.info("Создаю портрет для пользователя с UUID {}", currentUser.getUuidId());
-            portrait = portraitMapper.toEntity(portraitDto);
-            portrait.setUser(currentUser);
+            if (portrait == null) {
+
+                portrait = createUserPortrait(currentUser, portraitDto);
+            } else {
+
+                portrait = updatePortrait(portrait, currentUser, portraitDto);
+            }
+
+            portrait = portraitRepository.save(portrait);
+            updatedDto = portraitMapper.toDto(portrait);
+            currentUser.setAutoPortrait(portrait);
         } else {
 
-            log.info("Обновляю портрет для пользователя с UUID {}", currentUser.getUuidId());
-            portrait = portraitMapper.updateFromDto(portraitDto, portrait);
+            if (portrait != null) {
+                portraitRepository.delete(portrait);
+                currentUser.setAutoPortrait(null);
+            }
         }
 
-        portrait = portraitRepository.save(portrait);
-
-        currentUser.setAutoPortrait(portrait);
-        userRepository.save(currentUser);
-        PortraitDto updatedDto = portraitMapper.toDto(portrait);
         userCacheService.evictProfileCache(currentUser.getUuidId());
-
         log.debug("УСПЕШНО! Портрет обновил");
 
         return new ServerResponse<>(updatedDto, Status.PORTRAIT_UPDATED);
@@ -107,9 +108,54 @@ public class PortraitServiceImpl implements PortraitService {
         dto.setOneRuleAsRuler(trimAndLimit(dto.getOneRuleAsRuler()));
     }
 
+    private boolean dtoNotEmpty(PortraitDto dto) {
+
+        return dto != null && (
+                isNotEmpty(dto.getBackground()) ||
+                        isNotEmpty(dto.getWorldView()) ||
+                        isNotEmpty(dto.getLifeMotto()) ||
+                        isNotEmpty(dto.getFormativeEvent()) ||
+                        isNotEmpty(dto.getSuccessDefinition()) ||
+                        isNotEmpty(dto.getStrengths()) ||
+                        isNotEmpty(dto.getGrowthAreas()) ||
+                        isNotEmpty(dto.getValuedQualitiesInOthers()) ||
+                        isNotEmpty(dto.getForgivenessBoundaries()) ||
+                        isNotEmpty(dto.getConflictStyle()) ||
+                        isNotEmpty(dto.getCommunicationFormats()) ||
+                        isNotEmpty(dto.getWorkPassion()) ||
+                        isNotEmpty(dto.getHobbies()) ||
+                        isNotEmpty(dto.getEnergySources()) ||
+                        isNotEmpty(dto.getEnergyDrains()) ||
+                        isNotEmpty(dto.getMorningRitual()) ||
+                        isNotEmpty(dto.getWeekendIdeal()) ||
+                        isNotEmpty(dto.getDigitalLife()) ||
+                        isNotEmpty(dto.getCulturalTaste()) ||
+                        isNotEmpty(dto.getFoodPreferences()) ||
+                        isNotEmpty(dto.getTravelStyle()) ||
+                        isNotEmpty(dto.getSpecialPlaces()) ||
+                        isNotEmpty(dto.getSensoryPreferences()) ||
+                        isNotEmpty(dto.getFavoriteFlowers()) ||
+                        isNotEmpty(dto.getProudestMoment()) ||
+                        isNotEmpty(dto.getAdventurousAct()) ||
+                        isNotEmpty(dto.getChildhoodDream()) ||
+                        isNotEmpty(dto.getCurrentDream()) ||
+                        isNotEmpty(dto.getHappinessDefinition()) ||
+                        isNotEmpty(dto.getFears()) ||
+                        isNotEmpty(dto.getChosenSuperpower()) ||
+                        isNotEmpty(dto.getTimeTravelDestination()) ||
+                        isNotEmpty(dto.getDreamDinnerGuest()) ||
+                        isNotEmpty(dto.getOneRuleAsRuler())
+        );
+    }
+
+    private boolean isNotEmpty(String value) {
+
+        return value != null && !value.trim().isEmpty();
+    }
+
     private String trimAndLimit(String value) {
 
-        if (value == null) {
+        if (value == null || value.isBlank()) {
             return null;
         }
 
@@ -121,6 +167,21 @@ public class PortraitServiceImpl implements PortraitService {
         }
 
         return trimmed;
+    }
+
+    private AutoPortrait createUserPortrait(User currentUser, PortraitDto portraitDto) {
+
+        log.info("Создаю портрет для пользователя с UUID {}", currentUser.getUuidId());
+        AutoPortrait portrait = portraitMapper.toEntity(portraitDto);
+        portrait.setUser(currentUser);
+
+        return portrait;
+    }
+
+    private AutoPortrait updatePortrait(AutoPortrait portrait, User currentUser, PortraitDto portraitDto) {
+
+        log.info("Обновляю портрет для пользователя с UUID {}", currentUser.getUuidId());
+        return portraitMapper.updateFromDto(portraitDto, portrait);
     }
 
 }

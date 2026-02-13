@@ -43,7 +43,7 @@ public class UserSession {
     @Column(name = "updated_at", nullable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE")
     private Instant updatedAt;
 
-    @Column(name = "user_agent", nullable = false, length = 128)
+    @Column(name = "user_agent", nullable = false, length = 512)
     private String userAgent;
 
     @Column(name = "ip_address", nullable = false, length = 64)

@@ -1,7 +1,7 @@
 package com.spandev.dating.entity;
 
 import com.spandev.dating.enums.VideoAnswerType;
-import com.spandev.dating.enums.VideoAnswerTypeConverter;
+import com.spandev.dating.enumConverter.VideoAnswerTypeConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

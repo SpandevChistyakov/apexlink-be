@@ -14,7 +14,7 @@ CREATE TABLE v1.user_sessions
     expires_at         TIMESTAMPTZ  NOT NULL,
     created_at         TIMESTAMPTZ  NOT NULL,
     updated_at         TIMESTAMPTZ  NOT NULL,
-    user_agent         VARCHAR(128) NOT NULL,
+    user_agent         VARCHAR(512) NOT NULL,
     ip_address         VARCHAR(64)  NOT NULL,
     device_type        VARCHAR(20)  NOT NULL,
     os                 VARCHAR(20)  NOT NULL,

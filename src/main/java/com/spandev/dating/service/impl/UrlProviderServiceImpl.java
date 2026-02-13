@@ -145,6 +145,9 @@ public class UrlProviderServiceImpl implements UrlProviderService {
                 String thumbnailUrl2x = generatePhotoUrl(user, photo, PhotoSize.THUMB_DT_2X);
                 String thumbnailUrl3x = generatePhotoUrl(user, photo, PhotoSize.THUMB_DT_3X);
 
+                String viewUrl2x = generatePhotoUrl(user, photo, PhotoSize.VIEW_2X);
+                String viewUrl3x = generatePhotoUrl(user, photo, PhotoSize.VIEW_3X);
+
                 // имена ключей не трогать или согласовывать с фронтом
                 if (user.getAvatar().equals(photo.getDir())) {
 
@@ -163,6 +166,8 @@ public class UrlProviderServiceImpl implements UrlProviderService {
                 log.info("Created link {} min ============= {}", urlTtl, thumbnailUrl2x);
                 photoMap.put("t2x", thumbnailUrl2x);
                 photoMap.put("t3x", thumbnailUrl3x);
+                photoMap.put("v2x", viewUrl2x);
+                photoMap.put("v3x", viewUrl3x);
                 photoMap.put("ava", user.getAvatar().equals(photo.getDir()) ? "y" : "n");
                 photos.put(String.valueOf(photo.getId()), photoMap);
             }

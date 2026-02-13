@@ -1,6 +1,6 @@
 package com.spandev.dating.entity;
 
-import com.spandev.dating.converter.GoalsListConverter;
+import com.spandev.dating.enumConverter.GoalsListConverter;
 import com.spandev.dating.enums.Goal;
 import jakarta.persistence.*;
 import lombok.Getter;

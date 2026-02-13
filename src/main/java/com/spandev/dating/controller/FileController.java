@@ -57,7 +57,7 @@ public class FileController {
     }
 
     @GetMapping("/url/{userUuid}/{breakPoint}")
-    @Operation(description = "Получить ссылки на фото профиля - главную и миниатюры")
+    @Operation(description = "Получить ссылки на фото профиля")
     public ResponseEntity<ServerResponse<UserPhotoUrl>> getUserPhotoUrls(
             @PathVariable UUID userUuid,
             @PathVariable String breakPoint,

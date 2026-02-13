@@ -20,7 +20,7 @@ public class Status {
     // ======================
     public static final Status SUCCESS = new Status(200, "SUCCESS", "Операция выполнена успешно");
     public static final Status CHANGE_PASSWORD_TOKEN_VALID = new Status(200, "CHANGE_PASSWORD_TOKEN_VALID", "Токен валидный");
-    public static final Status PORTRAIT_UPDATED = new Status(200, "PORTRAIT_UPDATED", "Основное фото обновлено");
+    public static final Status PORTRAIT_UPDATED = new Status(200, "PORTRAIT_UPDATED", "Автопортрет успешно обновлён");
     public static final Status VIDEO_UPLOADED = new Status(200, "VIDEO_UPLOADED", "Видео загружено успешно");
     public static final Status PHOTO_UPLOADED = new Status(200, "PHOTO_UPLOADED", "Фото загружено успешно");
     public static final Status EMAIL_CHANGED = new Status(200, "EMAIL_CHANGED", "Email успешно изменён");

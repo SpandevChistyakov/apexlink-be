@@ -9,13 +9,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Optional;
 
-@Mapper(componentModel = "spring")
+import static com.spandev.dating.constant.Constants.SPRING;
+
+@Mapper(componentModel = SPRING)
 public abstract class PortraitMapper {
 
     @Autowired
     protected UserRepository userRepository;
 
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "user", source = "userId", qualifiedByName = "idToUser")
     public abstract AutoPortrait updateFromDto(PortraitDto dto, @MappingTarget AutoPortrait entity);

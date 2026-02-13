@@ -6,7 +6,9 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
-@Mapper(componentModel = "spring")
+import static com.spandev.dating.constant.Constants.SPRING;
+
+@Mapper(componentModel = SPRING)
 public interface RegionMapper {
 
     @Mapping(target = "name", source = ".", qualifiedByName = "mapAreaName")
