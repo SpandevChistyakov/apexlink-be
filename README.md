@@ -69,13 +69,15 @@ Message: Kafka (планируется)
 | Видеоответы                 | — | до 3     |
 | Сохраненные сценарии поиска | — | до 7     |
 
-*Взаимные лайки и входящие сообщения — без ограничений*
+*Лайки — без ограничений*
+
+*Сообщения в инициированном чате — без ограничений*
 
 ---
 
 ## 📸 Скриншоты
 
-<img width="1390" height="1207" alt="image" src="https://github.com/user-attachments/assets/2a9072d5-b9d7-4331-ae5e-21e5a6f1b817" />
+<img width="1338" height="1215" alt="image" src="https://github.com/user-attachments/assets/c56edb31-1c0d-4ae3-938f-31e7e71a047b" />
 
 
 <img width="1390" height="1150" alt="image" src="https://github.com/user-attachments/assets/f02d457b-1433-422b-9289-2357e31aae7e" />
