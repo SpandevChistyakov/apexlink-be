@@ -14,7 +14,7 @@ Database: PostgreSQL | Elasticsearch | Redis
 
 Storage: MinIO (S3-совместимое)
 
-Message: Kafka (планируется)
+Message: Kafka
 
 
 ---
@@ -86,6 +86,4 @@ Message: Kafka (планируется)
 <img width="1390" height="1202" alt="image" src="https://github.com/user-attachments/assets/5233a3c8-188c-4930-882b-4f6a22f40e45" />
 
 
-<img width="1390" height="1207" alt="image" src="https://github.com/user-attachments/assets/84f7fe1d-80d8-461a-8163-ed30321db2f2" />
-
----
+<img width="1276" height="1260" alt="image" src="https://github.com/user-attachments/assets/a211cd90-3c79-4f82-8fa2-a35070754833" />

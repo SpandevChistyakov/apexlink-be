@@ -168,6 +168,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
                 photoMap.put("t3x", thumbnailUrl3x);
                 photoMap.put("v2x", viewUrl2x);
                 photoMap.put("v3x", viewUrl3x);
+                photoMap.put("desc", photo.getDescription());
                 photoMap.put("ava", user.getAvatar().equals(photo.getDir()) ? "y" : "n");
                 photos.put(String.valueOf(photo.getId()), photoMap);
             }

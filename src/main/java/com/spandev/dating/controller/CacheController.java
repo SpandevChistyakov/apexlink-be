@@ -29,15 +29,7 @@ public class CacheController {
 
     private final UserCacheService userCacheService;
 
-    private final AsyncPhotoService asyncPhotoService;
-
-//    @GetMapping("/createFullViewUrls/{userUuid}")
-//    public void createUserFullViewUrls(@PathVariable UUID userUuid) {
-//
-//        asyncPhotoService.generateAndCachePhotoUrls(userUuid);
-//    }
-
-    @GetMapping("/createVideoUrls/{userUuid}")
+    @GetMapping("/videoUrls/{userUuid}")
     public ResponseEntity<ServerResponse<List<VideoAnswerDto>>> createVideoUrls(@PathVariable UUID userUuid) {
 
         ServerResponse<List<VideoAnswerDto>> response = new ServerResponse<>();
