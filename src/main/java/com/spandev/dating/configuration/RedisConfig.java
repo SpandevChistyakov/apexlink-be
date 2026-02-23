@@ -56,7 +56,7 @@ public class RedisConfig {
         config.setPort(redisPort);
         config.setPassword(redisPassword);
 
-        log.info("✅ Создаю Redis подключение к {}:{}", config.getHostName(), config.getPort());
+        log.info("Создаю Redis подключение к {}:{}", config.getHostName(), config.getPort());
         return new JedisConnectionFactory(config);
     }
 

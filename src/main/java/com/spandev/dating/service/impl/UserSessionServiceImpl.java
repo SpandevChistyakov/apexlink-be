@@ -177,7 +177,7 @@ public class UserSessionServiceImpl implements UserSessionService {
             throw new NoActiveSessionException();
         }
 
-        sessionRepository.deleteAllByIdNotIn(List.of(currentSessionId));
+        sessionRepository.deleteAllByUserAndIdNotIn(currentUser, List.of(currentSessionId));
     }
 
     @Override

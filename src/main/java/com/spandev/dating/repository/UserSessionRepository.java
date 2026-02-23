@@ -29,6 +29,6 @@ public interface UserSessionRepository extends JpaRepository<UserSession, Long> 
     @Query("SELECT s FROM UserSession s JOIN FETCH s.user u WHERE s.id = :id")
     UserSession findBySessionId(@Param("id") Long id);
 
-    void deleteAllByIdNotIn(List<Long> ids);
+    void deleteAllByUserAndIdNotIn(User current, List<Long> ids);
 }
 

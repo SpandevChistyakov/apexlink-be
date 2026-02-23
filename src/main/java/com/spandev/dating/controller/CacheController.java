@@ -2,11 +2,9 @@ package com.spandev.dating.controller;
 
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.VideoAnswerDto;
-import com.spandev.dating.helper.cache.iface.CacheService;
 import com.spandev.dating.model.UserPhotoUrl;
-import com.spandev.dating.service.util.Status;
-import com.spandev.dating.service.iface.AsyncPhotoService;
 import com.spandev.dating.service.iface.UserCacheService;
+import com.spandev.dating.service.util.Status;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,9 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @Slf4j
@@ -24,8 +20,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @RequestMapping("/api/cache")
 public class CacheController {
-
-    private final CacheService cacheService;
 
     private final UserCacheService userCacheService;
 
@@ -40,6 +34,7 @@ public class CacheController {
     }
 
     @GetMapping("/fullViewUrl/{userUuid}")
+    @Operation(description = "Получить ссылки на фото пользователя по userUuid")
     public ResponseEntity<ServerResponse<UserPhotoUrl>> getUserFullViewUrls(@PathVariable UUID userUuid) {
 
         return userCacheService.generateUserFullViewPhotoUrls(userUuid);
@@ -52,27 +47,11 @@ public class CacheController {
         userCacheService.evictAllPhotoUrlsCacheByUserUuid(userUuid);
     }
 
-    @GetMapping("/stats/{cacheName}")
-    public Map<String, Object> getCacheStats(@PathVariable String cacheName) {
+    @DeleteMapping("/videos/{userUuid}")
+    @Operation(description = "Удалить все данные из кэша видео URL ссылок пользователя по userUuid")
+    public void deleteVideoUrls(@PathVariable UUID userUuid) {
 
-        return cacheService.getCacheStats(cacheName);
+        userCacheService.evictVideoCache(userUuid);
     }
 
-    @PostMapping("/clear/{cacheName}")
-    public String clearCache(@PathVariable String cacheName) {
-
-        cacheService.clearCache(cacheName);
-        return "Cache " + cacheName + " cleared";
-    }
-
-    @GetMapping("/all-stats")
-    public Map<String, Object> getAllCacheStats() {
-
-        Map<String, Object> allStats = new HashMap<>();
-        allStats.put("cities", cacheService.getCacheStats("cities"));
-        allStats.put("profiles", cacheService.getCacheStats("profiles"));
-        allStats.put("videos", cacheService.getCacheStats("videos"));
-
-        return allStats;
-    }
 }

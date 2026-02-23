@@ -4,6 +4,7 @@ import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.*;
 import com.spandev.dating.entity.City;
+import com.spandev.dating.entity.ProfileView;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
 import com.spandev.dating.events.UserEvents;
@@ -12,6 +13,7 @@ import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.repository.CityRepository;
+import com.spandev.dating.repository.ProfileViewRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.UserSessionRepository;
 import com.spandev.dating.service.iface.AsyncPhotoService;
@@ -40,6 +42,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.spandev.dating.constant.Constants.*;
 import static com.spandev.dating.constant.RedisKey.LAST_SEEN_VALUE_PREFIX;
 
 @Service
@@ -50,6 +53,8 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
 
     private final UserSessionRepository sessionRepository;
+
+    private final ProfileViewRepository viewRepository;
 
     private final UserMapper userMapper;
 
@@ -111,25 +116,26 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ResponseEntity<ServerResponse<UserProfileDto>> buildUserProfileDto(UUID uuid, User currentUser) {
+    public ResponseEntity<ServerResponse<UserProfileDto>> buildUserProfileDto(UUID profileOwnerUuid, User currentUser) {
 
         HttpStatus status = HttpStatus.OK;
         ServerResponse<UserProfileDto> resultDto = new ServerResponse<UserProfileDto>().setStatus(Status.SUCCESS);
 
         try {
-            log.info("Построение профиля пользователя: {}, запросил: {}", uuid, currentUser.getUuidId());
+            log.info("Построение профиля пользователя: {}, запросил: {}", profileOwnerUuid, currentUser.getUuidId());
 
-            UserProfileDto userProfileDto = userCacheService.buildProfileDtoCached(uuid, currentUser);
-            userProfileDto.setLastActive(getLastActive(uuid));
+            UserProfileDto userProfileDto = userCacheService.buildProfileDtoCached(profileOwnerUuid, currentUser);
+            userProfileDto.setLastActive(getLastActive(profileOwnerUuid));
+            setViews(profileOwnerUuid, currentUser, userProfileDto);
 
-            if (!uuid.equals(currentUser.getUuidId())) {
+            if (!profileOwnerUuid.equals(currentUser.getUuidId())) {
                 hideFieldsIfNotMyProfile(userProfileDto);
             }
 
             resultDto.setPayload(userProfileDto);
 
-            asyncPhotoService.generateAndCachePhotoUrls(uuid);
-            asyncPhotoService.generateAndCacheVideoUrls(uuid);
+            asyncPhotoService.generateAndCachePhotoUrls(profileOwnerUuid);
+            asyncPhotoService.generateAndCacheVideoUrls(profileOwnerUuid);
         } catch (Exception e) {
 
             log.error("ОШИБКА! Не могу собрать юзера {}", e.getMessage());
@@ -138,6 +144,19 @@ public class UserServiceImpl implements UserService {
         }
 
         return new ResponseEntity<>(resultDto, status);
+    }
+
+    private void setViews(UUID profileOwnerUuid, User currentUser, UserProfileDto userProfileDto) {
+
+        if (profileOwnerUuid.equals(currentUser.getUuidId())) {
+
+            List<ProfileView> views = viewRepository.findAllByViewed(currentUser);
+            int newViews = Math.toIntExact(views.stream().filter(e -> !e.isChecked()).count());
+
+            userProfileDto
+                    .setNewViews(newViews)
+                    .setTotalViews(views.size());
+        }
     }
 
     private void hideFieldsIfNotMyProfile(UserProfileDto profileDto) {
@@ -161,10 +180,12 @@ public class UserServiceImpl implements UserService {
                 .setNotifyLikes(null)
                 .setNotifyGifts(null)
                 .setProfileVersion(null)
-                .setPhotoAccessVersion(null);
+                .setPhotoAccessVersion(null)
+                .setNewViews(null);
     }
 
-    private String getLastActive(UUID userUuid) {
+    @Override
+    public String getLastActive(UUID userUuid) {
 
         String cacheKey = LAST_SEEN_VALUE_PREFIX + userUuid;
 
@@ -187,13 +208,13 @@ public class UserServiceImpl implements UserService {
 
         String onlineStatus;
         if (difference <= 300) {
-            onlineStatus = "online";
+            onlineStatus = ONLINE;
         } else if (difference <= 900) {
-            onlineStatus = "was_just_online";
+            onlineStatus = WAS_JUST_ONLINE;
         } else if (difference <= 3600) {
-            onlineStatus = "was_recently";
+            onlineStatus = WAS_RECENTLY;
         } else {
-            onlineStatus = "offline";
+            onlineStatus = OFFLINE;
         }
 
         return onlineStatus;

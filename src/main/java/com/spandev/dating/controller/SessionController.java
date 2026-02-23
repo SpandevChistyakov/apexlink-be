@@ -47,7 +47,7 @@ public class SessionController {
     }
 
     @DeleteMapping("/others/{currentSessionId}")
-    @Operation(description = "Удалить сессию")
+    @Operation(description = "Удалить все сессии, кроме текущей")
     public ResponseEntity<Void> deleteOtherSessions(@PathVariable String currentSessionId, @AuthenticationPrincipal User currentUser) {
 
         log.info("Хочу удалить все сессии пользователя {}, кроме текущей", currentUser.getUuidId());

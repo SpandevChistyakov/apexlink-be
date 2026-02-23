@@ -1,5 +1,6 @@
 package com.spandev.dating.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,6 +20,7 @@ public class CityDto implements Serializable {
 
     private String name;
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private String inCity;
 
     private String areaName;

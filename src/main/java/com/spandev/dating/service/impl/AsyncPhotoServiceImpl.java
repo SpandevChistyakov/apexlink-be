@@ -19,9 +19,9 @@ public class AsyncPhotoServiceImpl implements AsyncPhotoService {
 
     @Async
     @Override
-    public CompletableFuture<Void> generateAndCachePhotoUrls(UUID userUuid) {
+    public void generateAndCachePhotoUrls(UUID userUuid) {
 
-        return CompletableFuture.runAsync(() -> {
+        CompletableFuture.runAsync(() -> {
 
             try {
 
@@ -36,9 +36,9 @@ public class AsyncPhotoServiceImpl implements AsyncPhotoService {
 
     @Async
     @Override
-    public CompletableFuture<Void> generateAndCacheVideoUrls(UUID userUuid) {
+    public void generateAndCacheVideoUrls(UUID userUuid) {
 
-        return CompletableFuture.runAsync(() -> {
+        CompletableFuture.runAsync(() -> {
 
             try {
 

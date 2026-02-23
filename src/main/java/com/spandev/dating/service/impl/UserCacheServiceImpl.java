@@ -248,10 +248,10 @@ public class UserCacheServiceImpl implements UserCacheService {
     }
 
     @Override
-    @CacheEvict(value = "videos", key = "#uuid")
-    public void evictVideoCache(UUID uuid) {
+    @CacheEvict(value = "videos", key = "{#userUuid}")
+    public void evictVideoCache(UUID userUuid) {
 
-        log.info("Кэш видео инвалидирован для UUID: {}", uuid);
+        log.info("Кэш видео инвалидирован для UUID: {}", userUuid);
     }
 
 

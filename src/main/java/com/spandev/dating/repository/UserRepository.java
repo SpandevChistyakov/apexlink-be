@@ -1,6 +1,7 @@
 package com.spandev.dating.repository;
 
 import com.spandev.dating.entity.User;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -17,6 +18,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findTopByOrderByIdDesc();
 
+    @EntityGraph(attributePaths = {"userPhotos"})
     Optional<User> findByUuidId(UUID uuid);
 
     @Query("SELECT u FROM User u LEFT JOIN FETCH u.secondaryCities WHERE u.id = :id")

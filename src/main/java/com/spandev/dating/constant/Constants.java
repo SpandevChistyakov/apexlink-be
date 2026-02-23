@@ -22,4 +22,12 @@ public class Constants {
 
     public static final int RESERVE_NEW_USER_MAX_TOKEN_VALUE = 99_999;
 
+    public static final String ONLINE = "online";
+
+    public static final String WAS_JUST_ONLINE = "was_just_online";
+
+    public static final String WAS_RECENTLY = "was_recently";
+
+    public static final String OFFLINE = "offline";
+
 }

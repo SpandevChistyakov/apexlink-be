@@ -88,7 +88,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/users/a-offer/**",
                                 "/users/profileData/**",
-                                "/api/sessions"
+                                "/api/sessions",
+                                "/api/profiles"
                         ).authenticated()
 
                         .requestMatchers(HttpMethod.PUT,

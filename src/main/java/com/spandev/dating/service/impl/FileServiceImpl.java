@@ -14,10 +14,10 @@ import com.spandev.dating.exception.photo.PhotoDescriptionSymbolsException;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.iface.FileService;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
+import com.spandev.dating.service.util.Status;
 import com.spandev.dating.validator.iface.PersonalDataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,10 +34,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 import static com.spandev.dating.constant.RedisKey.USER_FULL_PHOTO_URL_KEY;
 import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
@@ -63,6 +60,9 @@ public class FileServiceImpl implements FileService {
 
     @Value("${app.minio.user.photos.bucket}")
     private String minioProfileBucket;
+
+    @Value("${app.user.max-photos}")
+    private Integer userMaxPhotos;
 
     private static volatile boolean webPInitialized = false;
 
@@ -110,6 +110,12 @@ public class FileServiceImpl implements FileService {
             return new ServerResponse<Void>().setStatus(Status.NOT_FOUND);
         }
 
+        if (user.getUserPhotos().size() >= userMaxPhotos && uploadNotStarted(user, request)) {
+
+            log.warn("Загрузка запрещена! У пользователя уже {} фото", currentUser.getUserPhotos().size());
+            return new ServerResponse<Void>().setStatus(Status.SUCCESS);
+        }
+
         MultipartFile multipartFile = request.getUserPic();
         String rawDescription = request.getDescription();
         String description = rawDescription == null || rawDescription.isBlank() ? null : rawDescription.trim();
@@ -145,6 +151,28 @@ public class FileServiceImpl implements FileService {
         applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
 
         return new ServerResponse<Void>().setStatus(Status.SUCCESS);
+    }
+
+    /**
+     * Одна фотография грузится для разных контекстов - миниатюра, профиль и т.д.
+     * И это разные запросы от клиента
+     * В запросе содержится каталог, куда загружается фото - часть имени файла до "__"
+     * Если у пользователя уже есть максимально допустимое количество фотографий,
+     * то смотрим, есть ли указанный в запросе каталог, т.е. нужно завершить загрузку фото
+     * для разных контекстов (они все хранятся в этом каталоге) или это новый файл и в этом
+     * случае, если достигнуто максимальное количество фото, запрещаем загрузку
+     */
+    private boolean uploadNotStarted(User user, FileUploadRequest request) {
+
+        String dir = extractDirFromFilename(request.getUserPic().getOriginalFilename());
+        List<String> existingDirs = user.getUserPhotos().stream().map(UserPhoto::getDir).toList();
+
+        return !existingDirs.contains(dir);
+    }
+
+    private String extractDirFromFilename(String filename) {
+
+        return Objects.requireNonNull(filename).split("__")[0];
     }
 
     private void clearPhotoUrlCache(UUID userUuid) {

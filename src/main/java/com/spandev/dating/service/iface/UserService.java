@@ -32,4 +32,6 @@ public interface UserService {
     ServerResponse<Void> freeze(User currentUser, String password);
 
     ServerResponse<Void> delete(User currentUser, String password);
+
+    String getLastActive(UUID userUuid);
 }

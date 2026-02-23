@@ -179,4 +179,12 @@ public class UserProfileDto implements Serializable {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private PortraitDto autoPortrait;
 
+    @JsonProperty("totalViews")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer totalViews;
+
+    @JsonProperty("newViews")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer newViews;
+
 }
