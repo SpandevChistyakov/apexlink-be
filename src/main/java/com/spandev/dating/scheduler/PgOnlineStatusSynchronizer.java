@@ -26,6 +26,7 @@ public class PgOnlineStatusSynchronizer {
     private final UserRepository userRepository;
 
 //    @Scheduled(fixedDelay = (115 * 60 * 1000))
+    // TODO проверить, исправить
     @Scheduled(fixedDelay = (15 * 60 * 1000))
     public void pgSynchronizer() {
 
