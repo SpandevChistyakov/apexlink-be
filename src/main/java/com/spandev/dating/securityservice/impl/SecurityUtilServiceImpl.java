@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
 import java.util.NoSuchElementException;
@@ -68,12 +69,14 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
         Date validity = new Date(now.getTime() + ttlAccessToken);
 
         Algorithm algorithm = Algorithm.HMAC256(secretKey);
+        String premium = user.getPremium().isAfter(Instant.now()) ? "y" : "n";
 
         return JWT.create()
                 .withSubject(String.valueOf(user.getUuidId()))
                 .withClaim("sessionId", sessionId)
                 .withClaim("avatar", user.getAvatar())
                 .withClaim("gender", user.getGender())
+                .withClaim("premium", premium)
                 .withIssuer("apexlink.ru")
                 .withIssuedAt(now)
                 .withExpiresAt(validity)
