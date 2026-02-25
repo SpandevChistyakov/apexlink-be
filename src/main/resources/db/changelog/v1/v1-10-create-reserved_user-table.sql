@@ -20,7 +20,7 @@ CREATE TABLE v1.reserved_users
     email_iv        BYTEA        NOT NULL,
     email_hash      VARCHAR(64)  NOT NULL UNIQUE,
     time_mark       BIGINT       NOT NULL,
-    confirm_token   INTEGER      NOT NULL
+    confirm_token   VARCHAR(6)   NOT NULL
 );
 
 /*--------------------------------------------------------------------------------------------------------------------*/

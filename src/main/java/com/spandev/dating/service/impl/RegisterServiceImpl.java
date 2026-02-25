@@ -35,6 +35,7 @@ import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.*;
 
+import static com.spandev.dating.constant.Constants.CONFIRM_TOKEN_LENGTH;
 import static com.spandev.dating.constant.Constants.SIMPLE_USER_ROLE;
 
 @Service
@@ -78,14 +79,15 @@ public class RegisterServiceImpl implements RegisterService {
         }
 
         String emailHash = emailHmacUtil.hmac(dto.getEmail());
-        Optional<ReservedUser> mbReservedUser = reservedUserRepository.findByEmailHashAndTimeMark(emailHash, dto.getTimeMark());
+        Optional<ReservedUser> optUser = reservedUserRepository.findByEmailHashAndTimeMark(emailHash, dto.getTimeMark());
 
-        if (mbReservedUser.isEmpty() || mbReservedUser.get().getConfirmToken() != dto.getToken()) {
+        String token = optUser.map(ReservedUser::getConfirmToken).orElse(null);
+        if (token == null || !token.equals(dto.getToken())) {
 
             return HttpStatus.BAD_REQUEST;
         }
 
-        ReservedUser reservedUser = mbReservedUser.get();
+        ReservedUser reservedUser = optUser.get();
 
         UserRegDto userRegDto = buildUserDto(reservedUser);
 
@@ -204,7 +206,7 @@ public class RegisterServiceImpl implements RegisterService {
 
         log.info("Хочу создать ReservedUser из DTO. Email: {}", userRegDto.getEmail());
 
-        int randomNum = utilService.generateConfirmCode();
+        String randomNum = utilService.generateConfirmCode(CONFIRM_TOKEN_LENGTH);
 
         byte[] iv = emailCrypto.generateIv();
         byte[] emailEncrypted = emailCrypto.encrypt(userRegDto.getEmail(), iv);

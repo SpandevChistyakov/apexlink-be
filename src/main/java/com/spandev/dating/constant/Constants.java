@@ -14,7 +14,7 @@ public class Constants {
 
     public static final int MAX_AGE = 99;
 
-    public static final int RESERVE_NEW_USER_TOKEN_LENGTH = 5;
+    public static final int CONFIRM_TOKEN_LENGTH = 5;
 
     public static final int RESERVE_NEW_USER_TOKEN_EXPIRATION_SECONDS = 300;
 

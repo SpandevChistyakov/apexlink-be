@@ -46,8 +46,8 @@ public class ChangeEmailRequest {
     @Column(name = "old_email_hash", length = 64, unique = true)
     private String oldEmailHash;
 
-    @Column(name = "confirm_code", nullable = false)
-    private int confirmCode;
+    @Column(name = "confirm_code", length = 6, nullable = false)
+    private String confirmCode;
 
     @Column(name = "code_confirmed", columnDefinition = "TIMESTAMP WITH TIME ZONE")
     private Instant codeConfirmed;

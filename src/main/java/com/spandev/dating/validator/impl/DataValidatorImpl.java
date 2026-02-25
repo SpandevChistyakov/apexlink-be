@@ -77,13 +77,12 @@ public class DataValidatorImpl implements DataValidator {
     }
 
     @Override
-    public boolean validateReserveNewUserToken(int token) {
+    public boolean validateReserveNewUserToken(String token) {
 
-        if (token < RESERVE_NEW_USER_MIN_TOKEN_VALUE || token > RESERVE_NEW_USER_MAX_TOKEN_VALUE) {
-            log.warn("Токен должен быть числом в диапазоне от {} до {}", RESERVE_NEW_USER_MIN_TOKEN_VALUE, RESERVE_NEW_USER_MAX_TOKEN_VALUE);
+        if (token == null || !token.matches("\\d{" + CONFIRM_TOKEN_LENGTH + "}")) {
+            log.warn("Невалидный токен подтверждения: {}", token);
             return false;
         }
-
         return true;
     }
 

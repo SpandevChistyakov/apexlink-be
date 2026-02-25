@@ -16,7 +16,7 @@ CREATE TABLE v1.change_email_request
     old_email_encrypted     BYTEA                    NOT NULL,
     old_email_iv            BYTEA                    NOT NULL,
     old_email_hash          VARCHAR(64)              NOT NULL,
-    confirm_code            INTEGER                  NOT NULL,
+    confirm_code            VARCHAR(6)               NOT NULL,
     code_confirmed          TIMESTAMP WITH TIME ZONE,
     confirmed_from_old_mail TIMESTAMP WITH TIME ZONE,
     canceled_from_old_mail  TIMESTAMP WITH TIME ZONE,

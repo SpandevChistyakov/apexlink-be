@@ -37,6 +37,8 @@ import java.util.Date;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
+import static com.spandev.dating.constant.Constants.CONFIRM_TOKEN_LENGTH;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -85,7 +87,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
         searchForActiveRequest(user);
         validateNewEmail(requestDto.getNewEmail());
 
-        int randomNum = utilService.generateConfirmCode();
+        String randomNum = utilService.generateConfirmCode(CONFIRM_TOKEN_LENGTH);
         ChangeEmailRequest requestToSave = buildRequestEntity(user, requestDto, randomNum, httpServletRequest);
         requestToSave = changeEmailRequestRepository.save(requestToSave);
         addToCache(requestToSave);
@@ -128,7 +130,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
                 .setSuccess(false));
     }
 
-    private ChangeEmailRequest buildRequestEntity(User user, ChangeEmailRequestDto requestDto, int randomNum, HttpServletRequest httpServletRequest) {
+    private ChangeEmailRequest buildRequestEntity(User user, ChangeEmailRequestDto requestDto, String randomNum, HttpServletRequest httpServletRequest) {
 
         String userAgent = utilService.getUserAgent(httpServletRequest);
         String ipAddress = utilService.getClientIp(httpServletRequest);

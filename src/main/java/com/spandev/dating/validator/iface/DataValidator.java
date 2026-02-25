@@ -6,7 +6,7 @@ public interface DataValidator {
 
     void validatePass(String pass);
 
-    boolean validateReserveNewUserToken(int token);
+    boolean validateReserveNewUserToken(String token);
 
     boolean validateReserveNewUserTimeMark(long timeMark);
 }

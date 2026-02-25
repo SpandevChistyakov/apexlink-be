@@ -58,6 +58,6 @@ public class ReservedUser {
     @Column(name = "time_mark", nullable = false)
     private Long timeMark;
 
-    @Column(name = "confirm_token", nullable = false)
-    private Integer confirmToken;
+    @Column(name = "confirm_token", length = 6, nullable = false)
+    private String confirmToken;
 }

@@ -30,13 +30,13 @@ public class EmailServiceImpl implements EmailService {
     private String host;
 
     @Override
-    public void sendNewUserEmail(String to, int token, String pass) {
+    public void sendNewUserEmail(String to, String token, String pass) {
 
         try {
             String emailContent = loadEmailTemplate("welcome-email.html")
                     .replace("{{email}}", to)
                     .replace("{{password}}", pass)
-                    .replace("{{token}}", String.format("%05d", token));
+                    .replace("{{token}}", token);
 
             sendEmail(to, "Добро пожаловать в ApexLink! Ваши учетные данные", emailContent);
             log.info("Письмо с учетными данными для нового пользователя отправлено на: {}", to);
@@ -67,11 +67,11 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public void sendChangeEmailRequest(String to, int token) {
+    public void sendChangeEmailRequest(String to, String token) {
 
         try {
             String emailContent = loadEmailTemplate("change-email-request.html")
-                    .replace("{{token}}", String.format("%05d", token));
+                    .replace("{{token}}", token);
 
             sendEmail(to, "Код подтверждения для нового email - ApexLink", emailContent);
             log.info("Письмо с кодом подтверждения для нового email отправлено на: {}", to);

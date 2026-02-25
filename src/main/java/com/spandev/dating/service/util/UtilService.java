@@ -43,9 +43,16 @@ public class UtilService {
         return text;
     }
 
-    public int generateConfirmCode() {
+    public String generateConfirmCode(int length) {
 
-        return 10000 + (int) (Math.random() * 90000);
+        SecureRandom random = new SecureRandom();
+        StringBuilder code = new StringBuilder();
+
+        for (int i = 0; i < length; i++) {
+            code.append(random.nextInt(10));
+        }
+
+        return code.toString();
     }
 
     public String getClientIp(HttpServletRequest request) {
