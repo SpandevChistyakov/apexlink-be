@@ -59,8 +59,8 @@ public class DataValidatorImpl implements DataValidator {
         }
 
         if (pass.startsWith(" ") || pass.endsWith(" ")) {
-            log.warn("Пароль не начинаться или заканчиваться пробелом");
-            throw new EmptyEndsPasswordException("Пароль не начинаться или заканчиваться пробелом");
+            log.warn("Пароль не должен начинаться или заканчиваться пробелом");
+            throw new EmptyEndsPasswordException("Пароль не должен начинаться или заканчиваться пробелом");
         }
 
         // Безопасное ограничение длины (защита от DoS)

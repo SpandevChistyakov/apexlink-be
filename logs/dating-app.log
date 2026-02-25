@@ -9664,3 +9664,575 @@ java.lang.NullPointerException: Cannot invoke "String.length()" because "data" i
 2026-02-25 18:33:24.442 [MessageBroker-14] INFO  c.s.d.s.i.ElasticsearchServiceImpl - Updated 1 users in ES
 2026-02-25 18:33:24.443 [MessageBroker-14] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Успешно обновил 1 пользователей в ES
 2026-02-25 18:33:24.443 [MessageBroker-14] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 34 ms
+2026-02-25 18:34:24.306 [MessageBroker-5] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:34:24.307 [MessageBroker-5] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 258863
+2026-02-25 18:34:24.307 [MessageBroker-5] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:35:24.307 [MessageBroker-2] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:35:24.308 [MessageBroker-2] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 258803
+2026-02-25 18:35:24.308 [MessageBroker-2] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:35:24.445 [MessageBroker-6] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 18:35:24.445 [MessageBroker-6] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 2 ms
+2026-02-25 18:36:24.309 [MessageBroker-13] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:36:24.310 [MessageBroker-13] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 258743
+2026-02-25 18:36:24.310 [MessageBroker-13] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:36:24.375 [org.springframework.kafka.KafkaListenerEndpointContainer#0-1-C-1] INFO  o.apache.kafka.clients.NetworkClient - [Consumer clientId=consumer-apex-consumer-group-3, groupId=apex-consumer-group] Node -1 disconnected.
+2026-02-25 18:36:24.380 [org.springframework.kafka.KafkaListenerEndpointContainer#0-2-C-1] INFO  o.apache.kafka.clients.NetworkClient - [Consumer clientId=consumer-apex-consumer-group-4, groupId=apex-consumer-group] Node -1 disconnected.
+2026-02-25 18:36:24.443 [org.springframework.kafka.KafkaListenerEndpointContainer#1-1-C-1] INFO  o.apache.kafka.clients.NetworkClient - [Consumer clientId=consumer-apex-consumer-group-6, groupId=apex-consumer-group] Node -1 disconnected.
+2026-02-25 18:36:24.443 [org.springframework.kafka.KafkaListenerEndpointContainer#1-2-C-1] INFO  o.apache.kafka.clients.NetworkClient - [Consumer clientId=consumer-apex-consumer-group-7, groupId=apex-consumer-group] Node -1 disconnected.
+2026-02-25 18:36:24.512 [org.springframework.kafka.KafkaListenerEndpointContainer#2-0-C-1] INFO  o.apache.kafka.clients.NetworkClient - [Consumer clientId=consumer-apex-consumer-group-1, groupId=apex-consumer-group] Node -1 disconnected.
+2026-02-25 18:36:24.512 [org.springframework.kafka.KafkaListenerEndpointContainer#0-0-C-1] INFO  o.apache.kafka.clients.NetworkClient - [Consumer clientId=consumer-apex-consumer-group-2, groupId=apex-consumer-group] Node -1 disconnected.
+2026-02-25 18:36:24.512 [org.springframework.kafka.KafkaListenerEndpointContainer#1-0-C-1] INFO  o.apache.kafka.clients.NetworkClient - [Consumer clientId=consumer-apex-consumer-group-5, groupId=apex-consumer-group] Node -1 disconnected.
+2026-02-25 18:37:00.543 [https-jsse-nio-8443-exec-8] INFO  c.s.dating.controller.AuthController - refreshToken: _rixoBBmrznqO6tUglOfgUwl2ktUrqROGPFnALPlh90
+2026-02-25 18:37:00.548 [https-jsse-nio-8443-exec-8] INFO  c.s.d.s.impl.UserSessionServiceImpl - getLongitude null
+2026-02-25 18:37:00.548 [https-jsse-nio-8443-exec-8] INFO  c.s.d.s.impl.UserSessionServiceImpl - getLatitude null
+2026-02-25 18:37:00.552 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.controller.AuthController - refreshToken: _rixoBBmrznqO6tUglOfgUwl2ktUrqROGPFnALPlh90
+2026-02-25 18:37:00.555 [https-jsse-nio-8443-exec-1] WARN  c.s.d.e.s.SecurityExceptionHandler - Сессия отсутствует: null
+2026-02-25 18:37:00.562 [https-jsse-nio-8443-exec-9] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:00.562 [https-jsse-nio-8443-exec-2] ERROR c.s.dating.security.JwtAuthProvider - JWT verification failed: The token was expected to have 3 parts, but got 0.
+2026-02-25 18:37:00.565 [https-jsse-nio-8443-exec-9] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:37:00.565 [https-jsse-nio-8443-exec-9] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:37:00.565 [https-jsse-nio-8443-exec-9] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:37:00.566 [https-jsse-nio-8443-exec-9] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@1fc6b71f
+2026-02-25 18:37:00.575 [https-jsse-nio-8443-exec-9] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/0c0e7afb-35f1-41ce-9b52-3e4185f7313f/e7812b55-6236-4bbc-8b48-5bebca1b6b83/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T153700Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=52c8dd1c4308e72983e2543d137ebd6805c7218833ab7ab9a23b7b8cdc11a0e2
+2026-02-25 18:37:00.575 [https-jsse-nio-8443-exec-9] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/0c0e7afb-35f1-41ce-9b52-3e4185f7313f/42f3ebfa-7701-482f-a697-3d6d693881af/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T153700Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=65321a5318dc9b0442c68bc5fa9ce43622daae5cb259f2f9cd46fd392648ec3b
+2026-02-25 18:37:00.576 [https-jsse-nio-8443-exec-9] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/0c0e7afb-35f1-41ce-9b52-3e4185f7313f/c80d13ea-6038-4324-aa79-03dc4edb5d8b/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T153700Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=fb5e35f808acc9b5e433aae98c8091d9992bb73f885f7f8e6e965af481953197
+2026-02-25 18:37:00.576 [https-jsse-nio-8443-exec-9] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/0c0e7afb-35f1-41ce-9b52-3e4185f7313f/286b6683-c3e1-4b04-8b7c-a26186d1df0c/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T153700Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=a4181a3c87d1e24909dd3873f2197a930169bf42c8ac72bfa0addcda300fd782
+2026-02-25 18:37:03.091 [https-jsse-nio-8443-exec-10] INFO  c.s.dating.controller.AuthController - refreshToken: ITHu4RMXg-KdvrXEe96IaBw7sFADsXjZols3lN_7uJg
+2026-02-25 18:37:03.098 [https-jsse-nio-8443-exec-10] INFO  c.s.d.s.impl.UserSessionServiceImpl - getLongitude null
+2026-02-25 18:37:03.098 [https-jsse-nio-8443-exec-10] INFO  c.s.d.s.impl.UserSessionServiceImpl - getLatitude null
+2026-02-25 18:37:03.776 [https-jsse-nio-8443-exec-9] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:03.776 [https-jsse-nio-8443-exec-10] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:03.779 [https-jsse-nio-8443-exec-10] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:37:03.779 [https-jsse-nio-8443-exec-9] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:37:03.780 [https-jsse-nio-8443-exec-10] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:37:03.780 [https-jsse-nio-8443-exec-10] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:37:03.780 [https-jsse-nio-8443-exec-9] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:37:03.780 [https-jsse-nio-8443-exec-9] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:37:03.780 [https-jsse-nio-8443-exec-10] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@1f3352ec
+2026-02-25 18:37:03.780 [https-jsse-nio-8443-exec-9] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@4dcb4e76
+2026-02-25 18:37:03.785 [https-jsse-nio-8443-exec-10] INFO  c.s.dating.controller.UserController - Иду за пользователем 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:03.785 [https-jsse-nio-8443-exec-10] INFO  c.s.d.service.impl.UserServiceImpl - Построение профиля пользователя: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f, запросил: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:03.786 [https-jsse-nio-8443-exec-10] INFO  c.s.d.s.impl.UserCacheServiceImpl - Cache miss - создаю DTO пользователя с UUID: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:03.786 [https-jsse-nio-8443-exec-10] INFO  c.s.d.s.impl.UserCacheServiceImpl - Пошел в базу за пользователем
+2026-02-25 18:37:03.786 [https-jsse-nio-8443-exec-9] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Cache hit для PhotoUrls пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:03.797 [ForkJoinPool.commonPool-worker-9] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для видео пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:03.803 [ForkJoinPool.commonPool-worker-8] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для фото пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:17.612 [https-jsse-nio-8443-exec-5] INFO  c.s.d.s.impl.UserCacheServiceImpl - Cache hit для FULL VIEW PhotoUrls пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:20.302 [https-jsse-nio-8443-exec-3] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:20.305 [https-jsse-nio-8443-exec-3] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:37:20.306 [https-jsse-nio-8443-exec-3] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:37:20.306 [https-jsse-nio-8443-exec-3] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:37:20.306 [https-jsse-nio-8443-exec-3] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@2bc5a8d3
+2026-02-25 18:37:20.324 [https-jsse-nio-8443-exec-3] INFO  c.s.d.s.impl.UserCacheServiceImpl - Кэш профиля инвалидирован для UUID: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:20.325 [https-jsse-nio-8443-exec-3] INFO  c.s.d.s.impl.UserPhotoServiceImpl - Main photo set to 2 for user 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:20.334 [SimpleAsyncTaskExecutor-64] INFO  c.s.d.l.UserSyncEventListener - Хочу смапить пользователя в  GalleryUser для хранения в ES
+2026-02-25 18:37:20.335 [SimpleAsyncTaskExecutor-64] INFO  c.s.d.l.UserSyncEventListener - УСПЕШНО! Пользователя GalleryUser создал
+2026-02-25 18:37:20.347 [https-jsse-nio-8443-exec-1] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:20.350 [https-jsse-nio-8443-exec-1] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:37:20.351 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:37:20.351 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:37:20.352 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@50d34204
+2026-02-25 18:37:20.357 [https-jsse-nio-8443-exec-2] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:20.360 [https-jsse-nio-8443-exec-2] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:37:20.361 [https-jsse-nio-8443-exec-2] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:37:20.361 [https-jsse-nio-8443-exec-2] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:37:20.361 [https-jsse-nio-8443-exec-2] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@20f29f3a
+2026-02-25 18:37:20.363 [https-jsse-nio-8443-exec-1] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/0c0e7afb-35f1-41ce-9b52-3e4185f7313f/e7812b55-6236-4bbc-8b48-5bebca1b6b83/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T153720Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=d901a0f1dbf951967e3087cdbf0af5e1f67d00085241d20057c0b3127dc0314a
+2026-02-25 18:37:20.365 [https-jsse-nio-8443-exec-1] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/0c0e7afb-35f1-41ce-9b52-3e4185f7313f/42f3ebfa-7701-482f-a697-3d6d693881af/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T153720Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=94865a2b9d31eb27cfc80313a0b945d9cf2ed144f19dd444f54e4b02d59f6e94
+2026-02-25 18:37:20.366 [https-jsse-nio-8443-exec-1] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/0c0e7afb-35f1-41ce-9b52-3e4185f7313f/c80d13ea-6038-4324-aa79-03dc4edb5d8b/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T153720Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=85fa5f0c7a88f1e17a18a4991878381570707943e2d1f3bd3503b62f12a531d5
+2026-02-25 18:37:20.367 [https-jsse-nio-8443-exec-1] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/0c0e7afb-35f1-41ce-9b52-3e4185f7313f/286b6683-c3e1-4b04-8b7c-a26186d1df0c/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T153720Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=024cbf376d451b7f78ca20ffec75655cd0e3c0452279923c85ef148055211255
+2026-02-25 18:37:22.045 [https-jsse-nio-8443-exec-9] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:22.048 [https-jsse-nio-8443-exec-9] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:37:22.048 [https-jsse-nio-8443-exec-9] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:37:22.048 [https-jsse-nio-8443-exec-9] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:37:22.049 [https-jsse-nio-8443-exec-9] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@688bc5ed
+2026-02-25 18:37:22.053 [https-jsse-nio-8443-exec-9] INFO  c.s.dating.controller.UserController - Иду за пользователем 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:22.053 [https-jsse-nio-8443-exec-9] INFO  c.s.d.service.impl.UserServiceImpl - Построение профиля пользователя: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f, запросил: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:22.053 [https-jsse-nio-8443-exec-9] INFO  c.s.d.s.impl.UserCacheServiceImpl - Cache miss - создаю DTO пользователя с UUID: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:22.053 [https-jsse-nio-8443-exec-9] INFO  c.s.d.s.impl.UserCacheServiceImpl - Пошел в базу за пользователем
+2026-02-25 18:37:22.062 [ForkJoinPool.commonPool-worker-8] INFO  c.s.d.s.impl.UserCacheServiceImpl - Cache hit для FULL VIEW PhotoUrls пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:22.062 [ForkJoinPool.commonPool-worker-9] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для видео пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:22.062 [ForkJoinPool.commonPool-worker-8] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для фото пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:24.310 [MessageBroker-8] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:37:24.312 [MessageBroker-8] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 258683
+2026-02-25 18:37:24.312 [MessageBroker-8] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:37:24.447 [MessageBroker-1] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 1 пользователей для обновления в ES
+2026-02-25 18:37:24.459 [MessageBroker-1] INFO  c.s.d.s.i.ElasticsearchServiceImpl - Updated 1 users in ES
+2026-02-25 18:37:24.459 [MessageBroker-1] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Успешно обновил 1 пользователей в ES
+2026-02-25 18:37:24.459 [MessageBroker-1] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 13 ms
+2026-02-25 18:37:26.186 [https-jsse-nio-8443-exec-4] INFO  c.s.dating.controller.AuthController - refreshToken: V6RWnAXWxRt3QqZdG4SAORBOo0lvii9lj-BqxpOQgtU
+2026-02-25 18:37:26.193 [https-jsse-nio-8443-exec-4] INFO  c.s.d.s.impl.UserSessionServiceImpl - getLongitude null
+2026-02-25 18:37:26.193 [https-jsse-nio-8443-exec-4] INFO  c.s.d.s.impl.UserSessionServiceImpl - getLatitude null
+2026-02-25 18:37:26.205 [https-jsse-nio-8443-exec-3] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa
+2026-02-25 18:37:26.207 [https-jsse-nio-8443-exec-3] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 2
+2026-02-25 18:37:26.208 [https-jsse-nio-8443-exec-3] INFO  c.s.dating.security.JwtAuthProvider - User d597433eb14379364b1d094cfef2edbb34e243fa4da8780fcaf88084d6460fcc authorities: [ROLE_SIMPLE]
+2026-02-25 18:37:26.208 [https-jsse-nio-8443-exec-3] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: d597433eb14379364b1d094cfef2edbb34e243fa4da8780fcaf88084d6460fcc
+2026-02-25 18:37:26.208 [https-jsse-nio-8443-exec-3] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@99b800f
+2026-02-25 18:37:27.962 [https-jsse-nio-8443-exec-8] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa
+2026-02-25 18:37:27.964 [https-jsse-nio-8443-exec-8] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 2
+2026-02-25 18:37:27.965 [https-jsse-nio-8443-exec-8] INFO  c.s.dating.security.JwtAuthProvider - User d597433eb14379364b1d094cfef2edbb34e243fa4da8780fcaf88084d6460fcc authorities: [ROLE_SIMPLE]
+2026-02-25 18:37:27.965 [https-jsse-nio-8443-exec-8] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: d597433eb14379364b1d094cfef2edbb34e243fa4da8780fcaf88084d6460fcc
+2026-02-25 18:37:27.965 [https-jsse-nio-8443-exec-8] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@5a37745e
+2026-02-25 18:37:27.970 [https-jsse-nio-8443-exec-8] INFO  c.s.dating.controller.UserController - Иду за пользователем 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa
+2026-02-25 18:37:27.970 [https-jsse-nio-8443-exec-8] INFO  c.s.d.service.impl.UserServiceImpl - Построение профиля пользователя: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f, запросил: 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa
+2026-02-25 18:37:27.972 [ForkJoinPool.commonPool-worker-9] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для видео пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:27.972 [ForkJoinPool.commonPool-worker-8] INFO  c.s.d.s.impl.UserCacheServiceImpl - Cache hit для FULL VIEW PhotoUrls пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:27.972 [ForkJoinPool.commonPool-worker-8] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для фото пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:27.978 [https-jsse-nio-8443-exec-1] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa
+2026-02-25 18:37:27.981 [https-jsse-nio-8443-exec-1] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 2
+2026-02-25 18:37:27.982 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.security.JwtAuthProvider - User d597433eb14379364b1d094cfef2edbb34e243fa4da8780fcaf88084d6460fcc authorities: [ROLE_SIMPLE]
+2026-02-25 18:37:27.982 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: d597433eb14379364b1d094cfef2edbb34e243fa4da8780fcaf88084d6460fcc
+2026-02-25 18:37:27.982 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@ab16056
+2026-02-25 18:37:27.988 [https-jsse-nio-8443-exec-1] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Cache hit для PhotoUrls пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:37:27.990 [https-jsse-nio-8443-exec-7] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa
+2026-02-25 18:37:27.992 [https-jsse-nio-8443-exec-7] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 2
+2026-02-25 18:37:27.993 [https-jsse-nio-8443-exec-7] INFO  c.s.dating.security.JwtAuthProvider - User d597433eb14379364b1d094cfef2edbb34e243fa4da8780fcaf88084d6460fcc authorities: [ROLE_SIMPLE]
+2026-02-25 18:37:27.993 [https-jsse-nio-8443-exec-7] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: d597433eb14379364b1d094cfef2edbb34e243fa4da8780fcaf88084d6460fcc
+2026-02-25 18:37:27.993 [https-jsse-nio-8443-exec-7] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@df4f61c
+2026-02-25 18:37:28.006 [https-jsse-nio-8443-exec-7] INFO  c.s.d.s.i.WebSocketNotificationServiceImpl - Sent profile view notification to user 0c0e7afb-35f1-41ce-9b52-3e4185f7313f from user 2
+2026-02-25 18:37:42.866 [https-jsse-nio-8443-exec-4] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa
+2026-02-25 18:37:42.869 [https-jsse-nio-8443-exec-4] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 2
+2026-02-25 18:37:42.870 [https-jsse-nio-8443-exec-4] INFO  c.s.dating.security.JwtAuthProvider - User d597433eb14379364b1d094cfef2edbb34e243fa4da8780fcaf88084d6460fcc authorities: [ROLE_SIMPLE]
+2026-02-25 18:37:42.870 [https-jsse-nio-8443-exec-4] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: d597433eb14379364b1d094cfef2edbb34e243fa4da8780fcaf88084d6460fcc
+2026-02-25 18:37:42.871 [https-jsse-nio-8443-exec-4] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@290d83a7
+2026-02-25 18:38:24.312 [MessageBroker-1] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:38:24.313 [MessageBroker-1] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 258623
+2026-02-25 18:38:24.313 [MessageBroker-1] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:39:01.575 [https-jsse-nio-8443-exec-6] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:01.578 [https-jsse-nio-8443-exec-6] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:39:01.579 [https-jsse-nio-8443-exec-6] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:39:01.579 [https-jsse-nio-8443-exec-6] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:39:01.579 [https-jsse-nio-8443-exec-6] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@2d802e2d
+2026-02-25 18:39:01.584 [https-jsse-nio-8443-exec-6] INFO  c.s.d.s.impl.UserCacheServiceImpl - Кэш профиля инвалидирован для UUID: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:01.592 [SimpleAsyncTaskExecutor-69] INFO  c.s.d.l.UserSyncEventListener - Хочу смапить пользователя в  GalleryUser для хранения в ES
+2026-02-25 18:39:01.592 [SimpleAsyncTaskExecutor-69] INFO  c.s.d.l.UserSyncEventListener - УСПЕШНО! Пользователя GalleryUser создал
+2026-02-25 18:39:01.594 [https-jsse-nio-8443-exec-1] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:01.596 [https-jsse-nio-8443-exec-1] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:39:01.597 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:39:01.597 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:39:01.598 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@228e576b
+2026-02-25 18:39:01.602 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.controller.UserController - Иду за пользователем 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:01.602 [https-jsse-nio-8443-exec-1] INFO  c.s.d.service.impl.UserServiceImpl - Построение профиля пользователя: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f, запросил: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:01.603 [https-jsse-nio-8443-exec-1] INFO  c.s.d.s.impl.UserCacheServiceImpl - Cache miss - создаю DTO пользователя с UUID: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:01.603 [https-jsse-nio-8443-exec-1] INFO  c.s.d.s.impl.UserCacheServiceImpl - Пошел в базу за пользователем
+2026-02-25 18:39:01.612 [ForkJoinPool.commonPool-worker-9] INFO  c.s.d.s.impl.UserCacheServiceImpl - Cache hit для FULL VIEW PhotoUrls пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:01.613 [ForkJoinPool.commonPool-worker-9] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для фото пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:01.613 [ForkJoinPool.commonPool-worker-10] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для видео пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:12.077 [https-jsse-nio-8443-exec-7] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:12.079 [https-jsse-nio-8443-exec-7] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:39:12.081 [https-jsse-nio-8443-exec-7] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:39:12.081 [https-jsse-nio-8443-exec-7] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:39:12.081 [https-jsse-nio-8443-exec-7] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@7b41ca
+2026-02-25 18:39:14.061 [https-jsse-nio-8443-exec-4] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:14.063 [https-jsse-nio-8443-exec-4] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:39:14.064 [https-jsse-nio-8443-exec-4] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:39:14.064 [https-jsse-nio-8443-exec-4] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:39:14.065 [https-jsse-nio-8443-exec-4] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@d1f1d85
+2026-02-25 18:39:14.071 [https-jsse-nio-8443-exec-4] INFO  c.s.dating.controller.UserController - Иду за пользователем 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:14.071 [https-jsse-nio-8443-exec-4] INFO  c.s.d.service.impl.UserServiceImpl - Построение профиля пользователя: 3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b, запросил: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:14.074 [ForkJoinPool.commonPool-worker-10] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для видео пользователя 3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b
+2026-02-25 18:39:14.079 [ForkJoinPool.commonPool-worker-9] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для фото пользователя 3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b
+2026-02-25 18:39:14.080 [https-jsse-nio-8443-exec-3] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:14.082 [https-jsse-nio-8443-exec-3] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:39:14.083 [https-jsse-nio-8443-exec-8] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:14.084 [https-jsse-nio-8443-exec-3] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:39:14.084 [https-jsse-nio-8443-exec-3] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:39:14.084 [https-jsse-nio-8443-exec-3] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@5a72ad3b
+2026-02-25 18:39:14.085 [https-jsse-nio-8443-exec-8] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:39:14.086 [https-jsse-nio-8443-exec-8] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:39:14.086 [https-jsse-nio-8443-exec-8] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:39:14.086 [https-jsse-nio-8443-exec-8] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@42c2d68d
+2026-02-25 18:39:14.092 [https-jsse-nio-8443-exec-3] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b/5ad81cde-70a8-4b05-a6ee-3e2f24dd214a/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T153914Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=65597ea153d309f1459be35a9e63e0dd9dfd835b6fa3c1e36774f50acf0dea3b
+2026-02-25 18:39:14.093 [https-jsse-nio-8443-exec-3] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b/0f5bdfb1-d8f3-4249-a533-0ceab0238dfb/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T153914Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=b3ed9d306acdfc8a33e25ad2879abb78164fac7afe0863841da01438ad6e1647
+2026-02-25 18:39:14.094 [https-jsse-nio-8443-exec-8] INFO  c.s.d.s.i.WebSocketNotificationServiceImpl - Sent profile view notification to user 3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b from user 1
+2026-02-25 18:39:16.036 [https-jsse-nio-8443-exec-9] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:16.038 [https-jsse-nio-8443-exec-9] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:39:16.039 [https-jsse-nio-8443-exec-9] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:39:16.039 [https-jsse-nio-8443-exec-9] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:39:16.039 [https-jsse-nio-8443-exec-9] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@1c3850c4
+2026-02-25 18:39:16.888 [https-jsse-nio-8443-exec-10] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:16.890 [https-jsse-nio-8443-exec-10] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:39:16.891 [https-jsse-nio-8443-exec-10] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:39:16.891 [https-jsse-nio-8443-exec-10] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:39:16.891 [https-jsse-nio-8443-exec-10] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@67249e83
+2026-02-25 18:39:16.895 [https-jsse-nio-8443-exec-10] INFO  c.s.dating.controller.UserController - Иду за пользователем 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:16.896 [https-jsse-nio-8443-exec-10] INFO  c.s.d.service.impl.UserServiceImpl - Построение профиля пользователя: 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa, запросил: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:16.896 [https-jsse-nio-8443-exec-10] INFO  c.s.d.s.impl.UserCacheServiceImpl - Cache miss - создаю DTO пользователя с UUID: 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa
+2026-02-25 18:39:16.896 [https-jsse-nio-8443-exec-10] INFO  c.s.d.s.impl.UserCacheServiceImpl - Пошел в базу за пользователем
+2026-02-25 18:39:16.909 [ForkJoinPool.commonPool-worker-10] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для видео пользователя 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa
+2026-02-25 18:39:16.915 [ForkJoinPool.commonPool-worker-9] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для фото пользователя 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa
+2026-02-25 18:39:16.918 [https-jsse-nio-8443-exec-6] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:16.921 [https-jsse-nio-8443-exec-6] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:39:16.923 [https-jsse-nio-8443-exec-1] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:39:16.923 [https-jsse-nio-8443-exec-6] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:39:16.923 [https-jsse-nio-8443-exec-6] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:39:16.923 [https-jsse-nio-8443-exec-6] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@ee01ed0
+2026-02-25 18:39:16.925 [https-jsse-nio-8443-exec-1] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:39:16.926 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:39:16.926 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:39:16.927 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@7fb8c8b2
+2026-02-25 18:39:16.932 [https-jsse-nio-8443-exec-6] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa/67776e91-5457-4ef3-a01d-04abd6ce169d/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T153916Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=d31e4edd067c82d9eca92aa1e9cd690c8642345aff505dff80ccec64ef5a1375
+2026-02-25 18:39:16.932 [https-jsse-nio-8443-exec-6] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa/23559f03-8d2d-4735-a753-7f1d8569f4f9/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T153916Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=46a64462e6f37fb96355e7285502398efba43a748f4fb68981ff8839d5e4037f
+2026-02-25 18:39:16.933 [https-jsse-nio-8443-exec-6] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa/34ed7eb9-8ee3-44bd-a850-592a4a46709f/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T153916Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=63bd9050e69b84f1fb269d50e6143e17eddf0363b11f904b77a9686d4d544144
+2026-02-25 18:39:16.937 [https-jsse-nio-8443-exec-1] INFO  c.s.d.s.i.WebSocketNotificationServiceImpl - Sent profile view notification to user 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa from user 1
+2026-02-25 18:39:24.314 [MessageBroker-19] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:39:24.315 [MessageBroker-19] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 258563
+2026-02-25 18:39:24.315 [MessageBroker-19] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:39:24.460 [MessageBroker-9] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 2 пользователей для обновления в ES
+2026-02-25 18:39:24.472 [MessageBroker-9] INFO  c.s.d.s.i.ElasticsearchServiceImpl - Updated 2 users in ES
+2026-02-25 18:39:24.472 [MessageBroker-9] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Успешно обновил 2 пользователей в ES
+2026-02-25 18:39:24.472 [MessageBroker-9] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 13 ms
+2026-02-25 18:40:24.315 [MessageBroker-12] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:40:24.317 [MessageBroker-12] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 258503
+2026-02-25 18:40:24.317 [MessageBroker-12] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:41:24.317 [MessageBroker-16] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:41:24.319 [MessageBroker-16] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 258443
+2026-02-25 18:41:24.319 [MessageBroker-16] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:41:24.473 [MessageBroker-10] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 18:41:24.474 [MessageBroker-10] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 1 ms
+2026-02-25 18:42:24.319 [MessageBroker-15] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:42:24.320 [MessageBroker-15] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 258383
+2026-02-25 18:42:24.320 [MessageBroker-15] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:43:24.320 [MessageBroker-9] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:43:24.322 [MessageBroker-9] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 258323
+2026-02-25 18:43:24.322 [MessageBroker-9] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:43:24.475 [MessageBroker-20] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 18:43:24.475 [MessageBroker-20] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 1 ms
+2026-02-25 18:44:24.322 [MessageBroker-4] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:44:24.325 [MessageBroker-4] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 258263
+2026-02-25 18:44:24.325 [MessageBroker-4] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:45:24.325 [MessageBroker-8] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:45:24.326 [MessageBroker-8] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 258203
+2026-02-25 18:45:24.326 [MessageBroker-8] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:45:24.479 [MessageBroker-7] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 18:45:24.479 [MessageBroker-7] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 4 ms
+2026-02-25 18:46:24.327 [MessageBroker-19] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:46:24.328 [MessageBroker-19] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 258143
+2026-02-25 18:46:24.328 [MessageBroker-19] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:47:24.328 [MessageBroker-2] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:47:24.331 [MessageBroker-2] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 258083
+2026-02-25 18:47:24.331 [MessageBroker-2] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:47:24.337 [MessageBroker-11] INFO  c.s.d.s.PgOnlineStatusSynchronizer - Нашёл 5 пользователей для обновления в PG
+2026-02-25 18:47:24.337 [MessageBroker-11] INFO  c.s.d.s.PgOnlineStatusSynchronizer - keys: [f260e9f6-529b-45d1-8040-f14c3ed19300, 0c0e7afb-35f1-41ce-9b52-3e4185f7313f, 183d6a39-66e5-493b-9f73-97ea7d7e58ba, 3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b, 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa]
+2026-02-25 18:47:24.372 [MessageBroker-11] INFO  c.s.d.s.PgOnlineStatusSynchronizer - users found: 4
+2026-02-25 18:47:24.372 [MessageBroker-11] INFO  c.s.d.s.PgOnlineStatusSynchronizer - Успешно обновил 5 пользователей в PG
+2026-02-25 18:47:24.372 [MessageBroker-11] INFO  c.s.d.s.PgOnlineStatusSynchronizer - PG синхронизация завершена за 37 ms
+2026-02-25 18:47:24.480 [MessageBroker-5] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 18:47:24.480 [MessageBroker-5] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 1 ms
+2026-02-25 18:48:24.018 [MessageBroker-7] INFO  o.s.w.s.c.WebSocketMessageBrokerStats - WebSocketSession[2 current WS(2)-HttpStream(0)-HttpPoll(0), 5 total, 0 closed abnormally (0 connect failure, 0 send limit, 0 transport error)], stompSubProtocol[processed CONNECT(5)-CONNECTED(5)-DISCONNECT(1)], stompBrokerRelay[null], inboundChannel[pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 57], outboundChannel[pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 12], sockJsScheduler[pool size = 20, active threads = 1, queued tasks = 8, completed tasks = 506]
+2026-02-25 18:48:24.332 [MessageBroker-3] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:48:24.334 [MessageBroker-3] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 258023
+2026-02-25 18:48:24.334 [MessageBroker-3] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:49:24.334 [MessageBroker-3] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:49:24.338 [MessageBroker-3] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257963
+2026-02-25 18:49:24.338 [MessageBroker-3] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:49:24.482 [MessageBroker-1] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 18:49:24.482 [MessageBroker-1] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 1 ms
+2026-02-25 18:50:24.338 [MessageBroker-20] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:50:24.340 [MessageBroker-20] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257903
+2026-02-25 18:50:24.340 [MessageBroker-20] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:51:24.340 [MessageBroker-5] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:51:24.342 [MessageBroker-5] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257843
+2026-02-25 18:51:24.342 [MessageBroker-5] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:51:24.483 [MessageBroker-15] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 18:51:24.483 [MessageBroker-15] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 1 ms
+2026-02-25 18:52:24.342 [MessageBroker-18] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:52:24.343 [MessageBroker-18] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257783
+2026-02-25 18:52:24.343 [MessageBroker-18] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:53:24.344 [MessageBroker-10] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:53:24.345 [MessageBroker-10] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257723
+2026-02-25 18:53:24.345 [MessageBroker-10] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:53:24.409 [https-jsse-nio-8443-exec-10] INFO  c.s.dating.controller.AuthController - refreshToken: Ju8d7y85NgtbmZntp7oyWSoz8MZ7xHFffchxJC8VdRc
+2026-02-25 18:53:24.416 [https-jsse-nio-8443-exec-10] INFO  c.s.d.s.impl.UserSessionServiceImpl - getLongitude null
+2026-02-25 18:53:24.416 [https-jsse-nio-8443-exec-10] INFO  c.s.d.s.impl.UserSessionServiceImpl - getLatitude null
+2026-02-25 18:53:24.427 [https-jsse-nio-8443-exec-6] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:53:24.429 [https-jsse-nio-8443-exec-6] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:53:24.432 [https-jsse-nio-8443-exec-6] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:53:24.432 [https-jsse-nio-8443-exec-6] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:53:24.432 [https-jsse-nio-8443-exec-6] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@3f77b30d
+2026-02-25 18:53:24.484 [MessageBroker-3] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 1 пользователей для обновления в ES
+2026-02-25 18:53:24.498 [MessageBroker-3] INFO  c.s.d.s.i.ElasticsearchServiceImpl - Updated 1 users in ES
+2026-02-25 18:53:24.498 [MessageBroker-3] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Успешно обновил 1 пользователей в ES
+2026-02-25 18:53:24.498 [MessageBroker-3] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 14 ms
+2026-02-25 18:53:26.729 [https-jsse-nio-8443-exec-1] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:53:26.732 [https-jsse-nio-8443-exec-1] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:53:26.734 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:53:26.734 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:53:26.734 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@535ea5fd
+2026-02-25 18:53:26.739 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.controller.UserController - Иду за пользователем 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:53:26.739 [https-jsse-nio-8443-exec-1] INFO  c.s.d.service.impl.UserServiceImpl - Построение профиля пользователя: 3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b, запросил: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:53:26.740 [https-jsse-nio-8443-exec-1] INFO  c.s.d.s.impl.UserCacheServiceImpl - Cache miss - создаю DTO пользователя с UUID: 3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b
+2026-02-25 18:53:26.740 [https-jsse-nio-8443-exec-1] INFO  c.s.d.s.impl.UserCacheServiceImpl - Пошел в базу за пользователем
+2026-02-25 18:53:26.749 [ForkJoinPool.commonPool-worker-12] INFO  c.s.d.s.impl.UserCacheServiceImpl - Cache hit для FULL VIEW PhotoUrls пользователя 3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b
+2026-02-25 18:53:26.749 [ForkJoinPool.commonPool-worker-12] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для фото пользователя 3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b
+2026-02-25 18:53:26.750 [ForkJoinPool.commonPool-worker-11] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для видео пользователя 3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b
+2026-02-25 18:53:26.756 [https-jsse-nio-8443-exec-5] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:53:26.759 [https-jsse-nio-8443-exec-5] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:53:26.760 [https-jsse-nio-8443-exec-5] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:53:26.760 [https-jsse-nio-8443-exec-5] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:53:26.761 [https-jsse-nio-8443-exec-5] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@6043ddf5
+2026-02-25 18:53:26.763 [https-jsse-nio-8443-exec-2] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 18:53:26.765 [https-jsse-nio-8443-exec-5] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Cache hit для PhotoUrls пользователя 3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b
+2026-02-25 18:53:26.768 [https-jsse-nio-8443-exec-2] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 18:53:26.770 [https-jsse-nio-8443-exec-2] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 18:53:26.770 [https-jsse-nio-8443-exec-2] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 18:53:26.770 [https-jsse-nio-8443-exec-2] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@2a5f7c57
+2026-02-25 18:53:26.782 [https-jsse-nio-8443-exec-2] INFO  c.s.d.s.i.WebSocketNotificationServiceImpl - Sent profile view notification to user 3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b from user 1
+2026-02-25 18:54:24.345 [MessageBroker-20] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:54:24.350 [MessageBroker-20] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257663
+2026-02-25 18:54:24.350 [MessageBroker-20] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:55:24.351 [MessageBroker-15] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:55:24.354 [MessageBroker-15] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257603
+2026-02-25 18:55:24.354 [MessageBroker-15] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:55:24.501 [MessageBroker-6] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 1 пользователей для обновления в ES
+2026-02-25 18:55:24.530 [MessageBroker-6] INFO  c.s.d.s.i.ElasticsearchServiceImpl - Updated 1 users in ES
+2026-02-25 18:55:24.530 [MessageBroker-6] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Успешно обновил 1 пользователей в ES
+2026-02-25 18:55:24.530 [MessageBroker-6] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 31 ms
+2026-02-25 18:56:24.355 [MessageBroker-6] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:56:24.358 [MessageBroker-6] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257543
+2026-02-25 18:56:24.359 [MessageBroker-6] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:57:24.359 [MessageBroker-6] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:57:24.362 [MessageBroker-6] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257483
+2026-02-25 18:57:24.362 [MessageBroker-6] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:57:24.532 [MessageBroker-5] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 18:57:24.532 [MessageBroker-5] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 2 ms
+2026-02-25 18:58:24.362 [MessageBroker-9] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:58:24.366 [MessageBroker-9] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257423
+2026-02-25 18:58:24.366 [MessageBroker-9] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:59:24.366 [MessageBroker-11] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 18:59:24.369 [MessageBroker-11] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257363
+2026-02-25 18:59:24.369 [MessageBroker-11] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 18:59:24.535 [MessageBroker-17] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 18:59:24.535 [MessageBroker-17] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 2 ms
+2026-02-25 19:00:24.370 [MessageBroker-18] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:00:24.373 [MessageBroker-18] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257303
+2026-02-25 19:00:24.373 [MessageBroker-18] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:01:24.373 [MessageBroker-16] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:01:24.377 [MessageBroker-16] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257243
+2026-02-25 19:01:24.377 [MessageBroker-16] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:01:24.538 [MessageBroker-14] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:01:24.538 [MessageBroker-14] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 2 ms
+2026-02-25 19:02:24.375 [MessageBroker-14] INFO  c.s.d.s.PgOnlineStatusSynchronizer - Нашёл 5 пользователей для обновления в PG
+2026-02-25 19:02:24.375 [MessageBroker-14] INFO  c.s.d.s.PgOnlineStatusSynchronizer - keys: [f260e9f6-529b-45d1-8040-f14c3ed19300, 0c0e7afb-35f1-41ce-9b52-3e4185f7313f, 183d6a39-66e5-493b-9f73-97ea7d7e58ba, 3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b, 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa]
+2026-02-25 19:02:24.377 [MessageBroker-13] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:02:24.381 [MessageBroker-13] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257183
+2026-02-25 19:02:24.381 [MessageBroker-13] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:02:24.397 [MessageBroker-14] INFO  c.s.d.s.PgOnlineStatusSynchronizer - users found: 4
+2026-02-25 19:02:24.397 [MessageBroker-14] INFO  c.s.d.s.PgOnlineStatusSynchronizer - Успешно обновил 5 пользователей в PG
+2026-02-25 19:02:24.397 [MessageBroker-14] INFO  c.s.d.s.PgOnlineStatusSynchronizer - PG синхронизация завершена за 25 ms
+2026-02-25 19:03:24.381 [MessageBroker-14] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:03:24.384 [MessageBroker-14] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257123
+2026-02-25 19:03:24.384 [MessageBroker-14] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:03:24.541 [MessageBroker-7] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:03:24.541 [MessageBroker-7] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 2 ms
+2026-02-25 19:04:24.385 [MessageBroker-1] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:04:24.389 [MessageBroker-1] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257063
+2026-02-25 19:04:24.389 [MessageBroker-1] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:05:24.390 [MessageBroker-6] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:05:24.394 [MessageBroker-6] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 257003
+2026-02-25 19:05:24.394 [MessageBroker-6] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:05:24.544 [MessageBroker-20] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:05:24.545 [MessageBroker-20] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 3 ms
+2026-02-25 19:06:24.395 [MessageBroker-4] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:06:24.399 [MessageBroker-4] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256943
+2026-02-25 19:06:24.399 [MessageBroker-4] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:07:24.400 [MessageBroker-16] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:07:24.405 [MessageBroker-16] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256883
+2026-02-25 19:07:24.405 [MessageBroker-16] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:07:24.548 [MessageBroker-15] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:07:24.548 [MessageBroker-15] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 3 ms
+2026-02-25 19:08:24.405 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:08:24.409 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256823
+2026-02-25 19:08:24.409 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:08:48.079 [https-jsse-nio-8443-exec-2] INFO  c.s.dating.controller.AuthController - refreshToken: LX_cOUSTQ_PsQbOUcHZ7-qNtDJ82-nhHw0qdPBgrZlE
+2026-02-25 19:08:48.079 [https-jsse-nio-8443-exec-1] INFO  c.s.dating.controller.AuthController - refreshToken: LX_cOUSTQ_PsQbOUcHZ7-qNtDJ82-nhHw0qdPBgrZlE
+2026-02-25 19:08:48.084 [https-jsse-nio-8443-exec-1] INFO  c.s.d.s.impl.UserSessionServiceImpl - getLongitude null
+2026-02-25 19:08:48.084 [https-jsse-nio-8443-exec-1] INFO  c.s.d.s.impl.UserSessionServiceImpl - getLatitude null
+2026-02-25 19:08:48.088 [https-jsse-nio-8443-exec-2] INFO  c.s.d.s.impl.UserSessionServiceImpl - getLongitude null
+2026-02-25 19:08:48.088 [https-jsse-nio-8443-exec-2] INFO  c.s.d.s.impl.UserSessionServiceImpl - getLatitude null
+2026-02-25 19:08:48.089 [https-jsse-nio-8443-exec-4] INFO  c.s.dating.controller.AuthController - refreshToken: LX_cOUSTQ_PsQbOUcHZ7-qNtDJ82-nhHw0qdPBgrZlE
+2026-02-25 19:08:48.098 [https-jsse-nio-8443-exec-4] INFO  c.s.d.s.impl.UserSessionServiceImpl - getLongitude null
+2026-02-25 19:08:48.098 [https-jsse-nio-8443-exec-4] INFO  c.s.d.s.impl.UserSessionServiceImpl - getLatitude null
+2026-02-25 19:08:48.111 [https-jsse-nio-8443-exec-8] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:08:48.114 [https-jsse-nio-8443-exec-8] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 19:08:48.115 [https-jsse-nio-8443-exec-8] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 19:08:48.115 [https-jsse-nio-8443-exec-8] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 19:08:48.116 [https-jsse-nio-8443-exec-8] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@305a4a81
+2026-02-25 19:08:48.117 [https-jsse-nio-8443-exec-10] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:08:48.119 [https-jsse-nio-8443-exec-10] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 19:08:48.120 [https-jsse-nio-8443-exec-10] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 19:08:48.120 [https-jsse-nio-8443-exec-10] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 19:08:48.121 [https-jsse-nio-8443-exec-10] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@32303d53
+2026-02-25 19:08:48.124 [https-jsse-nio-8443-exec-8] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/0c0e7afb-35f1-41ce-9b52-3e4185f7313f/e7812b55-6236-4bbc-8b48-5bebca1b6b83/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T160848Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=99857d92a49d5b8dd313a650afb5983a933fca96d55913ab7ac902451e69ba43
+2026-02-25 19:08:48.124 [https-jsse-nio-8443-exec-8] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/0c0e7afb-35f1-41ce-9b52-3e4185f7313f/42f3ebfa-7701-482f-a697-3d6d693881af/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T160848Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=0e339b1cc2df3fb90452fe265b9149187d97f3c6331b23c500367477dfa56c2b
+2026-02-25 19:08:48.125 [https-jsse-nio-8443-exec-8] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/0c0e7afb-35f1-41ce-9b52-3e4185f7313f/c80d13ea-6038-4324-aa79-03dc4edb5d8b/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T160848Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=2759e0ea6147eaed642a81947538985e5f0ec0322fdbbbd5c135743750c1be99
+2026-02-25 19:08:48.125 [https-jsse-nio-8443-exec-10] INFO  c.s.dating.controller.UserController - Иду за пользователем 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:08:48.125 [https-jsse-nio-8443-exec-10] INFO  c.s.d.service.impl.UserServiceImpl - Построение профиля пользователя: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f, запросил: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:08:48.125 [https-jsse-nio-8443-exec-8] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Created link 900 min ============= http://localhost:9000/user-photos/0c0e7afb-35f1-41ce-9b52-3e4185f7313f/286b6683-c3e1-4b04-8b7c-a26186d1df0c/thumbDt2x.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260225%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260225T160848Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=fc709fb4a47e251d6401011156733fb7239a875b604c3de38a901ad9fd610b46
+2026-02-25 19:08:48.125 [https-jsse-nio-8443-exec-10] INFO  c.s.d.s.impl.UserCacheServiceImpl - Cache miss - создаю DTO пользователя с UUID: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:08:48.125 [https-jsse-nio-8443-exec-10] INFO  c.s.d.s.impl.UserCacheServiceImpl - Пошел в базу за пользователем
+2026-02-25 19:08:48.138 [https-jsse-nio-8443-exec-6] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:08:48.139 [ForkJoinPool.commonPool-worker-13] INFO  c.s.d.s.impl.UserCacheServiceImpl - Cache miss. Генерирую ссылки на видео пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:08:48.141 [https-jsse-nio-8443-exec-6] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 19:08:48.143 [ForkJoinPool.commonPool-worker-13] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для видео пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:08:48.143 [https-jsse-nio-8443-exec-6] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 19:08:48.143 [https-jsse-nio-8443-exec-6] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 19:08:48.143 [https-jsse-nio-8443-exec-6] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@445afa6a
+2026-02-25 19:08:48.147 [ForkJoinPool.commonPool-worker-14] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для фото пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:08:48.148 [https-jsse-nio-8443-exec-3] INFO  c.s.d.service.impl.UserServiceImpl - Поиск пользователя по uuidId: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:08:48.149 [https-jsse-nio-8443-exec-6] INFO  c.s.dating.controller.UserController - Иду за пользователем 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:08:48.149 [https-jsse-nio-8443-exec-6] INFO  c.s.d.service.impl.UserServiceImpl - Построение профиля пользователя: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f, запросил: 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:08:48.150 [https-jsse-nio-8443-exec-3] INFO  c.s.d.service.impl.UserServiceImpl - Найден пользователь с ID: 1
+2026-02-25 19:08:48.151 [https-jsse-nio-8443-exec-3] INFO  c.s.dating.security.JwtAuthProvider - User a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa authorities: [ROLE_SIMPLE]
+2026-02-25 19:08:48.151 [https-jsse-nio-8443-exec-3] INFO  c.s.dating.security.JwtAuthProvider - JWT authentication SUCCESS for user: a7cf1e0ceb5e4ff314fc1d682a091c0ea2f1508049c16d7017704e60769d46aa
+2026-02-25 19:08:48.151 [https-jsse-nio-8443-exec-3] INFO  c.s.dating.security.JwtAuthFilter - JWT authentication SUCCESS for user: com.spandev.dating.entity.User@3728aa4a
+2026-02-25 19:08:48.152 [ForkJoinPool.commonPool-worker-14] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для видео пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:08:48.152 [ForkJoinPool.commonPool-worker-13] INFO  c.s.d.s.impl.UserCacheServiceImpl - Cache hit для FULL VIEW PhotoUrls пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:08:48.152 [ForkJoinPool.commonPool-worker-13] INFO  c.s.d.s.impl.AsyncPhotoServiceImpl - Асинхронно сгенерированы URL для фото пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:08:48.157 [https-jsse-nio-8443-exec-3] INFO  c.s.d.s.impl.UrlProviderServiceImpl - Cache hit для PhotoUrls пользователя 0c0e7afb-35f1-41ce-9b52-3e4185f7313f
+2026-02-25 19:09:24.409 [MessageBroker-14] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:09:24.414 [MessageBroker-14] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256763
+2026-02-25 19:09:24.414 [MessageBroker-14] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:09:24.549 [MessageBroker-2] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 1 пользователей для обновления в ES
+2026-02-25 19:09:24.567 [MessageBroker-2] INFO  c.s.d.s.i.ElasticsearchServiceImpl - Updated 1 users in ES
+2026-02-25 19:09:24.567 [MessageBroker-2] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Успешно обновил 1 пользователей в ES
+2026-02-25 19:09:24.567 [MessageBroker-2] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 19 ms
+2026-02-25 19:10:24.414 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:10:24.418 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256703
+2026-02-25 19:10:24.418 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:11:24.418 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:11:24.421 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256643
+2026-02-25 19:11:24.422 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:11:24.570 [MessageBroker-1] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:11:24.570 [MessageBroker-1] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 2 ms
+2026-02-25 19:12:24.422 [MessageBroker-16] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:12:24.425 [MessageBroker-16] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256583
+2026-02-25 19:12:24.425 [MessageBroker-16] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:13:24.426 [MessageBroker-4] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:13:24.429 [MessageBroker-4] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256523
+2026-02-25 19:13:24.429 [MessageBroker-4] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:13:24.572 [MessageBroker-14] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:13:24.573 [MessageBroker-14] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 3 ms
+2026-02-25 19:14:24.429 [MessageBroker-11] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:14:24.433 [MessageBroker-11] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256463
+2026-02-25 19:14:24.433 [MessageBroker-11] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:15:24.434 [MessageBroker-18] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:15:24.437 [MessageBroker-18] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256403
+2026-02-25 19:15:24.437 [MessageBroker-18] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:15:24.576 [MessageBroker-3] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:15:24.576 [MessageBroker-3] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 3 ms
+2026-02-25 19:16:24.437 [MessageBroker-18] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:16:24.440 [MessageBroker-18] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256343
+2026-02-25 19:16:24.440 [MessageBroker-18] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:17:24.400 [MessageBroker-19] INFO  c.s.d.s.PgOnlineStatusSynchronizer - Нашёл 5 пользователей для обновления в PG
+2026-02-25 19:17:24.400 [MessageBroker-19] INFO  c.s.d.s.PgOnlineStatusSynchronizer - keys: [f260e9f6-529b-45d1-8040-f14c3ed19300, 0c0e7afb-35f1-41ce-9b52-3e4185f7313f, 183d6a39-66e5-493b-9f73-97ea7d7e58ba, 3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b, 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa]
+2026-02-25 19:17:24.435 [MessageBroker-19] INFO  c.s.d.s.PgOnlineStatusSynchronizer - users found: 4
+2026-02-25 19:17:24.435 [MessageBroker-19] INFO  c.s.d.s.PgOnlineStatusSynchronizer - Успешно обновил 5 пользователей в PG
+2026-02-25 19:17:24.435 [MessageBroker-19] INFO  c.s.d.s.PgOnlineStatusSynchronizer - PG синхронизация завершена за 38 ms
+2026-02-25 19:17:24.440 [MessageBroker-6] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:17:24.442 [MessageBroker-6] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256283
+2026-02-25 19:17:24.442 [MessageBroker-6] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:17:24.578 [MessageBroker-10] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:17:24.579 [MessageBroker-10] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 3 ms
+2026-02-25 19:18:24.018 [MessageBroker-16] INFO  o.s.w.s.c.WebSocketMessageBrokerStats - WebSocketSession[2 current WS(2)-HttpStream(0)-HttpPoll(0), 5 total, 0 closed abnormally (0 connect failure, 0 send limit, 0 transport error)], stompSubProtocol[processed CONNECT(5)-CONNECTED(5)-DISCONNECT(1)], stompBrokerRelay[null], inboundChannel[pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 57], outboundChannel[pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 13], sockJsScheduler[pool size = 20, active threads = 1, queued tasks = 8, completed tasks = 1064]
+2026-02-25 19:18:24.443 [MessageBroker-17] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:18:24.447 [MessageBroker-17] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256223
+2026-02-25 19:18:24.448 [MessageBroker-17] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:19:24.448 [MessageBroker-8] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:19:24.451 [MessageBroker-8] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256163
+2026-02-25 19:19:24.451 [MessageBroker-8] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:19:24.582 [MessageBroker-20] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:19:24.582 [MessageBroker-20] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 3 ms
+2026-02-25 19:20:24.452 [MessageBroker-12] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:20:24.455 [MessageBroker-12] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256103
+2026-02-25 19:20:24.455 [MessageBroker-12] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:21:24.456 [MessageBroker-3] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:21:24.460 [MessageBroker-3] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 256043
+2026-02-25 19:21:24.460 [MessageBroker-3] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:21:24.584 [MessageBroker-13] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:21:24.584 [MessageBroker-13] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 2 ms
+2026-02-25 19:22:24.461 [MessageBroker-14] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:22:24.466 [MessageBroker-14] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255983
+2026-02-25 19:22:24.466 [MessageBroker-14] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:23:24.466 [MessageBroker-15] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:23:24.470 [MessageBroker-15] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255923
+2026-02-25 19:23:24.471 [MessageBroker-15] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:23:24.588 [MessageBroker-18] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:23:24.588 [MessageBroker-18] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 3 ms
+2026-02-25 19:24:24.471 [MessageBroker-17] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:24:24.475 [MessageBroker-17] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255863
+2026-02-25 19:24:24.475 [MessageBroker-17] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:25:24.476 [MessageBroker-10] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:25:24.479 [MessageBroker-10] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255803
+2026-02-25 19:25:24.479 [MessageBroker-10] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:25:24.591 [MessageBroker-2] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:25:24.591 [MessageBroker-2] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 3 ms
+2026-02-25 19:26:24.480 [MessageBroker-12] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:26:24.483 [MessageBroker-12] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255743
+2026-02-25 19:26:24.483 [MessageBroker-12] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:27:24.484 [MessageBroker-13] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:27:24.488 [MessageBroker-13] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255683
+2026-02-25 19:27:24.488 [MessageBroker-13] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:27:24.594 [MessageBroker-15] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:27:24.594 [MessageBroker-15] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 3 ms
+2026-02-25 19:28:24.489 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:28:24.489 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255623
+2026-02-25 19:28:24.489 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:29:24.490 [MessageBroker-2] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:29:24.493 [MessageBroker-2] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255563
+2026-02-25 19:29:24.493 [MessageBroker-2] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:29:24.597 [MessageBroker-10] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:29:24.597 [MessageBroker-10] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 3 ms
+2026-02-25 19:30:24.493 [MessageBroker-20] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:30:24.494 [MessageBroker-20] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255503
+2026-02-25 19:30:24.494 [MessageBroker-20] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:31:24.494 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:31:24.496 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255443
+2026-02-25 19:31:24.496 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:31:24.599 [MessageBroker-19] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:31:24.599 [MessageBroker-19] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 2 ms
+2026-02-25 19:32:24.438 [MessageBroker-1] INFO  c.s.d.s.PgOnlineStatusSynchronizer - Нашёл 4 пользователей для обновления в PG
+2026-02-25 19:32:24.438 [MessageBroker-1] INFO  c.s.d.s.PgOnlineStatusSynchronizer - keys: [f260e9f6-529b-45d1-8040-f14c3ed19300, 0c0e7afb-35f1-41ce-9b52-3e4185f7313f, 3d4208d1-ed55-4f3c-a8ec-d7e34ff68a4b, 72a1cb6e-3b5a-454e-bd12-68f0dbcd3eaa]
+2026-02-25 19:32:24.458 [MessageBroker-1] INFO  c.s.d.s.PgOnlineStatusSynchronizer - users found: 4
+2026-02-25 19:32:24.458 [MessageBroker-1] INFO  c.s.d.s.PgOnlineStatusSynchronizer - Успешно обновил 4 пользователей в PG
+2026-02-25 19:32:24.458 [MessageBroker-1] INFO  c.s.d.s.PgOnlineStatusSynchronizer - PG синхронизация завершена за 22 ms
+2026-02-25 19:32:24.496 [MessageBroker-17] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:32:24.498 [MessageBroker-17] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255383
+2026-02-25 19:32:24.498 [MessageBroker-17] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:33:24.499 [MessageBroker-17] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:33:24.503 [MessageBroker-17] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255323
+2026-02-25 19:33:24.504 [MessageBroker-17] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:33:24.602 [MessageBroker-14] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:33:24.602 [MessageBroker-14] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 3 ms
+2026-02-25 19:34:24.504 [MessageBroker-13] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:34:24.508 [MessageBroker-13] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255263
+2026-02-25 19:34:24.508 [MessageBroker-13] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:35:24.509 [MessageBroker-12] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:35:24.512 [MessageBroker-12] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255203
+2026-02-25 19:35:24.512 [MessageBroker-12] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:35:24.605 [MessageBroker-11] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:35:24.605 [MessageBroker-11] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 3 ms
+2026-02-25 19:36:24.512 [MessageBroker-3] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:36:24.516 [MessageBroker-3] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255143
+2026-02-25 19:36:24.516 [MessageBroker-3] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:37:24.516 [MessageBroker-9] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:37:24.519 [MessageBroker-9] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255083
+2026-02-25 19:37:24.520 [MessageBroker-9] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:37:24.608 [MessageBroker-1] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:37:24.608 [MessageBroker-1] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 3 ms
+2026-02-25 19:38:24.520 [MessageBroker-8] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:38:24.525 [MessageBroker-8] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 255023
+2026-02-25 19:38:24.525 [MessageBroker-8] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:39:24.525 [MessageBroker-12] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:39:24.529 [MessageBroker-12] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 254963
+2026-02-25 19:39:24.529 [MessageBroker-12] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:39:24.611 [MessageBroker-19] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:39:24.611 [MessageBroker-19] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 3 ms
+2026-02-25 19:40:24.529 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:40:24.533 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 254903
+2026-02-25 19:40:24.533 [MessageBroker-7] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:41:24.533 [MessageBroker-5] INFO  c.s.d.scheduler.EmailChangeScheduler - Проверка истекших запросов на смену email...
+2026-02-25 19:41:24.537 [MessageBroker-5] INFO  c.s.d.scheduler.EmailChangeScheduler - difference: 254843
+2026-02-25 19:41:24.537 [MessageBroker-5] INFO  c.s.d.scheduler.EmailChangeScheduler - Истекших запросов не найдено
+2026-02-25 19:41:24.613 [MessageBroker-14] INFO  c.s.d.s.EsOnlineStatusSynchronizer - Нашёл 0 пользователей для обновления в ES
+2026-02-25 19:41:24.614 [MessageBroker-14] INFO  c.s.d.s.EsOnlineStatusSynchronizer - ES синхронизация завершена за 2 ms
