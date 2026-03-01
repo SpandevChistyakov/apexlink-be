@@ -18,16 +18,12 @@ public class EmailHmacUtil {
 
     public EmailHmacUtil(@Value("${app.encryption.hmac.email-key}") String base64Key) {
         try {
-            // ✅ ПРАВИЛЬНО: decode принимает String, а не byte[]
             byte[] key = Base64.getDecoder().decode(base64Key);
 
             // Более строгая валидация для email
             if (key.length < 32) {
-                log.error("Email HMAC key is only {} bytes. MUST be 32+ bytes for GDPR!",
-                        key.length);
-                throw new IllegalArgumentException(
-                        "Email HMAC key too short. Need 32+ bytes for data protection"
-                );
+                log.error("Email HMAC key is only {} bytes. MUST be 32+ bytes for GDPR!", key.length);
+                throw new IllegalArgumentException("Email HMAC key too short. Need 32+ bytes for data protection");
             }
 
             this.keySpec = new SecretKeySpec(key, ALGORITHM);
