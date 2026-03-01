@@ -71,7 +71,7 @@ public class UserSessionServiceImpl implements UserSessionService {
     @Override
     public void updateSession(UserSession session, AuthResponse response, HttpServletRequest httpRequest) {
 
-        String newTokenHashed = hmacUtil.hmac(response.getRefreshToken());
+        String newTokenHashed = hmacUtil.hmacForRefreshToken(response.getRefreshToken());
         String userAgent = userAgentExtractor.extractUserAgent(httpRequest);
         String os = userAgentExtractor.detectOS(userAgent);
         String deviceType = userAgentExtractor.detectDeviceType(userAgent);
@@ -104,7 +104,7 @@ public class UserSessionServiceImpl implements UserSessionService {
 
         List<UserSessionDto> dtoList = new ArrayList<>();
         List<UserSession> sessions = sessionRepository.findAllByUser(currentUser);
-        String tokenHash = hmacUtil.hmac(refreshToken);
+        String tokenHash = hmacUtil.hmacForRefreshToken(refreshToken);
 
         for (UserSession session : sessions) {
 

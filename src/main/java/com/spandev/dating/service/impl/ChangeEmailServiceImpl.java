@@ -18,7 +18,7 @@ import com.spandev.dating.service.iface.ChangeEmailService;
 import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.EmailCrypto;
-import com.spandev.dating.service.util.EmailHmacUtil;
+import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.util.UtilService;
 import com.spandev.dating.validator.iface.DataValidator;
@@ -64,7 +64,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private final EmailCrypto emailCrypto;
 
-    private final EmailHmacUtil emailHmacUtil;
+    private final HmacUtil emailHmacUtil;
 
     private final RedisTemplate<String, String> redisTemplate;
 
@@ -108,7 +108,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private void validateNewEmail(String newEmail) {
 
-        String emailHash = emailHmacUtil.hmac(newEmail);
+        String emailHash = emailHmacUtil.hmacForEmail(newEmail);
         if (emailAvailabilityRepository.isEmailInUse(emailHash)) {
 
             throw new EmailAlreadyInUseException("Email уже используется");
@@ -137,7 +137,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
         byte[] newEmailIv = emailCrypto.generateIv();
         byte[] newEmailEncrypted = emailCrypto.encrypt(requestDto.getNewEmail(), newEmailIv);
-        String newEmailHash = emailHmacUtil.hmac(requestDto.getNewEmail());
+        String newEmailHash = emailHmacUtil.hmacForEmail(requestDto.getNewEmail());
 
         byte[] oldEmailIv = user.getEmailIv();
         byte[] oldEmailEncrypted = user.getEmailEncrypted();

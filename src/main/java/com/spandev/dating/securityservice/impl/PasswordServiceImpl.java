@@ -20,7 +20,7 @@ import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.UserSessionRepository;
 import com.spandev.dating.securityservice.iface.PasswordService;
 import com.spandev.dating.service.iface.EmailService;
-import com.spandev.dating.service.util.EmailHmacUtil;
+import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import com.spandev.dating.validator.iface.DataValidator;
 import lombok.RequiredArgsConstructor;
@@ -50,7 +50,7 @@ public class PasswordServiceImpl implements PasswordService {
 
     private final DataValidator dataValidator;
 
-    private final EmailHmacUtil emailHmacUtil;
+    private final HmacUtil emailHmacUtil;
 
     private final UserSessionRepository sessionRepository;
 
@@ -67,7 +67,7 @@ public class PasswordServiceImpl implements PasswordService {
         }
 
         // Всегда возвращаем OK, даже если email не найден
-        String emailHash = emailHmacUtil.hmac(restorePassDto.getEmail());
+        String emailHash = emailHmacUtil.hmacForEmail(restorePassDto.getEmail());
         userRepository.findByEmailHash(emailHash).ifPresent(user -> {
 
             RestorePass activeRequest = restorePassRepository.findByConfirmedFalseAndCanceledFalseAndUser(user);

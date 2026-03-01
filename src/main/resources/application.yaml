@@ -166,6 +166,9 @@ app:
     aes-key: some-key
     hmac:
       refresh-token-key: "fVlVP4EfYFHYeq6ED4BONRrXCN184NU1hUdkltewk14="
+      device-fingerprint-key: "q5wE8rT2yU1iO9pL7kM3nB4vC6xZ0aF2dS4gH6jK8lQ1wE3rT5="
+      photo-fingerprint-key: "hJ4kL7pO9iU2yT5rE8wQ1zX3cV6bN8mM0aA2sD4fG6hJ8kL0pO="
+      video-fingerprint-key: "tY5rE7wQ9iU1pO3aS4dF6gH8jK0lZ2xC4vB6nM8mQ1wE3rT5yU="
       email-key: "RfRfkWnuThV7Fk1AEXb0TXPZwe0BWrvkSiSRz9Xspf8="
   change-email-ttl: 259200 # 3 суток
   confirmation-code-ttl: 600 # 10 минут

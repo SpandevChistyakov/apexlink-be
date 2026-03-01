@@ -83,7 +83,7 @@ public class LoginServiceImpl implements LoginService {
     @Transactional
     public void deleteRefreshToken(User currentUser, String refreshToken) {
 
-        String tokenHashed = hmacUtil.hmac(refreshToken);
+        String tokenHashed = hmacUtil.hmacForRefreshToken(refreshToken);
         Optional<UserSession> optSession = sessionRepository.findByRefreshTokenHash(tokenHashed);
 
         if (optSession.isEmpty()) return;

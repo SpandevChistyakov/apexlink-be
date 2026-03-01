@@ -14,6 +14,7 @@ public class DeviceFingerprintGenerator {
     private final HmacUtil hmacUtil;
 
     public DeviceFingerprintGenerator(HmacUtil hmacUtil) {
+
         this.hmacUtil = hmacUtil;
     }
 
@@ -22,6 +23,7 @@ public class DeviceFingerprintGenerator {
      * Использует несколько параметров для уникальности
      */
     public String generateFingerprint(HttpServletRequest request) {
+
         if (request == null) {
             return generateRandomFingerprint();
         }
@@ -31,7 +33,7 @@ public class DeviceFingerprintGenerator {
             String fingerprintData = buildFingerprintData(request);
 
             // 2. Хэшируем для консистентности и приватности
-            String fingerprint = hmacUtil.hmac(fingerprintData);
+            String fingerprint = hmacUtil.hmacForDeviceFingerprint(fingerprintData);
 
             log.debug("Generated device fingerprint: {} (from {} chars)",
                     fingerprint.substring(0, 16) + "...",
@@ -49,6 +51,7 @@ public class DeviceFingerprintGenerator {
      * Собирает данные для fingerprint
      */
     private String buildFingerprintData(HttpServletRequest request) {
+
         StringBuilder data = new StringBuilder();
 
         // 1. User-Agent (основной компонент)
@@ -93,6 +96,7 @@ public class DeviceFingerprintGenerator {
      * Нормализует User-Agent (убирает версии, оставляет основную структуру)
      */
     private String normalizeUserAgent(String userAgent) {
+
         if (userAgent == null) return "";
 
         // Упрощаем User-Agent для консистентности
@@ -108,6 +112,7 @@ public class DeviceFingerprintGenerator {
      * Маскирует IP для fingerprint (приватность + консистентность)
      */
     private String maskIp(String ip) {
+
         if (ip == null) return "";
 
         try {
@@ -132,6 +137,7 @@ public class DeviceFingerprintGenerator {
      * Получает IP для fingerprint (с учётом прокси)
      */
     private String getIpForFingerprint(HttpServletRequest request) {
+
         IpAddressExtractor ipExtractor = new IpAddressExtractor();
         String ip = ipExtractor.getClientIp(request);
 
@@ -146,6 +152,7 @@ public class DeviceFingerprintGenerator {
     private void appendHeaderIfPresent(StringBuilder builder,
                                        HttpServletRequest request,
                                        String headerName) {
+
         String value = request.getHeader(headerName);
         if (value != null && !value.trim().isEmpty()) {
             builder.append("|").append(headerName).append(":")
@@ -157,6 +164,7 @@ public class DeviceFingerprintGenerator {
      * Fallback: случайный fingerprint если не удалось сгенерировать
      */
     private String generateRandomFingerprint() {
+
         SecureRandom random = new SecureRandom();
         byte[] bytes = new byte[16];
         random.nextBytes(bytes);
@@ -168,6 +176,7 @@ public class DeviceFingerprintGenerator {
      * Определяет тип устройства по fingerprint компонентам
      */
     public String detectDeviceTypeFromRequest(HttpServletRequest request) {
+
         String userAgent = request.getHeader("User-Agent");
         if (userAgent == null) return "unknown";
 

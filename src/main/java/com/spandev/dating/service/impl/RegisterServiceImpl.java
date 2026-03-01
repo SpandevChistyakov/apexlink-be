@@ -15,7 +15,7 @@ import com.spandev.dating.service.iface.RegisterService;
 import com.spandev.dating.service.iface.RoleService;
 import com.spandev.dating.service.iface.UserService;
 import com.spandev.dating.service.util.EmailCrypto;
-import com.spandev.dating.service.util.EmailHmacUtil;
+import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.util.UtilService;
 import com.spandev.dating.validator.iface.DataValidator;
@@ -63,7 +63,7 @@ public class RegisterServiceImpl implements RegisterService {
 
     private final EmailCrypto emailCrypto;
 
-    private final EmailHmacUtil emailHmacUtil;
+    private final HmacUtil emailHmacUtil;
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
@@ -78,7 +78,7 @@ public class RegisterServiceImpl implements RegisterService {
             return HttpStatus.BAD_REQUEST;
         }
 
-        String emailHash = emailHmacUtil.hmac(dto.getEmail());
+        String emailHash = emailHmacUtil.hmacForEmail(dto.getEmail());
         Optional<ReservedUser> optUser = reservedUserRepository.findByEmailHashAndTimeMark(emailHash, dto.getTimeMark());
 
         String token = optUser.map(ReservedUser::getConfirmToken).orElse(null);
@@ -210,7 +210,7 @@ public class RegisterServiceImpl implements RegisterService {
 
         byte[] iv = emailCrypto.generateIv();
         byte[] emailEncrypted = emailCrypto.encrypt(userRegDto.getEmail(), iv);
-        String emailHash = emailHmacUtil.hmac(userRegDto.getEmail());
+        String emailHash = emailHmacUtil.hmacForEmail(userRegDto.getEmail());
 
         ReservedUser reservedUser =
                 new ReservedUser()
@@ -286,7 +286,7 @@ public class RegisterServiceImpl implements RegisterService {
 
         try {
 
-            String emailHash = emailHmacUtil.hmac(userRegDto.getEmail());
+            String emailHash = emailHmacUtil.hmacForEmail(userRegDto.getEmail());
             reservedUserRepository.deleteByEmailHashAndTimeMark(emailHash, userRegDto.getTimeMark());
             return HttpStatus.OK;
         } catch (DataAccessException e) {
@@ -301,7 +301,7 @@ public class RegisterServiceImpl implements RegisterService {
 
         log.info("Хочу получить данные из таблицы зарезервированных пользователей по email {}", email);
 
-        Optional<ReservedUser> mbUser = reservedUserRepository.findByEmailHash(emailHmacUtil.hmac(email));
+        Optional<ReservedUser> mbUser = reservedUserRepository.findByEmailHash(emailHmacUtil.hmacForEmail(email));
 
         String logMsg = mbUser.isEmpty() ? "УСПЕШНО! Email {} свободен!" : "ОШИБКА! Email {} занят";
 

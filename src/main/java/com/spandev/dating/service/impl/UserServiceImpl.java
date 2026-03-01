@@ -20,7 +20,7 @@ import com.spandev.dating.service.iface.AsyncPhotoService;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserService;
-import com.spandev.dating.service.util.EmailHmacUtil;
+import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.util.UtilService;
 import com.spandev.dating.validator.iface.CityValidator;
@@ -72,7 +72,7 @@ public class UserServiceImpl implements UserService {
 
     private final AsyncPhotoService asyncPhotoService;
 
-    private final EmailHmacUtil emailHmacUtil;
+    private final HmacUtil emailHmacUtil;
 
     private final PasswordEncoder passwordEncoder;
 
@@ -104,7 +104,7 @@ public class UserServiceImpl implements UserService {
 
         log.info("Поиск пользователя по email: {}", email);
 
-        String emailHash = emailHmacUtil.hmac(email);
+        String emailHash = emailHmacUtil.hmacForEmail(email);
         Optional<User> user = userRepository.findByEmailHash(emailHash);
 
         log.info(user.isPresent()

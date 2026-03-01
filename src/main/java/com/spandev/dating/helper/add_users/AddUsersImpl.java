@@ -5,7 +5,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.util.EmailCrypto;
-import com.spandev.dating.service.util.EmailHmacUtil;
+import com.spandev.dating.service.util.HmacUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -32,7 +32,7 @@ public class AddUsersImpl implements AddUsers {
 
     private final UserRepository userRepository;
 
-    private final EmailHmacUtil emailHmacUtil;
+    private final HmacUtil emailHmacUtil;
 
     private final EmailCrypto emailCrypto;
 
@@ -57,7 +57,7 @@ public class AddUsersImpl implements AddUsers {
 
             byte[] iv = emailCrypto.generateIv();
             byte[] emailEncrypted = emailCrypto.encrypt("__fake__@" + (initId + i) + ".ru", iv);
-            String emailHash = emailHmacUtil.hmac("__fake__@" + (initId + i) + ".ru");
+            String emailHash = emailHmacUtil.hmacForEmail("__fake__@" + (initId + i) + ".ru");
 
             User u =
                     new User()

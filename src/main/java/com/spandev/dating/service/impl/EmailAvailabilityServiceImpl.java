@@ -4,7 +4,7 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.exception.email.EmailAlreadyInUseException;
 import com.spandev.dating.repository.EmailAvailabilityRepository;
 import com.spandev.dating.service.iface.EmailAvailabilityService;
-import com.spandev.dating.service.util.EmailHmacUtil;
+import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,13 +18,13 @@ public class EmailAvailabilityServiceImpl implements EmailAvailabilityService {
 
     private final EmailAvailabilityRepository emailAvailabilityRepository;
 
-    private final EmailHmacUtil emailHmacUtil;
+    private final HmacUtil emailHmacUtil;
 
     @Override
     @Transactional(readOnly = true)
     public ServerResponse<Void> emailAvailable(String email) {
 
-        String emailHash = emailHmacUtil.hmac(email);
+        String emailHash = emailHmacUtil.hmacForEmail(email);
         if (emailAvailabilityRepository.isEmailInUse(emailHash)) {
 
             throw new EmailAlreadyInUseException("Email уже используется");
