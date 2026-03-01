@@ -2,7 +2,6 @@ package com.spandev.dating.controller;
 
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.VideoAnswerDto;
-import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.Status;
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,13 +30,6 @@ public class CacheController {
         response.setStatus(Status.SUCCESS).setPayload(res);
 
         return new ResponseEntity<>(response, HttpStatus.OK);
-    }
-
-    @GetMapping("/fullViewUrl/{userUuid}")
-    @Operation(description = "Получить ссылки на фото пользователя по userUuid")
-    public ResponseEntity<ServerResponse<UserPhotoUrl>> getUserFullViewUrls(@PathVariable UUID userUuid) {
-
-        return userCacheService.generateUserFullViewPhotoUrls(userUuid);
     }
 
     @DeleteMapping("/url/{userUuid}")

@@ -78,13 +78,9 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
             setPhotoUrls(user, photos, breakPoint);
 
-            if (currentUser.getUuidId().equals(userUuid)) {
-
-                photoUrl.setPhotoAccessVersion(user.getPhotoAccessVersion());
-            }
-
             photoUrl
                     .setUserUuid(user.getUuidId())
+                    .setPhotoAccessVersion(user.getPhotoAccessVersion())
                     .setExpiresAt(System.currentTimeMillis() + (urlTtl * 1000L));
 
             saveToCache(user.getUuidId(), photoUrl, cacheKey);
@@ -168,7 +164,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
                 photoMap.put("t3x", thumbnailUrl3x);
                 photoMap.put("v2x", viewUrl2x);
                 photoMap.put("v3x", viewUrl3x);
-                photoMap.put("desc", photo.getDescription());
+                photoMap.put("description", photo.getDescription());
                 photoMap.put("ava", user.getAvatar().equals(photo.getDir()) ? "y" : "n");
                 photos.put(String.valueOf(photo.getId()), photoMap);
             }

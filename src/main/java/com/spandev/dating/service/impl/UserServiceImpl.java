@@ -133,8 +133,6 @@ public class UserServiceImpl implements UserService {
             }
 
             resultDto.setPayload(userProfileDto);
-
-            asyncPhotoService.generateAndCachePhotoUrls(profileOwnerUuid);
             asyncPhotoService.generateAndCacheVideoUrls(profileOwnerUuid);
         } catch (Exception e) {
 
@@ -180,7 +178,6 @@ public class UserServiceImpl implements UserService {
                 .setNotifyLikes(null)
                 .setNotifyGifts(null)
                 .setProfileVersion(null)
-                .setPhotoAccessVersion(null)
                 .setNewViews(null);
     }
 

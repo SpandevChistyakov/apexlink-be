@@ -102,7 +102,8 @@ public class UserCacheServiceImpl implements UserCacheService {
         CityDto mainCity = cityMapper.cityToCityDto(user.getMainCity());
         userProfileDto
                 .setSecondaryCities(cityDtoList)
-                .setMainCity(mainCity);
+                .setMainCity(mainCity)
+                .setPhotoAccessVersion(user.getPhotoAccessVersion());
 
         return userProfileDto;
     }
@@ -157,60 +158,6 @@ public class UserCacheServiceImpl implements UserCacheService {
         }
 
         return list;
-    }
-
-    @Override
-    public ResponseEntity<ServerResponse<UserPhotoUrl>> generateUserFullViewPhotoUrls(UUID userUuid) {
-
-        String cacheKey = USER_FULL_PHOTO_URL_KEY + userUuid;
-        UserPhotoUrl cachedUrl = redisTemplate.opsForValue().get(cacheKey);
-
-        if (cachedUrl != null && cachedUrl.getExpiresAt() > (System.currentTimeMillis())) {
-
-            log.info("Cache hit для FULL VIEW PhotoUrls пользователя {}", userUuid);
-            ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>()
-                    .setPayload(cachedUrl)
-                    .setStatus(Status.SUCCESS);
-
-            return new ResponseEntity<>(response, HttpStatus.OK);
-        }
-
-        try {
-
-            User user = userRepository.findByUuidId(userUuid)
-                    .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с uuidId " + userUuid));
-
-            if (user.getAvatar().equals("default")) {
-
-                throw new UserHasNoPhotoException("Пользователь еще не загрузил фото");
-            }
-
-            UserPhotoUrl photoUrl = new UserPhotoUrl();
-            TreeMap<String, Map<String, String>> photos = new TreeMap<>();
-            photoUrl.setPhotoUrls(photos);
-
-            cacheUtilService.setPhotoUrls(user, photos);
-            photoUrl.setPhotoAccessVersion(user.getPhotoAccessVersion());
-
-            photoUrl
-                    .setUserUuid(user.getUuidId())
-                    .setExpiresAt(System.currentTimeMillis() + (urlTtl * 1000L));
-
-            cacheUtilService.saveToCache(user.getUuidId(), photoUrl);
-
-            ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>().setPayload(photoUrl).setStatus(Status.SUCCESS);
-            return new ResponseEntity<>(response, HttpStatus.OK);
-        } catch (UserNotFoundException e) {
-
-            log.error("Не могу найти пользователя с uuidId {}", userUuid);
-            ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>().setStatus(Status.USER_NOT_FOUND);
-            return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
-        } catch (UserHasNoPhotoException e) {
-
-            log.info("Пользователь с uuidId {} еще не загрузил фото", userUuid);
-            ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>().setStatus(Status.USER_HAS_NO_PHOTO);
-            return new ResponseEntity<>(response, HttpStatus.UNPROCESSABLE_ENTITY);
-        }
     }
 
     @Override

@@ -4,7 +4,5 @@ import java.util.UUID;
 
 public interface AsyncPhotoService {
 
-    void generateAndCachePhotoUrls(UUID userUuid);
-
     void generateAndCacheVideoUrls(UUID userUuid);
 }

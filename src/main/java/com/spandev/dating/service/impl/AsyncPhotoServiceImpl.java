@@ -19,23 +19,6 @@ public class AsyncPhotoServiceImpl implements AsyncPhotoService {
 
     @Async
     @Override
-    public void generateAndCachePhotoUrls(UUID userUuid) {
-
-        CompletableFuture.runAsync(() -> {
-
-            try {
-
-                userCacheService.generateUserFullViewPhotoUrls(userUuid);
-                log.info("Асинхронно сгенерированы URL для фото пользователя {}", userUuid);
-            } catch (Exception e) {
-
-                log.error("Ошибка при асинхронной генерации фото URL для {}", userUuid, e);
-            }
-        });
-    }
-
-    @Async
-    @Override
     public void generateAndCacheVideoUrls(UUID userUuid) {
 
         CompletableFuture.runAsync(() -> {
