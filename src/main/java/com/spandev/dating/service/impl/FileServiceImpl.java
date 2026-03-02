@@ -3,11 +3,13 @@ package com.spandev.dating.service.impl;
 import com.spandev.dating.dto.FileUploadRequest;
 import com.spandev.dating.dto.MinioTransferDto;
 import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.entity.PhotoDuplicate;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.photo.*;
 import com.spandev.dating.model.UserPhotoUrl;
+import com.spandev.dating.repository.PhotoDuplicateRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.FileService;
@@ -59,6 +61,8 @@ public class FileServiceImpl implements FileService {
 
     private final UtilService utilService;
 
+    private final PhotoDuplicateRepository photoDuplicateRepository;
+
     private final RedisTemplate<String, UserPhotoUrl> userPhotoUrlRedisTemplate;
 
     @Value("${app.minio.user.photos.bucket}")
@@ -105,7 +109,7 @@ public class FileServiceImpl implements FileService {
             if (request.getCropInfo().equals(ORIGIN) && optUserPhoto.isEmpty()) {
 
                 photoHash = calculatePhotoHash(multipartFile);
-                validatePhotoUniqueness(photoHash);
+                validatePhotoUniqueness(photoHash, currentUser);
             }
             validator.validatePhotoDescription(description);
             validateImage(multipartFile);
@@ -151,7 +155,7 @@ public class FileServiceImpl implements FileService {
         }
 
         // Если лимит достигнут, то здесь проверяем, продолжение ли это загрузки последнего фото
-        // или начало загрузки нового. Если новое, то вернём true - больше нельзя
+        // или начало загрузки нового. Если новое, то вернём true - лимит достигнут
         return user.getUserPhotos().stream()
                 .map(UserPhoto::getDir)
                 .noneMatch(request.getDir()::equals);
@@ -174,13 +178,26 @@ public class FileServiceImpl implements FileService {
         return (description == null || description.isBlank()) ? null : description.trim();
     }
 
-    private void validatePhotoUniqueness(String photoHash) {
+    private void validatePhotoUniqueness(String photoHash, User currentUser) {
 
         userPhotoRepository.findByPhotoHash(photoHash)
                 .ifPresent(photo -> {
                     log.warn("Такое фото уже загружено пользователем: {}", photo.getUser().getUuidId());
+                    saveDuplicateData(photo, currentUser);
                     throw new PhotoAlreadyExistsException();
                 });
+    }
+
+    private void saveDuplicateData(UserPhoto photo, User currentUser) {
+
+        PhotoDuplicate duplicate = new PhotoDuplicate()
+                .setOwnerUser(photo.getUser())
+                .setLoaderUser(currentUser)
+                .setUserPhoto(photo)
+                .setPhotoHash(photo.getPhotoHash())
+                .setUploadedAt(Instant.now());
+
+        photoDuplicateRepository.save(duplicate);
     }
 
     private Map<String, String> extractFileMetadata(FileUploadRequest request, String hash) {
