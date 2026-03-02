@@ -17,6 +17,10 @@ public class FileUploadRequest {
     )
     private MultipartFile userPic;
 
+    private String cropInfo;
+
+    private String dir;
+
     @Size(max = 50, message = "Описание не может превышать 50 символов")
     private String description;
 }

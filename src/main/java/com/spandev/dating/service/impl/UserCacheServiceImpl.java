@@ -2,7 +2,6 @@ package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.CityDto;
 import com.spandev.dating.dto.PortraitDto;
-import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.VideoAnswerDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.AutoPortrait;
@@ -11,8 +10,6 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.VideoAnswer;
 import com.spandev.dating.enums.ReadinessStatuses;
 import com.spandev.dating.events.UserEvents;
-import com.spandev.dating.exception.UserHasNoPhotoException;
-import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.CityMapper;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
@@ -23,8 +20,6 @@ import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.VideoAnswerRepository;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
-import com.spandev.dating.service.util.CacheUtilService;
-import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,15 +27,12 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.*;
 
-import static com.spandev.dating.constant.RedisKey.USER_FULL_PHOTO_URL_KEY;
 import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
 
 @Service
@@ -57,8 +49,6 @@ public class UserCacheServiceImpl implements UserCacheService {
     private final PortraitMapper portraitMapper;
 
     private final CityMapper cityMapper;
-
-    private final CacheUtilService cacheUtilService;
 
     private final VideoAnswerRepository videoAnswerRepository;
 
@@ -190,7 +180,6 @@ public class UserCacheServiceImpl implements UserCacheService {
     @Override
     public void evictAllPhotoUrlsCacheByUserUuid(UUID userUuid) {
 
-        redisTemplate.delete(USER_FULL_PHOTO_URL_KEY + userUuid);
         redisTemplate.delete(USER_PHOTO_URL_KEY + userUuid);
     }
 

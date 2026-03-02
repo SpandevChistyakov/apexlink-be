@@ -1,10 +1,15 @@
 package com.spandev.dating.service.util;
 
+import com.spandev.dating.exception.common.GetBytesException;
+import com.spandev.dating.exception.common.GetInputStreamException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.security.SecureRandom;
 import java.util.regex.Pattern;
 
@@ -100,6 +105,28 @@ public class UtilService {
         }
 
         return userAgent.trim();
+    }
+
+    public byte[] getBytes(MultipartFile multipartFile) {
+
+        byte[] bytes;
+        try {
+            bytes = multipartFile.getBytes();
+        } catch (IOException e) {
+            throw new GetBytesException(e.getMessage());
+        }
+        return bytes;
+    }
+
+    public InputStream getInputStream(MultipartFile multipartFile) {
+
+        InputStream is;
+        try {
+            is = multipartFile.getInputStream();
+        } catch (IOException e) {
+            throw new GetInputStreamException(e.getMessage());
+        }
+        return is;
     }
 
 }

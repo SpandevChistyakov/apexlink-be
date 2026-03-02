@@ -34,6 +34,9 @@ public class UserPhoto {
     @Column(name = "extension", nullable = false, length = 10)
     private String extension;
 
+    @Column(name = "photo_hash", nullable = false, length = 64)
+    private String photoHash;
+
     @Column(name = "uploaded_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
     private Instant uploadedAt;
 

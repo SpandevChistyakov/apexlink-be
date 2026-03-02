@@ -4,9 +4,11 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
@@ -20,6 +22,8 @@ public class HmacUtil {
 
     private static final char[] HEX_ARRAY = "0123456789abcdef".toCharArray();
 
+    private static final int BUFFER_SIZE = 8192; // 8KB буфер для чтения файлов
+
     private final Map<Purpose, SecretKeySpec> keySpecs = new ConcurrentHashMap<>();
 
     public enum Purpose {
@@ -27,7 +31,7 @@ public class HmacUtil {
         DEVICE_FINGERPRINT("device-fingerprint", false),
         PHOTO_FINGERPRINT("photo-fingerprint", false),
         VIDEO_FINGERPRINT("video-fingerprint", false),
-        EMAIL("email", true);
+        EMAIL("email", false);
 
         @Getter
         private final String description;
@@ -81,6 +85,7 @@ public class HmacUtil {
         }
     }
 
+    // Оригинальный метод для строк (не меняем)
     private String hmac(Purpose purpose, String data) {
 
         SecretKeySpec keySpec = keySpecs.get(purpose);
@@ -91,10 +96,8 @@ public class HmacUtil {
         try {
             Mac mac = Mac.getInstance(ALGORITHM);
             mac.init(keySpec);
-
             byte[] hash = mac.doFinal(data.getBytes(StandardCharsets.UTF_8));
             return bytesToHex(hash);
-
         } catch (Exception e) {
             log.error("{} HMAC computation failed for data length: {}",
                     purpose.getDescription(), data.length(), e);
@@ -102,6 +105,77 @@ public class HmacUtil {
         }
     }
 
+    // Метод для byte[] (для фото и видео)
+    private String hmac(Purpose purpose, byte[] data) {
+
+        SecretKeySpec keySpec = keySpecs.get(purpose);
+        if (keySpec == null) {
+            throw new IllegalStateException("HMAC not initialized for purpose: " + purpose);
+        }
+
+        try {
+            Mac mac = Mac.getInstance(ALGORITHM);
+            mac.init(keySpec);
+            byte[] hash = mac.doFinal(data);
+            return bytesToHex(hash);
+        } catch (Exception e) {
+            log.error("{} HMAC computation failed for data size: {} bytes",
+                    purpose.getDescription(), data.length, e);
+            throw new RuntimeException("HMAC computation failed for " + purpose.getDescription(), e);
+        }
+    }
+
+    // Метод для InputStream
+    private String hmac(Purpose purpose, InputStream inputStream) throws IOException {
+
+        SecretKeySpec keySpec = keySpecs.get(purpose);
+        if (keySpec == null) {
+            throw new IllegalStateException("HMAC not initialized for purpose: " + purpose);
+        }
+
+        try {
+            Mac mac = Mac.getInstance(ALGORITHM);
+            mac.init(keySpec);
+
+            byte[] buffer = new byte[BUFFER_SIZE];
+            int bytesRead;
+            long totalBytes = 0;
+
+            while ((bytesRead = inputStream.read(buffer)) != -1) {
+                mac.update(buffer, 0, bytesRead);
+                totalBytes += bytesRead;
+            }
+
+            byte[] hash = mac.doFinal();
+            log.debug("{} HMAC computed for {} bytes", purpose.getDescription(), totalBytes);
+
+            return bytesToHex(hash);
+
+        } catch (Exception e) {
+            log.error("{} HMAC computation failed for input stream", purpose.getDescription(), e);
+            throw new RuntimeException("HMAC computation failed for " + purpose.getDescription(), e);
+        }
+    }
+
+    // Метод для File
+    private String hmac(Purpose purpose, File file) throws IOException {
+
+        if (!file.exists()) {
+            throw new IllegalArgumentException("File does not exist: " + file.getAbsolutePath());
+        }
+        if (!file.canRead()) {
+            throw new IllegalArgumentException("Cannot read file: " + file.getAbsolutePath());
+        }
+
+        log.debug("Computing {} HMAC for file: {} (size: {} bytes)",
+                purpose.getDescription(), file.getName(), file.length());
+
+        try (InputStream is = new BufferedInputStream(new FileInputStream(file))) {
+            return hmac(purpose, is);
+        }
+    }
+
+    // Существующие методы (не меняем)
     public String hmacForRefreshToken(String data) {
 
         return hmac(Purpose.REFRESH_TOKEN, data);
@@ -112,21 +186,37 @@ public class HmacUtil {
         return hmac(Purpose.DEVICE_FINGERPRINT, data);
     }
 
-    public String hmacForPhotoFingerprint(String data) {
-
-        return hmac(Purpose.PHOTO_FINGERPRINT, data);
-    }
-
-    public String hmacForVideoFingerprint(String data) {
-
-        return hmac(Purpose.VIDEO_FINGERPRINT, data);
-    }
-
     public String hmacForEmail(String data) {
 
         return hmac(Purpose.EMAIL, data);
     }
 
+    public String hmacForPhotoHash(byte[] photoBytes) {
+
+        return hmac(Purpose.PHOTO_FINGERPRINT, photoBytes);
+    }
+
+    public String hmacForPhotoHash(InputStream photoStream) {
+
+        String res = null;
+
+        try {
+            res = hmac(Purpose.PHOTO_FINGERPRINT, photoStream);
+        } catch (IOException e) {
+            // ignore
+        }
+
+        return res;
+    }
+
+    public String hmacForVideoHash(MultipartFile file) throws IOException {
+
+        try (InputStream is = file.getInputStream()) {
+            return hmac(Purpose.VIDEO_FINGERPRINT, is);
+        }
+    }
+
+    // Вспомогательный метод для конвертации byte[] в hex
     private String bytesToHex(byte[] bytes) {
 
         char[] hexChars = new char[bytes.length * 2];

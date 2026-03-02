@@ -12,6 +12,7 @@ CREATE TABLE v1.user_photos
     user_id     BIGINT                   NOT NULL,
     dir         VARCHAR(64)              NOT NULL,
     extension   VARCHAR(10),
+    photo_hash  VARCHAR(64)              NOT NULL UNIQUE,
     uploaded_at TIMESTAMP WITH TIME ZONE NOT NULL,
     is_avatar   BOOLEAN                  NOT NULL,
     description VARCHAR(50)
@@ -22,5 +23,7 @@ ALTER TABLE v1.user_photos
 
 ALTER TABLE v1.user_photos
     ADD CONSTRAINT uq_user_photos_user_dir UNIQUE (user_id, dir);
+
+CREATE INDEX idx_user_photos_photo_hash ON v1.user_photos (photo_hash);
 
 /*--------------------------------------------------------------------------------------------------------------------*/

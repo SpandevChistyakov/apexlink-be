@@ -64,14 +64,15 @@ public class Status {
     public static final Status REFRESH_TOKEN_EXPIRED = new Status(401, "REFRESH_TOKEN_EXPIRED", "Срок действия токена истёк");
     public static final Status BAD_CREDENTIALS = new Status(401, "BAD_CREDENTIALS", "Проверьте введённые данные");
     public static final Status SESSION_NOT_FOUND = new Status(404, "SESSION_NOT_FOUND", "Сессия не найдена");
+    public static final Status PHOTO_LIMIT_REACHED = new Status(400, "PHOTO_LIMIT_REACHED", "Загрузка запрещена! Максимальное количество фото");
     public static final Status PASSWORD_CHANGE_REQUEST_NOT_FOUND = new Status(404, "PASSWORD_CHANGE_REQUEST_NOT_FOUND", "Запрос на изменение пароля не найден");
     public static final Status PASSWORD_CHANGE_REQUEST_ALREADY_COMPLETED = new Status(409, "PASSWORD_CHANGE_REQUEST_ALREADY_COMPLETED", "Запрос на изменение пароля уже был обработан");
     public static final Status INCORRECT_CURRENT_PASSWORD = new Status(401, "INCORRECT_CURRENT_PASSWORD", "Текущий пароль указан неверно");
     public static final Status INCORRECT_TYPE_PASSWORD_CHANGE_TOKEN = new Status(400, "INCORRECT_TYPE_PASSWORD_CHANGE_TOKEN", "Неверный тип токена изменения пароля");
-
     public static final Status DESCRIPTION_EMPTY_EXCEPTION = new Status(400, "DESCRIPTION_EMPTY_EXCEPTION", "Описание не может быть пустым");
     public static final Status DESCRIPTION_LENGTH_EXCEPTION = new Status(400, "DESCRIPTION_LENGTH_EXCEPTION", "Некорректная длина описания");
     public static final Status DESCRIPTION_SYMBOL_EXCEPTION = new Status(400, "DESCRIPTION_SYMBOL_EXCEPTION", "Описание содержит недопустимые символы");
+    public static final Status PHOTO_ALREADY_EXISTS = new Status(400, "PHOTO_ALREADY_EXISTS", "Фотография уже была загружена");
     public static final Status DATA_VALIDATION_ERROR = new Status(422, "DATA_VALIDATION_ERROR", "Ошибка валидации данных");
 
     // Ошибки размера файлов (413)

@@ -14,8 +14,8 @@ import com.spandev.dating.exception.video.VideoDurationException;
 import com.spandev.dating.exception.video.VideoNotFoundException;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.VideoAnswerRepository;
+import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
-import com.spandev.dating.service.util.VideoHashCalculator;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.VideoFileService;
@@ -89,6 +89,8 @@ public class VideoFileServiceImpl implements VideoFileService {
 
     private final UserRepository userRepository;
 
+    private final HmacUtil hmacUtil;
+
     @Override
     @Transactional
     public ServerResponse<Void> uploadVideo(VideoUploadRequest request, User currentUser)
@@ -119,7 +121,7 @@ public class VideoFileServiceImpl implements VideoFileService {
             tempFile = createTempFile(originalData, videoFile.getOriginalFilename());
 
             // 5. Вычисляем хэш файла
-            String fileHash = VideoHashCalculator.calculateSHA256(tempFile);
+            String fileHash = hmacUtil.hmacForVideoHash(videoFile);
             log.debug("Хэш файла: {}", fileHash);
 
             // 6. Проверяем на дубликат
