@@ -1,6 +1,7 @@
 package com.spandev.dating.controller;
 
 import com.spandev.dating.entity.User;
+import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.WebSocketNotificationService;
 import lombok.RequiredArgsConstructor;
@@ -25,8 +26,8 @@ public class ProfileViewController {
     private final WebSocketNotificationService notificationService;
 
     /**
-     * Эндпоинт для просмотра профиля
-     * Вызывается, когда пользователь открывает чью-то анкету
+     * Эндпоинт для обработки просмотра профиля и отправки
+     * уведомления владельцу профиля
      */
     @GetMapping("/{profileOwnerUuid}/view")
     public ResponseEntity<?> viewProfile(@AuthenticationPrincipal User currentUser, @PathVariable UUID profileOwnerUuid) {
@@ -34,7 +35,7 @@ public class ProfileViewController {
         try {
 
             // Получаем данные просматриваемого пользователя
-            User profileOwner = userRepository.findByUuidId(profileOwnerUuid).orElseThrow();
+            User profileOwner = userRepository.findByUuidId(profileOwnerUuid).orElseThrow(UserNotFoundException::new);
 
             // Отправляем уведомление владельцу профиля
             notificationService.sendProfileViewNotification(profileOwner, currentUser);

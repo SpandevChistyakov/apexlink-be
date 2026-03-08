@@ -24,30 +24,29 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
 
     private final ProfileViewService viewService;
 
-    /**
-     * Отправить уведомление о просмотре профиля
-     */
     @Override
     public void sendProfileViewNotification(User profileOwner, User viewer) {
 
         UUID profileOwnerUuid = null;
 
         try {
-            viewService.saveProfileView(profileOwner, viewer);
-            profileOwnerUuid = profileOwner.getUuidId();
-            String userOnlineStatus = userService.getLastActive(profileOwnerUuid);
-            if (!userOnlineStatus.equals(OFFLINE)) {
+            boolean notificationRequired = viewService.saveProfileView(profileOwner, viewer);
+            if (notificationRequired) {
 
-                // Отправляем в личный канал пользователя
-                // /topic/user/{userId}/notifications - личная очередь уведомлений
-                Integer uncheckedViewCnt = viewService.getUncheckedViewCnt(profileOwnerUuid);
-                messagingTemplate.convertAndSend("/notificationTopic/user/" + profileOwnerUuid + "/notifications", uncheckedViewCnt);
+                profileOwnerUuid = profileOwner.getUuidId();
+                String userOnlineStatus = userService.getLastActive(profileOwnerUuid);
+                if (!userOnlineStatus.equals(OFFLINE)) {
 
-                log.info("Sent profile view notification to user {} from user {}",
-                        profileOwnerUuid, viewer.getId());
+                    // Отправляем в личный канал пользователя
+                    // /topic/user/{userId}/notifications - личная очередь уведомлений
+                    Integer uncheckedViewCnt = viewService.getUncheckedViewCnt(profileOwner.getId());
+                    messagingTemplate.convertAndSend("/notificationTopic/user/" + profileOwnerUuid + "/notifications", uncheckedViewCnt);
+
+                    log.info("Уведомление о просмотре отправлено. Гость: {}, владелец профиля: {}", viewer.getUuidId(), profileOwnerUuid);
+                }
             }
         } catch (Exception e) {
-            log.error("Failed to send notification to user {}: {}", profileOwnerUuid, e.getMessage());
+            log.error("Не удалось отправить уведомление пользователю {}: {}", profileOwnerUuid, e.getMessage());
         }
     }
 

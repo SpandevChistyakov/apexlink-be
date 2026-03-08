@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 @Slf4j
@@ -19,22 +20,59 @@ public class ProfileViewServiceImpl implements ProfileViewService {
 
     private final ProfileViewRepository viewRepository;
 
+    /**
+     * <p>
+     * В таблице установлен составной constraint UNIQUE по полям viewer/viewed.
+     * Если такая запись уже есть, то просто обновляется время просмотра и
+     * снимается флаг checked (владелец профиля увидел гостя. Возможно он и есть false).
+     * Метод возвращает флаг - нужно ли отправлять уведомление о просмотре
+     * владельцу профиля.
+     * Если записи нет или если владелец уже увидел гостя (если запись есть),
+     * то уведомление нужно.
+     * Если запись есть и при этом владелец профиля еще не увидел гостя, то
+     * уведомление отправлять не надо. Просто обновляется время просмотра
+     * </p>
+     *
+     * @see com.spandev.dating.service.impl.WebSocketNotificationServiceImpl#sendProfileViewNotification
+     */
     @Override
     @Transactional
-    public void saveProfileView(User profileOwner, User viewer) {
+    public boolean saveProfileView(User profileOwner, User viewer) {
 
-        viewRepository.save(
-                new ProfileView()
-                        .setViewer(viewer)
-                        .setViewed(profileOwner)
-                        .setViewedAt(Instant.now())
-                        .setChecked(false)
-        );
+        if (profileOwner.getUuidId().equals(viewer.getUuidId())) {
+            log.debug("Просмотр своего профиля. UUID пользователя: {}", profileOwner.getUuidId());
+            return false;
+        }
+
+        boolean notificationRequired = true;
+
+        Optional<ProfileView> optView = viewRepository.findByViewerAndViewed(viewer, profileOwner);
+
+        if (optView.isPresent()) {
+
+            ProfileView view = optView.get();
+            notificationRequired = view.isChecked();
+
+            view
+                    .setChecked(false)
+                    .setViewedAt(Instant.now());
+        } else {
+            viewRepository.save(
+                    new ProfileView()
+                            .setViewer(viewer)
+                            .setViewed(profileOwner)
+                            .setViewedAt(Instant.now())
+                            .setChecked(false)
+            );
+        }
+
+        return notificationRequired;
     }
 
     @Override
-    public Integer getUncheckedViewCnt(UUID userUuid) {
+    @Transactional(readOnly = true)
+    public Integer getUncheckedViewCnt(Long userId) {
 
-        return viewRepository.findAllUncheckedByUser(userUuid);
+        return viewRepository.findAllUncheckedByUser(userId);
     }
 }
