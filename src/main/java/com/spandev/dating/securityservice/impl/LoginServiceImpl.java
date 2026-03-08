@@ -26,6 +26,8 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 
+import static com.spandev.dating.constant.Constants.LOGIN_ACTION;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -56,7 +58,7 @@ public class LoginServiceImpl implements LoginService {
                 .setRefreshTokenHash("dummy")
                 .setExpiresAt(Instant.now())
                 .setCreatedAt(Instant.now())
-                .setUpdatedAt(Instant.now())
+                .setTokenLastUsedAt(Instant.now())
                 .setUserAgent("dummy")
                 .setIpAddress("dummy")
                 .setDeviceType("dummy")
@@ -65,7 +67,7 @@ public class LoginServiceImpl implements LoginService {
                 .setCountryCode("na")
                 .setCity("dummy");
         sessionRepository.save(session);
-        AuthResponse authResponse = utilService.buildTokenDto(user, session.getId());
+        AuthResponse authResponse = utilService.buildTokenDto(session, LOGIN_ACTION);
 
         passwordValid(credentialsDto.getPass(), user);
         sessionService.createSession(user, session, authResponse, httpRequest);

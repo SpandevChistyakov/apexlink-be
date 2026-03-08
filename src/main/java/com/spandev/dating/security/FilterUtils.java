@@ -20,6 +20,7 @@ public class FilterUtils {
                 || path.startsWith("/api/secure/confirmRestore")
                 || path.startsWith("/api/secure/validateRestorePasswordToken")
                 || path.startsWith("/api/secure/changePassword")
+                || path.startsWith("/api/users/addTest")
                 || path.startsWith("/register/reserve")
                 || path.startsWith("/api/email/completeChange")
                 || path.startsWith("/ws")

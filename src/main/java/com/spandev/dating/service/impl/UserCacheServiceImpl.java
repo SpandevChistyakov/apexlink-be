@@ -168,7 +168,9 @@ public class UserCacheServiceImpl implements UserCacheService {
                 String url = minioService.generatePresignedUrl(userVideoBucket, path, videoUrlTtl);
 
                 VideoAnswerDto answerDto = videoAnswerMapper.toDto(answer);
-                answerDto.setUrl(url);
+                answerDto
+                        .setUrl(url)
+                        .setExpiresAt(Instant.now().getEpochSecond() + videoUrlTtl);
 
                 resList.add(answerDto);
             }

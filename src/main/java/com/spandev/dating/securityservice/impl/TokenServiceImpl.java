@@ -17,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 
+import static com.spandev.dating.constant.Constants.REFRESH_TOKEN_ACTION;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -40,11 +42,10 @@ public class TokenServiceImpl implements TokenService {
                 .orElseThrow(NoActiveSessionException::new);
         if (session.getExpiresAt().isBefore(Instant.now())) {
 
-            sessionRepository.delete(session);
             throw new RefreshTokenExpiredException();
         }
 
-        AuthResponse response = utilService.buildTokenDto(session.getUser(), session.getId());
+        AuthResponse response = utilService.buildTokenDto(session, REFRESH_TOKEN_ACTION);
         sessionService.updateSession(session, response, httpRequest);
 
         return response;

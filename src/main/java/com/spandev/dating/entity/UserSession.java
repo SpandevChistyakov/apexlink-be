@@ -40,8 +40,8 @@ public class UserSession {
     private Instant createdAt;
 
     @UpdateTimestamp
-    @Column(name = "updated_at", nullable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE")
-    private Instant updatedAt;
+    @Column(name = "token_last_used_at", nullable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant tokenLastUsedAt;
 
     @Column(name = "user_agent", nullable = false, length = 512)
     private String userAgent;

@@ -21,6 +21,8 @@ public class VideoAnswerDto implements Serializable {
 
     private String fileName;
 
+    private Long expiresAt;
+
     private Integer answerType;
 
     private long fileSize;

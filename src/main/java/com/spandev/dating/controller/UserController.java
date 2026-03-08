@@ -142,7 +142,7 @@ public class UserController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @PostMapping("/{cnt}/{city}")
+    @PostMapping("/addTest/{cnt}/{city}")
     @Operation(description = "")
     public ResponseEntity<Void> addUsers(@PathVariable Long cnt, @PathVariable Long city) {
 

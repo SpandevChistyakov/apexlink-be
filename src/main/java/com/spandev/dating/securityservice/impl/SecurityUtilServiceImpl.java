@@ -5,6 +5,7 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.spandev.dating.dto.security.AuthResponse;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
+import com.spandev.dating.entity.UserSession;
 import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.securityservice.iface.SecurityUtilService;
@@ -22,6 +23,9 @@ import java.util.Base64;
 import java.util.Date;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+
+import static com.spandev.dating.constant.Constants.LOGIN_ACTION;
+import static com.spandev.dating.constant.Constants.REFRESH_ROTATION_INTERVAL;
 
 @Service
 @RequiredArgsConstructor
@@ -85,12 +89,13 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
 
     @Override
     @Transactional(readOnly = true)
-    public AuthResponse buildTokenDto(User user, Long sessionId) {
+    public AuthResponse buildTokenDto(UserSession session, String queryType) {
 
         String thumbNailUrl = "default";
+        User user = session.getUser();
 
-        String newAccessToken = createAccessToken(user, sessionId);
-        String newRefreshToken = generateRandomString();
+        String newAccessToken = createAccessToken(user, session.getId());
+        String newRefreshToken = getNewRefreshToken(session, queryType);
 
         String userAva = user.getAvatar().equals("default") ? null : user.getAvatar();
         Optional<UserPhoto> avaPhoto = userPhotoRepository.findByUserAndDir(user, user.getAvatar());
@@ -108,5 +113,21 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
                 .setThumbnailUrl(thumbNailUrl)
                 .setRefreshToken(newRefreshToken)
                 .setAccessToken(newAccessToken);
+    }
+
+    private String getNewRefreshToken(UserSession session, String queryType) {
+        log.info("Тип запроса: {}", queryType);
+        String newToken = null;
+        boolean needToUpdate = session.getTokenLastUsedAt()
+                .plusSeconds(REFRESH_ROTATION_INTERVAL)
+                .isBefore(Instant.now());
+        log.info("Токен нужно обновить: {}", needToUpdate);
+        if (queryType.equals(LOGIN_ACTION) || needToUpdate) {
+
+            newToken = generateRandomString();
+            log.info("Генерирую новый токен: {}", newToken);
+        }
+
+        return newToken;
     }
 }

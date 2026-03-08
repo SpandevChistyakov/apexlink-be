@@ -128,7 +128,7 @@ public class FileServiceImpl implements FileService {
 
         Map<String, String> fileMeta = extractFileMetadata(request, photoHash);
         saveUserPhoto(user, fileMeta);
-        updateUserVersionFields(user);
+        updateUserVersionFields(user, request);
 
         uploadToMinio(request, user.getUuidId());
         clearCache(user.getUuidId());
@@ -250,10 +250,13 @@ public class FileServiceImpl implements FileService {
                 && ORIGIN.equals(fileMeta.get("name"));
     }
 
-    private void updateUserVersionFields(User user) {
+    private void updateUserVersionFields(User user, FileUploadRequest request) {
 
-        user.setProfileVersion(user.getProfileVersion() + 1);
-        user.setPhotoAccessVersion(user.getPhotoAccessVersion() + 1);
+        if (request.getCropInfo().equals(ORIGIN)) {
+
+            user.setProfileVersion(user.getProfileVersion() + 1);
+            user.setPhotoAccessVersion(user.getPhotoAccessVersion() + 1);
+        }
     }
 
     private void uploadToMinio(FileUploadRequest request, UUID userUuid) {

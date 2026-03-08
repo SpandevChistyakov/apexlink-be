@@ -24,4 +24,10 @@ public class Constants {
 
     public static final String WEBP = "webp";
 
+    public static final int REFRESH_ROTATION_INTERVAL = 86400;
+
+    public static final String LOGIN_ACTION = "login";
+
+    public static final String REFRESH_TOKEN_ACTION = "refreshToken";
+
 }

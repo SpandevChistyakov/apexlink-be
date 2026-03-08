@@ -71,22 +71,15 @@ public class UserSessionServiceImpl implements UserSessionService {
     @Override
     public void updateSession(UserSession session, AuthResponse response, HttpServletRequest httpRequest) {
 
-        String newTokenHashed = hmacUtil.hmacForRefreshToken(response.getRefreshToken());
         String userAgent = userAgentExtractor.extractUserAgent(httpRequest);
         String os = userAgentExtractor.detectOS(userAgent);
         String deviceType = userAgentExtractor.detectDeviceType(userAgent);
-
         UserAgentParser.BrowserInfo browserInfo = userAgentParser.parseBrowser(userAgent);
         String clientIp = ipAddressExtractor.getClientIp(httpRequest);
         String fingerPrint = fingerprintGenerator.generateFingerprint(httpRequest);
-
         GeoIpService.GeoData geoData = geoIpService.lookup(clientIp);
-        log.info("getLongitude {}", geoData.getLongitude());
-        log.info("getLatitude {}", geoData.getLatitude());
 
         session
-                .setRefreshTokenHash(newTokenHashed)
-                .setExpiresAt(Instant.now().plusSeconds(ttlRefreshToken))
                 .setUserAgent(userAgent)
                 .setIpAddress(clientIp)
                 .setDeviceType(deviceType)
@@ -96,6 +89,16 @@ public class UserSessionServiceImpl implements UserSessionService {
                 .setDeviceFingerprint(fingerPrint)
                 .setCountryCode(geoData.getCountryCode())
                 .setCity(geoData.getCity());
+
+        if (response.getRefreshToken() != null) {
+
+            String newTokenHashed = hmacUtil.hmacForRefreshToken(response.getRefreshToken());
+
+            session
+                    .setTokenLastUsedAt(Instant.now())
+                    .setRefreshTokenHash(newTokenHashed)
+                    .setExpiresAt(Instant.now().plusSeconds(ttlRefreshToken));
+        }
     }
 
     @Override
@@ -103,7 +106,7 @@ public class UserSessionServiceImpl implements UserSessionService {
     public ServerResponse<List<UserSessionDto>> getUserSessionData(User currentUser, String refreshToken) {
 
         List<UserSessionDto> dtoList = new ArrayList<>();
-        List<UserSession> sessions = sessionRepository.findAllByUser(currentUser);
+        List<UserSession> sessions = sessionRepository.findByUserAndExpiresAtAfter(currentUser, Instant.now());
         String tokenHash = hmacUtil.hmacForRefreshToken(refreshToken);
 
         for (UserSession session : sessions) {
@@ -160,7 +163,6 @@ public class UserSessionServiceImpl implements UserSessionService {
                     TimeUnit.SECONDS
             );
 
-            session.setUpdatedAt(Instant.now());
             return true;
         }
 

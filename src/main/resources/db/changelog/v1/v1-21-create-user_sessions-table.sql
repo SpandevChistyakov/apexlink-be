@@ -13,7 +13,7 @@ CREATE TABLE v1.user_sessions
     refresh_token_hash VARCHAR(256) NOT NULL UNIQUE,
     expires_at         TIMESTAMPTZ  NOT NULL,
     created_at         TIMESTAMPTZ  NOT NULL,
-    updated_at         TIMESTAMPTZ  NOT NULL,
+    token_last_used_at TIMESTAMPTZ  NOT NULL,
     user_agent         VARCHAR(512) NOT NULL,
     ip_address         VARCHAR(64)  NOT NULL,
     device_type        VARCHAR(20)  NOT NULL,
@@ -30,7 +30,7 @@ CREATE TABLE v1.user_sessions
 ALTER TABLE v1.user_sessions
     ADD CONSTRAINT user_sessions_to_user_fk FOREIGN KEY (user_uuid) REFERENCES v1.users (uuid_id) ON DELETE CASCADE;
 
-CREATE INDEX idx_user_sessions_user_uuid ON v1.user_sessions(user_uuid);
-CREATE INDEX idx_user_sessions_refresh_token_hash ON v1.user_sessions(refresh_token_hash);
-CREATE INDEX idx_user_sessions_expires_at ON v1.user_sessions(expires_at);
-CREATE INDEX idx_user_sessions_expires_active ON v1.user_sessions (expires_at) WHERE expires_at < NOW();
+CREATE INDEX idx_user_sessions_user_uuid ON v1.user_sessions (user_uuid);
+CREATE INDEX idx_user_sessions_refresh_token_hash ON v1.user_sessions (refresh_token_hash);
+CREATE INDEX idx_user_sessions_expires_at ON v1.user_sessions (expires_at);
+CREATE INDEX idx_user_sessions_active ON v1.user_sessions (expires_at) WHERE expires_at > NOW();

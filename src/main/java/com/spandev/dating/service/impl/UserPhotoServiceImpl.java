@@ -67,6 +67,7 @@ public class UserPhotoServiceImpl implements UserPhotoService {
 
         userCacheService.evictProfileCache(user.getUuidId());
         userCacheService.evictAllPhotoUrlsCacheByUserUuid(user.getUuidId());
+        user.setPhotoAccessVersion(user.getPhotoAccessVersion() + 1);
 
         eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
 
@@ -105,6 +106,9 @@ public class UserPhotoServiceImpl implements UserPhotoService {
         userCacheService.evictProfileCache(user.getUuidId());
         userCacheService.evictAllPhotoUrlsCacheByUserUuid(user.getUuidId());
 
+        user.setProfileVersion(user.getProfileVersion() + 1);
+        user.setPhotoAccessVersion(user.getPhotoAccessVersion() + 1);
+
         eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
 
         log.info("Фото {} удалено пользователем {}", photoId, userUuid);
@@ -136,10 +140,18 @@ public class UserPhotoServiceImpl implements UserPhotoService {
                 ));
 
         photo.setDescription(description);
+        upgradePhotoVersion(currentUser);
         userCacheService.evictAllPhotoUrlsCacheByUserUuid(currentUser.getUuidId());
+        userCacheService.evictProfileCache(currentUser.getUuidId());
 
         log.info("Описание фото обновлено. Фото: {}, Пользователь: {}",
                 descriptionDto.getPhotoId(), currentUser.getUuidId());
+    }
+
+    private void upgradePhotoVersion(User currentUser) {
+
+        User user = userRepository.findByUuidId(currentUser.getUuidId()).orElseThrow(UserNotFoundException::new);
+        user.setPhotoAccessVersion(user.getPhotoAccessVersion() + 1);
     }
 
     private void changeMainPhoto(User user) {

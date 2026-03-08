@@ -2,6 +2,7 @@ package com.spandev.dating.securityservice.iface;
 
 import com.spandev.dating.dto.security.AuthResponse;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.entity.UserSession;
 
 public interface SecurityUtilService {
 
@@ -9,5 +10,5 @@ public interface SecurityUtilService {
 
     User fetchUser(String email);
 
-    AuthResponse buildTokenDto(User user, Long sessionId);
+    AuthResponse buildTokenDto(UserSession session, String queryType);
 }

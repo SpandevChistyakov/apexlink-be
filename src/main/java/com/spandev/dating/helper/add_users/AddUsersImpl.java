@@ -73,6 +73,13 @@ public class AddUsersImpl implements AddUsers {
                             .setActive(true)
                             .setAvatar("default")
                             .setCreatedAt(Instant.now())
+                            .setHideFromUnregistered(false)
+                            .setRespectMyAgeRange(false)
+                            .setNotifyMessages(false)
+                            .setNotifyGuests(false)
+                            .setNotifyLikes(false)
+                            .setNotifyGifts(true)
+                            .setIncognito(false)
                             .setPremium(randomPremium >= 80 ? Instant.now().plus(730, ChronoUnit.DAYS) : Instant.now())
                             .setBirthDate(birthDate);
 //                            .setStatus(statusUtil.getStatus(gender, birthDate, userCity.getName()));

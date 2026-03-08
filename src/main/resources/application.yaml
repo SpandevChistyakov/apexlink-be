@@ -161,6 +161,8 @@ spring:
 # CUSTOM APPLICATION PROPERTIES
 # =======================================================
 app:
+  pg-sync-interval: 6600000 # 1 час 50 минут
+  redis-last-seen-cleanup-interval: 300000 # 5 минут
   #  maxmind-db: classpath:geo/GeoLite2-City.mmdb
   encryption:
     aes-key: some-key
@@ -232,7 +234,7 @@ app:
     jwt:
       secret: ${JWT_SECRET:your-256-bit-secret-key-change-in-production}
       access-token-ttl: 600000        # 10 минут в миллисекундах
-      refresh-token-ttl: 1209600      # 14 дней в секундах
+      refresh-token-ttl: 2592000      # 30 дней в секундах
       issuer: dating-app
       audience: dating-app-users
 

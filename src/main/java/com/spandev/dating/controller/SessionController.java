@@ -23,7 +23,7 @@ public class SessionController {
     private final UserSessionService sessionService;
 
     @GetMapping
-    @Operation(description = "Получить данные всех сессий пользователя")
+    @Operation(description = "Получить данные всех непросроченных сессий пользователя")
     public ResponseEntity<ServerResponse<List<UserSessionDto>>> getUserSessions(
             @CookieValue(name = "refreshToken") String refreshToken,
             @AuthenticationPrincipal User currentUser) {

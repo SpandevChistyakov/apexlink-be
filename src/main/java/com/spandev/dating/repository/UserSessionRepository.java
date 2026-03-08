@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,11 +25,16 @@ public interface UserSessionRepository extends JpaRepository<UserSession, Long> 
     @Query("DELETE FROM UserSession u WHERE u.refreshTokenHash = :tokenHashed")
     void deleteByRefreshToken(@Param("tokenHashed") String tokenHashed);
 
-    List<UserSession> findAllByUser(User currentUser);
-
     @Query("SELECT s FROM UserSession s JOIN FETCH s.user u WHERE s.id = :id")
     UserSession findBySessionId(@Param("id") Long id);
 
     void deleteAllByUserAndIdNotIn(User current, List<Long> ids);
+
+    List<UserSession> findByUserAndExpiresAtAfter(User currentUser, Instant now);
+
+    @Modifying
+    @Query("DELETE FROM UserSession u WHERE u.expiresAt < :now")
+    int deleteExpiredSessions(@Param("now") Instant now);
+
 }
 

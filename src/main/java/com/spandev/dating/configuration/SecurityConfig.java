@@ -131,7 +131,8 @@ public class SecurityConfig {
 
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/cache/**"
+                                "/api/cache/**",
+                                "/api/users/addTest/**"
                         ).permitAll()
 
                         .requestMatchers(

@@ -36,16 +36,20 @@ public class AuthController {
             @CookieValue(name = "refreshToken", required = false) String refreshToken,
             HttpServletRequest httpRequest) {
 
-        log.info("refreshToken: {}", refreshToken);
         AuthResponse tokenPairDto = tokenService.refreshToken(refreshToken, httpRequest);
         ServerResponse<AuthResponse> response = new ServerResponse<AuthResponse>().setPayload(tokenPairDto).setStatus(Status.SUCCESS);
 
-        ResponseCookie cookie = getCookie(tokenPairDto.getRefreshToken(), ttlRefreshToken);
-        tokenPairDto.setRefreshToken(null);
+        if (tokenPairDto.getRefreshToken() != null) {
 
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(response);
+            ResponseCookie cookie = getCookie(tokenPairDto.getRefreshToken(), ttlRefreshToken);
+            tokenPairDto.setRefreshToken(null);
+
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                    .body(response);
+        }
+
+        return ResponseEntity.ok().body(response);
     }
 
     @PostMapping("/login")

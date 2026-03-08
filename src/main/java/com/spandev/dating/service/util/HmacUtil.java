@@ -175,7 +175,6 @@ public class HmacUtil {
         }
     }
 
-    // Существующие методы (не меняем)
     public String hmacForRefreshToken(String data) {
 
         return hmac(Purpose.REFRESH_TOKEN, data);

@@ -1,114 +1,207 @@
 package com.spandev.dating.scheduler;
 
-import com.spandev.dating.entity.User;
-import com.spandev.dating.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.*;
-import java.util.concurrent.TimeUnit;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 import static com.spandev.dating.constant.RedisKey.LAST_SEEN_ZSET;
+
+/**
+ * Планировщик синхронизации статуса онлайн пользователей между Redis и PostgreSQL.
+ * <p>
+ * Отвечает за периодическое обновление времени последней активности пользователей
+ * в PostgreSQL на основе данных из Redis. Использует SCAN для эффективной обработки
+ * больших объемов данных без блокировки Redis.
+ * <p>
+ * Архитектура:
+ * Redis хранит lastSeen с TTL 2 часа для быстрого доступа.
+ * Данные о времени последней активности пользователя берутся из Redis.
+ * Если в Redis таких данных нет, то для детальной страницы профиля
+ * время последней активности берётся из PG, для страницы поиска из ES.
+ * PostgreSQL: долговременное хранилище lastSeen для истории и резерва.
+ * Синхронизация: каждые 110 минут обновляется время последней активности
+ * в PG из Redis.
+ * Очистка: каждые 5 минут из Redis удаляются записи старше 2 часов
+ * <p>
+ * @see UserScheduledUpdateService
+ * @see com.spandev.dating.constant.RedisKey#LAST_SEEN_ZSET
+ * @author Chistyakov A.
+ * @version 1.0
+ * @since 2026.03.09
+ */
 
 @Service
 @Slf4j
 @RequiredArgsConstructor
 public class PgOnlineStatusSynchronizer {
 
+    private static final long ACTIVE_THRESHOLD_MINUTES = 110;
+
+    private static final long ACTIVE_THRESHOLD_SECONDS = ACTIVE_THRESHOLD_MINUTES * 60;
+
+    private static final long REDIS_CUTOFF_MINUTES = 121;
+
+    private static final long CUTOFF_SECONDS = REDIS_CUTOFF_MINUTES * 60;
+
+    private static final int BATCH_SIZE = 1000;
+
+    private static final int SCAN_SIZE = 5000; // Количество элементов за один SCAN
+
     private final RedisTemplate<String, String> redisTemplate;
 
-    private final UserRepository userRepository;
+    private final UserScheduledUpdateService userUpdateService;
 
-//    @Scheduled(fixedDelay = (115 * 60 * 1000))
-    // TODO проверить, исправить
-    @Scheduled(fixedDelay = (15 * 60 * 1000))
-    public void pgSynchronizer() {
+    /**
+     * Синхронизирует пользователей из Redis в PostgreSQL.
+     * <p>
+     * Метод выполняется по расписанию с интервалом из конфигурации
+     * (по умолчанию 110 минут). Использует SCAN для безопасного
+     * перебора всех элементов ZSet без блокировки Redis.
+     * <p>
+     * Алгоритм работы:
+     * <ol>
+     *   <li>Вычисляем порог активности: текущее время - ACTIVE_THRESHOLD_SECONDS</li>
+     *   <li>Сканируем все записи в Redis ZSet с помощью SCAN</li>
+     *   <li>Фильтруем записи, где lastSeen > threshold (активность не более 110 минут назад)</li>
+     *   <li>Группируем в батчи по BATCH_SIZE</li>
+     *   <li>Обновляем PostgreSQL через сервис userUpdateService</li>
+     *   <li>Логируем прогресс каждые 10000 записей</li>
+     * </ol>
+     * <p>
+     * Особенности:
+     * - Использует try-with-resources для автоматического закрытия курсора
+     * - Обрабатывает ошибки парсинга UUID без прерывания всего процесса
+     * - Работает с большими объемами данных (миллионы записей)
+     */
+    @Scheduled(fixedDelayString = "${app.pg-sync-interval:6600000}")
+    public void syncActiveUsersToPg() {
 
-        try {
-            long start = System.currentTimeMillis();
+        long start = System.currentTimeMillis();
+        long threshold = Instant.now().getEpochSecond() - ACTIVE_THRESHOLD_SECONDS;
 
-            long lastSeenTime = Instant.now().getEpochSecond() - 6902;
-            Map<UUID, Long> usersMap = getUsersToUpdateInPg(lastSeenTime);
+        long totalProcessed = 0;
+        long totalActiveUsers = 0;
 
-            log.info("Нашёл {} пользователей для обновления в PG", usersMap.size());
+        try (Cursor<ZSetOperations.TypedTuple<String>> cursor = redisTemplate.opsForZSet()
+                .scan(LAST_SEEN_ZSET, ScanOptions.scanOptions()
+                        .count(SCAN_SIZE)
+                        .build())) {
 
-            if (!usersMap.isEmpty()) {
-                updateLastActive(usersMap);
-                log.info("Успешно обновил {} пользователей в PG", usersMap.size());
+            log.info("Начинаем SCAN синхронизацию активных пользователей (порог: {} минут)",
+                    ACTIVE_THRESHOLD_MINUTES);
+
+            Map<UUID, Long> activeUsersBatch = new HashMap<>();
+
+            while (cursor.hasNext()) {
+                ZSetOperations.TypedTuple<String> tuple = cursor.next();
+                totalProcessed++;
+
+                try {
+                    Long lastSeen = tuple.getScore().longValue();
+                    String userIdStr = tuple.getValue();
+
+                    if (userIdStr == null) {
+                        continue;
+                    }
+
+                    // Проверяем, активен ли пользователь (lastSeen > threshold)
+                    if (lastSeen > threshold) {
+                        UUID userId = UUID.fromString(userIdStr);
+                        activeUsersBatch.put(userId, lastSeen);
+
+                        // Если набрали батч - сохраняем в PG
+                        if (activeUsersBatch.size() >= BATCH_SIZE) {
+                            updateActiveUsersInPg(activeUsersBatch);
+                            totalActiveUsers += activeUsersBatch.size();
+                            activeUsersBatch.clear();
+                        }
+                    }
+
+                    // Логируем прогресс каждые 10000 записей
+                    if (totalProcessed % 10000 == 0) {
+                        log.info("Прогресс SCAN: обработано {} записей, найдено активных: {}",
+                                totalProcessed, totalActiveUsers);
+                    }
+
+                } catch (IllegalArgumentException e) {
+                    log.warn("Некорректный формат UUID: {}", tuple.getValue(), e);
+                } catch (Exception e) {
+                    log.warn("Ошибка парсинга данных из Redis: {}", tuple.getValue(), e);
+                }
+            }
+
+            // Сохраняем остаток
+            if (!activeUsersBatch.isEmpty()) {
+                updateActiveUsersInPg(activeUsersBatch);
+                totalActiveUsers += activeUsersBatch.size();
             }
 
             long duration = System.currentTimeMillis() - start;
-            log.info("PG синхронизация завершена за {} ms", duration);
-
-            // Метрика для мониторинга
-//            metrics.recordEsSync(duration, usersToUpdate.size());
+            log.info("SCAN синхронизация завершена. Обработано: {} записей, найдено активных: {}, время: {} ms",
+                    totalProcessed, totalActiveUsers, duration);
 
         } catch (Exception e) {
-            log.error("PG синхронизация завершилась с ошибкой", e);
-//            metrics.recordEsSyncError();
-            // Не падаем, пробуем в следующий раз
+            log.error("Ошибка при SCAN синхронизации активных пользователей", e);
         }
     }
 
-    @Transactional
-    private void updateLastActive(Map<UUID, Long> usersMap) {
+    /**
+     * Обновление пачки активных пользователей в PG
+     */
+    private void updateActiveUsersInPg(Map<UUID, Long> activeUsers) {
 
-        Set<UUID> userUuids = usersMap.keySet();
-        log.info("keys: {}", userUuids);
-        List<User> users = userRepository.findByUuidIdIn(userUuids);
-        log.info("users found: {}", users.size());
-        for (User user : users) {
-
-            Long lastActive = usersMap.get(user.getUuidId());
-            user.setLastActive(lastActive);
+        if (activeUsers.isEmpty()) {
+            return;
         }
-    }
 
-    public Map<UUID, Long> getUsersToUpdateInPg(long lastSyncTime) {
-        // Получаем пары (userId, score) где score = last_seen timestamp
-        Set<ZSetOperations.TypedTuple<String>> tuples = redisTemplate.opsForZSet()
-                .rangeByScoreWithScores(LAST_SEEN_ZSET, lastSyncTime + 1, Double.MAX_VALUE);
-
-        // Конвертируем в Map<UUID, Long>
-        Map<UUID, Long> result = new HashMap<>();
         try {
-            for (ZSetOperations.TypedTuple<String> tuple : tuples) {
-                UUID userId = UUID.fromString(tuple.getValue());
-                Long lastSeen = tuple.getScore().longValue(); // score = timestamp
-                result.put(userId, lastSeen);
-            }
+            userUpdateService.updateLastActive(activeUsers);
+            log.debug("Обновлено {} активных пользователей в PG", activeUsers.size());
         } catch (Exception e) {
-            // ignore
+            log.error("Ошибка при обновлении пачки пользователей ({} записей)", activeUsers.size(), e);
         }
-
-        return result;
     }
 
-    @Scheduled(fixedDelay = 300000) // 5 минут
+    /**
+     * Очищает устаревшие записи из Redis.
+     * <p>
+     * Удаляет все записи, у которых lastSeen меньше порога (cutoff).
+     * Порог вычисляется как текущее время минус REDIS_CUTOFF_MINUTES.
+     * <p>
+     * Важно: REDIS_CUTOFF_MINUTES должно быть больше ACTIVE_THRESHOLD_MINUTES,
+     * чтобы гарантировать, что все активные пользователи были синхронизированы
+     * с PG до удаления из Redis.
+     * <p>
+     * Выполняется каждые 5 минут по умолчанию.
+     */
+    @Scheduled(fixedDelayString = "${app.redis-last-seen-cleanup-interval:300000}")
     public void cleanupOldEntries() {
 
         try {
             long now = Instant.now().getEpochSecond();
-            long cutoff = now - 7260; // 2 часа 1 минута
+            long cutoff = now - CUTOFF_SECONDS;
 
+            // Удаляем старые записи
             Long removed = redisTemplate.opsForZSet()
                     .removeRangeByScore(LAST_SEEN_ZSET, 0, cutoff);
 
             if (removed != null && removed > 0) {
-                log.debug("Удалил {} объектов из ZSet", removed);
+                log.info("Удалено {} устаревших записей из Redis (активность более {} минут назад)",
+                        removed, REDIS_CUTOFF_MINUTES);
             }
 
-            // Также можно обновить TTL всей ZSet
-            redisTemplate.expire(LAST_SEEN_ZSET, 3, TimeUnit.HOURS);
-
         } catch (Exception e) {
-            log.error("Ошибка при удалении старых объектов из ZSet", e);
+            log.error("Ошибка при очистке Redis", e);
         }
     }
 
