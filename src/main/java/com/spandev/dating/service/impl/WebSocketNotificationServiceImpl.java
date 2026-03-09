@@ -1,9 +1,9 @@
 package com.spandev.dating.service.impl;
 
-import com.spandev.dating.entity.User;
 import com.spandev.dating.service.iface.ProfileViewService;
 import com.spandev.dating.service.iface.UserService;
 import com.spandev.dating.service.iface.WebSocketNotificationService;
+import com.spandev.dating.service.kafka.dto.ViewProfileNotificationDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -25,24 +25,24 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
     private final ProfileViewService viewService;
 
     @Override
-    public void sendProfileViewNotification(User profileOwner, User viewer) {
+    public void sendProfileViewNotification(ViewProfileNotificationDto viewProfileDto) {
 
         UUID profileOwnerUuid = null;
 
         try {
-            boolean notificationRequired = viewService.saveProfileView(profileOwner, viewer);
+            boolean notificationRequired = viewService.saveProfileView(viewProfileDto);
             if (notificationRequired) {
 
-                profileOwnerUuid = profileOwner.getUuidId();
+                profileOwnerUuid = viewProfileDto.getProfileOwnerUuid();
                 String userOnlineStatus = userService.getLastActive(profileOwnerUuid);
                 if (!userOnlineStatus.equals(OFFLINE)) {
 
                     // Отправляем в личный канал пользователя
                     // /topic/user/{userId}/notifications - личная очередь уведомлений
-                    Integer uncheckedViewCnt = viewService.getUncheckedViewCnt(profileOwner.getId());
+                    Integer uncheckedViewCnt = viewService.getUncheckedViewCnt(viewProfileDto.getProfileOwnerId());
                     messagingTemplate.convertAndSend("/notificationTopic/user/" + profileOwnerUuid + "/notifications", uncheckedViewCnt);
 
-                    log.info("Уведомление о просмотре отправлено. Гость: {}, владелец профиля: {}", viewer.getUuidId(), profileOwnerUuid);
+                    log.info("Уведомление о просмотре отправлено. Гость: {}, владелец профиля: {}", viewProfileDto.getViewerUuid(), profileOwnerUuid);
                 }
             }
         } catch (Exception e) {

@@ -1,10 +1,10 @@
 package com.spandev.dating.service.iface;
 
-import com.spandev.dating.entity.User;
+import com.spandev.dating.service.kafka.dto.ViewProfileNotificationDto;
 
 public interface ProfileViewService {
 
-    boolean saveProfileView(User profileOwner, User viewer);
+    boolean saveProfileView(ViewProfileNotificationDto viewProfileDto);
 
     Integer getUncheckedViewCnt(Long userId);
 }

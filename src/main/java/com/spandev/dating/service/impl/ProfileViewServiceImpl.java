@@ -4,6 +4,8 @@ import com.spandev.dating.entity.ProfileView;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.repository.ProfileViewRepository;
 import com.spandev.dating.service.iface.ProfileViewService;
+import com.spandev.dating.service.kafka.dto.ViewProfileNotificationDto;
+import com.spandev.dating.service.kafka.mapper.ViewProfileUserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,8 @@ public class ProfileViewServiceImpl implements ProfileViewService {
 
     private final ProfileViewRepository viewRepository;
 
+    private final ViewProfileUserMapper userMapper;
+
     /**
      * <p>
      * В таблице сохраняется каждый просмотр профиля пользователя,
@@ -26,7 +30,7 @@ public class ProfileViewServiceImpl implements ProfileViewService {
      * </p>
      * <p>
      * Из таблицы извлекаются данные о НЕПРОСМОТРЕННЫХ посещениях
-     * профиля (поле checked) по полям viewer/profileOwner. Если
+     * профиля (поле checked=false) по полям viewer/profileOwner. Если
      * такие записи есть, то они переводятся в статус "checked=true"
      * и уведомление владельцу профиля НЕ отправляется. Если таких
      * записей нет, то отправляется уведомление о новом просмтре
@@ -39,29 +43,36 @@ public class ProfileViewServiceImpl implements ProfileViewService {
      */
     @Override
     @Transactional
-    public boolean saveProfileView(User profileOwner, User viewer) {
+    public boolean saveProfileView(ViewProfileNotificationDto viewProfileDto) {
 
-        if (profileOwner.getUuidId().equals(viewer.getUuidId())) {
-            log.debug("Просмотр своего профиля. UUID пользователя: {}", profileOwner.getUuidId());
+        if (viewProfileDto.getProfileOwnerUuid().equals(viewProfileDto.getViewerUuid())) {
+            log.debug("Просмотр своего профиля. UUID пользователя: {}", viewProfileDto.getProfileOwnerUuid());
             return false;
         }
 
         boolean notificationRequired = true;
 
-        List<ProfileView> viewsList = viewRepository.findUncheckedByViewerAndViewed(viewer.getId(), profileOwner.getId());
+        Long viewerId = viewProfileDto.getViewerId();
+        Long profileOwnerId = viewProfileDto.getProfileOwnerId();
+        List<ProfileView> viewsList = viewRepository.findUncheckedByViewerAndViewed(viewerId, profileOwnerId);
+
+        User viewer = userMapper.toViewer(viewProfileDto);
+        User profileOwner = userMapper.toProfileOwner(viewProfileDto);
 
         if (!viewsList.isEmpty()) {
 
             // по логике в списке всегда и будет только один элемент
-            // потому что если из базы возвращается нечекнутый просмотр
-            // то здесь он искусственно переводится в статус "просмотрен"
-            // и добавляется новая запись с уже нечекнутым просмотром
+            // потому что если из базы возвращается просмотр с checked=false
+            // то здесь он искусственно переводится в статус checked=true
+            // и добавляется новая запись с checked=false просмотром
             ProfileView view = viewsList.get(0);
             view.setChecked(true);
 
             notificationRequired = false;
         }
 
+        log.info("Сохраняю новый просмотр профиля. UUID гостя: {}, UUID владельца профиля: {}",
+                viewProfileDto.getViewerUuid(), viewProfileDto.getProfileOwnerUuid());
         viewRepository.save(
                 new ProfileView()
                         .setViewer(viewer)

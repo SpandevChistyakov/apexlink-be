@@ -3,7 +3,8 @@ package com.spandev.dating.controller;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.iface.WebSocketNotificationService;
+import com.spandev.dating.service.kafka.dto.ViewProfileNotificationDto;
+import com.spandev.dating.service.kafka.producer.KafkaProducerService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
+import static com.spandev.dating.constant.Constants.NOTIFICATION_TOPIC;
+
 @Slf4j
 @RestController
 @RequestMapping("/api/profiles")
@@ -23,7 +26,7 @@ public class ProfileViewController {
 
     private final UserRepository userRepository;
 
-    private final WebSocketNotificationService notificationService;
+    private final KafkaProducerService producerService;
 
     /**
      * Эндпоинт для обработки просмотра профиля и отправки
@@ -34,11 +37,15 @@ public class ProfileViewController {
 
         try {
 
-            // Получаем данные просматриваемого пользователя
             User profileOwner = userRepository.findByUuidId(profileOwnerUuid).orElseThrow(UserNotFoundException::new);
 
-            // Отправляем уведомление владельцу профиля
-            notificationService.sendProfileViewNotification(profileOwner, currentUser);
+            ViewProfileNotificationDto dto = new ViewProfileNotificationDto()
+                    .setViewerUuid(currentUser.getUuidId())
+                    .setViewerId(currentUser.getId())
+                    .setProfileOwnerUuid(profileOwner.getUuidId())
+                    .setProfileOwnerId(profileOwner.getId());
+
+            producerService.sendObjectAsJson(NOTIFICATION_TOPIC, dto);
 
             return ResponseEntity.ok().build();
 
