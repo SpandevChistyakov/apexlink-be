@@ -148,12 +148,12 @@ public class UserServiceImpl implements UserService {
 
         if (profileOwnerUuid.equals(currentUser.getUuidId())) {
 
-            List<ProfileView> views = viewRepository.findAllByViewed(currentUser);
-            int newViews = Math.toIntExact(views.stream().filter(e -> !e.isChecked()).count());
+            int newViews = viewRepository.findNewViewsCnt(currentUser.getId());
+            int totalViews = viewRepository.findTotalViewsCnt(currentUser.getId());
 
             userProfileDto
                     .setNewViews(newViews)
-                    .setTotalViews(views.size());
+                    .setTotalViews(totalViews);
         }
     }
 

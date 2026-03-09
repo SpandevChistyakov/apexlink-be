@@ -10,8 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.List;
 
 @Slf4j
 @Service
@@ -22,15 +21,18 @@ public class ProfileViewServiceImpl implements ProfileViewService {
 
     /**
      * <p>
-     * В таблице установлен составной constraint UNIQUE по полям viewer/viewed.
-     * Если такая запись уже есть, то просто обновляется время просмотра и
-     * снимается флаг checked (владелец профиля увидел гостя. Возможно он и есть false).
-     * Метод возвращает флаг - нужно ли отправлять уведомление о просмотре
-     * владельцу профиля.
-     * Если записи нет или если владелец уже увидел гостя (если запись есть),
-     * то уведомление нужно.
-     * Если запись есть и при этом владелец профиля еще не увидел гостя, то
-     * уведомление отправлять не надо. Просто обновляется время просмотра
+     * В таблице сохраняется каждый просмотр профиля пользователя,
+     * кроме просмтра своего профиля
+     * </p>
+     * <p>
+     * Из таблицы извлекаются данные о НЕПРОСМОТРЕННЫХ посещениях
+     * профиля (поле checked) по полям viewer/profileOwner. Если
+     * такие записи есть, то они переводятся в статус "checked=true"
+     * и уведомление владельцу профиля НЕ отправляется. Если таких
+     * записей нет, то отправляется уведомление о новом просмтре
+     * </p>
+     * <p>
+     * В любом случае добавляется запись со статусом "checked=false"
      * </p>
      *
      * @see com.spandev.dating.service.impl.WebSocketNotificationServiceImpl#sendProfileViewNotification
@@ -46,25 +48,27 @@ public class ProfileViewServiceImpl implements ProfileViewService {
 
         boolean notificationRequired = true;
 
-        Optional<ProfileView> optView = viewRepository.findByViewerAndViewed(viewer, profileOwner);
+        List<ProfileView> viewsList = viewRepository.findUncheckedByViewerAndViewed(viewer.getId(), profileOwner.getId());
 
-        if (optView.isPresent()) {
+        if (!viewsList.isEmpty()) {
 
-            ProfileView view = optView.get();
-            notificationRequired = view.isChecked();
+            // по логике в списке всегда и будет только один элемент
+            // потому что если из базы возвращается нечекнутый просмотр
+            // то здесь он искусственно переводится в статус "просмотрен"
+            // и добавляется новая запись с уже нечекнутым просмотром
+            ProfileView view = viewsList.get(0);
+            view.setChecked(true);
 
-            view
-                    .setChecked(false)
-                    .setViewedAt(Instant.now());
-        } else {
-            viewRepository.save(
-                    new ProfileView()
-                            .setViewer(viewer)
-                            .setViewed(profileOwner)
-                            .setViewedAt(Instant.now())
-                            .setChecked(false)
-            );
+            notificationRequired = false;
         }
+
+        viewRepository.save(
+                new ProfileView()
+                        .setViewer(viewer)
+                        .setViewed(profileOwner)
+                        .setViewedAt(Instant.now())
+                        .setChecked(false)
+        );
 
         return notificationRequired;
     }
@@ -73,6 +77,6 @@ public class ProfileViewServiceImpl implements ProfileViewService {
     @Transactional(readOnly = true)
     public Integer getUncheckedViewCnt(Long userId) {
 
-        return viewRepository.findAllUncheckedByUser(userId);
+        return viewRepository.findNewViewsCnt(userId);
     }
 }
