@@ -89,6 +89,7 @@ public class SecurityConfig {
                                 "/users/a-offer/**",
                                 "/users/profileData/**",
                                 "/api/sessions",
+                                "/api/users/guests/**",
                                 "/api/profiles"
                         ).authenticated()
 

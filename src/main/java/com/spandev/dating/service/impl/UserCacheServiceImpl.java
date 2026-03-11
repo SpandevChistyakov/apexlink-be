@@ -3,11 +3,10 @@ package com.spandev.dating.service.impl;
 import com.spandev.dating.dto.CityDto;
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.VideoAnswerDto;
+import com.spandev.dating.dto.user.UserInteractionUrlsDto;
 import com.spandev.dating.dto.user.UserProfileDto;
-import com.spandev.dating.entity.AutoPortrait;
-import com.spandev.dating.entity.City;
-import com.spandev.dating.entity.User;
-import com.spandev.dating.entity.VideoAnswer;
+import com.spandev.dating.entity.*;
+import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.enums.ReadinessStatuses;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.mapper.CityMapper;
@@ -16,10 +15,12 @@ import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.mapper.VideoAnswerMapper;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.AutoPortraitRepository;
+import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.VideoAnswerRepository;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
+import com.spandev.dating.service.util.CacheUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,6 +42,10 @@ import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
 public class UserCacheServiceImpl implements UserCacheService {
 
     private final UserRepository userRepository;
+
+    private final UserPhotoRepository photoRepository;
+
+    private final CacheUtil cacheUtil;
 
     private final UserMapper userMapper;
 
@@ -151,7 +156,6 @@ public class UserCacheServiceImpl implements UserCacheService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     @Cacheable(value = "videos", key = "{#userUuid}")
     public List<VideoAnswerDto> generateUserVideoUrls(UUID userUuid) {
 
@@ -177,6 +181,40 @@ public class UserCacheServiceImpl implements UserCacheService {
         }
 
         return resList;
+    }
+
+    @Override
+    @Cacheable(value = "interactionUrls", key = "{#viewer.getUuidId(), #viewer.getAvatar()}")
+    public UserInteractionUrlsDto getPreviewGalleryUrls(User viewer) {
+
+        log.info("Cache miss. Генерирую interactionUrls пользователя {}", viewer.getUuidId());
+        UUID userUuid = viewer.getUuidId();
+        UserInteractionUrlsDto urlsDto = new UserInteractionUrlsDto();
+
+        UserPhoto mainPhoto = photoRepository.findMainPhotoByUserId(viewer.getId());
+
+        // Для десктопа
+        String galleryDt2x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_DT_2X);
+        String galleryDt3x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_DT_3X);
+
+        // Для мобилок
+        String galleryMb2x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_MB_2X);
+        String galleryMb3x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_MB_3X);
+
+        urlsDto
+                .setDt2x(galleryDt2x)
+                .setDt3x(galleryDt3x)
+                .setMb2x(galleryMb2x)
+                .setMb3x(galleryMb3x);
+
+        return urlsDto;
+    }
+
+    @Override
+    @CacheEvict(value = "interactionUrls", key = "{#user.getUuidId(), #user.getAvatar()}")
+    public void evictPreviewGalleryUrls(User user) {
+
+        log.info("Кэш interactionUrls инвалидирован для UUID: {}", user.getUuidId());
     }
 
     @Override

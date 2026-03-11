@@ -1,6 +1,7 @@
 package com.spandev.dating.repository;
 
 import com.spandev.dating.entity.ProfileView;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -23,4 +24,12 @@ public interface ProfileViewRepository extends JpaRepository<ProfileView, Long> 
 
     @Query("SELECT COUNT(DISTINCT v.viewer.id) FROM ProfileView v WHERE v.viewed.id = :userId AND v.checked = FALSE")
     int findNewViewsCnt(@Param("userId") Long userId);
+
+    @Modifying
+    @Query("UPDATE ProfileView v SET v.checked = true WHERE v.viewed.id = :userId AND v.checked = false")
+    void setAllCheckedByUser(@Param("userId") Long userId);
+
+    @Query("SELECT pv FROM ProfileView pv JOIN FETCH pv.viewer WHERE pv.viewed.id = :userId ORDER BY pv.id DESC")
+    List<ProfileView> findPage(@Param("userId") Long userId, Pageable pageable);
+
 }

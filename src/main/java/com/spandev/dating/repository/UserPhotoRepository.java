@@ -32,4 +32,7 @@ public interface UserPhotoRepository extends JpaRepository<UserPhoto, Long> {
     int getPhotoCountByUser(@Param("userId") Long userId);
 
     Optional<UserPhoto> findByPhotoHash(@Param("photoHash") String photoHash);
+
+    @Query("SELECT u FROM UserPhoto u WHERE u.user.id = :userId AND u.isAvatar = true")
+    UserPhoto findMainPhotoByUserId(@Param("userId") Long userId);
 }

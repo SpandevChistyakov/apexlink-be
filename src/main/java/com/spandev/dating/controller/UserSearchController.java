@@ -1,14 +1,14 @@
 package com.spandev.dating.controller;
 
 import com.spandev.dating.entity.User;
-import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.model.InteractionUserResponse;
 import com.spandev.dating.search.UserSearchRequest;
 import com.spandev.dating.search.UserSearchResponse;
+import com.spandev.dating.service.iface.InteractionUserService;
 import com.spandev.dating.service.iface.UserSearchService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 public class UserSearchController {
 
     private final UserSearchService userSearchService;
+
+    private final InteractionUserService interactionUserService;
 
     @PostMapping("/a-search")
     public ResponseEntity<UserSearchResponse> aSearchUsers(
@@ -50,5 +52,16 @@ public class UserSearchController {
         );
 
         return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/guests")
+    public ResponseEntity<InteractionUserResponse> searchGuests(
+            @RequestParam(defaultValue = "0") int cursor, // Курсор для пагинации (номер страницы)
+            @RequestParam(defaultValue = "30") int size,  // Размер страницы
+            @AuthenticationPrincipal User currentUser) {
+
+        InteractionUserResponse response = interactionUserService.handleViewsQuery(currentUser, cursor, size);
+
+        return ResponseEntity.ok(response);
     }
 }

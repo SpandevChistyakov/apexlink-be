@@ -1,6 +1,7 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.dto.user.UserInteractionUrlsDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.enums.PhotoSize;
@@ -11,6 +12,7 @@ import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UrlProviderService;
+import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +38,8 @@ public class UrlProviderServiceImpl implements UrlProviderService {
     private final UserPhotoRepository photoRepository;
 
     private final UserRepository userRepository;
+
+    private final CacheUtil cacheUtil;
 
     private final RedisTemplate<String, UserPhotoUrl> userPhotoUrlRedisTemplate;
 
@@ -133,25 +137,25 @@ public class UrlProviderServiceImpl implements UrlProviderService {
         } else {
 
             List<UserPhoto> userPhotoList = photoRepository.getUserPhotosOrderedById(user.getId());
+            UUID userUuid = user.getUuidId();
 
             for (UserPhoto photo : userPhotoList) {
 
                 Map<String, String> photoMap = new HashMap<>();
 
-                String thumbnailUrl2x = generatePhotoUrl(user, photo, PhotoSize.THUMB_DT_2X);
-                String thumbnailUrl3x = generatePhotoUrl(user, photo, PhotoSize.THUMB_DT_3X);
+                String thumbnailUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_2X);
+                String thumbnailUrl3x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_3X);
 
-                String viewUrl2x = generatePhotoUrl(user, photo, PhotoSize.VIEW_2X);
-                String viewUrl3x = generatePhotoUrl(user, photo, PhotoSize.VIEW_3X);
+                String viewUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.VIEW_2X);
+                String viewUrl3x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.VIEW_3X);
 
-                // имена ключей не трогать или согласовывать с фронтом
                 if (user.getAvatar().equals(photo.getDir())) {
 
-                    String notMyProfileDt2xUrl = generatePhotoUrl(user, photo, PhotoSize.USER_PROFILE_DT_2X);
-                    String notMyProfileDt3xUrl = generatePhotoUrl(user, photo, PhotoSize.USER_PROFILE_DT_3X);
+                    String notMyProfileDt2xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.USER_PROFILE_DT_2X);
+                    String notMyProfileDt3xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.USER_PROFILE_DT_3X);
 
-                    String myProfileDt2xUrl = generatePhotoUrl(user, photo, PhotoSize.MY_PROFILE_DT_2X);
-                    String myProfileDt3xUrl = generatePhotoUrl(user, photo, PhotoSize.MY_PROFILE_DT_3X);
+                    String myProfileDt2xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.MY_PROFILE_DT_2X);
+                    String myProfileDt3xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.MY_PROFILE_DT_3X);
 
                     photoMap.put("nmp2x", notMyProfileDt2xUrl);
                     photoMap.put("nmp3x", notMyProfileDt3xUrl);
@@ -159,7 +163,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
                     photoMap.put("mp2x", myProfileDt2xUrl);
                     photoMap.put("mp3x", myProfileDt3xUrl);
                 }
-                log.info("Created link {} min ============= {}", urlTtl, thumbnailUrl2x);
+
                 photoMap.put("t2x", thumbnailUrl2x);
                 photoMap.put("t3x", thumbnailUrl3x);
                 photoMap.put("v2x", viewUrl2x);
@@ -169,14 +173,6 @@ public class UrlProviderServiceImpl implements UrlProviderService {
                 photos.put(String.valueOf(photo.getId()), photoMap);
             }
         }
-    }
-
-    private String generatePhotoUrl(User user, UserPhoto photo, PhotoSize size) {
-
-        String fileName = size.getName() + photo.getExtension();
-        String objectName = user.getUuidId() + "/" + photo.getDir() + "/" + fileName;
-
-        return minioService.generatePresignedUrl(userPhotosBucket, objectName, urlTtl);
     }
 
 }

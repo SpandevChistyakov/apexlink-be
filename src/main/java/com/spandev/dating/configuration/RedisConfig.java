@@ -48,6 +48,9 @@ public class RedisConfig {
     @Value("${app.cache.video-url-ttl}")
     private int videoUrlTtl;
 
+    @Value("${app.cache.interaction-url-ttl}")
+    private int interactionUrls;
+
     @Bean
     public JedisConnectionFactory jedisConnectionFactory() {
 
@@ -109,6 +112,7 @@ public class RedisConfig {
         cacheConfigs.put("profiles", defaultConfig.entryTtl(Duration.ofSeconds(profilesTtl)));
         cacheConfigs.put("cities", defaultConfig.entryTtl(Duration.ofSeconds(citiesTtl)));
         cacheConfigs.put("videos", defaultConfig.entryTtl(Duration.ofSeconds(videoUrlTtl)));
+        cacheConfigs.put("interactionUrls", defaultConfig.entryTtl(Duration.ofSeconds(interactionUrls)));
 
         CacheManager cacheManager = RedisCacheManager.builder(jedisConnectionFactory())
                 .cacheDefaults(defaultConfig)
@@ -150,10 +154,10 @@ public class RedisConfig {
 
         ObjectMapper objectMapper = new ObjectMapper();
 
-        // ⭐⭐⭐ Регистрируем модуль для Java 8 date/time ⭐⭐⭐
+        // Регистрируем модуль для Java 8 date/time
         objectMapper.registerModule(new JavaTimeModule());
 
-        // ⭐⭐⭐ Отключаем запись дат как timestamp ⭐⭐⭐
+        // Отключаем запись дат как timestamp
         objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
         // Для полиморфной сериализации
