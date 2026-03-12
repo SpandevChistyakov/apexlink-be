@@ -30,6 +30,9 @@ public interface ProfileViewRepository extends JpaRepository<ProfileView, Long> 
     void setAllCheckedByUser(@Param("userId") Long userId);
 
     @Query("SELECT pv FROM ProfileView pv JOIN FETCH pv.viewer WHERE pv.viewed.id = :userId ORDER BY pv.id DESC")
-    List<ProfileView> findPage(@Param("userId") Long userId, Pageable pageable);
+    List<ProfileView> findFirstPage(@Param("userId") Long userId, Pageable pageable);
+
+    @Query("SELECT pv FROM ProfileView pv JOIN FETCH pv.viewer WHERE pv.viewed.id = :userId AND pv.id < :cursor ORDER BY pv.id DESC")
+    List<ProfileView> findNextPage(@Param("userId") Long userId, @Param("cursor") Long cursor, Pageable pageable);
 
 }

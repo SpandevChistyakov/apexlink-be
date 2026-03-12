@@ -38,12 +38,13 @@ public class InteractionUserServiceImpl implements InteractionUserService {
     /**
      * Получение списка гостей профиля с пагинацией
      *
-     * <p>Метод используется для отображения раздела "Гости" на фронте.
-     * Поддерживает пагинацию на основе курсора (номера страницы).</p>
+     * <p>Метод используется для отображения раздела "Гости", "Симпатии" на фронте.
+     * Поддерживает пагинацию на основе курсора (id из таблицы profile_view).</p>
      *
      * <h3>Параметры пагинации:</h3>
      * <ul>
-     *   <li><b>cursor</b> - номер запрашиваемой страницы (0, 1, 2...)</li>
+     *   <li><b>cursor</b> - минимальный id, выбранный на предыдущей странице (если страница не первая)</li>
+     *   <li><b>cursor</b> - для первой страницы с фронта приходит 0</li>
      *   <li><b>pageSize</b> - количество элементов на странице (по умолчанию 30)</li>
      * </ul>
      *
@@ -53,7 +54,7 @@ public class InteractionUserServiceImpl implements InteractionUserService {
      *   <li><b>Запрос данных:</b> запрашивается pageSize + 1 записей для определения наличия следующей страницы</li>
      *   <li><b>Формирование ответа:</b>
      *     <ul>
-     *       <li>Если записей > pageSize → есть следующая страница (nextCursor = cursor + 1, hasMore = true)</li>
+     *       <li>Если записей > pageSize → есть следующая страница (nextCursor = минимальный id на текущей странице, hasMore = true)</li>
      *       <li>Иначе → последняя страница (nextCursor = null, hasMore = false)</li>
      *     </ul>
      *   </li>
@@ -62,19 +63,20 @@ public class InteractionUserServiceImpl implements InteractionUserService {
      *
      * <h3>Примеры:</h3>
      * <pre>
+     * // Для примера в таблице 100 строк, все относятся к текущему пользователю, id 1...100
      * // Запрос первой страницы (30 записей)
      * handleViewsQuery(user, 0, 30);
      *
      * // Запрос второй страницы
-     * handleViewsQuery(user, 1, 30);
+     * handleViewsQuery(user, 71, 30);
      * </pre>
      *
      * @param currentUser текущий пользователь (чей профиль просматривали)
-     * @param cursor      номер страницы (начиная с 0)
+     * @param cursor      минимальный id в текущей выборке (для первой страницы с фронта приходит 0)
      * @param pageSize    размер страницы
      * @return объект InteractionUserResponse, содержащий:
      * - {@code users} - список гостей (UserInteractionDto)
-     * - {@code nextCursor} - номер следующей страницы или null
+     * - {@code nextCursor} - минимальный id в текущей выборке
      * - {@code hasMore} - флаг наличия следующих страниц
      */
     @Override
@@ -98,13 +100,19 @@ public class InteractionUserServiceImpl implements InteractionUserService {
 
         List<ProfileView> views;
 
-        Pageable pageable = PageRequest.of(cursor, pageSize + 1);
+        Pageable pageable = PageRequest.of(0, pageSize + 1);
 
-        views = viewRepository.findPage(currentUser.getId(), pageable);
+        if (cursor == 0) {
+            views = viewRepository.findFirstPage(currentUser.getId(), pageable);
+        } else {
+            views = viewRepository.findNextPage(currentUser.getId(), (long) cursor, pageable);
+        }
+
         if (views.size() > pageSize) {
             views = views.subList(0, pageSize);
+            Long nextCursor = views.get(pageSize - 1).getId();
             response
-                    .setNextCursor(cursor + 1)
+                    .setNextCursor(nextCursor)
                     .setHasMore(true);
         } else {
             response

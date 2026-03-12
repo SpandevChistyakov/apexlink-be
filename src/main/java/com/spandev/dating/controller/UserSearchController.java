@@ -56,7 +56,7 @@ public class UserSearchController {
 
     @GetMapping("/guests")
     public ResponseEntity<InteractionUserResponse> searchGuests(
-            @RequestParam(defaultValue = "0") int cursor, // Курсор для пагинации (номер страницы)
+            @RequestParam(defaultValue = "0") int cursor, // Курсор для пагинации
             @RequestParam(defaultValue = "30") int size,  // Размер страницы
             @AuthenticationPrincipal User currentUser) {
 

@@ -21,7 +21,7 @@ public class InteractionUserResponse {
 
     private List<UserInteractionDto> users;
 
-    private Integer nextCursor;
+    private Long nextCursor;
 
     private boolean hasMore;
 }
