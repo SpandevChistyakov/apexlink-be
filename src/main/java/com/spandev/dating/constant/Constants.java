@@ -18,10 +18,10 @@ public final class Constants {
     public static final int REFRESH_ROTATION_INTERVAL = 86400; // 24 hours
 
     // ==================== USER STATUS ====================
-    public static final String ONLINE = "online";
-    public static final String WAS_JUST_ONLINE = "was_just_online";
-    public static final String WAS_RECENTLY = "was_recently";
-    public static final String OFFLINE = "offline";
+    public static final String ONLINE = "ONLINE";
+    public static final String WAS_JUST_ONLINE = "WAS_JUST_ONLINE";
+    public static final String WAS_RECENTLY = "WAS_RECENTLY";
+    public static final String OFFLINE = "OFFLINE";
 
     // ==================== IMAGE ====================
     public static final String WEBP = "webp";

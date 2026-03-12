@@ -65,8 +65,8 @@ public class UserCacheServiceImpl implements UserCacheService {
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
-    @Value("${app.cache.photo-url-ttl}")
-    private int urlTtl;
+    @Value("${app.cache.interaction-url-ttl}")
+    private int interactionUrlTtl;
 
     @Value("${app.cache.video-url-ttl}")
     private int videoUrlTtl;
@@ -184,7 +184,7 @@ public class UserCacheServiceImpl implements UserCacheService {
     }
 
     @Override
-    @Cacheable(value = "interactionUrls", key = "{#user.getUuidId(), #user.getAvatar()}")
+    @Cacheable(value = "interactionUrls", key = "{#user.getAvatar()}")
     public UserInteractionUrlsDto getPreviewGalleryUrls(User user) {
 
         log.info("Cache miss. Генерирую interactionUrls пользователя {}", user.getUuidId());
@@ -194,12 +194,12 @@ public class UserCacheServiceImpl implements UserCacheService {
         UserPhoto mainPhoto = photoRepository.findMainPhotoByUserId(user.getId());
 
         // Для десктопа
-        String galleryDt2x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_DT_2X);
-        String galleryDt3x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_DT_3X);
+        String galleryDt2x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_DT_2X, interactionUrlTtl);
+        String galleryDt3x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_DT_3X, interactionUrlTtl);
 
         // Для мобилок
-        String galleryMb2x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_MB_2X);
-        String galleryMb3x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_MB_3X);
+        String galleryMb2x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_MB_2X, interactionUrlTtl);
+        String galleryMb3x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_MB_3X, interactionUrlTtl);
 
         urlsDto
                 .setDt2x(galleryDt2x)
@@ -211,7 +211,7 @@ public class UserCacheServiceImpl implements UserCacheService {
     }
 
     @Override
-    @CacheEvict(value = "interactionUrls", key = "{#user.getUuidId(), #user.getAvatar()}")
+    @CacheEvict(value = "interactionUrls", key = "{#user.getAvatar()}")
     public void evictPreviewGalleryUrls(User user) {
 
         log.info("Кэш interactionUrls инвалидирован для UUID: {}", user.getUuidId());

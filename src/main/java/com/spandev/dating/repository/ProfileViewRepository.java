@@ -29,10 +29,14 @@ public interface ProfileViewRepository extends JpaRepository<ProfileView, Long> 
     @Query("UPDATE ProfileView v SET v.checked = true WHERE v.viewed.id = :userId AND v.checked = false")
     void setAllCheckedByUser(@Param("userId") Long userId);
 
-    @Query("SELECT pv FROM ProfileView pv JOIN FETCH pv.viewer WHERE pv.viewed.id = :userId ORDER BY pv.id DESC")
+    @Query("SELECT pv FROM ProfileView pv JOIN FETCH pv.viewer WHERE pv.viewed.id = :userId AND pv.id IN (" +
+            "    SELECT MAX(pv2.id) FROM ProfileView pv2 WHERE pv2.viewed.id = :userId GROUP BY pv2.viewer.id) " +
+            "ORDER BY pv.id DESC")
     List<ProfileView> findFirstPage(@Param("userId") Long userId, Pageable pageable);
 
-    @Query("SELECT pv FROM ProfileView pv JOIN FETCH pv.viewer WHERE pv.viewed.id = :userId AND pv.id < :cursor ORDER BY pv.id DESC")
+    @Query("SELECT pv FROM ProfileView pv JOIN FETCH pv.viewer WHERE pv.viewed.id = :userId AND pv.id < :cursor AND pv.id IN (" +
+            "    SELECT MAX(pv2.id) FROM ProfileView pv2 WHERE pv2.viewed.id = :userId GROUP BY pv2.viewer.id) " +
+            "ORDER BY pv.id DESC")
     List<ProfileView> findNextPage(@Param("userId") Long userId, @Param("cursor") Long cursor, Pageable pageable);
 
 }

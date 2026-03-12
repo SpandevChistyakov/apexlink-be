@@ -1,7 +1,6 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.dto.user.UserInteractionUrlsDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.enums.PhotoSize;
@@ -143,19 +142,19 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
                 Map<String, String> photoMap = new HashMap<>();
 
-                String thumbnailUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_2X);
-                String thumbnailUrl3x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_3X);
+                String thumbnailUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_2X, urlTtl);
+                String thumbnailUrl3x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_3X, urlTtl);
 
-                String viewUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.VIEW_2X);
-                String viewUrl3x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.VIEW_3X);
+                String viewUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.VIEW_2X, urlTtl);
+                String viewUrl3x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.VIEW_3X, urlTtl);
 
                 if (user.getAvatar().equals(photo.getDir())) {
 
-                    String notMyProfileDt2xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.USER_PROFILE_DT_2X);
-                    String notMyProfileDt3xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.USER_PROFILE_DT_3X);
+                    String notMyProfileDt2xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.USER_PROFILE_DT_2X, urlTtl);
+                    String notMyProfileDt3xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.USER_PROFILE_DT_3X, urlTtl);
 
-                    String myProfileDt2xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.MY_PROFILE_DT_2X);
-                    String myProfileDt3xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.MY_PROFILE_DT_3X);
+                    String myProfileDt2xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.MY_PROFILE_DT_2X, urlTtl);
+                    String myProfileDt3xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.MY_PROFILE_DT_3X, urlTtl);
 
                     photoMap.put("nmp2x", notMyProfileDt2xUrl);
                     photoMap.put("nmp3x", notMyProfileDt3xUrl);

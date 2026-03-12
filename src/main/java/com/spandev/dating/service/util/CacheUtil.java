@@ -17,18 +17,15 @@ public class CacheUtil {
 
     private final MinioService minioService;
 
-    @Value("${app.cache.photo-url-ttl}")
-    private int urlTtl;
-
     @Value("${app.minio.user.photos.bucket}")
     private String userPhotosBucket;
 
 
-    public String generatePhotoUrl(UUID userUuid, UserPhoto photo, PhotoSize size) {
+    public String generatePhotoUrl(UUID userUuid, UserPhoto photo, PhotoSize size, int expirySeconds) {
 
         String fileName = size.getName() + photo.getExtension();
         String objectName = userUuid + "/" + photo.getDir() + "/" + fileName;
 
-        return minioService.generatePresignedUrl(userPhotosBucket, objectName, urlTtl);
+        return minioService.generatePresignedUrl(userPhotosBucket, objectName, expirySeconds);
     }
 }
