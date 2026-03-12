@@ -56,6 +56,9 @@ public class UserPhotoServiceImpl implements UserPhotoService {
         User user = userRepository.findByUuidId(userUuid)
                 .orElseThrow(() -> new UserNotFoundException("User not found: " + userUuid));
 
+        // Инвалидируем кэш фото для страниц галереи, гостей, нравится
+        userCacheService.evictPreviewGalleryUrls(user);
+
         photoDto.getMain().setIsAvatar(false);
         photoDto.getCandidate().setIsAvatar(true);
         user.setAvatar(photoDto.getCandidate().getDir());

@@ -184,14 +184,14 @@ public class UserCacheServiceImpl implements UserCacheService {
     }
 
     @Override
-    @Cacheable(value = "interactionUrls", key = "{#viewer.getUuidId(), #viewer.getAvatar()}")
-    public UserInteractionUrlsDto getPreviewGalleryUrls(User viewer) {
+    @Cacheable(value = "interactionUrls", key = "{#user.getUuidId(), #user.getAvatar()}")
+    public UserInteractionUrlsDto getPreviewGalleryUrls(User user) {
 
-        log.info("Cache miss. Генерирую interactionUrls пользователя {}", viewer.getUuidId());
-        UUID userUuid = viewer.getUuidId();
+        log.info("Cache miss. Генерирую interactionUrls пользователя {}", user.getUuidId());
+        UUID userUuid = user.getUuidId();
         UserInteractionUrlsDto urlsDto = new UserInteractionUrlsDto();
 
-        UserPhoto mainPhoto = photoRepository.findMainPhotoByUserId(viewer.getId());
+        UserPhoto mainPhoto = photoRepository.findMainPhotoByUserId(user.getId());
 
         // Для десктопа
         String galleryDt2x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_DT_2X);
