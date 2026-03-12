@@ -4,7 +4,6 @@ import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.*;
 import com.spandev.dating.entity.City;
-import com.spandev.dating.entity.ProfileView;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
 import com.spandev.dating.events.UserEvents;

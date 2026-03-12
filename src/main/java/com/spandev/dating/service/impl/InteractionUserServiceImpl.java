@@ -7,6 +7,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.model.InteractionUserResponse;
 import com.spandev.dating.repository.ProfileViewRepository;
+import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.service.iface.InteractionUserService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserService;
@@ -27,6 +28,8 @@ public class InteractionUserServiceImpl implements InteractionUserService {
     private final ProfileViewRepository viewRepository;
 
     private final UserMapper userMapper;
+
+    private final UserPhotoRepository photoRepository;
 
     private final UserCacheService cacheService;
 
@@ -114,6 +117,7 @@ public class InteractionUserServiceImpl implements InteractionUserService {
             User viewer = view.getViewer();
             String lastSeen = userService.getLastActive(viewer.getUuidId());
             UserInteractionDto userInteractionDto = userMapper.toUserInteractionDto(viewer);
+            userInteractionDto.setPicsCnt(getUserPhotoCnt(viewer));
             UserInteractionUrlsDto urls = cacheService.getPreviewGalleryUrls(viewer);
             userInteractionDto
                     .setOnlineStatus(lastSeen)
@@ -122,5 +126,10 @@ public class InteractionUserServiceImpl implements InteractionUserService {
 
             return userInteractionDto;
         }).toList();
+    }
+
+    private int getUserPhotoCnt(User user) {
+
+        return photoRepository.getPhotoCountByUser(user.getId());
     }
 }

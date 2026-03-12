@@ -2,6 +2,7 @@ package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.CityDto;
 import com.spandev.dating.entity.City;
+import com.spandev.dating.exception.CityNotFoundException;
 import com.spandev.dating.mapper.CityMapper;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.service.iface.CityService;
@@ -50,6 +51,34 @@ public class CityServiceImpl implements CityService {
         log.info("Найдено городов: {}", res.size());
 
         return mapToCityDto(res);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<String> findCityNamesByIdsIn(List<Long> cityIds) {
+
+        return cityRepository.findCityNamesByIdsIn(cityIds);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public String findCityNameById(Long cityId) {
+
+        return cityRepository.findCityNameById(cityId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public City findCityById(Long cityId) {
+
+        return cityRepository.findById(cityId).orElseThrow(CityNotFoundException::new);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<City> findCitiesByIdsIn(List<Long> cityIds) {
+
+        return cityRepository.findByIdIn(cityIds);
     }
 
     private List<CityDto> mapToCityDto(List<City> cities) {

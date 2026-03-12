@@ -10,10 +10,8 @@ import com.spandev.dating.entity.Gift;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
 import com.spandev.dating.exception.CityNotFoundException;
-import com.spandev.dating.repository.CityRepository;
-import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.iface.UserService;
+import com.spandev.dating.service.iface.CityService;
 import com.spandev.dating.service.util.EmailCrypto;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
@@ -33,24 +31,16 @@ import static com.spandev.dating.constant.Constants.SPRING;
 @Mapper(componentModel = SPRING)
 public abstract class UserMapper {
 
-    protected CityRepository cityRepository;
+    private CityService cityService;
 
     protected UserRepository userRepository;
-
-    protected UserPhotoRepository photoRepository;
 
     protected EmailCrypto emailCrypto;
 
     @Autowired
-    public void setCityRepository(CityRepository cityRepository) {
+    public void setCityService(CityService cityService) {
 
-        this.cityRepository = cityRepository;
-    }
-
-    @Autowired
-    public void setPhotoRepository(UserPhotoRepository photoRepository) {
-
-        this.photoRepository = photoRepository;
+        this.cityService = cityService;
     }
 
     @Autowired
@@ -99,7 +89,7 @@ public abstract class UserMapper {
     @Mapping(target = "onlineStatus", ignore = true)
     @Mapping(target = "premium", source = "user", qualifiedByName = "mapToPremium")
     @Mapping(target = "age", source = "user.birthDate", qualifiedByName = "mapToAge")
-    @Mapping(target = "picsCnt", source = "user", qualifiedByName = "toPicsCnt")
+    @Mapping(target = "picsCnt", ignore = true)
     @Mapping(target = "mainCity", source = "user", qualifiedByName = "toMainCityName")
     @Mapping(target = "secondaryCities", source = "user", qualifiedByName = "toSecondaryCitiesName")
     public abstract UserInteractionDto toUserInteractionDto(User user);
@@ -119,7 +109,7 @@ public abstract class UserMapper {
     @Named("toMainCityName")
     String toMainCityName(User user) {
 
-        String cityName = cityRepository.findCityNameById(user.getMainCity().getId());
+        String cityName = cityService.findCityNameById(user.getMainCity().getId());
         if (cityName == null) {
             throw new CityNotFoundException();
         }
@@ -131,14 +121,13 @@ public abstract class UserMapper {
     List<String> toSecondaryCitiesName(User user) {
 
         List<Long> cityIds = user.getSecondaryCities().stream().map(City::getId).toList();
-        return cityRepository.findCityNamesByIdsIn(cityIds);
+        return cityService.findCityNamesByIdsIn(cityIds);
     }
 
     @Named("mapToMainCity")
     CityDto mapToMainCity(User user) {
 
-        City city = cityRepository.findById(user.getMainCity().getId())
-                .orElseThrow(() -> new CityNotFoundException("Не могу найти город с ID " + user.getMainCity().getId()));
+        City city = cityService.findCityById(user.getMainCity().getId());
 
         return new CityDto().setId(city.getId()).setName(city.getName()).setAreaName(city.getArea().getName());
     }
@@ -147,7 +136,7 @@ public abstract class UserMapper {
     List<CityDto> mapToSecondaryCities(User user) {
 
         List<Long> cityIds = user.getSecondaryCities().stream().map(City::getId).toList();
-        List<City> secondaryCitiesList = cityRepository.findByIdIn(cityIds);
+        List<City> secondaryCitiesList = cityService.findCitiesByIdsIn(cityIds);
 
         return secondaryCitiesList.stream().map(city ->
                 new CityDto()
@@ -276,8 +265,7 @@ public abstract class UserMapper {
     City idToCity(Long id) {
 
         if (id == null) return null;
-        return cityRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Не могу найти город с ID " + id));
+        return cityService.findCityById(id);
     }
 
     @Named("mapAge")
@@ -321,12 +309,6 @@ public abstract class UserMapper {
     int mapToAge(LocalDate birthDate) {
 
         return Period.between(birthDate, LocalDate.now(ZoneId.of("UTC"))).getYears();
-    }
-
-    @Named("toPicsCnt")
-    int toPicsCnt(User user) {
-
-        return photoRepository.getPhotoCountByUser(user.getId());
     }
 
 }
