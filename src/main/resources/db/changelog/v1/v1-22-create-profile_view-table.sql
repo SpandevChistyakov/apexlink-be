@@ -23,4 +23,7 @@ ALTER TABLE v1.profile_view
 CREATE INDEX idx_profile_view_viewer ON v1.profile_view (viewer);
 CREATE INDEX idx_profile_view_viewed ON v1.profile_view (viewed);
 
+ALTER TABLE v1.profile_view
+    ADD CONSTRAINT check_profile_view_not_self CHECK (viewer <> viewed);
+
 /*--------------------------------------------------------------------------------------------------------------------*/

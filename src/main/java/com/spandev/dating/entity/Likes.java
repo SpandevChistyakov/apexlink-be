@@ -1,6 +1,7 @@
 package com.spandev.dating.entity;
 
 import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -12,29 +13,27 @@ import java.time.Instant;
 @Setter
 @Accessors(chain = true)
 @Table(name = "likes", schema = "v1")
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Likes {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "LIKES_SEQ")
-    @SequenceGenerator(name = "LIKES_SEQ", sequenceName = "v1.LIKES_SEQ", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "likes_seq")
+    @SequenceGenerator(name = "likes_seq", sequenceName = "v1.likes_seq", allocationSize = 1)
     @Column(name = "id", nullable = false, unique = true)
+    @EqualsAndHashCode.Include
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_init")
-    private User userInit;
+    @Column(name = "created_at", nullable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_target")
-    private User userTarget;
-
-    @Column(name = "likes")
-    private Boolean likes;
+    @JoinColumn(name = "to_user", nullable = false)
+    private User toUser;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "photo_id")
-    private UserPhoto photo;
+    @JoinColumn(name = "from_user", nullable = false)
+    private User fromUser;
 
-    @Column(name = "liked_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
-    private Instant likedAt;
+    @Column(name = "checked", nullable = false)
+    private boolean checked;
 }

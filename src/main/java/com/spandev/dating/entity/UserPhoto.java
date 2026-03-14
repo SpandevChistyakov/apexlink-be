@@ -8,7 +8,6 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.Instant;
-import java.util.List;
 
 @Entity
 @Getter
@@ -45,8 +44,5 @@ public class UserPhoto {
 
     @Column(name = "description", length = 50)
     private String description;
-
-    @OneToMany(mappedBy = "photo", fetch = FetchType.LAZY)
-    private List<Likes> likes;
 
 }

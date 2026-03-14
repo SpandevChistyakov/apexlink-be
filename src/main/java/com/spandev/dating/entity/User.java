@@ -167,12 +167,6 @@ public class User {
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<UserPhoto> userPhotos;
 
-    @OneToMany(mappedBy = "userInit", fetch = FetchType.LAZY)
-    private List<Likes> userLikesInit;
-
-    @OneToMany(mappedBy = "userTarget", fetch = FetchType.LAZY)
-    private List<Likes> userLikesTarget;
-
     @OneToOne(mappedBy = "user")
     private AutoPortrait autoPortrait;
 
