@@ -17,8 +17,8 @@ import java.time.Instant;
 public class AutoPortrait {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "AUTO_PORTRAIT_SEQ")
-    @SequenceGenerator(name = "AUTO_PORTRAIT_SEQ", sequenceName = "v1.AUTO_PORTRAIT_SEQ", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "auto_portrait_seq")
+    @SequenceGenerator(name = "auto_portrait_seq", sequenceName = "v1.auto_portrait_seq", allocationSize = 1)
     @Column(name = "id", nullable = false, unique = true, updatable = false)
     private Long id;
 

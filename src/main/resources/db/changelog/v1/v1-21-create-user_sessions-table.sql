@@ -33,4 +33,5 @@ ALTER TABLE v1.user_sessions
 CREATE INDEX idx_user_sessions_user_uuid ON v1.user_sessions (user_uuid);
 CREATE INDEX idx_user_sessions_refresh_token_hash ON v1.user_sessions (refresh_token_hash);
 CREATE INDEX idx_user_sessions_expires_at ON v1.user_sessions (expires_at);
-CREATE INDEX idx_user_sessions_active ON v1.user_sessions (expires_at) WHERE expires_at > NOW();
+
+/*--------------------------------------------------------------------------------------------------------------------*/

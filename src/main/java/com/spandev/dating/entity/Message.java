@@ -15,8 +15,8 @@ import java.time.Instant;
 public class Message {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "MESSAGES_SEQ")
-    @SequenceGenerator(name = "MESSAGES_SEQ", sequenceName = "v1.MESSAGES_SEQ", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "messages_seq")
+    @SequenceGenerator(name = "messages_seq", sequenceName = "v1.messages_seq", allocationSize = 1)
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
 

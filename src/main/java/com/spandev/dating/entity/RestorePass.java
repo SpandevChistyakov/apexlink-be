@@ -17,8 +17,8 @@ import java.time.Instant;
 public class RestorePass {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "RESTORE_PASS_SEQ")
-    @SequenceGenerator(name = "RESTORE_PASS_SEQ", sequenceName = "v1.RESTORE_PASS_SEQ", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "restore_pass_seq")
+    @SequenceGenerator(name = "restore_pass_seq", sequenceName = "v1.restore_pass_seq", allocationSize = 1)
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
 

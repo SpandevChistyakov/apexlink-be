@@ -17,8 +17,8 @@ import java.time.Instant;
 public class UserPhoto {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "USER_PHOTOS_SEQ")
-    @SequenceGenerator(name = "USER_PHOTOS_SEQ", sequenceName = "v1.USER_PHOTOS_SEQ", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "user_photos_seq")
+    @SequenceGenerator(name = "user_photos_seq", sequenceName = "v1.user_photos_seq", allocationSize = 1)
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
 

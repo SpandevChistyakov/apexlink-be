@@ -15,8 +15,8 @@ import java.util.List;
 public class Authority {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "AUTHORITIES_SEQ")
-    @SequenceGenerator(name = "AUTHORITIES_SEQ", sequenceName = "v1.AUTHORITIES_SEQ", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "authorities_seq")
+    @SequenceGenerator(name = "authorities_seq", sequenceName = "v1.authorities_seq", allocationSize = 1)
     @Column(name = "id")
     private Long id;
 

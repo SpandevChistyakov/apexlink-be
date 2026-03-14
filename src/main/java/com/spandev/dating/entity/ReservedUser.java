@@ -19,8 +19,8 @@ import java.util.UUID;
 public class ReservedUser {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "RESERVED_USERS_SEQ")
-    @SequenceGenerator(name = "RESERVED_USERS_SEQ", sequenceName = "v1.RESERVED_USERS_SEQ", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "reserved_users_seq")
+    @SequenceGenerator(name = "reserved_users_seq", sequenceName = "v1.reserved_users_seq", allocationSize = 1)
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
 

@@ -1,14 +1,14 @@
 /*--------------------------------------------------------------------------------------------------------------------*/
 /*  cities */
 
-DROP SEQUENCE IF EXISTS v1.CITIES_SEQ CASCADE;
+DROP SEQUENCE IF EXISTS v1.cities_seq CASCADE;
 DROP TABLE IF EXISTS v1.cities CASCADE;
 
-CREATE SEQUENCE v1.CITIES_SEQ AS BIGINT START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE v1.cities_seq AS BIGINT START WITH 1 INCREMENT BY 1;
 
 CREATE TABLE v1.cities
 (
-    id        BIGINT PRIMARY KEY DEFAULT nextval('v1.CITIES_SEQ'::regclass),
+    id        BIGINT PRIMARY KEY DEFAULT nextval('v1.cities_seq'::regclass),
     source_id BIGINT       NOT NULL,
     name      VARCHAR(128) NOT NULL,
     in_city   VARCHAR(128) NOT NULL,
@@ -1268,4 +1268,4 @@ VALUES (1, 171, 'Электросталь', 'Электростали', 1),
        (1246, 813, 'Калуга', 'Калуге', 23);
 
 /* Обновляем последовательность */
-SELECT setval('v1.CITIES_SEQ', COALESCE((SELECT MAX(id) FROM v1.cities), 0) + 1);
+SELECT setval('v1.cities_seq', COALESCE((SELECT MAX(id) FROM v1.cities), 0) + 1);

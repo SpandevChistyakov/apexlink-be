@@ -15,8 +15,8 @@ import java.util.List;
 public class Role {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "ROLES_SEQ")
-    @SequenceGenerator(name = "v1.ROLES_SEQ", sequenceName = "v1.ROLES_SEQ", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "roles_seq")
+    @SequenceGenerator(name = "v1.roles_seq", sequenceName = "v1.roles_seq", allocationSize = 1)
     @Column(name = "id")
     private Long id;
 

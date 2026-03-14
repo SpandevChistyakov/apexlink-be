@@ -56,3 +56,15 @@ databaseChangeLog:
   - include:
       file: v1-19-create-change_email_request.sql
       relativeToChangelogFile: true
+  - include:
+      file: v1-20-create-change_password_request.sql
+      relativeToChangelogFile: true
+  - include:
+      file: v1-21-create-user_sessions-table.sql
+      relativeToChangelogFile: true
+  - include:
+      file: v1-22-create-profile_view-table.sql
+      relativeToChangelogFile: true
+  - include:
+      file: v1-23-create-photo_duplicates-table.sql
+      relativeToChangelogFile: true

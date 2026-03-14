@@ -1,14 +1,14 @@
 /*--------------------------------------------------------------------------------------------------------------------*/
 /*  gifts */
 
-DROP SEQUENCE IF EXISTS v1.GIFTS_SEQ CASCADE;
+DROP SEQUENCE IF EXISTS v1.gifts_seq CASCADE;
 DROP TABLE IF EXISTS v1.gifts CASCADE;
 
-CREATE SEQUENCE v1.GIFTS_SEQ AS BIGINT START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE v1.gifts_seq AS BIGINT START WITH 1 INCREMENT BY 1;
 
 CREATE TABLE v1.gifts
 (
-    id            BIGINT PRIMARY KEY                DEFAULT nextval('v1.GIFTS_SEQ'::regclass),
+    id            BIGINT PRIMARY KEY                DEFAULT nextval('v1.gifts_seq'::regclass),
     to_user       BIGINT                   NOT NULL,
     from_user     BIGINT                   NOT NULL,
     gift_id       INTEGER                  NOT NULL,

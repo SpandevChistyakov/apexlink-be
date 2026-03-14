@@ -1,14 +1,14 @@
 /*--------------------------------------------------------------------------------------------------------------------*/
 /*  auto_portrait */
 
-DROP SEQUENCE IF EXISTS v1.AUTO_PORTRAIT_SEQ CASCADE;
+DROP SEQUENCE IF EXISTS v1.auto_portrait_seq CASCADE;
 DROP TABLE IF EXISTS v1.auto_portrait CASCADE;
 
-CREATE SEQUENCE v1.AUTO_PORTRAIT_SEQ AS BIGINT START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE v1.auto_portrait_seq AS BIGINT START WITH 1 INCREMENT BY 1;
 
 CREATE TABLE v1.auto_portrait
 (
-    id                         BIGINT PRIMARY KEY                DEFAULT nextval('v1.AUTO_PORTRAIT_SEQ'::regclass),
+    id                         BIGINT PRIMARY KEY                DEFAULT nextval('v1.auto_portrait_seq'::regclass),
     user_id                    BIGINT                   NOT NULL UNIQUE,
 
     /* === 1. ФУНДАМЕНТ: ПРОШЛОЕ, ОБРАЗОВАНИЕ, МИРОВОЗЗРЕНИЕ === */

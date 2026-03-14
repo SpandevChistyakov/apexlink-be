@@ -15,8 +15,8 @@ import java.time.Instant;
 public class Gift {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "GIFTS_SEQ")
-    @SequenceGenerator(name = "GIFTS_SEQ", sequenceName = "v1.GIFTS_SEQ", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "gifts_seq")
+    @SequenceGenerator(name = "gifts_seq", sequenceName = "v1.gifts_seq", allocationSize = 1)
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
 

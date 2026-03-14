@@ -1,11 +1,11 @@
-DROP SEQUENCE IF EXISTS v1.USERS_SEQ CASCADE;
+DROP SEQUENCE IF EXISTS v1.users_seq CASCADE;
 DROP TABLE IF EXISTS v1.users CASCADE;
 
-CREATE SEQUENCE v1.USERS_SEQ AS BIGINT START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE v1.users_seq AS BIGINT START WITH 1 INCREMENT BY 1;
 
 CREATE TABLE v1.users
 (
-    id                        BIGINT PRIMARY KEY                DEFAULT nextval('v1.USERS_SEQ'::regclass),
+    id                        BIGINT PRIMARY KEY                DEFAULT nextval('v1.users_seq'::regclass),
     phone                     VARCHAR(64) UNIQUE,
     uuid_id                   UUID UNIQUE,
     balance                   INTEGER                  NOT NULL,

@@ -15,8 +15,8 @@ import java.util.List;
 public class Area {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "AREA_SEQ")
-    @SequenceGenerator(name = "AREA_SEQ", sequenceName = "v1.AREA_SEQ", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "area_seq")
+    @SequenceGenerator(name = "area_seq", sequenceName = "v1.area_seq", allocationSize = 1)
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
 
