@@ -29,6 +29,9 @@ public class EmailServiceImpl implements EmailService {
     @Value("${server.host}")
     private String host;
 
+    @Value("${server.http-scheme}")
+    private String httpScheme;
+
     @Override
     public void sendNewUserEmail(String to, String token, String pass) {
 
@@ -50,7 +53,7 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendRestorePasswordEmail(String to, String token) {
 
-        String resetLink = "https://" + host + "/new-password?token=" + token;
+        String resetLink = httpScheme + "://" + host + "/new-password?token=" + token;
         log.info("Ссылка для восстановления пароля: {}", resetLink);
 
         try {
@@ -87,8 +90,8 @@ public class EmailServiceImpl implements EmailService {
                                                      String newEmail, String oldEmail) {
 
         try {
-            String confirmLink = "https://" + host + "/change-email?token=" + confirmToken;
-            String cancelLink = "https://" + host + "/change-email?token=" + cancelToken;
+            String confirmLink = httpScheme + "://" + host + "/change-email?token=" + confirmToken;
+            String cancelLink = httpScheme + "://" + host + "/change-email?token=" + cancelToken;
 
             String emailContent = loadEmailTemplate("change-email-notification.html")
                     .replace("{{oldEmail}}", oldEmail)
@@ -109,8 +112,8 @@ public class EmailServiceImpl implements EmailService {
     public void sendChangePasswordInstruction(String to, String confirmToken, String cancelToken) {
 
         try {
-            String confirmLink = "https://" + host + "/change-password?token=" + confirmToken;
-            String cancelLink = "https://" + host + "/change-password?token=" + cancelToken;
+            String confirmLink = httpScheme + "://" + host + "/change-password?token=" + confirmToken;
+            String cancelLink = httpScheme + "://" + host + "/change-password?token=" + cancelToken;
 
             String emailContent = loadEmailTemplate("change-password-instructions.html")
                     .replace("{{confirmLink}}", confirmLink)

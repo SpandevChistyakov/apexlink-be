@@ -27,6 +27,9 @@ public class AuthController {
     @Value("${app.security.jwt.refresh-token-ttl}")
     private Integer ttlRefreshToken;
 
+    @Value("${server.http-scheme}")
+    private String sslEnabled;
+
     private final TokenService tokenService;
 
     private final LoginService loginService;
@@ -93,12 +96,14 @@ public class AuthController {
 
     private ResponseCookie getCookie(String refreshToken, Integer ttl) {
 
+        boolean isHttps = sslEnabled.equals("https");
+
         return ResponseCookie.from("refreshToken", refreshToken)
                 .httpOnly(true)
-                .secure(true)
+                .secure(isHttps)
                 .path("/")
                 .maxAge(ttl)
-                .sameSite("None")
+                .sameSite(isHttps ? "None" : "Lax")
                 .build();
     }
 

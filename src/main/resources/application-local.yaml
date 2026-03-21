@@ -1,0 +1,140 @@
+# =======================================================
+# LOCAL PROFILE - Локальная разработка
+# =======================================================
+spring:
+  config:
+    activate:
+      on-profile: local
+
+  # БД
+  datasource:
+    url: jdbc:postgresql://localhost:5400/apexlink
+    username: post
+    password: post
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+
+  # JPA — на локалке показываем SQL
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        show_sql: true
+
+  # Kafka
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+      acks: all
+      retries: 3
+    consumer:
+      group-id: apex-consumer-group-local
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+      enable-auto-commit: false
+    listener:
+      ack-mode: manual_immediate
+      concurrency: 3
+
+  # Redis
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: redis123
+      database: 0
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  # Elasticsearch
+  elasticsearch:
+    uris: http://localhost:9200
+    connection-timeout: 10s
+    socket-timeout: 30s
+
+  # Mail (локальный)
+  mail:
+    host: localhost
+    port: 1025
+    username: "support@apexlink.ru"
+    password: ""
+    protocol: smtp
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+# =======================================================
+# CUSTOM APP CONFIG
+# =======================================================
+app:
+  # MinIO
+  minio:
+    endpoint: http://localhost:9000
+    access.key: minio
+    secret.key: minio123
+    user.photos.bucket: user-photos
+    user.videos.bucket: user-videos
+    connect-timeout: 10000
+    write-timeout: 60000
+    read-timeout: 10000
+
+  # Кэши
+  cache:
+    keys:
+      prefix: "apex:local:"
+
+  # JWT
+  security:
+    jwt:
+      secret: my-256-bit-secret-key-change-for-local-env
+      access-token-ttl: 600000
+      refresh-token-ttl: 2592000
+
+  # Шифрование
+  encryption:
+    aes-key: local-aes-key
+    hmac:
+      refresh-token-key: "fVlVP4EfYFHYeq6ED4BONRrXCN184NU1hUdkltewk14="
+      device-fingerprint-key: "fVlVP4EfYFHYeq6ED4BONRrXCN184NU1hUdkltewk14="
+      photo-fingerprint-key: "fVlVP4EfYFHYeq6ED4BONRrXCN184NU1hUdkltewk14="
+      video-fingerprint-key: "fVlVP4EfYFHYeq6ED4BONRrXCN184NU1hUdkltewk14="
+      email-key: "RfRfkWnuThV7Fk1AEXb0TXPZwe0BWrvkSiSRz9Xspf8="
+
+# =======================================================
+# SERVER
+# =======================================================
+server:
+  port: 8443
+  host: localhost:3000
+  http-scheme: https
+  ssl:
+    enabled: true
+    key-store-type: PKCS12
+    key-store: classpath:server.p12
+    key-store-password: ${key_store_pass:}
+
+# =======================================================
+# LOGGING
+# =======================================================
+logging:
+  level:
+    com.spandev.dating: DEBUG
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

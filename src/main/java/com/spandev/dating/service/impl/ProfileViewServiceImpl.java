@@ -6,6 +6,7 @@ import com.spandev.dating.repository.ProfileViewRepository;
 import com.spandev.dating.service.iface.ProfileViewService;
 import com.spandev.dating.service.kafka.dto.ViewProfileNotificationDto;
 import com.spandev.dating.service.kafka.mapper.ViewProfileUserMapper;
+import com.spandev.dating.ws.impl.WebSocketNotificationServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -39,7 +40,7 @@ public class ProfileViewServiceImpl implements ProfileViewService {
      * В любом случае добавляется запись со статусом "checked=false"
      * </p>
      *
-     * @see com.spandev.dating.service.impl.WebSocketNotificationServiceImpl#sendProfileViewNotification
+     * @see WebSocketNotificationServiceImpl#sendProfileViewNotification
      */
     @Override
     @Transactional

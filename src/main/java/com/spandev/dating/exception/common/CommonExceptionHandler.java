@@ -45,6 +45,15 @@ public class CommonExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(UnknownEventTypeException.class)
+    public ResponseEntity<ServerResponse<Void>> handleUnknownEventTypeException(UnknownEventTypeException e) {
+
+        log.error("UnknownEventTypeException: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.UNKNOWN_EVENT_TYPE);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler(NoSuchAlgorithmException.class)
     public ResponseEntity<ServerResponse<Void>> handleNoSuchAlgorithmException(NoSuchAlgorithmException e) {
 

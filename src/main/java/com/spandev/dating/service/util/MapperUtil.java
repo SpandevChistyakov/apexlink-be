@@ -10,19 +10,32 @@ import java.io.IOException;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class MapperUtil<T> {
+public class MapperUtil {
 
     private final ObjectMapper objectMapper;
 
-    public T readJsonFromString(String strObj, Class<T> tClass) {
+    public <T> T objFromJsonString(String strObj, Class<T> tClass) {
 
         try {
 
-            log.info("Хочу сериализовать строку в JSON класса {}", tClass);
+            log.info("Хочу сериализовать строку в объект {}", tClass);
             return objectMapper.readValue(strObj, tClass);
         } catch (IOException e) {
 
-            log.error("Не могу получить JSON из строки {}", strObj);
+            log.error("Не могу получить объект из {}", strObj);
+            throw new RuntimeException(e);
+        }
+    }
+
+    public <T> String objToJsonString(T tObj) {
+
+        try {
+
+            log.info("Хочу сериализовать объект в JSON класса {}", tObj.getClass().getSimpleName());
+            return objectMapper.writeValueAsString(tObj);
+        } catch (IOException e) {
+
+            log.error("Не могу получить JSON из объекта {}", tObj.getClass().getSimpleName());
             throw new RuntimeException(e);
         }
     }

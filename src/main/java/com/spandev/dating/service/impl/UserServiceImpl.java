@@ -43,6 +43,7 @@ import java.util.stream.Collectors;
 
 import static com.spandev.dating.constant.Constants.*;
 import static com.spandev.dating.constant.RedisKey.LAST_SEEN_VALUE_PREFIX;
+import static com.spandev.dating.constant.RedisKey.USER_LIKES_SET;
 
 @Service
 @Slf4j
@@ -129,6 +130,8 @@ public class UserServiceImpl implements UserService {
 
             if (!profileOwnerUuid.equals(currentUser.getUuidId())) {
                 hideFieldsIfNotMyProfile(userProfileDto);
+                setMatch(profileOwnerUuid, currentUser.getUuidId(), userProfileDto);
+                setILike(profileOwnerUuid, currentUser, userProfileDto);
             }
 
             resultDto.setPayload(userProfileDto);
@@ -178,6 +181,41 @@ public class UserServiceImpl implements UserService {
                 .setNotifyGifts(null)
                 .setProfileVersion(null)
                 .setNewViews(null);
+    }
+
+    private void setMatch(UUID profileOwnerUuid, UUID currentUserUuid, UserProfileDto profileDto) {
+
+        profileDto.setMatch(false);
+
+        String currentUserKey = USER_LIKES_SET + currentUserUuid;
+        String targetUserKey = USER_LIKES_SET + profileOwnerUuid;
+
+        try {
+
+            boolean profileOwnerLikesMe = Boolean.TRUE.equals(redisTemplate.opsForSet().isMember(targetUserKey, currentUserUuid.toString()));
+            boolean iLikeProfileOwner = Boolean.TRUE.equals(redisTemplate.opsForSet().isMember(currentUserKey, profileOwnerUuid.toString()));
+
+            if (profileOwnerLikesMe && iLikeProfileOwner) {
+                profileDto.setMatch(true);
+            }
+        } catch (Exception e) {
+
+            // TODO Вытащить данные из базы
+        }
+
+    }
+
+    private void setILike(UUID profileOwnerUuid, User currentUser, UserProfileDto userProfileDto) {
+
+        String cacheKey = USER_LIKES_SET + currentUser.getUuidId();
+        try {
+
+            boolean iLike = Boolean.TRUE.equals(redisTemplate.opsForSet().isMember(cacheKey, profileOwnerUuid.toString()));
+            userProfileDto.setILike(iLike);
+        } catch (Exception e) {
+
+            // TODO Вытащить данные из базы
+        }
     }
 
     @Override

@@ -7,6 +7,7 @@ import com.spandev.dating.service.util.Status;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +22,8 @@ import java.util.UUID;
 public class CacheController {
 
     private final UserCacheService userCacheService;
+
+    private final RedisTemplate<String, String> redisTemplate;
 
     @GetMapping("/videoUrls/{userUuid}")
     public ResponseEntity<ServerResponse<List<VideoAnswerDto>>> createVideoUrls(@PathVariable UUID userUuid) {
@@ -44,6 +47,14 @@ public class CacheController {
     public void deleteVideoUrls(@PathVariable UUID userUuid) {
 
         userCacheService.evictVideoCache(userUuid);
+    }
+
+    @DeleteMapping
+    @Operation(description = "Удалить данные из Redis")
+    public void deleteLikeStatsCache() {
+
+        assert redisTemplate.getConnectionFactory() != null;
+        redisTemplate.getConnectionFactory().getConnection().flushDb();
     }
 
 }

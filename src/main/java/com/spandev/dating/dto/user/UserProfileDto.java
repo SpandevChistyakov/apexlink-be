@@ -40,6 +40,12 @@ public class UserProfileDto implements Serializable {
     @JsonProperty("avatar")
     private String avatar;
 
+    @JsonProperty("match")
+    private boolean match;
+
+    @JsonProperty("iLike")
+    private boolean iLike;
+
     @JsonProperty("lastActive")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String lastActive;

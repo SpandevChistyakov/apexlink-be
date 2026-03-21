@@ -34,6 +34,9 @@ public class Likes {
     @JoinColumn(name = "from_user", nullable = false)
     private User fromUser;
 
+    @Column(name = "mutual", nullable = false)
+    private boolean mutual;
+
     @Column(name = "checked", nullable = false)
     private boolean checked;
 }

@@ -1,0 +1,123 @@
+# =======================================================
+# DEV PROFILE - Dev стенд (самоподписанный SSL)
+# =======================================================
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  # БД
+  datasource:
+    url: jdbc:postgresql://dev-db:5432/apexlink
+    username: ${DEV_DB_USER}
+    password: ${DEV_DB_PASS}
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle: 5
+
+  # JPA
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        show_sql: false
+
+  # Kafka
+  kafka:
+    bootstrap-servers: dev-kafka:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+    consumer:
+      group-id: apex-consumer-group-dev
+      auto-offset-reset: earliest
+
+  # Redis
+  data:
+    redis:
+      host: ${DEV_REDIS_HOST}
+      port: ${DEV_REDIS_PORT}
+      password: ${DEV_REDIS_PASSWORD}
+
+  # Elasticsearch
+  elasticsearch:
+    uris: ${DEV_ELASTICSEARCH_URIS}
+
+  # Mail
+  mail:
+    host: ${DEV_SMTP_HOST}
+    port: ${DEV_SMTP_PORT}
+    username: ${DEV_SMTP_USERNAME}
+    password: ${DEV_SMTP_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# =======================================================
+# SERVER
+# =======================================================
+server:
+  port: 8443
+  host: dev.apexlink.com
+  http-scheme: https
+  ssl:
+    enabled: true
+    key-store-type: PKCS12
+    key-store: classpath:dev-selfsigned.p12
+    key-store-password: changeit
+
+# =======================================================
+# CUSTOM APP CONFIG
+# =======================================================
+app:
+  minio:
+    endpoint: ${DEV_MINIO_ENDPOINT}
+    access.key: ${DEV_MINIO_ACCESS_KEY}
+    secret.key: ${DEV_MINIO_SECRET_KEY}
+
+  security:
+    jwt:
+      secret: ${DEV_JWT_SECRET}
+      access-token-ttl: 600000
+      refresh-token-ttl: 2592000
+
+  encryption:
+    aes-key: ${DEV_AES_KEY}
+    hmac:
+      refresh-token-key: ${DEV_HMAC_REFRESH_KEY}
+      device-fingerprint-key: ${DEV_HMAC_DEVICE_KEY}
+      photo-fingerprint-key: ${DEV_HMAC_PHOTO_KEY}
+      video-fingerprint-key: ${DEV_HMAC_VIDEO_KEY}
+      email-key: ${DEV_HMAC_EMAIL_KEY}
+
+  cache:
+    keys:
+      prefix: "apex:dev:"
+
+# =======================================================
+# KAFKA TOPICS (dev)
+# =======================================================
+kafka:
+  topics:
+    user-events:
+      partitions: 2
+      replication: 2
+    notification-events:
+      partitions: 2
+      replication: 2
+
+# =======================================================
+# LOGGING
+# =======================================================
+logging:
+  level:
+    com.spandev.dating: INFO
+    org.springframework: INFO
+    org.hibernate.SQL: INFO
+  file:
+    name: /var/log/dating-app/dev/application.log

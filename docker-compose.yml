@@ -11,6 +11,13 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init-db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U post"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - apexlink-network
 
   redis:
     image: redis:7-alpine
@@ -20,6 +27,13 @@ services:
     command: redis-server --appendonly yes --requirepass redis123
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - apexlink-network
 
   minio:
     image: minio/minio:latest
@@ -33,6 +47,13 @@ services:
     volumes:
       - minio_data:/data
     command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - apexlink-network
 
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
@@ -45,6 +66,13 @@ services:
       - "9200:9200"
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9200/_cluster/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - apexlink-network
 
   zookeeper:
     image: wurstmeister/zookeeper:latest
@@ -52,36 +80,73 @@ services:
     ports:
       - "2181:2181"
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "2181"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - apexlink-network
 
   kafka:
     image: wurstmeister/kafka:latest
     container_name: dating-kafka
     depends_on:
-      - zookeeper
+      zookeeper:
+        condition: service_healthy
     ports:
       - "9092:9092"
     environment:
       # Основные настройки
+      KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+
+      # Настройки слушателей (КРИТИЧЕСКИ ВАЖНО)
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
       KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
 
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      # Настройки репликации для single-node
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 1
 
-      # Опционально: создаем топики при запуске
-#      KAFKA_CREATE_TOPICS: "my-topic:1:1:compact,user-events:3:1,batch-processing-topic:3:1"
+      # Авто-создание топиков
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_NUM_PARTITIONS: 1
 
       # Настройки производительности
-      KAFKA_MESSAGE_MAX_BYTES: 10485760  # 10MB для больших сообщений
+      KAFKA_MESSAGE_MAX_BYTES: 10485760
       KAFKA_REPLICA_FETCH_MAX_BYTES: 10485760
       KAFKA_FETCH_MESSAGE_MAX_BYTES: 10485760
 
+      # Настройки логов
+      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_LOG_SEGMENT_BYTES: 1073741824
+      KAFKA_LOG_CLEANUP_POLICY: delete
+
+      # Настройки лидерства
+      KAFKA_UNCLEAN_LEADER_ELECTION_ENABLE: "false"
+      KAFKA_MIN_INSYNC_REPLICAS: 1
+
+      # Таймауты для ZooKeeper
+      KAFKA_ZOOKEEPER_SESSION_TIMEOUT_MS: 18000
+      KAFKA_ZOOKEEPER_CONNECTION_TIMEOUT_MS: 18000
+
+      # JMX для мониторинга (опционально)
+#      KAFKA_JMX_OPTS: "-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Dcom.sun.management.jmxremote.rmi.port=9999 -Dcom.sun.management.jmxremote.port=9999"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - kafka_data:/kafka
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "kafka-topics.sh", "--bootstrap-server", "localhost:9092", "--list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    networks:
+      - apexlink-network
 
   mailhog:
     image: mailhog/mailhog:latest
@@ -89,9 +154,16 @@ services:
     ports:
       - "1025:1025"
       - "8025:8025"
+    networks:
+      - apexlink-network
 
 volumes:
   postgres_data:
   redis_data:
   minio_data:
   elasticsearch_data:
+  kafka_data:  # Добавлен volume для Kafka
+
+networks:
+  apexlink-network:
+    driver: bridge

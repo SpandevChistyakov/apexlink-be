@@ -2,9 +2,11 @@ package com.spandev.dating.controller;
 
 import com.spandev.dating.entity.User;
 import com.spandev.dating.exception.user.UserNotFoundException;
+import com.spandev.dating.model.KafkaMessage;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.kafka.dto.ViewProfileNotificationDto;
 import com.spandev.dating.service.kafka.producer.KafkaProducerService;
+import com.spandev.dating.service.util.MapperUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
-import static com.spandev.dating.constant.Constants.NOTIFICATION_TOPIC;
+import static com.spandev.dating.constant.Constants.NOTIFICATION_EVENTS_TOPIC;
+import static com.spandev.dating.constant.Constants.PROFILE_VIEW_EVENT;
 
 @Slf4j
 @RestController
@@ -27,6 +30,8 @@ public class ProfileViewController {
     private final UserRepository userRepository;
 
     private final KafkaProducerService producerService;
+
+    private final MapperUtil mapperUtil;
 
     /**
      * Эндпоинт для обработки просмотра профиля и отправки
@@ -45,13 +50,18 @@ public class ProfileViewController {
                     .setProfileOwnerUuid(profileOwner.getUuidId())
                     .setProfileOwnerId(profileOwner.getId());
 
-            producerService.sendObjectAsJson(NOTIFICATION_TOPIC, dto);
+            String notification = mapperUtil.objToJsonString(dto);
+            KafkaMessage notificationMessage = new KafkaMessage()
+                    .setEvent(PROFILE_VIEW_EVENT)
+                    .setMessage(notification);
+
+            producerService.sendObjectAsJson(NOTIFICATION_EVENTS_TOPIC, notificationMessage);
 
             return ResponseEntity.ok().build();
 
         } catch (Exception e) {
 
-            log.error("Error viewing profile: {}", e.getMessage());
+            log.error("ОШИБКА! {}", e.getMessage());
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }

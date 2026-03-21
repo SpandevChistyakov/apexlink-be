@@ -18,7 +18,11 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.Arrays;
 
 @Configuration
 @RequiredArgsConstructor
@@ -36,7 +40,7 @@ public class SecurityConfig {
 
         http
                 .authenticationManager(authManager)
-                .cors(Customizer.withDefaults())
+                .cors(Customizer.withDefaults()) // Будет использовать corsConfigurationSource бин
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
@@ -46,7 +50,8 @@ public class SecurityConfig {
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(sessionValidationFilter, JwtAuthFilter.class)
                 .authorizeHttpRequests(auth -> auth
-                        // Группируем по типам для читаемости
+                        // разрешаем OPTIONS запросы для всех эндпоинтов !!!
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         // === ПУБЛИЧНЫЕ ЭНДПОИНТЫ ===
                         .requestMatchers(HttpMethod.POST,
@@ -82,7 +87,8 @@ public class SecurityConfig {
                                 "/api/email",
                                 "/api/secure/changePassRequest",
                                 "/api/email/confirmationCode",
-                                "/api/users/a-search"
+                                "/api/users/a-search",
+                                "/api/likes"
                         ).authenticated()
 
                         .requestMatchers(HttpMethod.GET,

@@ -16,7 +16,7 @@ public class SessionsCleaner {
 
     private final UserSessionRepository sessionRepository;
 
-    @Scheduled(cron = "0 0 1 * * *")
+    @Scheduled(cron = "0 0 5 * * *")
     @Transactional
     public void cleanSessions() {
 

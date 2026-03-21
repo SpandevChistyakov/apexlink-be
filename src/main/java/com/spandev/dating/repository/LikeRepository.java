@@ -1,0 +1,48 @@
+package com.spandev.dating.repository;
+
+import com.spandev.dating.entity.Likes;
+import com.spandev.dating.scheduler.dto.DeleteLikesDto;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface LikeRepository extends JpaRepository<Likes, Long> {
+
+    boolean existsByFromUserUuidIdAndToUserUuidId(UUID fromUserId, UUID toUserId);
+
+    @Query("SELECT l FROM Likes l JOIN FETCH l.fromUser fu JOIN FETCH l.toUser tu WHERE fu.uuidId = :fuUuid AND tu.uuidId = :tuUuid")
+    Optional<Likes> findLikeWithUsersExtracted(@Param("fuUuid") UUID fromUserUuid, @Param("tuUuid") UUID toUserUuid);
+
+    @Modifying
+    @Query("UPDATE Likes l SET l.mutual = FALSE WHERE l.fromUser.uuidId = :fuUuid AND l.toUser.uuidId = :tuUuid")
+    void setMutualFalse(@Param("fuUuid") UUID fromUserUuid, @Param("tuUuid") UUID toUserUuid);
+
+    @Query("SELECT l.fromUser.uuidId, l.toUser.uuidId FROM Likes l WHERE l.createdAt < :delPoint")
+    List<DeleteLikesDto> findLikesToDelete(@Param("delPoint") Instant delPoint);
+
+    @Modifying
+    @Query("DELETE FROM Likes l WHERE l.createdAt < :delPoint")
+    int deleteOldLikes(@Param("delPoint") Instant delPoint);
+
+    @Query("SELECT l FROM Likes l " +
+            "JOIN FETCH l.fromUser fu " +
+            "JOIN FETCH l.toUser tu " +
+            "WHERE l.mutual = FALSE " +
+            "AND (fu.uuidId IN :uuids OR tu.uuidId IN :uuids)")
+    List<Likes> findAllByUserUuids(@Param("uuids") List<UUID> uuids);
+
+    @Query("SELECT l FROM Likes l " +
+            "JOIN FETCH l.fromUser fu " +
+            "JOIN FETCH l.toUser tu " +
+            "WHERE l.mutual = FALSE " +
+            "AND (fu.uuidId = :uuidId OR tu.uuidId = :uuidId)")
+    List<Likes> findAllByUserUuid(@Param("uuidId") UUID uuidId);
+}
+
+

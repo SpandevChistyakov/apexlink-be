@@ -37,6 +37,8 @@ public class Status {
 
     // Ошибки валидации данных (400)
     public static final Status BAD_REQUEST = new Status(400, "BAD_REQUEST", "Некорректный запрос");
+    public static final Status UNKNOWN_EVENT_TYPE = new Status(400, "UNKNOWN_EVENT_TYPE", "Unknown event type");
+    public static final Status ILLEGAL_LIKE_EXCEPTION = new Status(400, "ILLEGAL_LIKE_EXCEPTION", "Некорректное использование Like/RevokeLike");
     public static final Status INVALID_VIDEO = new Status(400, "INVALID_VIDEO", "Некорректное видео");
     public static final Status VIDEO_DURATION_EXCEEDED = new Status(400, "VIDEO_DURATION_EXCEEDED", "Длительность видео превышает допустимую");
     public static final Status INVALID_VIDEO_FORMAT = new Status(400, "INVALID_VIDEO_FORMAT", "Некорректный формат видео");
@@ -57,7 +59,6 @@ public class Status {
     public static final Status CHANGE_PASSWORD_TOKEN_NOT_FOUND_EXCEPTION = new Status(400, "CHANGE_PASSWORD_TOKEN_NOT_FOUND_EXCEPTION", "Запрос не найден");
     public static final Status CHANGE_PASSWORD_TOKEN_EXPIRED_EXCEPTION = new Status(400, "CHANGE_PASSWORD_TOKEN_EXPIRED_EXCEPTION", "Срок действия токена истёк");
     public static final Status INVALID_PASSWORD_CHANGE_TOKEN = new Status(400, "INVALID_PASSWORD_CHANGE_TOKEN", "Недействительный токен изменения пароля");
-    public static final Status PASSWORD_CHANGE_TOKEN_EXPIRED = new Status(410, "PASSWORD_CHANGE_TOKEN_EXPIRED", "Срок действия токена изменения пароля истёк");
     public static final Status PASSWORD_CHANGE_TOKEN_ALREADY_USED = new Status(409, "PASSWORD_CHANGE_TOKEN_ALREADY_USED", "Токен недействителен. Работа с запросом завершена");
     public static final Status REFRESH_TOKEN_INVALID_FORMAT = new Status(400, "REFRESH_TOKEN_INVALID_FORMAT", "Неверный формат токена");
     public static final Status NO_ACTIVE_SESSION = new Status(401, "NO_ACTIVE_SESSION", "Сессия отсутствует");

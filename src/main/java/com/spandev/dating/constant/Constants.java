@@ -30,6 +30,13 @@ public final class Constants {
     public static final String LOGIN_ACTION = "login";
     public static final String REFRESH_TOKEN_ACTION = "refreshToken";
 
-    // ==================== KAFKA ====================
-    public static final String NOTIFICATION_TOPIC = "notification-topic";
+    // ==================== KAFKA TOPICS ====================
+    public static final String NOTIFICATION_EVENTS_TOPIC = "notification-events-topic";
+    public static final String USER_EVENTS_TOPIC = "user-events-topic";
+
+    // ==================== EVENTS ====================
+    public static final String PROFILE_VIEW_EVENT = "profile-view-event";
+    public static final String LIKE_EVENT = "like-event";
+    public static final String REVOKE_LIKE_EVENT = "revoke-like-event";
+
 }
