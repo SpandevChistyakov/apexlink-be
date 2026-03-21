@@ -91,7 +91,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
         ChangeEmailRequest requestToSave = buildRequestEntity(user, requestDto, randomNum, httpServletRequest);
         requestToSave = changeEmailRequestRepository.save(requestToSave);
         addToCache(requestToSave);
-        emailService.sendChangeEmailRequest(getEmailDecrypted(user.getEmailEncrypted(), user.getEmailIv()), randomNum);
+        emailService.sendChangeEmailRequest(getEmailDecrypted(requestToSave.getNewEmailEncrypted(), requestToSave.getNewEmailIv()), randomNum);
         return new ServerResponse<Void>().setStatus(Status.CHANGE_EMAIL_REQUEST_CREATED);
     }
 

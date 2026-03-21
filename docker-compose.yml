@@ -162,7 +162,7 @@ volumes:
   redis_data:
   minio_data:
   elasticsearch_data:
-  kafka_data:  # Добавлен volume для Kafka
+  kafka_data:  # volume для Kafka
 
 networks:
   apexlink-network:
