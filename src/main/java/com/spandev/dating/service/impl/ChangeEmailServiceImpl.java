@@ -73,7 +73,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
     @Value("${app.confirmation-code-ttl}")
     private int confirmationCodeTtl;
 
-    @Value("${security.jwt.token.secret-key:secret-key}")
+    @Value("${app.security.jwt.secret}")
     private String secretKey;
 
     @Override

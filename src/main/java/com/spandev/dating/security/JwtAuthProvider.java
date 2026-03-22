@@ -31,7 +31,7 @@ public class JwtAuthProvider implements AuthenticationProvider {
 
     private final UserService userService;
 
-    @Value("${security.jwt.token.secret-key:secret-key}")
+    @Value("${app.security.jwt.secret}")
     private String secretKey;
 
     @Transactional(readOnly = true)

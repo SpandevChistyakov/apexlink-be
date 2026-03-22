@@ -52,7 +52,7 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
 
     private final ChangePasswordRequestRepository passwordRequestRepository;
 
-    @Value("${security.jwt.token.secret-key:secret-key}")
+    @Value("${app.security.jwt.secret}")
     private String secretKey;
 
     @Override

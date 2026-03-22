@@ -34,7 +34,7 @@ public class SessionValidationFilter extends OncePerRequestFilter {
 
     private final UserSessionService sessionService;
 
-    @Value("${security.jwt.token.secret-key:secret-key}")
+    @Value("${app.security.jwt.secret}")
     private String secretKey;
 
     @Override

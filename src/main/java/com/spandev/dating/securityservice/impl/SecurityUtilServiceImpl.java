@@ -38,7 +38,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
 
     private final UserPhotoRepository userPhotoRepository;
 
-    @Value("${security.jwt.token.secret-key:secret-key}")
+    @Value("${app.security.jwt.secret}")
     private String secretKey;
 
     @Value("${app.security.jwt.access-token-ttl}")

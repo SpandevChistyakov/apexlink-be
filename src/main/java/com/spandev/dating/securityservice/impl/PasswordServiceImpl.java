@@ -54,7 +54,7 @@ public class PasswordServiceImpl implements PasswordService {
 
     private final UserSessionRepository sessionRepository;
 
-    @Value("${security.jwt.token.secret-key:secret-key}")
+    @Value("${app.security.jwt.secret}")
     private String secretKey;
 
     @Override
