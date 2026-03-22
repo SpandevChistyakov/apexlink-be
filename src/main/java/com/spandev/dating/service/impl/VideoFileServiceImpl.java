@@ -14,12 +14,12 @@ import com.spandev.dating.exception.video.VideoDurationException;
 import com.spandev.dating.exception.video.VideoNotFoundException;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.VideoAnswerRepository;
-import com.spandev.dating.service.util.HmacUtil;
-import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.VideoFileService;
 import com.spandev.dating.service.iface.WatermarkService;
+import com.spandev.dating.service.util.HmacUtil;
+import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -36,8 +36,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.time.Instant;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -46,24 +44,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class VideoFileServiceImpl implements VideoFileService {
 
-    // Константы валидации
-    private static final long MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100 MB
-
     private static final int MAX_DURATION_SECONDS = 60; // 60 секунд
-
-    private static final List<String> ALLOWED_MIME_TYPES = Arrays.asList(
-            "video/mp4",
-            "video/avi",
-            "video/mpeg",
-            "video/quicktime",
-            "video/x-msvideo",
-            "video/x-m4v",
-            "video/x-matroska"
-    );
-
-    private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(
-            ".mp4", ".avi", ".mpeg", ".mov", ".m4v", ".mkv"
-    );
 
     @Value("${app.watermark.enabled:true}")
     private boolean watermarkEnabled;
@@ -104,38 +85,33 @@ public class VideoFileServiceImpl implements VideoFileService {
                 .orElseThrow(() -> new InvalidVideoException("Пользователь не найден"));
 
         MultipartFile videoFile = request.getUserVideo();
-        if (videoFile == null || videoFile.isEmpty()) {
-            throw new InvalidVideoException("Видео файл отсутствует");
-        }
 
         File tempFile = null;
         try {
-            // 2. Базовая валидация
-            validateVideoFile(videoFile);
 
-            // 3. Читаем файл в память один раз
+            // 2. Читаем файл в память один раз
             byte[] originalData = readFileToBytes(videoFile);
             log.debug("Файл прочитан в память: {} байт", originalData.length);
 
-            // 4. Создаем временный файл для анализа
+            // 3. Создаем временный файл для анализа
             tempFile = createTempFile(originalData, videoFile.getOriginalFilename());
 
-            // 5. Вычисляем хэш файла
+            // 4. Вычисляем хэш файла
             String fileHash = hmacUtil.hmacForVideoHash(videoFile);
             log.debug("Хэш файла: {}", fileHash);
 
-            // 6. Проверяем на дубликат
+            // 5. Проверяем на дубликат
             checkForDuplicate(fileHash);
 
-            // 7. Получаем длительность видео
+            // 6. Получаем длительность видео
             long duration = getVideoDuration(tempFile);
             log.debug("Длительность видео: {} секунд", duration);
 
-            // 8. Определяем расширение и имя файла
+            // 7. Определяем расширение и имя файла
             String extension = getFileExtension(videoFile.getOriginalFilename());
             String fileName = UUID.randomUUID() + extension;
 
-            // 9. Накладываем водяной знак если нужно
+            // 8. Накладываем водяной знак если нужно
             byte[] finalData;
             long finalSize;
             boolean watermarkApplied = false;
@@ -184,13 +160,13 @@ public class VideoFileServiceImpl implements VideoFileService {
                 watermarkApplied = false;
             }
 
-            // 10. Сохраняем информацию о видео в базу
+            // 9. Сохраняем информацию о видео в базу
             saveVideoInfo(user, fileName, fileHash, videoFile, duration, finalSize, watermarkApplied);
 
-            // 11. Обновляем версию профиля пользователя
+            // 10. Обновляем версию профиля пользователя
             updateUserProfileVersion(user);
 
-            // 12. Загружаем файл в MinIO
+            // 11. Загружаем файл в MinIO
             MinioTransferDto transferDto = new MinioTransferDto()
                     .setFileData(finalData)
                     .setPath(user.getUuidId() + "/")
@@ -199,10 +175,10 @@ public class VideoFileServiceImpl implements VideoFileService {
 
             minioService.uploadFile(transferDto);
 
-            // 13. Публикуем событие об обновлении пользователя
+            // 12. Публикуем событие об обновлении пользователя
             applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
 
-            // 14. Очищаем кэш пользователя
+            // 13. Очищаем кэш пользователя
             userCacheService.evictProfileCache(user.getUuidId());
             userCacheService.evictVideoCache(user.getUuidId());
 
@@ -215,48 +191,8 @@ public class VideoFileServiceImpl implements VideoFileService {
             log.error("Ошибка при загрузке видео: {}", e.getMessage(), e);
             throw new GetBytesException("Ошибка при загрузке видео: " + e.getMessage());
         } finally {
-            // 15. Удаляем временный файл
+            // 14. Удаляем временный файл
             deleteTempFile(tempFile);
-        }
-    }
-
-    private void validateVideoFile(MultipartFile file) throws InvalidVideoException {
-        // Проверка размера
-        if (file.getSize() > MAX_VIDEO_SIZE) {
-            throw new InvalidVideoException(
-                    String.format("Размер видео превышает %d MB", MAX_VIDEO_SIZE / (1024 * 1024))
-            );
-        }
-
-        // Проверка MIME типа
-        String mimeType = file.getContentType();
-        if (mimeType == null || !mimeType.startsWith("video/")) {
-            throw new InvalidVideoException("Файл не является видео");
-        }
-
-        boolean validMimeType = ALLOWED_MIME_TYPES.stream()
-                .anyMatch(allowed -> allowed.equalsIgnoreCase(mimeType));
-
-        if (!validMimeType) {
-            throw new InvalidVideoException(
-                    String.format("Неподдерживаемый формат видео. Допустимые: %s",
-                            String.join(", ", ALLOWED_MIME_TYPES))
-            );
-        }
-
-        // Проверка расширения
-        String originalName = file.getOriginalFilename();
-        if (originalName != null) {
-            String extension = getFileExtension(originalName).toLowerCase();
-            boolean validExtension = ALLOWED_EXTENSIONS.stream()
-                    .anyMatch(allowed -> allowed.equalsIgnoreCase(extension));
-
-            if (!validExtension) {
-                throw new InvalidVideoException(
-                        String.format("Неподдерживаемое расширение файла. Допустимые: %s",
-                                String.join(", ", ALLOWED_EXTENSIONS))
-                );
-            }
         }
     }
 

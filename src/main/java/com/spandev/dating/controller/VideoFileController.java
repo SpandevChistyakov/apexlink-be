@@ -1,5 +1,6 @@
 package com.spandev.dating.controller;
 
+import com.spandev.dating.annotation.ValidMultipartVideo;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.VideoUploadRequest;
 import com.spandev.dating.entity.User;
@@ -26,7 +27,7 @@ public class VideoFileController {
     @PostMapping("/upload")
     @Operation(description = "Загрузка видео")
     public ResponseEntity<ServerResponse<Void>> uploadVideo(
-            @Valid @ModelAttribute VideoUploadRequest request,
+            @Valid @ValidMultipartVideo @ModelAttribute VideoUploadRequest request,
             BindingResult bindingResult,
             @AuthenticationPrincipal User currentUser) {
 
