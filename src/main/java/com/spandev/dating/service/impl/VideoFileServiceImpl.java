@@ -187,7 +187,12 @@ public class VideoFileServiceImpl implements VideoFileService {
 
             return new ServerResponse<Void>().setStatus(Status.SUCCESS);
 
+        } catch (VideoAlreadyExistsException e) {
+
+            log.error("Ошибка при загрузке видео: {}", e.getMessage(), e);
+            throw new VideoAlreadyExistsException("Ошибка при загрузке видео: " + e.getMessage());
         } catch (Exception e) {
+
             log.error("Ошибка при загрузке видео: {}", e.getMessage(), e);
             throw new GetBytesException("Ошибка при загрузке видео: " + e.getMessage());
         } finally {

@@ -97,7 +97,7 @@ public class Status {
 
     // Конфликты (409)
     public static final Status CONFLICT = new Status(409, "CONFLICT", "Конфликт данных");
-    public static final Status VIDEO_ALREADY_EXISTS = new Status(409, "VIDEO_ALREADY_EXISTS", "Видео уже существует");
+    public static final Status VIDEO_ALREADY_EXISTS = new Status(409, "VIDEO_ALREADY_EXISTS", "Такое видео уже было загружено");
     public static final Status ONLY_ONE_PHOTO_EXCEPTION = new Status(409, "ONLY_ONE_PHOTO_EXCEPTION", "");
     public static final Status PHOTO_ALREADY_MAIN_EXCEPTION = new Status(409, "PHOTO_ALREADY_MAIN_EXCEPTION", "Фото уже является главным");
     public static final Status DUPLICATE_FILE = new Status(409, "DUPLICATE_FILE", "Файл уже существует");

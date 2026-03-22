@@ -6,7 +6,7 @@
 
 ## 🛠 Стек технологий
 
-Backend: Java 17 | Spring Boot | Spring Data JPA
+Backend: Java 25 | Spring Boot | Spring Data JPA
 
 Frontend: React | Redux
 
