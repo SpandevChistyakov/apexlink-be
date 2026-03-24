@@ -53,6 +53,24 @@ public class LoginServiceImpl implements LoginService {
 
         dataValid(credentialsDto);
         User user = utilService.fetchUser(credentialsDto.getEmail());
+        UserSession session = createSession(user);
+        AuthResponse authResponse = utilService.buildTokenDto(session, LOGIN_ACTION);
+
+        passwordValid(credentialsDto.getPass(), user);
+        sessionService.updateSession(session, authResponse, httpRequest);
+        session.setUser(user);
+
+        if (!user.isActive()) {
+
+            user.setActive(true);
+            applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+        }
+
+        return new ServerResponse<AuthResponse>().setPayload(authResponse).setStatus(Status.SUCCESS);
+    }
+
+    private UserSession createSession(User user) {
+
         UserSession session = new UserSession()
                 .setUser(user)
                 .setRefreshTokenHash("dummy")
@@ -63,22 +81,13 @@ public class LoginServiceImpl implements LoginService {
                 .setIpAddress("dummy")
                 .setDeviceType("dummy")
                 .setOs("dummy")
+                .setBrowser("dummy")
+                .setBrowserVersion("dummy")
                 .setDeviceFingerprint("dummy")
                 .setCountryCode("na")
                 .setCity("dummy");
-        sessionRepository.save(session);
-        AuthResponse authResponse = utilService.buildTokenDto(session, LOGIN_ACTION);
 
-        passwordValid(credentialsDto.getPass(), user);
-        sessionService.createSession(user, session, authResponse, httpRequest);
-
-        if (!user.isActive()) {
-
-            user.setActive(true);
-            applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
-        }
-
-        return new ServerResponse<AuthResponse>().setPayload(authResponse).setStatus(Status.SUCCESS);
+        return sessionRepository.save(session);
     }
 
     @Override

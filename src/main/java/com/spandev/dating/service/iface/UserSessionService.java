@@ -13,8 +13,6 @@ public interface UserSessionService {
 
     void updateSession(UserSession session, AuthResponse response, HttpServletRequest httpRequest);
 
-    void createSession(User user, UserSession session, AuthResponse response, HttpServletRequest httpRequest);
-
     ServerResponse<List<UserSessionDto>> getUserSessionData(User currentUser, String refreshToken);
 
     void deleteSession(User currentUser, Long sessionId);

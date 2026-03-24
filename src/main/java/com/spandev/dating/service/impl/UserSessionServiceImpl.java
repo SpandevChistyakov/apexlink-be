@@ -61,14 +61,6 @@ public class UserSessionServiceImpl implements UserSessionService {
     private Integer lastSeenTtlRedis;
 
     @Override
-    public void createSession(User user, UserSession session, AuthResponse response, HttpServletRequest httpRequest) {
-
-        updateSession(session, response, httpRequest);
-        session.setUser(user);
-        sessionRepository.save(session);
-    }
-
-    @Override
     public void updateSession(UserSession session, AuthResponse response, HttpServletRequest httpRequest) {
 
         String userAgent = userAgentExtractor.extractUserAgent(httpRequest);
@@ -79,16 +71,33 @@ public class UserSessionServiceImpl implements UserSessionService {
         String fingerPrint = fingerprintGenerator.generateFingerprint(httpRequest);
         GeoIpService.GeoData geoData = geoIpService.lookup(clientIp);
 
-        session
-                .setUserAgent(userAgent)
-                .setIpAddress(clientIp)
-                .setDeviceType(deviceType)
-                .setOs(os)
-                .setBrowser(browserInfo.getBrowser())
-                .setBrowserVersion(browserInfo.getVersion())
-                .setDeviceFingerprint(fingerPrint)
-                .setCountryCode(geoData.getCountryCode())
-                .setCity(geoData.getCity());
+        if (!session.getUserAgent().equals(userAgent)) {
+            session.setUserAgent(userAgent);
+        }
+        if (!session.getIpAddress().equals(clientIp)) {
+            session.setIpAddress(clientIp);
+        }
+        if (!session.getDeviceType().equals(deviceType)) {
+            session.setDeviceType(deviceType);
+        }
+        if (!session.getOs().equals(os)) {
+            session.setOs(os);
+        }
+        if (!session.getBrowser().equals(browserInfo.getBrowser())) {
+            session.setBrowser(browserInfo.getBrowser());
+        }
+        if (!session.getBrowserVersion().equals(browserInfo.getVersion())) {
+            session.setBrowserVersion(browserInfo.getVersion());
+        }
+        if (!session.getDeviceFingerprint().equals(fingerPrint)) {
+            session.setDeviceFingerprint(fingerPrint);
+        }
+        if (!session.getCountryCode().equals(geoData.getCountryCode())) {
+            session.setCountryCode(geoData.getCountryCode());
+        }
+        if (!session.getCity().equals(geoData.getCity())) {
+            session.setCity(geoData.getCity());
+        }
 
         if (response.getRefreshToken() != null) {
 
