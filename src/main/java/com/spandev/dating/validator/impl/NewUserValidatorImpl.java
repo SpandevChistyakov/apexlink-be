@@ -2,6 +2,7 @@ package com.spandev.dating.validator.impl;
 
 import com.spandev.dating.dto.user.UserRegDto;
 import com.spandev.dating.enums.Goal;
+import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.validator.iface.CityValidator;
 import com.spandev.dating.validator.iface.DataValidator;
 import com.spandev.dating.validator.iface.NewUserValidator;
@@ -21,6 +22,8 @@ public class NewUserValidatorImpl implements NewUserValidator {
 
     private final PersonalDataValidator personalDataValidator;
 
+    private final RedisTemplateRecoveryRepository recoveryRepository;
+
     @Override
     public boolean validateNewUserData(UserRegDto userRegDto) {
 
@@ -29,7 +32,7 @@ public class NewUserValidatorImpl implements NewUserValidator {
             boolean nameCorrect = personalDataValidator.validateName(userRegDto.getName());
             boolean birthDateCorrect = personalDataValidator.validateBirthDate(userRegDto.getBirthDate());
             boolean goalCorrect = validateGoal(userRegDto);
-            boolean cityCorrect = cityValidator.validateCity(userRegDto);
+            boolean cityCorrect = validateCity(userRegDto);
             boolean emailCorrect = dataValidator.validateEmail(userRegDto.getEmail());
             boolean timeMarkCorrect = validateTimeMark(userRegDto);
 
@@ -60,6 +63,29 @@ public class NewUserValidatorImpl implements NewUserValidator {
         }
 
         log.warn("Невалидный goal");
+        return false;
+    }
+
+    private boolean validateCity(UserRegDto userRegDto) {
+
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) {
+
+            log.warn("Флаг восстановления активен. Валидирую город без использования кэша");
+            return cityValidator.validateCity(userRegDto.getCityId());
+        } else {
+
+            try {
+
+                cityValidator.validateCity(userRegDto);
+            } catch (Exception e) {
+
+                log.warn("Redis недоступен. Устанавливаю флаг восстановления в TRUE. Валидирую город без использования кэша");
+                recoveryRepository.setRecoveryStatusTrue();
+                return cityValidator.validateCity(userRegDto.getCityId());
+            }
+        }
+
         return false;
     }
 

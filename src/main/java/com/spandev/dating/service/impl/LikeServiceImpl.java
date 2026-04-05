@@ -10,6 +10,7 @@ import com.spandev.dating.exception.user.IllegalLikeException;
 import com.spandev.dating.model.KafkaMessage;
 import com.spandev.dating.repository.LikeRepository;
 import com.spandev.dating.repository.MutualLikesRepository;
+import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.service.iface.LikeService;
 import com.spandev.dating.service.kafka.producer.KafkaProducerService;
 import com.spandev.dating.service.util.CacheUtil;
@@ -43,6 +44,8 @@ public class LikeServiceImpl implements LikeService {
 
     private final CacheUtil cacheUtil;
 
+    private final RedisTemplateRecoveryRepository recoveryRepository;
+
     @Override
     public void processLike(LikeRequestDto requestDto, User currentUser) {
 
@@ -63,10 +66,25 @@ public class LikeServiceImpl implements LikeService {
     @Override
     public WSLikeStatsDto getLikeStats(User currentUser) {
 
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) {
+
+            return buildLikeStatsFromDB(currentUser);
+        }
+
         UUID userUuid = currentUser.getUuidId();
         String key = USER_LIKES_STATS + userUuid;
 
-        Map<Object, Object> entries = redisTemplate.opsForHash().entries(key);
+        Map<Object, Object> entries;
+        try {
+
+            entries = redisTemplate.opsForHash().entries(key);
+        } catch (Exception e) {
+
+            log.debug("Ошибка! Redis недоступен. Переключаю флаг восстановления в TRUE");
+            recoveryRepository.setRecoveryStatusTrue();
+            return buildLikeStatsFromDB(currentUser);
+        }
 
         if (!entries.isEmpty()) {
             log.debug("Статистика получена из Redis для пользователя {}", userUuid);
@@ -114,7 +132,7 @@ public class LikeServiceImpl implements LikeService {
                     newLikes++;
                 }
                 totalLikes++;
-            } else {
+            } else if (like.getFromUser().getUuidId().equals(userUuid)) {
                 iLike++;
             }
         }

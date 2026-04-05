@@ -7,6 +7,7 @@ import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.exception.UserHasNoPhotoException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.model.UserPhotoUrl;
+import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.MinioService;
@@ -40,6 +41,8 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
     private final CacheUtil cacheUtil;
 
+    private final RedisTemplateRecoveryRepository recoveryRepository;
+
     private final RedisTemplate<String, UserPhotoUrl> userPhotoUrlRedisTemplate;
 
     @Value("${app.cache.photo-url-ttl}")
@@ -53,7 +56,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
     public ResponseEntity<ServerResponse<UserPhotoUrl>> getUserPhotoUrls(UUID userUuid, User currentUser, String breakPoint) {
 
         String cacheKey = USER_PHOTO_URL_KEY + userUuid;
-        UserPhotoUrl cachedUrl = userPhotoUrlRedisTemplate.opsForValue().get(cacheKey);
+        UserPhotoUrl cachedUrl = getPhotoUrl(cacheKey);
 
         if (cachedUrl != null && cachedUrl.getExpiresAt() > System.currentTimeMillis()) {
 
@@ -103,15 +106,47 @@ public class UrlProviderServiceImpl implements UrlProviderService {
         }
     }
 
+    private UserPhotoUrl getPhotoUrl(String cacheKey) {
+
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) return null;
+
+        try {
+
+            return userPhotoUrlRedisTemplate.opsForValue().get(cacheKey);
+        } catch (Exception e) {
+
+            handleRedisUnavailable();
+
+            return null;
+        }
+    }
+
     private void saveToCache(UUID userUuid, UserPhotoUrl photoUrl, String cacheKey) {
 
-        userPhotoUrlRedisTemplate.opsForValue().set(
-                cacheKey,
-                photoUrl,
-                urlTtl,
-                TimeUnit.SECONDS
-        );
-        log.debug("Сохранен в кэш для user {} на {} сек", userUuid, urlTtl);
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) return;
+
+        try {
+
+            userPhotoUrlRedisTemplate.opsForValue().set(
+                    cacheKey,
+                    photoUrl,
+                    urlTtl,
+                    TimeUnit.SECONDS
+            );
+            log.debug("Сохранен в кэш для user {} на {} сек", userUuid, urlTtl);
+        } catch (Exception e) {
+
+            handleRedisUnavailable();
+        }
+
+    }
+
+    private void handleRedisUnavailable() {
+
+        log.warn("Ошибка! Redis недоступен. Устанавливаю флаг восстановления в TRUE");
+        recoveryRepository.setRecoveryStatusTrue();
     }
 
     @Override

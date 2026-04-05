@@ -1,5 +1,6 @@
 package com.spandev.dating.scheduler;
 
+import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.Cursor;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 import static com.spandev.dating.constant.RedisKey.LAST_SEEN_ZSET;
@@ -33,10 +35,11 @@ import static com.spandev.dating.constant.RedisKey.LAST_SEEN_ZSET;
  * в PG из Redis.
  * Очистка: каждые 5 минут из Redis удаляются записи старше 2 часов
  * <p>
- * @see UserScheduledUpdateService
- * @see com.spandev.dating.constant.RedisKey#LAST_SEEN_ZSET
+ *
  * @author Chistyakov A.
  * @version 1.0
+ * @see UserScheduledUpdateService
+ * @see com.spandev.dating.constant.RedisKey#LAST_SEEN_ZSET
  * @since 2026.03.09
  */
 
@@ -60,6 +63,8 @@ public class PgOnlineStatusSynchronizer {
     private final RedisTemplate<String, String> redisTemplate;
 
     private final UserScheduledUpdateService userUpdateService;
+
+    private final RedisTemplateRecoveryRepository recoveryRepository;
 
     /**
      * Синхронизирует пользователей из Redis в PostgreSQL.
@@ -92,6 +97,9 @@ public class PgOnlineStatusSynchronizer {
         long totalProcessed = 0;
         long totalActiveUsers = 0;
 
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) return;
+
         try (Cursor<ZSetOperations.TypedTuple<String>> cursor = redisTemplate.opsForZSet()
                 .scan(LAST_SEEN_ZSET, ScanOptions.scanOptions()
                         .count(SCAN_SIZE)
@@ -107,7 +115,7 @@ public class PgOnlineStatusSynchronizer {
                 totalProcessed++;
 
                 try {
-                    Long lastSeen = tuple.getScore().longValue();
+                    long lastSeen = Objects.requireNonNull(tuple.getScore()).longValue();
                     String userIdStr = tuple.getValue();
 
                     if (userIdStr == null) {
@@ -151,7 +159,10 @@ public class PgOnlineStatusSynchronizer {
                     totalProcessed, totalActiveUsers, duration);
 
         } catch (Exception e) {
+
             log.error("Ошибка при SCAN синхронизации активных пользователей", e);
+            log.error("ОШИБКА! Redis недоступен. Переключаю флаг восстановления в TRUE");
+            recoveryRepository.setRecoveryStatusTrue();
         }
     }
 
@@ -160,15 +171,14 @@ public class PgOnlineStatusSynchronizer {
      */
     private void updateActiveUsersInPg(Map<UUID, Long> activeUsers) {
 
-        if (activeUsers.isEmpty()) {
-            return;
-        }
+        if (activeUsers.isEmpty()) return;
 
         try {
             userUpdateService.updateLastActive(activeUsers);
             log.debug("Обновлено {} активных пользователей в PG", activeUsers.size());
         } catch (Exception e) {
             log.error("Ошибка при обновлении пачки пользователей ({} записей)", activeUsers.size(), e);
+            recoveryRepository.setRecoveryStatusTrue();
         }
     }
 
@@ -191,9 +201,20 @@ public class PgOnlineStatusSynchronizer {
             long now = Instant.now().getEpochSecond();
             long cutoff = now - CUTOFF_SECONDS;
 
-            // Удаляем старые записи
-            Long removed = redisTemplate.opsForZSet()
-                    .removeRangeByScore(LAST_SEEN_ZSET, 0, cutoff);
+            boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+            if (recoveryInProgress) return;
+
+            Long removed = 0L;
+            try {
+
+                // Удаляем старые записи
+                removed = redisTemplate.opsForZSet().removeRangeByScore(LAST_SEEN_ZSET, 0, cutoff);
+            } catch (Exception e) {
+
+                log.error("ОШИБКА! Redis недоступен. Переключаю флаг восстановления в TRUE");
+                recoveryRepository.setRecoveryStatusTrue();
+            }
+
 
             if (removed != null && removed > 0) {
                 log.info("Удалено {} устаревших записей из Redis (активность более {} минут назад)",

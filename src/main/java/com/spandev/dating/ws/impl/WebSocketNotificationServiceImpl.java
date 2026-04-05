@@ -42,7 +42,7 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
 
     private final CacheUtil cacheUtil;
 
-    private static final String NOTIFICATION_TOPIC = "/notificationTopic/user/%s/notifications";
+    private static final String NOTIFICATION_TOPIC = "/notificationTopic/user/%s/newView";
 
     private static final String LIKES_TOPIC = "/notificationTopic/user/%s/likes";
 
@@ -212,7 +212,7 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
                     newLikes++;
                 }
                 totalLikes++;
-            } else {
+            } else if (like.getFromUser().getUuidId().equals(userUuid)) {
 
                 iLike++;
             }

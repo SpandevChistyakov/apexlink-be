@@ -4,11 +4,15 @@ import com.spandev.dating.dto.like.LikeRequestDto;
 import com.spandev.dating.entity.Likes;
 import com.spandev.dating.entity.MutualLikes;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
+import com.spandev.dating.enums.cacheRecovery.RedisOperation;
+import com.spandev.dating.enums.cacheRecovery.RedisOpsFor;
 import com.spandev.dating.events.LikeProcessedEvent;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.model.KafkaMessage;
 import com.spandev.dating.repository.LikeRepository;
 import com.spandev.dating.repository.MutualLikesRepository;
+import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.util.MapperUtil;
 import lombok.RequiredArgsConstructor;
@@ -46,6 +50,8 @@ public class UserEventsKafkaConsumer {
     private final MutualLikesRepository mutualLikesRepository;
 
     private final ApplicationEventPublisher eventPublisher;
+
+    private final RedisTemplateRecoveryRepository recoveryRepository;
 
     @Value("${app.cache.like-ttl}")
     private Long likeTtl;
@@ -91,10 +97,8 @@ public class UserEventsKafkaConsumer {
             return;
         }
 
-        /**
-         * Здесь выясняем есть ли лайк toUser -> fromUser
-         * если есть, значит лайк взаимный
-         */
+        // Здесь выясняем есть ли лайк toUser -> fromUser
+        // если есть, значит лайк взаимный
         UUID fromUser = requestDto.getToUserUuid();
         UUID toUser = requestDto.getFromUserUuid();
         Optional<Likes> optMutualLike = likeRepository.findLikeWithUsersExtracted(fromUser, toUser);
@@ -155,7 +159,7 @@ public class UserEventsKafkaConsumer {
         handleDeleteLike(like);
 
         String cacheKey = USER_LIKES_SET + fromUserUuid;
-        redisTemplate.opsForSet().remove(cacheKey, toUserUuid.toString());
+        removeFromRedis(cacheKey, toUserUuid.toString());
 
         log.info("Получено уведомление с ключом: {}", key);
         eventPublisher.publishEvent(new LikeProcessedEvent(requestDto));
@@ -168,6 +172,24 @@ public class UserEventsKafkaConsumer {
         }
 
         likeRepository.delete(like);
+    }
+
+    private void removeFromRedis(String cacheKey, String cacheValue) {
+
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) {
+
+            saveLikesRecovery(RedisOpsFor.SET.getOpsForType(), RedisOperation.REMOVE.getOpType(), cacheKey, cacheValue);
+            return;
+        }
+
+        try {
+
+            redisTemplate.opsForSet().remove(cacheKey, cacheValue);
+        } catch (Exception e) {
+
+            setRecoveryFlagAndSave(RedisOpsFor.SET, RedisOperation.REMOVE, cacheKey, cacheValue);
+        }
     }
 
     private void deleteMutualLike(Likes like) {
@@ -195,7 +217,41 @@ public class UserEventsKafkaConsumer {
     private void saveLikeInRedis(LikeRequestDto requestDto) {
 
         String fromUserKey = USER_LIKES_SET + requestDto.getFromUserUuid();
-        redisTemplate.opsForSet().add(fromUserKey, String.valueOf(requestDto.getToUserUuid()));
-        redisTemplate.expire(fromUserKey, likeTtl, TimeUnit.DAYS);
+        String cacheValue = requestDto.getToUserUuid().toString();
+
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) {
+
+            saveLikesRecovery(RedisOpsFor.SET.getOpsForType(), RedisOperation.ADD.getOpType(), fromUserKey, cacheValue);
+            return;
+        }
+
+        try {
+
+            redisTemplate.opsForSet().add(fromUserKey, cacheValue);
+            redisTemplate.expire(fromUserKey, likeTtl, TimeUnit.DAYS);
+        } catch (Exception e) {
+
+            setRecoveryFlagAndSave(RedisOpsFor.SET, RedisOperation.ADD, fromUserKey, cacheValue);
+        }
+
+    }
+
+    private void saveLikesRecovery(String opsForType, String operation, String cacheKey, String cacheValue) {
+
+        RedisTemplateRecovery recovery = new RedisTemplateRecovery()
+                .setOpsFor(opsForType)
+                .setOperation(operation)
+                .setCacheKey(cacheKey)
+                .setCacheValue(cacheValue);
+
+        recoveryRepository.save(recovery);
+    }
+
+    private void setRecoveryFlagAndSave(RedisOpsFor opsFor, RedisOperation operation, String cacheKey, String cacheValue) {
+
+        log.warn("Redis недоступен. Устанавливаю флаг восстановления в TRUE, пишу в таблицу RedisTemplateRecovery");
+        recoveryRepository.setRecoveryStatusTrue();
+        saveLikesRecovery(opsFor.getOpsForType(), operation.getOpType(), cacheKey, cacheValue);
     }
 }

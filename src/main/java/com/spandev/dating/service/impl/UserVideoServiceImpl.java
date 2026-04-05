@@ -1,0 +1,46 @@
+package com.spandev.dating.service.impl;
+
+import com.spandev.dating.dto.VideoAnswerDto;
+import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
+import com.spandev.dating.service.iface.UserCacheService;
+import com.spandev.dating.service.iface.UserVideoService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
+public class UserVideoServiceImpl implements UserVideoService {
+
+    private final UserCacheService userCacheService;
+
+    private final RedisTemplateRecoveryRepository recoveryRepository;
+
+    @Override
+    public List<VideoAnswerDto> getUserVideo(UUID userUuid) {
+
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) {
+
+            log.warn("Флаг восстановления активен. Использую базу для генерации ссылок на видео");
+            return userCacheService.generateUserVideoUrls(userUuid);
+        } else {
+
+            try {
+
+                return userCacheService.getUserVideoUrlsFromCache(userUuid);
+            } catch (Exception e) {
+
+                log.warn("Redis недоступен. Устанавливаю флаг восстановления в TRUE");
+                recoveryRepository.setRecoveryStatusTrue();
+
+                log.warn("Redis недоступен. Использую базу для генерации ссылок на видео");
+                return userCacheService.generateUserVideoUrls(userUuid);
+            }
+        }
+    }
+}

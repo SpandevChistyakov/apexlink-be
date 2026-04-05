@@ -26,7 +26,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +34,6 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Optional;
-import java.util.concurrent.TimeUnit;
 
 import static com.spandev.dating.constant.Constants.CONFIRM_TOKEN_LENGTH;
 
@@ -66,12 +64,11 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private final HmacUtil emailHmacUtil;
 
-    private final RedisTemplate<String, String> redisTemplate;
-
-    private static final String REDIS_KEY_PREFIX = "email_change_expiry:";
-
     @Value("${app.confirmation-code-ttl}")
     private int confirmationCodeTtl;
+
+    @Value("${app.confirmation-code-900sec}")
+    private int confirmationCode900sec;
 
     @Value("${app.security.jwt.secret}")
     private String secretKey;
@@ -90,7 +87,6 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
         String randomNum = utilService.generateConfirmCode(CONFIRM_TOKEN_LENGTH);
         ChangeEmailRequest requestToSave = buildRequestEntity(user, requestDto, randomNum, httpServletRequest);
         requestToSave = changeEmailRequestRepository.save(requestToSave);
-        addToCache(requestToSave);
         emailService.sendChangeEmailRequest(getEmailDecrypted(requestToSave.getNewEmailEncrypted(), requestToSave.getNewEmailIv()), randomNum);
         return new ServerResponse<Void>().setStatus(Status.CHANGE_EMAIL_REQUEST_CREATED);
     }
@@ -157,14 +153,6 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
                         .setAttemptsCnt(0)
                         .setUserAgent(userAgent)
                         .setIpAddress(ipAddress);
-    }
-
-    private void addToCache(ChangeEmailRequest request) {
-
-        long expiryTimestamp = request.getCreatedAt().plus(72, ChronoUnit.HOURS).toEpochMilli() / 1000;
-        String redisKey = REDIS_KEY_PREFIX + request.getId();
-        redisTemplate.opsForValue().set(redisKey, String.valueOf(expiryTimestamp));
-        redisTemplate.expire(redisKey, 73, TimeUnit.HOURS);
     }
 
     private String getEmailDecrypted(byte[] emailEncrypted, byte[] emailIv) {
@@ -276,24 +264,31 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
     @Transactional
     public void completeEmailChangeAutomatically(ChangeEmailRequest request) {
 
+        if (request.isCompleted()) {
+
+            log.debug("Запрос с ID {} уже выполнен. Пропускаю", request.getId());
+            return;
+        }
+
         Instant created = request.getCreatedAt();
         Instant confirmed = request.getCodeConfirmed();
 
-        boolean timeOut = created.plus(72, ChronoUnit.HOURS).isBefore(Instant.now());
-        boolean notConfirmed = confirmed == null || created.plusSeconds(900).isBefore(confirmed);
+        boolean notConfirmed = confirmed == null || created.plusSeconds(confirmationCode900sec).isBefore(confirmed);
 
         ChangeEmailRequest managedRequest = changeEmailRequestRepository.findById(request.getId()).orElseThrow();
 
         // если запрос не подтверждён, то просто завершаю процесс
-        if (timeOut && notConfirmed && !request.isCompleted()) {
+        if (notConfirmed) {
 
+            log.info("ОШИБКА! Запрос не подтверждён. Завершаю процесс с ID {}", request.getId());
             managedRequest
                     .setCompleted(true)
                     .setSuccess(false);
         }
         // если запрос подтверждён, то обновляю Email пользователя и завершаю процесс
-        else if (timeOut && !notConfirmed && !request.isCompleted()) {
+        else {
 
+            log.info("Запрос подтверждён. Изменяю email, завершаю процесс с ID {}", request.getId());
             User user = userRepository.findByEmailHash(request.getOldEmailHash()).orElseThrow(
                     () -> new UserNotFoundException("Не могу найти пользователя с email " + request.getOldEmailHash())
             );

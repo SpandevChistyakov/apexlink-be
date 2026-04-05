@@ -25,7 +25,7 @@ public class AsyncPhotoServiceImpl implements AsyncPhotoService {
 
             try {
 
-                userCacheService.generateUserVideoUrls(userUuid);
+                userCacheService.getUserVideoUrlsFromCache(userUuid);
                 log.info("Асинхронно сгенерированы URL для видео пользователя {}", userUuid);
             } catch (Exception e) {
 

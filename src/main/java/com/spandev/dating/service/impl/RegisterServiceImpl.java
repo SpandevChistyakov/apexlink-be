@@ -30,10 +30,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.Instant;
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import static com.spandev.dating.constant.Constants.CONFIRM_TOKEN_LENGTH;
 import static com.spandev.dating.constant.Constants.SIMPLE_USER_ROLE;
@@ -134,7 +135,7 @@ public class RegisterServiceImpl implements RegisterService {
                         .setName(reservedUser.getName())
                         .setBirthDate(reservedUser.getBirthDate())
                         .setPasswordHash(reservedUser.getPass())
-                        .setGoal(reservedUser.getGoals().get(0).getId())
+                        .setGoal(reservedUser.getGoals().getFirst().getId())
                         .setCityId(reservedUser.getCityId());
 
         log.info("УСПЕШНО! UserDto создал");
@@ -268,16 +269,6 @@ public class RegisterServiceImpl implements RegisterService {
             chars[j] = temp;
         }
         return new String(chars);
-    }
-
-    private Date getDate(String date) {
-
-        SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy");
-        try {
-            return sdf.parse(date);
-        } catch (ParseException e) {
-            throw new RuntimeException(e);
-        }
     }
 
     @Override

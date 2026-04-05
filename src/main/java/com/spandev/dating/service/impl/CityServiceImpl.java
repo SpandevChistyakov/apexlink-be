@@ -26,9 +26,16 @@ public class CityServiceImpl implements CityService {
     private final CityMapper cityMapper;
 
     @Override
-    @Transactional(readOnly = true)
     @Cacheable(value = "cities", key = "#subString")
-    public List<CityDto> findCitiesBySubString(String subString) {
+    public List<CityDto> findCitiesBySubStringFromCache(String subString) {
+
+        log.info("Cache miss для подстроки {}", subString);
+        return getCitiesBySubstring(subString);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CityDto> getCitiesBySubstring(String subString) {
 
         if (subString == null || subString.trim().isEmpty() || subString.length() > 20) {
             return Collections.emptyList();

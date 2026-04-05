@@ -12,12 +12,18 @@ public interface UserCacheService {
 
     UserProfileDto buildProfileDtoCached(UUID uuid, User currentUser);
 
+    UserProfileDto buildProfileDto(UUID uuid, User currentUser);
+
+    UserInteractionUrlsDto getPreviewUrls(User user);
+
     void evictProfileCache(UUID uuid);
 
     // URLS для страниц галерея, гости, вы нравитесь, вам нравятся, взаимные симпатии
-    UserInteractionUrlsDto getPreviewGalleryUrls(User viewer);
+    UserInteractionUrlsDto getPreviewGalleryUrlsFromCache(User viewer);
 
     void evictPreviewGalleryUrls(User user);
+
+    List<VideoAnswerDto> getUserVideoUrlsFromCache(UUID userUuid);
 
     List<VideoAnswerDto> generateUserVideoUrls(UUID userUuid);
 

@@ -22,6 +22,7 @@ import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -44,20 +45,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class VideoFileServiceImpl implements VideoFileService {
 
-    private static final int MAX_DURATION_SECONDS = 60; // 60 секунд
-
-    @Value("${app.watermark.enabled:true}")
-    private boolean watermarkEnabled;
-
-    @Value("${app.watermark.position}")
-    private String watermarkPosition;
-
-    @Value("${app.watermark.opacity}")
-    private float watermarkOpacity;
-
-    @Value("${app.minio.user.videos.bucket}")
-    private String videoBucket;
-
     private final WatermarkService watermarkService;
 
     private final MinioService minioService;
@@ -71,6 +58,20 @@ public class VideoFileServiceImpl implements VideoFileService {
     private final UserRepository userRepository;
 
     private final HmacUtil hmacUtil;
+
+    private static final int MAX_DURATION_SECONDS = 60; // 60 секунд
+
+    @Value("${app.watermark.enabled:true}")
+    private boolean watermarkEnabled;
+
+    @Value("${app.watermark.position}")
+    private String watermarkPosition;
+
+    @Value("${app.watermark.opacity}")
+    private float watermarkOpacity;
+
+    @Value("${app.minio.user.videos.bucket}")
+    private String videoBucket;
 
     @Override
     @Transactional
@@ -144,20 +145,17 @@ public class VideoFileServiceImpl implements VideoFileService {
                         log.warn("Сервис водяных знаков вернул пустой файл. Используем оригинал.");
                         finalData = originalData;
                         finalSize = videoFile.getSize();
-                        watermarkApplied = false;
                     }
 
                 } catch (Exception e) {
                     log.error("Ошибка при наложении водяного знака: {}. Используем оригинал.", e.getMessage());
                     finalData = originalData;
                     finalSize = videoFile.getSize();
-                    watermarkApplied = false;
                 }
             } else {
                 log.info("Водяной знак отключен или недоступен. Используем оригинал.");
                 finalData = originalData;
                 finalSize = videoFile.getSize();
-                watermarkApplied = false;
             }
 
             // 9. Сохраняем информацию о видео в базу
@@ -316,13 +314,13 @@ public class VideoFileServiceImpl implements VideoFileService {
             }
 
             @Override
-            public byte[] getBytes() throws IOException {
+            public byte[] getBytes() {
 
                 return data;
             }
 
             @Override
-            public InputStream getInputStream() throws IOException {
+            public InputStream getInputStream() {
 
                 return new java.io.ByteArrayInputStream(data);
             }

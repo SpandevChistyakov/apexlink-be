@@ -1,12 +1,15 @@
 package com.spandev.dating.service.util;
 
 import com.spandev.dating.dto.like.WSLikeStatsDto;
+import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.enums.PhotoSize;
+import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.service.iface.MinioService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
@@ -23,6 +26,8 @@ import static com.spandev.dating.constant.RedisKey.USER_LIKES_STATS;
 public class CacheUtil {
 
     private final MinioService minioService;
+
+    private final RedisTemplateRecoveryRepository recoveryRepository;
 
     private final RedisTemplate<String, String> redisTemplate;
 
@@ -43,6 +48,9 @@ public class CacheUtil {
 
     public void saveUserStatsToRedis(UUID userUuid, WSLikeStatsDto stats) {
 
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) return;
+
         try {
             String key = USER_LIKES_STATS + userUuid;
 
@@ -61,8 +69,35 @@ public class CacheUtil {
             log.debug("Статистика пользователя {} сохранена в Redis", userUuid);
 
         } catch (Exception e) {
-            // TODO написать fallback-и - пишем во временные таблицы PG, затем восстанавливаем данные
+
             log.warn("Не удалось сохранить статистику в Redis для {}: {}", userUuid, e.getMessage());
+            recoveryRepository.setRecoveryStatusTrue();
         }
     }
+
+    @CacheEvict(value = "videos", key = "{#userUuid}")
+    public void evictVideoCache(UUID userUuid) {
+
+        log.info("Кэш видео инвалидирован для UUID: {}", userUuid);
+    }
+
+
+    @CacheEvict(value = "profiles", key = "#uuid")
+    public void evictProfileCache(UUID uuid) {
+
+        log.info("Кэш профиля инвалидирован для UUID: {}", uuid);
+    }
+
+    @CacheEvict(value = "profiles", allEntries = true)
+    public void evictAllProfilesCache() {
+
+        log.warn("Весь кэш профилей инвалидирован!");
+    }
+
+    @CacheEvict(value = "interactionUrls", key = "{#user.getAvatar()}")
+    public void evictPreviewGalleryUrls(User user) {
+
+        log.info("Кэш interactionUrls инвалидирован для UUID: {}", user.getUuidId());
+    }
+
 }

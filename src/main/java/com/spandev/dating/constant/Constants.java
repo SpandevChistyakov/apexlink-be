@@ -39,4 +39,7 @@ public final class Constants {
     public static final String LIKE_EVENT = "like-event";
     public static final String REVOKE_LIKE_EVENT = "revoke-like-event";
 
+    public static final String LIKE_RECOVERY_TYPE = "likes";
+    public static final String PROFILE_RECOVERY_TYPE = "profiles";
+
 }

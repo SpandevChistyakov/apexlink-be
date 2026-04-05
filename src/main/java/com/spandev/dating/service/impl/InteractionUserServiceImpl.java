@@ -7,6 +7,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.model.InteractionUserResponse;
 import com.spandev.dating.repository.ProfileViewRepository;
+import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.service.iface.InteractionUserService;
 import com.spandev.dating.service.iface.UserCacheService;
@@ -34,6 +35,8 @@ public class InteractionUserServiceImpl implements InteractionUserService {
     private final UserCacheService cacheService;
 
     private final UserService userService;
+
+    private final RedisTemplateRecoveryRepository recoveryRepository;
 
     /**
      * Получение списка гостей профиля с пагинацией
@@ -126,7 +129,7 @@ public class InteractionUserServiceImpl implements InteractionUserService {
             String lastSeen = userService.getLastActive(viewer.getUuidId());
             UserInteractionDto userInteractionDto = userMapper.toUserInteractionDto(viewer);
             userInteractionDto.setPicsCnt(getUserPhotoCnt(viewer));
-            UserInteractionUrlsDto urls = cacheService.getPreviewGalleryUrls(viewer);
+            UserInteractionUrlsDto urls = getInteractionUrls(viewer);
             userInteractionDto
                     .setOnlineStatus(lastSeen)
                     .setUrls(urls)
@@ -134,6 +137,29 @@ public class InteractionUserServiceImpl implements InteractionUserService {
 
             return userInteractionDto;
         }).toList();
+    }
+
+    private UserInteractionUrlsDto getInteractionUrls(User viewer) {
+
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) {
+
+            log.warn("Флаг восстановления активен. Использую PG для генерации ссылок");
+            return cacheService.getPreviewUrls(viewer);
+        } else {
+
+            try {
+
+                return cacheService.getPreviewGalleryUrlsFromCache(viewer);
+            } catch (Exception e) {
+
+                log.warn("Redis недоступен. Устанавливаю флаг восстановления в TRUE");
+                recoveryRepository.setRecoveryStatusTrue();
+
+                log.warn("Redis недоступен. Использую PG для генерации ссылок");
+                return cacheService.getPreviewUrls(viewer);
+            }
+        }
     }
 
     private int getUserPhotoCnt(User user) {

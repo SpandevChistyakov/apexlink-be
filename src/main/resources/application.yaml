@@ -39,6 +39,7 @@ app:
   redis-last-seen-cleanup-interval: 300000
   change-email-ttl: 259200
   confirmation-code-ttl: 600
+  confirmation-code-900sec: 900
 
   # USER PROPERTIES
   user:

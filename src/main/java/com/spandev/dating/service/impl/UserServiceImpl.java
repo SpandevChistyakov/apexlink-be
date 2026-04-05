@@ -11,10 +11,7 @@ import com.spandev.dating.exception.security.PasswordNotCorrectException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
-import com.spandev.dating.repository.CityRepository;
-import com.spandev.dating.repository.ProfileViewRepository;
-import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.repository.UserSessionRepository;
+import com.spandev.dating.repository.*;
 import com.spandev.dating.service.iface.AsyncPhotoService;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
@@ -27,6 +24,7 @@ import com.spandev.dating.validator.iface.PersonalDataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -82,6 +80,10 @@ public class UserServiceImpl implements UserService {
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
+    private final RedisTemplateRecoveryRepository recoveryRepository;
+
+    private final LikeRepository likeRepository;
+
     @Override
     @Transactional(readOnly = true)
     public Optional<User> findByUuidId(UUID uuidId) {
@@ -124,7 +126,7 @@ public class UserServiceImpl implements UserService {
         try {
             log.info("Построение профиля пользователя: {}, запросил: {}", profileOwnerUuid, currentUser.getUuidId());
 
-            UserProfileDto userProfileDto = userCacheService.buildProfileDtoCached(profileOwnerUuid, currentUser);
+            UserProfileDto userProfileDto = getUserProfileDto(profileOwnerUuid, currentUser);
             userProfileDto.setLastActive(getLastActive(profileOwnerUuid));
             setViews(profileOwnerUuid, currentUser, userProfileDto);
 
@@ -144,6 +146,30 @@ public class UserServiceImpl implements UserService {
         }
 
         return new ResponseEntity<>(resultDto, status);
+    }
+
+    private UserProfileDto getUserProfileDto(UUID profileOwnerUuid, User currentUser) {
+
+        UserProfileDto dto;
+
+        try {
+
+            boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+            if (recoveryInProgress) {
+
+                dto = userCacheService.buildProfileDto(profileOwnerUuid, currentUser);
+            } else {
+
+                dto = userCacheService.buildProfileDtoCached(profileOwnerUuid, currentUser);
+            }
+
+            return dto;
+        } catch (RedisConnectionFailureException e) {
+
+            logAndSetRecoveryStatus();
+
+            return userCacheService.buildProfileDto(profileOwnerUuid, currentUser);
+        }
     }
 
     private void setViews(UUID profileOwnerUuid, User currentUser, UserProfileDto userProfileDto) {
@@ -190,19 +216,37 @@ public class UserServiceImpl implements UserService {
         String currentUserKey = USER_LIKES_SET + currentUserUuid;
         String targetUserKey = USER_LIKES_SET + profileOwnerUuid;
 
-        try {
+        boolean profileOwnerLikesMe;
+        boolean iLikeProfileOwner;
 
-            boolean profileOwnerLikesMe = Boolean.TRUE.equals(redisTemplate.opsForSet().isMember(targetUserKey, currentUserUuid.toString()));
-            boolean iLikeProfileOwner = Boolean.TRUE.equals(redisTemplate.opsForSet().isMember(currentUserKey, profileOwnerUuid.toString()));
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (!recoveryInProgress) {
 
-            if (profileOwnerLikesMe && iLikeProfileOwner) {
-                profileDto.setMatch(true);
+            try {
+
+                profileOwnerLikesMe = Boolean.TRUE.equals(redisTemplate.opsForSet().isMember(targetUserKey, currentUserUuid.toString()));
+                iLikeProfileOwner = Boolean.TRUE.equals(redisTemplate.opsForSet().isMember(currentUserKey, profileOwnerUuid.toString()));
+
+                if (profileOwnerLikesMe && iLikeProfileOwner) {
+                    profileDto.setMatch(true);
+                }
+            } catch (Exception e) {
+
+                logAndSetRecoveryStatus();
+
+                setMatchFromPG(profileOwnerUuid, currentUserUuid, profileDto);
             }
-        } catch (Exception e) {
 
-            // TODO Вытащить данные из базы
+        } else {
+
+            setMatchFromPG(profileOwnerUuid, currentUserUuid, profileDto);
         }
+    }
 
+    private void setMatchFromPG(UUID profileOwnerUuid, UUID currentUserUuid, UserProfileDto profileDto) {
+
+        boolean isMutual = likeRepository.existsMutualLikeByUuids(List.of(currentUserUuid, profileOwnerUuid));
+        profileDto.setMatch(isMutual);
     }
 
     private void setILike(UUID profileOwnerUuid, User currentUser, UserProfileDto userProfileDto) {
@@ -210,12 +254,28 @@ public class UserServiceImpl implements UserService {
         String cacheKey = USER_LIKES_SET + currentUser.getUuidId();
         try {
 
-            boolean iLike = Boolean.TRUE.equals(redisTemplate.opsForSet().isMember(cacheKey, profileOwnerUuid.toString()));
-            userProfileDto.setILike(iLike);
+            boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+            if (!recoveryInProgress) {
+
+                boolean iLike = Boolean.TRUE.equals(redisTemplate.opsForSet().isMember(cacheKey, profileOwnerUuid.toString()));
+                userProfileDto.setILike(iLike);
+            } else {
+
+                setILikeFromDB(currentUser.getUuidId(), profileOwnerUuid, userProfileDto);
+            }
+
         } catch (Exception e) {
 
-            // TODO Вытащить данные из базы
+            logAndSetRecoveryStatus();
+
+            setILikeFromDB(currentUser.getUuidId(), profileOwnerUuid, userProfileDto);
         }
+    }
+
+    private void setILikeFromDB(UUID fromUserUuid, UUID toUserUuid, UserProfileDto userProfileDto) {
+
+        boolean iLike = likeRepository.existsIfILike(fromUserUuid, toUserUuid);
+        userProfileDto.setILike(iLike);
     }
 
     @Override
@@ -223,7 +283,27 @@ public class UserServiceImpl implements UserService {
 
         String cacheKey = LAST_SEEN_VALUE_PREFIX + userUuid;
 
-        String rawValue = redisTemplate.opsForValue().get(cacheKey);
+        String rawValue;
+
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) {
+
+            // Устанавливаем статус OFFLINE
+            rawValue = (System.currentTimeMillis() / 1000) - 7200 + "";
+        } else {
+
+            try {
+
+                rawValue = redisTemplate.opsForValue().get(cacheKey);
+            } catch (Exception e) {
+
+                logAndSetRecoveryStatus();
+
+                // Устанавливаем статус OFFLINE
+                rawValue = (System.currentTimeMillis() / 1000) - 7200 + "";
+            }
+        }
+
         Long lastSeen = null;
 
         if (rawValue != null) {
@@ -324,7 +404,22 @@ public class UserServiceImpl implements UserService {
 
         user.setReadinessStatuses(userStatuses);
         applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
-        userCacheService.evictProfileCache(user.getUuidId());
+
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) return;
+
+        try {
+            userCacheService.evictProfileCache(user.getUuidId());
+        } catch (Exception e) {
+
+            logAndSetRecoveryStatus();
+        }
+    }
+
+    private void logAndSetRecoveryStatus() {
+
+        log.warn("Ошибка! Redis недоступен. Переключаю флаг восстановления в TRUE");
+        recoveryRepository.setRecoveryStatusTrue();
     }
 
     @Override

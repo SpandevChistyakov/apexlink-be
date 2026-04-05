@@ -43,6 +43,12 @@ public interface LikeRepository extends JpaRepository<Likes, Long> {
             "WHERE l.mutual = FALSE " +
             "AND (fu.uuidId = :uuidId OR tu.uuidId = :uuidId)")
     List<Likes> findAllByUserUuid(@Param("uuidId") UUID uuidId);
+
+    @Query("SELECT COUNT(l) = 2 FROM Likes l WHERE l.fromUser.uuidId IN :uuids AND l.toUser.uuidId IN :uuids")
+    boolean existsMutualLikeByUuids(@Param("uuids") List<UUID> uuids);
+
+    @Query("SELECT COUNT(l) = 1 FROM Likes l WHERE l.fromUser.uuidId = :fromUserUuid AND l.toUser.uuidId = :toUserUuid")
+    boolean existsIfILike(@Param("fromUserUuid") UUID fromUserUuid, @Param("toUserUuid") UUID toUserUuid);
 }
 
 

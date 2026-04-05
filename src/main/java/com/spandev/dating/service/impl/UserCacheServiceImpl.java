@@ -6,6 +6,7 @@ import com.spandev.dating.dto.VideoAnswerDto;
 import com.spandev.dating.dto.user.UserInteractionUrlsDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.*;
+import com.spandev.dating.entity.cacheRecovery.CacheableRecovery;
 import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.enums.ReadinessStatuses;
 import com.spandev.dating.events.UserEvents;
@@ -14,17 +15,13 @@ import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.mapper.VideoAnswerMapper;
 import com.spandev.dating.model.UserPhotoUrl;
-import com.spandev.dating.repository.AutoPortraitRepository;
-import com.spandev.dating.repository.UserPhotoRepository;
-import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.repository.VideoAnswerRepository;
+import com.spandev.dating.repository.*;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.CacheUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -65,6 +62,10 @@ public class UserCacheServiceImpl implements UserCacheService {
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
+    private final RedisTemplateRecoveryRepository templateRecoveryRepository;
+
+    private final CacheableRecoveryRepository cacheableRecoveryRepository;
+
     @Value("${app.cache.interaction-url-ttl}")
     private int interactionUrlTtl;
 
@@ -83,7 +84,9 @@ public class UserCacheServiceImpl implements UserCacheService {
         return buildProfileDto(uuid, currentUser);
     }
 
-    private UserProfileDto buildProfileDto(UUID uuid, User currentUser) {
+    @Override
+    @Transactional
+    public UserProfileDto buildProfileDto(UUID uuid, User currentUser) {
 
         log.info("Пошел в базу за пользователем");
         User user = getUser(uuid);
@@ -157,11 +160,17 @@ public class UserCacheServiceImpl implements UserCacheService {
 
     @Override
     @Cacheable(value = "videos", key = "{#userUuid}")
+    public List<VideoAnswerDto> getUserVideoUrlsFromCache(UUID userUuid) {
+
+        log.info("Cache miss. Генерирую ссылки на видео пользователя {}", userUuid);
+        return generateUserVideoUrls(userUuid);
+    }
+
+    @Override
     public List<VideoAnswerDto> generateUserVideoUrls(UUID userUuid) {
 
         List<VideoAnswerDto> resList = new ArrayList<>();
 
-        log.info("Cache miss. Генерирую ссылки на видео пользователя {}", userUuid);
         List<VideoAnswer> answers = videoAnswerRepository.findByUserUuid(userUuid);
 
         if (!answers.isEmpty()) {
@@ -185,13 +194,23 @@ public class UserCacheServiceImpl implements UserCacheService {
 
     @Override
     @Cacheable(value = "interactionUrls", key = "{#user.getAvatar()}")
-    public UserInteractionUrlsDto getPreviewGalleryUrls(User user) {
+    public UserInteractionUrlsDto getPreviewGalleryUrlsFromCache(User user) {
 
         log.info("Cache miss. Генерирую interactionUrls пользователя {}", user.getUuidId());
+        return getPreviewUrls(user);
+    }
+
+    @Override
+    public UserInteractionUrlsDto getPreviewUrls(User user) {
+
         UUID userUuid = user.getUuidId();
         UserInteractionUrlsDto urlsDto = new UserInteractionUrlsDto();
 
         UserPhoto mainPhoto = photoRepository.findMainPhotoByUserId(user.getId());
+        // TODO Обработать case, когда mainPhoto == null
+        if (mainPhoto == null) {
+            // TODO SMTH
+        }
 
         // Для десктопа
         String galleryDt2x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_DT_2X, interactionUrlTtl);
@@ -211,37 +230,81 @@ public class UserCacheServiceImpl implements UserCacheService {
     }
 
     @Override
-    @CacheEvict(value = "interactionUrls", key = "{#user.getAvatar()}")
-    public void evictPreviewGalleryUrls(User user) {
-
-        log.info("Кэш interactionUrls инвалидирован для UUID: {}", user.getUuidId());
-    }
-
-    @Override
     public void evictAllPhotoUrlsCacheByUserUuid(UUID userUuid) {
 
-        redisTemplate.delete(USER_PHOTO_URL_KEY + userUuid);
+        try {
+
+            boolean recoveryInProgress = templateRecoveryRepository.getRecoveryStatus();
+            if (recoveryInProgress) return;
+
+            redisTemplate.delete(USER_PHOTO_URL_KEY + userUuid);
+        } catch (Exception e) {
+
+            log.error("ОШИБКА! Redis недоступен. Переключаю флаг восстановления в TRUE");
+            templateRecoveryRepository.setRecoveryStatusTrue();
+        }
+
     }
 
     @Override
-    @CacheEvict(value = "videos", key = "{#userUuid}")
+    public void evictPreviewGalleryUrls(User user) {
+
+        evictWithFallback("interactionUrls", user.getAvatar(),
+                () -> cacheUtil.evictPreviewGalleryUrls(user));
+    }
+
+    @Override
+    public void evictProfileCache(UUID userUuid) {
+
+        evictWithFallback("profiles", userUuid.toString(),
+                () -> cacheUtil.evictProfileCache(userUuid));
+    }
+
+    @Override
     public void evictVideoCache(UUID userUuid) {
 
-        log.info("Кэш видео инвалидирован для UUID: {}", userUuid);
-    }
-
-
-    @Override
-    @CacheEvict(value = "profiles", key = "#uuid")
-    public void evictProfileCache(UUID uuid) {
-
-        log.info("Кэш профиля инвалидирован для UUID: {}", uuid);
+        evictWithFallback("videos", userUuid.toString(),
+                () -> cacheUtil.evictVideoCache(userUuid));
     }
 
     @Override
-    @CacheEvict(value = "profiles", allEntries = true)
     public void evictAllProfilesCache() {
 
-        log.warn("Весь кэш профилей инвалидирован!");
+        evictWithFallback("profiles", "allEntries", cacheUtil::evictAllProfilesCache);
     }
+
+    private void evictWithFallback(String cacheName, String cacheKey, Runnable evictAction) {
+
+        boolean recoveryInProgress = templateRecoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) {
+
+            saveCacheableRecovery(cacheName, cacheKey);
+            return;
+        }
+
+        try {
+
+            evictAction.run();
+        } catch (Exception e) {
+
+            handleRedisUnavailable();
+            saveCacheableRecovery(cacheName, cacheKey);
+        }
+    }
+
+    private void handleRedisUnavailable() {
+
+        log.warn("Ошибка! Redis недоступен. Устанавливаю флаг восстановления в TRUE, пишу в таблицу CacheableRecovery");
+        templateRecoveryRepository.setRecoveryStatusTrue();
+    }
+
+    private void saveCacheableRecovery(String cacheName, String cacheKey) {
+
+        CacheableRecovery recovery = new CacheableRecovery()
+                .setCacheName(cacheName)
+                .setCacheKey(cacheKey);
+
+        cacheableRecoveryRepository.save(recovery);
+    }
+
 }

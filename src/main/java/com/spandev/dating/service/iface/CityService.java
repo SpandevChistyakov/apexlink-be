@@ -7,7 +7,9 @@ import java.util.List;
 
 public interface CityService {
 
-    List<CityDto> findCitiesBySubString(String subString);
+    List<CityDto> findCitiesBySubStringFromCache(String subString);
+
+    List<CityDto> getCitiesBySubstring(String subString);
 
     List<String> findCityNamesByIdsIn(List<Long> cityIds);
 
