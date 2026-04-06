@@ -100,4 +100,10 @@ public class CacheUtil {
         log.info("Кэш interactionUrls инвалидирован для UUID: {}", user.getUuidId());
     }
 
+    @CacheEvict(value = "interactionUrls", key = "{#avatar}")
+    public void evictPreviewGalleryUrls(String avatar) {
+
+        log.info("Кэш interactionUrls инвалидирован по avatar: {}", avatar);
+    }
+
 }

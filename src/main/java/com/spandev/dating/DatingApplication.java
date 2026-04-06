@@ -12,7 +12,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableCaching
 public class DatingApplication {
 
-    public static void main(String[] args) {
+    void main(String[] args) {
 
         SpringApplication.run(DatingApplication.class, args);
     }

@@ -1,6 +1,8 @@
 package com.spandev.dating.exception.photo;
 
 import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.model.InteractionUserResponse;
+import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.service.util.Status;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
@@ -13,6 +15,23 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 @Order(200)
 @ControllerAdvice
 public class PhotoExceptionHandler {
+
+    @ExceptionHandler(UserHasNoPhotoException.class)
+    public ResponseEntity<ServerResponse<UserPhotoUrl>> handleUserHasNoPhoto(UserHasNoPhotoException e) {
+
+        log.warn("Пользователь еще не загрузил фото: {}", e.getMessage());
+        ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>()
+                .setPayload(null)
+                .setStatus(Status.USER_HAS_NO_PHOTO);
+        return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(MainPhotoNotFoundException.class)
+    public ResponseEntity<InteractionUserResponse> handleMainPhotoNotFound(MainPhotoNotFoundException e) {
+
+        log.warn("Не могу найти главное фото пользователя: {}", e.getMessage());
+        return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
+    }
 
     @ExceptionHandler(PhotoNotFoundException.class)
     public ResponseEntity<ServerResponse<Void>> handlePhotoNotFound(PhotoNotFoundException e) {

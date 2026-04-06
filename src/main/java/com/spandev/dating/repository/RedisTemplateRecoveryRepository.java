@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 public interface RedisTemplateRecoveryRepository extends JpaRepository<RedisTemplateRecovery, Long> {
 
     @Query(value = "SELECT r.in_progress FROM v1.cache_recovery_status r", nativeQuery = true)
@@ -18,8 +20,10 @@ public interface RedisTemplateRecoveryRepository extends JpaRepository<RedisTemp
 
     @Modifying
     @Transactional
-    @Query(value = "UPDATE v1.cache_recovery_status r SET r.in_progress = FALSE, r.updated_at = NOW()", nativeQuery = true)
+    @Query(value = "UPDATE v1.cache_recovery_status SET in_progress = FALSE, updated_at = NOW()", nativeQuery = true)
     void setRecoveryStatusFalse();
+
+    List<RedisTemplateRecovery> findFirst500ByOrderByIdAsc();
 }
 
 

@@ -6,10 +6,12 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.PhotoDuplicate;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
+import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.photo.*;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.PhotoDuplicateRepository;
+import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.FileService;
@@ -64,6 +66,10 @@ public class FileServiceImpl implements FileService {
     private final PhotoDuplicateRepository photoDuplicateRepository;
 
     private final RedisTemplate<String, UserPhotoUrl> userPhotoUrlRedisTemplate;
+
+    private final RedisTemplateRecoveryRepository templateRecoveryRepository;
+
+    private final RedisTemplateRecoveryRepository recoveryRepository;
 
     @Value("${app.minio.user.photos.bucket}")
     private String minioProfileBucket;
@@ -274,15 +280,35 @@ public class FileServiceImpl implements FileService {
 
     private void clearCache(UUID userUuid) {
 
+        String cacheKey = USER_PHOTO_URL_KEY + userUuid;
         try {
 
-            userPhotoUrlRedisTemplate.delete(USER_PHOTO_URL_KEY + userUuid);
+            boolean recoveryInProgress = templateRecoveryRepository.getRecoveryStatus();
+            if(recoveryInProgress){
+
+                handleRedisFailed(cacheKey);
+                return;
+            }
+            userPhotoUrlRedisTemplate.delete(cacheKey);
             userCacheService.evictProfileCache(userUuid);
             log.debug("Кэш пользователя {} очищен", userUuid);
         } catch (Exception e) {
 
-            log.error("Ошибка при очистке кэша пользователя {}: {}", userUuid, e.getMessage());
+            log.error("ОШИБКА! Redis недоступен. Переключаю флаг восстановления в TRUE");
+            handleRedisFailed(cacheKey);
+            templateRecoveryRepository.setRecoveryStatusTrue();
         }
+    }
+
+    private void handleRedisFailed(String cacheKey){
+
+        RedisTemplateRecovery recovery = new RedisTemplateRecovery()
+                .setOpsFor("n/a")
+                .setOperation("delete")
+                .setCacheKey(cacheKey)
+                .setCacheValue("all");
+
+        recoveryRepository.save(recovery);
     }
 
     private void validateImage(MultipartFile file) throws IOException {

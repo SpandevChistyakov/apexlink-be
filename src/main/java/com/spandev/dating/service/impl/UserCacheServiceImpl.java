@@ -7,9 +7,12 @@ import com.spandev.dating.dto.user.UserInteractionUrlsDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.*;
 import com.spandev.dating.entity.cacheRecovery.CacheableRecovery;
+import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
 import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.enums.ReadinessStatuses;
 import com.spandev.dating.events.UserEvents;
+import com.spandev.dating.exception.photo.MainPhotoNotFoundException;
+import com.spandev.dating.exception.photo.UserHasNoPhotoException;
 import com.spandev.dating.mapper.CityMapper;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
@@ -65,6 +68,8 @@ public class UserCacheServiceImpl implements UserCacheService {
     private final RedisTemplateRecoveryRepository templateRecoveryRepository;
 
     private final CacheableRecoveryRepository cacheableRecoveryRepository;
+
+    private final RedisTemplateRecoveryRepository recoveryRepository;
 
     @Value("${app.cache.interaction-url-ttl}")
     private int interactionUrlTtl;
@@ -207,9 +212,10 @@ public class UserCacheServiceImpl implements UserCacheService {
         UserInteractionUrlsDto urlsDto = new UserInteractionUrlsDto();
 
         UserPhoto mainPhoto = photoRepository.findMainPhotoByUserId(user.getId());
-        // TODO Обработать case, когда mainPhoto == null
         if (mainPhoto == null) {
-            // TODO SMTH
+
+            log.error("Не могу найти главное фото пользователя с ID {}", user.getId());
+            throw new MainPhotoNotFoundException();
         }
 
         // Для десктопа
@@ -232,13 +238,22 @@ public class UserCacheServiceImpl implements UserCacheService {
     @Override
     public void evictAllPhotoUrlsCacheByUserUuid(UUID userUuid) {
 
+        String cacheKey = USER_PHOTO_URL_KEY + userUuid;
         try {
 
             boolean recoveryInProgress = templateRecoveryRepository.getRecoveryStatus();
             if (recoveryInProgress) return;
 
-            redisTemplate.delete(USER_PHOTO_URL_KEY + userUuid);
+            redisTemplate.delete(cacheKey);
         } catch (Exception e) {
+
+            RedisTemplateRecovery recovery = new RedisTemplateRecovery()
+                    .setOpsFor("n/a")
+                    .setOperation("delete")
+                    .setCacheKey(cacheKey)
+                    .setCacheValue("all");
+
+            recoveryRepository.save(recovery);
 
             log.error("ОШИБКА! Redis недоступен. Переключаю флаг восстановления в TRUE");
             templateRecoveryRepository.setRecoveryStatusTrue();

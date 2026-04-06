@@ -267,7 +267,6 @@ public class UserServiceImpl implements UserService {
         } catch (Exception e) {
 
             logAndSetRecoveryStatus();
-
             setILikeFromDB(currentUser.getUuidId(), profileOwnerUuid, userProfileDto);
         }
     }

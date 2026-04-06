@@ -50,12 +50,14 @@ spring:
       port: 6379
       password: redis123
       database: 0
-      timeout: 2000ms
+      timeout: 1000ms           # Таймаут на выполнение команд
+      connect-timeout: 500ms    # Таймаут на установку соединения
       lettuce:
         pool:
           max-active: 8
           max-idle: 8
           min-idle: 0
+          max-wait: 500ms       # Таймаут ожидания соединения из пула
 
   # Elasticsearch
   elasticsearch:
@@ -132,7 +134,7 @@ server:
 # =======================================================
 logging:
   level:
-    com.spandev.dating: INFO
+    com.spandev.dating: DEBUG
     org.springframework.web: INFO
 #    org.hibernate.SQL: DEBUG
     org.hibernate.SQL: INFO
