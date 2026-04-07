@@ -378,6 +378,7 @@ public class UserServiceImpl implements UserService {
 
             PortraitDto portraitDto = portraitMapper.toDto(userEntity.getAutoPortrait());
             UserProfileDto userDto = userMapper.buildUserProfileDto(userEntity, userEntity.getEmailHash());
+            setViews(currentUser.getUuidId(), currentUser, userDto);
             userDto.setAutoPortrait(portraitDto);
 
             userCacheService.evictProfileCache(userEntity.getUuidId());
