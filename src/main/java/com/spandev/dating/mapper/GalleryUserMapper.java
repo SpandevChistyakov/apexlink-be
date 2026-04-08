@@ -1,5 +1,6 @@
 package com.spandev.dating.mapper;
 
+import com.spandev.dating.configuration.CentralMapperConfig;
 import com.spandev.dating.entity.GalleryUser;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
@@ -7,14 +8,11 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.spandev.dating.constant.Constants.SPRING;
-
-@Mapper(componentModel = SPRING)
+@Mapper(config = CentralMapperConfig.class)
 public abstract class GalleryUserMapper {
 
     @Mapping(target = "mainCity", source = ".", qualifiedByName = "mapToMainCity")

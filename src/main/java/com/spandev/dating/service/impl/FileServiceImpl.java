@@ -17,6 +17,7 @@ import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.FileService;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
+import com.spandev.dating.service.util.FileServiceUtil;
 import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.util.UtilService;
@@ -71,6 +72,8 @@ public class FileServiceImpl implements FileService {
 
     private final RedisTemplateRecoveryRepository recoveryRepository;
 
+    private final FileServiceUtil fileServiceUtil;
+
     @Value("${app.minio.user.photos.bucket}")
     private String minioProfileBucket;
 
@@ -78,6 +81,10 @@ public class FileServiceImpl implements FileService {
     private Integer userMaxPhotos;
 
     private static final String ORIGIN = "origin";
+
+    private static final String GALLERY_DT_2X = "galleryDt2x";
+
+    private static final String GALLERY_MB_2X = "galleryMb2x";
 
     // Константы для валидации изображений
     private static final long MAX_FILE_SIZE_BYTES = 10 * 1024L * 1024L; // 10MB
@@ -112,7 +119,7 @@ public class FileServiceImpl implements FileService {
             Optional<UserPhoto> optUserPhoto = userPhotoRepository.findByUserAndDir(currentUser, request.getDir());
 
             // Первым с фронта ожидается оригинал фото, далее нарезки для всех контекстов
-            if (request.getCropInfo().equals(ORIGIN) && optUserPhoto.isEmpty()) {
+            if (ORIGIN.equals(request.getCropInfo()) && optUserPhoto.isEmpty()) {
 
                 photoHash = calculatePhotoHash(multipartFile);
                 validatePhotoUniqueness(photoHash, currentUser);
@@ -137,6 +144,13 @@ public class FileServiceImpl implements FileService {
         updateUserVersionFields(user, request);
 
         uploadToMinio(request, user.getUuidId());
+
+        if(GALLERY_DT_2X.equals(request.getCropInfo()) || GALLERY_MB_2X.equals(request.getCropInfo())) {
+
+            String context = GALLERY_DT_2X.equals(request.getCropInfo()) ? "galleryBlurredDt2x" : "galleryBlurredMb2x";
+            uploadBlurredToMinio(request, user.getUuidId(), context);
+        }
+
         clearCache(user.getUuidId());
 
         applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
@@ -278,6 +292,25 @@ public class FileServiceImpl implements FileService {
         minioService.uploadFile(dto);
     }
 
+    private void uploadBlurredToMinio(FileUploadRequest request, UUID userUuid, String context) {
+        // Создаем размытую версию (JPEG)
+        byte[] originalBytes = utilService.getBytes(request.getUserPic());
+        byte[] blurredBytes = fileServiceUtil.createBlurredImage(originalBytes, 5); // радиус 5
+
+        // Сохраняем как .jpg
+        String jpgExtension = ".jpg";
+        MinioTransferDto dto = new MinioTransferDto()
+                .setFileData(blurredBytes)
+                .setExtension(jpgExtension)
+                .setPath(userUuid + "/" + request.getDir() + "/")
+                .setFileName(context + jpgExtension)  // galleryBlurredDt2x.jpg
+                .setBucket(minioProfileBucket);
+
+        minioService.uploadFile(dto);
+
+        log.debug("Uploaded blurred JPEG: {} for user {}", context, userUuid);
+    }
+
     private void clearCache(UUID userUuid) {
 
         String cacheKey = USER_PHOTO_URL_KEY + userUuid;
@@ -296,7 +329,7 @@ public class FileServiceImpl implements FileService {
 
             log.error("ОШИБКА! Redis недоступен. Переключаю флаг восстановления в TRUE");
             handleRedisFailed(cacheKey);
-            templateRecoveryRepository.setRecoveryStatusTrue();
+            templateRecoveryRepository.setRecoveryStatus(true);
         }
     }
 

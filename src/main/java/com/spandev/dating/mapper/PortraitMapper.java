@@ -1,5 +1,6 @@
 package com.spandev.dating.mapper;
 
+import com.spandev.dating.configuration.CentralMapperConfig;
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.entity.AutoPortrait;
 import com.spandev.dating.entity.User;
@@ -9,9 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Optional;
 
-import static com.spandev.dating.constant.Constants.SPRING;
-
-@Mapper(componentModel = SPRING)
+@Mapper(config = CentralMapperConfig.class)
 public abstract class PortraitMapper {
 
     @Autowired

@@ -162,7 +162,7 @@ public class PgOnlineStatusSynchronizer {
 
             log.error("Ошибка при SCAN синхронизации активных пользователей", e);
             log.error("ОШИБКА! Redis недоступен. Переключаю флаг восстановления в TRUE");
-            recoveryRepository.setRecoveryStatusTrue();
+            recoveryRepository.setRecoveryStatus(true);
         }
     }
 
@@ -178,7 +178,7 @@ public class PgOnlineStatusSynchronizer {
             log.debug("Обновлено {} активных пользователей в PG", activeUsers.size());
         } catch (Exception e) {
             log.error("Ошибка при обновлении пачки пользователей ({} записей)", activeUsers.size(), e);
-            recoveryRepository.setRecoveryStatusTrue();
+            recoveryRepository.setRecoveryStatus(true);
         }
     }
 
@@ -212,7 +212,7 @@ public class PgOnlineStatusSynchronizer {
             } catch (Exception e) {
 
                 log.error("ОШИБКА! Redis недоступен. Переключаю флаг восстановления в TRUE");
-                recoveryRepository.setRecoveryStatusTrue();
+                recoveryRepository.setRecoveryStatus(true);
             }
 
 

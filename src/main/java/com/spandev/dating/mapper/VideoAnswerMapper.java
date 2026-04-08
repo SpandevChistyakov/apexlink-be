@@ -1,16 +1,14 @@
 package com.spandev.dating.mapper;
 
+import com.spandev.dating.configuration.CentralMapperConfig;
 import com.spandev.dating.dto.VideoAnswerDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.VideoAnswer;
-import com.spandev.dating.enums.VideoAnswerType;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
-import static com.spandev.dating.constant.Constants.SPRING;
-
-@Mapper(componentModel = SPRING)
+@Mapper(config = CentralMapperConfig.class)
 public interface VideoAnswerMapper {
 
     @Mapping(target = "url", ignore = true)

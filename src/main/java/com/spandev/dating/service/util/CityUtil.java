@@ -33,7 +33,7 @@ public class CityUtil {
             } catch (Exception e) {
 
                 log.warn("Redis недоступен. Устанавливаю флаг восстановления в TRUE");
-                recoveryRepository.setRecoveryStatusTrue();
+                recoveryRepository.setRecoveryStatus(true);
 
                 log.warn("Redis недоступен. Для поиска городов использую PG. Подстрока: {}", subString);
                 return cityService.getCitiesBySubstring(subString);

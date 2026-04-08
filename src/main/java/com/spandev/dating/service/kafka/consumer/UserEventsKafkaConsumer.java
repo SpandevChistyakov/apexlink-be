@@ -251,7 +251,7 @@ public class UserEventsKafkaConsumer {
     private void setRecoveryFlagAndSave(RedisOpsFor opsFor, RedisOperation operation, String cacheKey, String cacheValue) {
 
         log.warn("Redis недоступен. Устанавливаю флаг восстановления в TRUE, пишу в таблицу RedisTemplateRecovery");
-        recoveryRepository.setRecoveryStatusTrue();
+        recoveryRepository.setRecoveryStatus(true);
         saveLikesRecovery(opsFor.getOpsForType(), operation.getOpType(), cacheKey, cacheValue);
     }
 }

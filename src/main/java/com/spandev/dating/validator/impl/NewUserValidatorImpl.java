@@ -81,7 +81,7 @@ public class NewUserValidatorImpl implements NewUserValidator {
             } catch (Exception e) {
 
                 log.warn("Redis недоступен. Устанавливаю флаг восстановления в TRUE. Валидирую город без использования кэша");
-                recoveryRepository.setRecoveryStatusTrue();
+                recoveryRepository.setRecoveryStatus(true);
                 return cityValidator.validateCity(userRegDto.getCityId());
             }
         }

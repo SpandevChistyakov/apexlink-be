@@ -1,5 +1,6 @@
 package com.spandev.dating.mapper;
 
+import com.spandev.dating.configuration.CentralMapperConfig;
 import com.spandev.dating.dto.CityDto;
 import com.spandev.dating.dto.gift.ProfileGiftDto;
 import com.spandev.dating.dto.user.UserInteractionDto;
@@ -26,9 +27,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-import static com.spandev.dating.constant.Constants.SPRING;
-
-@Mapper(componentModel = SPRING)
+@Mapper(config = CentralMapperConfig.class)
 public abstract class UserMapper {
 
     private CityService cityService;
@@ -84,7 +83,7 @@ public abstract class UserMapper {
     @Mapping(target = "emailHash", ignore = true)
     public abstract User dtoToUser(UserRegDto dto);
 
-    @Mapping(target = "viewedAt", ignore = true)
+    @Mapping(target = "actionTime", ignore = true)
     @Mapping(target = "urls", ignore = true)
     @Mapping(target = "onlineStatus", ignore = true)
     @Mapping(target = "premium", source = "user", qualifiedByName = "mapToPremium")

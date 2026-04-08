@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface UserPhotoRepository extends JpaRepository<UserPhoto, Long> {
 
@@ -31,8 +32,14 @@ public interface UserPhotoRepository extends JpaRepository<UserPhoto, Long> {
     @Query("SELECT COUNT(u.id) FROM UserPhoto u WHERE u.user.id = :userId")
     int getPhotoCountByUser(@Param("userId") Long userId);
 
-    Optional<UserPhoto> findByPhotoHash(@Param("photoHash") String photoHash);
+    Optional<UserPhoto> findByPhotoHash(String photoHash);
 
     @Query("SELECT u FROM UserPhoto u WHERE u.user.id = :userId AND u.isAvatar = true")
     UserPhoto findMainPhotoByUserId(@Param("userId") Long userId);
+
+    @Query("SELECT up FROM UserPhoto up JOIN FETCH up.user u WHERE u.uuidId IN :uuids AND up.isAvatar = true")
+    List<UserPhoto> findMainPhotosByUserIds(@Param("uuids") List<UUID> uuids);
+
+    @Query("SELECT u.user.id as userId, COUNT(u.id) as photoCnt FROM UserPhoto u WHERE u.user.id IN :userIds GROUP BY u.user.id")
+    List<Object[]> getPhotoCountByUserBatch(@Param("userIds") List<Long> userIds);
 }

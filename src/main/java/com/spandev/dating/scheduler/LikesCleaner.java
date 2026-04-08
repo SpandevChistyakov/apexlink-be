@@ -97,7 +97,7 @@ public class LikesCleaner {
         } catch (Exception e) {
 
             log.error("ОШИБКА! Redis недоступен. Переключаю флаг восстановления в TRUE");
-            recoveryRepository.setRecoveryStatusTrue();
+            recoveryRepository.setRecoveryStatus(true);
             return false;
         }
 

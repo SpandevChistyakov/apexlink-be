@@ -1,10 +1,8 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.MinioTransferDto;
-import com.spandev.dating.entity.User;
 import com.spandev.dating.exception.UrlGenerateException;
 import com.spandev.dating.exception.minio.BucketCreateException;
-import com.spandev.dating.exception.minio.DirectoryDoesNotExistException;
 import com.spandev.dating.exception.minio.MinioStorageException;
 import com.spandev.dating.service.iface.MinioService;
 import io.minio.*;

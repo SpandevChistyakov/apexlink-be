@@ -40,7 +40,17 @@ public class CacheUtil {
 
     public String generatePhotoUrl(UUID userUuid, UserPhoto photo, PhotoSize size, int expirySeconds) {
 
-        String fileName = size.getName() + photo.getExtension();
+        return genUrl(userUuid, photo, size, expirySeconds, photo.getExtension());
+    }
+
+    public String generateBlurredPhotoUrl(UUID userUuid, UserPhoto photo, PhotoSize size, int expirySeconds) {
+
+        return genUrl(userUuid, photo, size, expirySeconds, "jpg");
+    }
+
+    private String genUrl(UUID userUuid, UserPhoto photo, PhotoSize size, int expirySeconds, String extension) {
+
+        String fileName = size.getName() + extension;
         String objectName = userUuid + "/" + photo.getDir() + "/" + fileName;
 
         return minioService.generatePresignedUrl(userPhotosBucket, objectName, expirySeconds);
@@ -71,7 +81,7 @@ public class CacheUtil {
         } catch (Exception e) {
 
             log.warn("Не удалось сохранить статистику в Redis для {}: {}", userUuid, e.getMessage());
-            recoveryRepository.setRecoveryStatusTrue();
+            recoveryRepository.setRecoveryStatus(true);
         }
     }
 
@@ -98,6 +108,12 @@ public class CacheUtil {
     public void evictPreviewGalleryUrls(User user) {
 
         log.info("Кэш interactionUrls инвалидирован для UUID: {}", user.getUuidId());
+    }
+
+    @CacheEvict(value = "interactionBlurredUrls", key = "{#user.getAvatar()}")
+    public void evictBlurredGalleryUrls(User user) {
+
+        log.info("Кэш interactionBlurredUrls инвалидирован для UUID: {}", user.getUuidId());
     }
 
     @CacheEvict(value = "interactionUrls", key = "{#avatar}")

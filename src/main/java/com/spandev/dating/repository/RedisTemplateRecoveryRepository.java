@@ -4,6 +4,7 @@ import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -15,13 +16,8 @@ public interface RedisTemplateRecoveryRepository extends JpaRepository<RedisTemp
 
     @Modifying
     @Transactional
-    @Query(value = "UPDATE v1.cache_recovery_status SET in_progress = TRUE, updated_at = NOW()", nativeQuery = true)
-    void setRecoveryStatusTrue();
-
-    @Modifying
-    @Transactional
-    @Query(value = "UPDATE v1.cache_recovery_status SET in_progress = FALSE, updated_at = NOW()", nativeQuery = true)
-    void setRecoveryStatusFalse();
+    @Query(value = "UPDATE v1.cache_recovery_status SET in_progress = :status, updated_at = NOW()", nativeQuery = true)
+    void setRecoveryStatus(@Param("status") boolean status);
 
     List<RedisTemplateRecovery> findFirst500ByOrderByIdAsc();
 }

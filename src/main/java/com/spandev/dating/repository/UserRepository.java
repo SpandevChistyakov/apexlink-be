@@ -30,4 +30,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT u FROM User u WHERE u.uuidId IN :userUuids")
     List<User> findByUuidIdIn(@Param("userUuids") Set<UUID> userUuids);
+
+    List<User> findAllByUuidIdIn(List<UUID> userUuids);
 }

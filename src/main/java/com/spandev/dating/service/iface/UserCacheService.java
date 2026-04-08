@@ -6,6 +6,7 @@ import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.User;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public interface UserCacheService {
@@ -21,11 +22,20 @@ public interface UserCacheService {
     // URLS для страниц галерея, гости, вы нравитесь, вам нравятся, взаимные симпатии
     UserInteractionUrlsDto getPreviewGalleryUrlsFromCache(User viewer);
 
+    // заблюренные URLS для страницы вы нравитесь для пользователя без премиум подписки
+    UserInteractionUrlsDto getPreviewGalleryBlurredUrlsFromCache(User admirer);
+
+    Map<Long, UserInteractionUrlsDto> getPreviewBlurredUrlsBatch(List<User> users);
+
     void evictPreviewGalleryUrls(User user);
+
+    void evictBlurredGalleryUrls(User user);
 
     List<VideoAnswerDto> getUserVideoUrlsFromCache(UUID userUuid);
 
     List<VideoAnswerDto> generateUserVideoUrls(UUID userUuid);
+
+    Map<Long, UserInteractionUrlsDto> getPreviewUrlsBatch(List<User> users);
 
     void evictVideoCache(UUID uuid);
 

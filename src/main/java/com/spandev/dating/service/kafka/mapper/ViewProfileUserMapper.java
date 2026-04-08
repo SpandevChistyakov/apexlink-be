@@ -1,13 +1,12 @@
 package com.spandev.dating.service.kafka.mapper;
 
+import com.spandev.dating.configuration.CentralMapperConfig;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.service.kafka.dto.ViewProfileNotificationDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import static com.spandev.dating.constant.Constants.SPRING;
-
-@Mapper(componentModel = SPRING)
+@Mapper(config = CentralMapperConfig.class)
 public interface ViewProfileUserMapper {
 
     @Mapping(target = "id", source = "viewerId")

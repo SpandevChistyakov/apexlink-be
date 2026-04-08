@@ -146,7 +146,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
     private void handleRedisUnavailable() {
 
         log.warn("Ошибка! Redis недоступен. Устанавливаю флаг восстановления в TRUE");
-        recoveryRepository.setRecoveryStatusTrue();
+        recoveryRepository.setRecoveryStatus(true);
     }
 
     @Override

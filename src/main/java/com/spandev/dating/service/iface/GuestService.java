@@ -3,7 +3,7 @@ package com.spandev.dating.service.iface;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.model.InteractionUserResponse;
 
-public interface InteractionUserService {
+public interface GuestService {
 
     InteractionUserResponse handleViewsQuery(User currentUser, int cursor, int pageSize);
 }

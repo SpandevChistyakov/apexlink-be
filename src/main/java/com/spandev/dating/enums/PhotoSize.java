@@ -9,6 +9,9 @@ public enum PhotoSize {
     // Галерея
     GALLERY_DT_2X("galleryDt2x."),
     GALLERY_DT_3X("galleryDt3x."),
+    // Галерея blurred
+    GALLERY_BLURRED_DT_2X("galleryBlurredDt2x."),
+    GALLERY_BLURRED_DT_3X("galleryBlurredDt3x."),
 
     // Аватар в хедере
     AVATAR_HD_2X("avatarHd2x."),
@@ -30,6 +33,9 @@ public enum PhotoSize {
     // Галерея
     GALLERY_MB_2X("galleryMb2x."),
     GALLERY_MB_3X("galleryMb3x."),
+    // Галерея blurred
+    GALLERY_BLURRED_MB_2X("galleryBlurredMb2x."),
+    GALLERY_BLURRED_MB_3X("galleryBlurredMb3x."),
 
     // Чужой профиль
     PROFILE_MB_2X("profileMb2x."),

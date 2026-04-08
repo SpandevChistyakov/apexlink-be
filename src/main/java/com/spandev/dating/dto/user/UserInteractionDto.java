@@ -14,27 +14,37 @@ import java.util.UUID;
 @Accessors(chain = true)
 public class UserInteractionDto {
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private UUID uuidId;
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private String name;
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer gender;
 
-    private int picsCnt;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer picsCnt;
 
-    private int age;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer age;
 
-    private boolean premium;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean premium;
 
-    private Instant viewedAt;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Instant actionTime;
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private UserInteractionUrlsDto urls;
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private String mainCity;
 
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<String> secondaryCities;
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private String onlineStatus;
 
 }

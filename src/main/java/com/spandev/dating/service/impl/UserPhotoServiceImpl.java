@@ -58,6 +58,7 @@ public class UserPhotoServiceImpl implements UserPhotoService {
 
         // Инвалидируем кэш фото для страниц галереи, гостей, нравится
         userCacheService.evictPreviewGalleryUrls(user);
+        userCacheService.evictBlurredGalleryUrls(user);
 
         photoDto.getMain().setIsAvatar(false);
         photoDto.getCandidate().setIsAvatar(true);

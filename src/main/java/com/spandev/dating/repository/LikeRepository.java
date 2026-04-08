@@ -2,6 +2,7 @@ package com.spandev.dating.repository;
 
 import com.spandev.dating.entity.Likes;
 import com.spandev.dating.scheduler.dto.DeleteLikesDto;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -49,6 +50,22 @@ public interface LikeRepository extends JpaRepository<Likes, Long> {
 
     @Query("SELECT COUNT(l) = 1 FROM Likes l WHERE l.fromUser.uuidId = :fromUserUuid AND l.toUser.uuidId = :toUserUuid")
     boolean existsIfILike(@Param("fromUserUuid") UUID fromUserUuid, @Param("toUserUuid") UUID toUserUuid);
+
+    @Modifying
+    @Query("UPDATE Likes l SET l.checked = TRUE WHERE l.toUser.id = :id")
+    void setAllLikesCheckedByUser(@Param("id") Long id);
+
+    @Query("SELECT l FROM Likes l JOIN FETCH l.fromUser WHERE l.toUser.id = :userId AND l.mutual = FALSE AND l.id IN (" +
+            "    SELECT MAX(l2.id) FROM Likes l2 WHERE l2.toUser.id = :userId GROUP BY l2.fromUser.id) " +
+            "ORDER BY l.id DESC")
+    List<Likes> findFirstPage(@Param("userId") Long userId, Pageable pageable);
+
+    @Query("SELECT l FROM Likes l JOIN FETCH l.fromUser WHERE l.toUser.id = :userId AND l.mutual = FALSE " +
+            "AND l.id < :cursor AND l.id IN (" +
+            "    SELECT MAX(l2.id) FROM Likes l2 WHERE l2.toUser.id = :userId GROUP BY l2.fromUser.id) " +
+            "ORDER BY l.id DESC")
+    List<Likes> findNextPage(@Param("userId") Long userId, @Param("cursor") Long cursor, Pageable pageable);
+
 }
 
 

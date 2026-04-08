@@ -18,19 +18,17 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import java.util.Arrays;
 
 @Configuration
 @RequiredArgsConstructor
 public class SecurityConfig {
 
     private final JwtAuthProvider jwtAuthProvider;
+
     private final JwtAuthFilter jwtAuthFilter;
+
     private final UserAuthenticationEntryPoint entryPoint;
+
     private final SessionValidationFilter sessionValidationFilter;
 
     @Bean
@@ -71,7 +69,7 @@ public class SecurityConfig {
                                 "/allocation/**",
                                 "/users/offer/**",
                                 "/files/url/**",
-                                "/api/users/search"
+                                "/api/discovery/search"
                         ).permitAll()
 
                         .requestMatchers(HttpMethod.DELETE,
@@ -87,7 +85,6 @@ public class SecurityConfig {
                                 "/api/email",
                                 "/api/secure/changePassRequest",
                                 "/api/email/confirmationCode",
-                                "/api/users/a-search",
                                 "/api/likes"
                         ).authenticated()
 
@@ -95,7 +92,9 @@ public class SecurityConfig {
                                 "/users/a-offer/**",
                                 "/users/profileData/**",
                                 "/api/sessions",
-                                "/api/users/guests/**",
+                                "/api/discovery/guests/**",
+                                "/api/discovery/a-search/**",
+                                "/api/discovery/admirers/**",
                                 "/api/profiles"
                         ).authenticated()
 
@@ -156,6 +155,7 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationManager authenticationManager(HttpSecurity http) throws Exception {
+
         return http.getSharedObject(AuthenticationManagerBuilder.class)
                 .authenticationProvider(jwtAuthProvider)
                 .build();
@@ -163,6 +163,7 @@ public class SecurityConfig {
 
     @Bean
     public RoleHierarchy roleHierarchy() {
+
         RoleHierarchyImpl roleHierarchy = new RoleHierarchyImpl();
         String hierarchy =
                 "ROLE_SUPER > ROLE_ADMIN " +

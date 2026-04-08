@@ -82,7 +82,7 @@ public class LikeServiceImpl implements LikeService {
         } catch (Exception e) {
 
             log.debug("Ошибка! Redis недоступен. Переключаю флаг восстановления в TRUE");
-            recoveryRepository.setRecoveryStatusTrue();
+            recoveryRepository.setRecoveryStatus(true);
             return buildLikeStatsFromDB(currentUser);
         }
 

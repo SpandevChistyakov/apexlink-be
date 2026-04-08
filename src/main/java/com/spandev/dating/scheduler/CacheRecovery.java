@@ -50,7 +50,7 @@ public class CacheRecovery {
     @Scheduled(fixedDelay = 10000)
     public void startCacheRecovery() {
 
-        log.info("Запускаю восстановление кэша, время: {}", new Date());
+        log.debug("Запускаю восстановление кэша, время: {}", new Date());
 
         if (!isRedisAvailable()) {
             log.debug("Redis недоступен, пропускаем восстановление");
@@ -78,7 +78,7 @@ public class CacheRecovery {
         boolean cacheableEmpty = cacheableRecoveryRepository.count() == 0;
 
         if (templateEmpty && cacheableEmpty) {
-            templateRecoveryRepository.setRecoveryStatusFalse();
+            templateRecoveryRepository.setRecoveryStatus(false);
             log.info("Восстановление завершено, флаг сброшен в false");
         }
     }

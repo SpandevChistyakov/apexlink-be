@@ -6,6 +6,7 @@ import com.spandev.dating.entity.User;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -34,4 +35,6 @@ public interface UserService {
     ServerResponse<Void> delete(User currentUser, String password);
 
     String getLastActive(UUID userUuid);
+
+    Map<UUID, String> getLastActiveBatch(List<UUID> userUuids);
 }

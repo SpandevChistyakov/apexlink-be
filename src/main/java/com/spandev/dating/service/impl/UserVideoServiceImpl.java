@@ -36,7 +36,7 @@ public class UserVideoServiceImpl implements UserVideoService {
             } catch (Exception e) {
 
                 log.warn("Redis недоступен. Устанавливаю флаг восстановления в TRUE");
-                recoveryRepository.setRecoveryStatusTrue();
+                recoveryRepository.setRecoveryStatus(true);
 
                 log.warn("Redis недоступен. Использую базу для генерации ссылок на видео");
                 return userCacheService.generateUserVideoUrls(userUuid);

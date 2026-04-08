@@ -12,7 +12,6 @@ import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.enums.ReadinessStatuses;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.photo.MainPhotoNotFoundException;
-import com.spandev.dating.exception.photo.UserHasNoPhotoException;
 import com.spandev.dating.mapper.CityMapper;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
@@ -198,6 +197,52 @@ public class UserCacheServiceImpl implements UserCacheService {
     }
 
     @Override
+    @Cacheable(value = "interactionBlurredUrls", key = "{#user.getAvatar()}")
+    public UserInteractionUrlsDto getPreviewGalleryBlurredUrlsFromCache(User user) {
+
+        log.info("Cache miss. Генерирую interactionBlurredUrls пользователя {}", user.getUuidId());
+        return getPreviewBlurredUrls(user);
+    }
+
+    private UserInteractionUrlsDto getPreviewBlurredUrls(User user) {
+
+        UUID userUuid = user.getUuidId();
+        UserInteractionUrlsDto urlsDto = new UserInteractionUrlsDto();
+
+        UserPhoto mainPhoto = photoRepository.findMainPhotoByUserId(user.getId());
+        if (mainPhoto == null) {
+
+            logAndThrowException(user);
+        }
+
+        enrichBlurredUrlsDto(userUuid, mainPhoto, urlsDto);
+
+        return urlsDto;
+    }
+
+    @Override
+    public Map<Long, UserInteractionUrlsDto> getPreviewBlurredUrlsBatch(List<User> users) {
+
+        List<UUID> uuids = users.stream().map(User::getUuidId).toList();
+        Map<Long, UserInteractionUrlsDto> urlsDtoMap = new HashMap<>();
+
+        List<UserPhoto> mainPhotos = photoRepository.findMainPhotosByUserIds(uuids);
+        for (UserPhoto mainPhoto : mainPhotos) {
+
+            if (mainPhoto == null) continue;
+
+            UUID userUuid = mainPhoto.getUser().getUuidId();
+            Long userId = mainPhoto.getUser().getId();
+            UserInteractionUrlsDto urlsDto = new UserInteractionUrlsDto();
+            enrichBlurredUrlsDto(userUuid, mainPhoto, urlsDto);
+
+            urlsDtoMap.put(userId, urlsDto);
+        }
+
+        return urlsDtoMap;
+    }
+
+    @Override
     @Cacheable(value = "interactionUrls", key = "{#user.getAvatar()}")
     public UserInteractionUrlsDto getPreviewGalleryUrlsFromCache(User user) {
 
@@ -214,9 +259,38 @@ public class UserCacheServiceImpl implements UserCacheService {
         UserPhoto mainPhoto = photoRepository.findMainPhotoByUserId(user.getId());
         if (mainPhoto == null) {
 
-            log.error("Не могу найти главное фото пользователя с ID {}", user.getId());
-            throw new MainPhotoNotFoundException();
+            logAndThrowException(user);
         }
+        enrichUrlsDto(userUuid, mainPhoto, urlsDto);
+
+        return urlsDto;
+    }
+
+    @Override
+    public Map<Long, UserInteractionUrlsDto> getPreviewUrlsBatch(List<User> users) {
+
+        List<UUID> userUuids = users.stream().map(User::getUuidId).toList();
+        Map<Long, UserInteractionUrlsDto> resMap = new HashMap<>();
+
+        List<UserPhoto> mainPhotos = photoRepository.findMainPhotosByUserIds(userUuids);
+
+        for (UserPhoto mainPhoto : mainPhotos) {
+
+            if (mainPhoto == null) continue;
+
+            UserInteractionUrlsDto urlsDto = new UserInteractionUrlsDto();
+            UUID userUuid = mainPhoto.getUser().getUuidId();
+            Long userId = mainPhoto.getUser().getId();
+
+            enrichUrlsDto(userUuid, mainPhoto, urlsDto);
+
+            resMap.put(userId, urlsDto);
+        }
+
+        return resMap;
+    }
+
+    private void enrichUrlsDto(UUID userUuid, UserPhoto mainPhoto, UserInteractionUrlsDto urlsDto) {
 
         // Для десктопа
         String galleryDt2x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_DT_2X, interactionUrlTtl);
@@ -231,8 +305,23 @@ public class UserCacheServiceImpl implements UserCacheService {
                 .setDt3x(galleryDt3x)
                 .setMb2x(galleryMb2x)
                 .setMb3x(galleryMb3x);
+    }
 
-        return urlsDto;
+    private void enrichBlurredUrlsDto(UUID userUuid, UserPhoto mainPhoto, UserInteractionUrlsDto urlsDto) {
+
+        // Для десктопа
+        String galleryBlurredDt2x = cacheUtil.generateBlurredPhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_BLURRED_DT_2X, interactionUrlTtl);
+        String galleryBlurredDt3x = cacheUtil.generateBlurredPhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_BLURRED_DT_3X, interactionUrlTtl);
+
+        // Для мобилок
+        String galleryBlurredMb2x = cacheUtil.generateBlurredPhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_BLURRED_MB_2X, interactionUrlTtl);
+        String galleryBlurredMb3x = cacheUtil.generateBlurredPhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_BLURRED_MB_3X, interactionUrlTtl);
+
+        urlsDto
+                .setDt2x(galleryBlurredDt2x)
+                .setDt3x(galleryBlurredDt3x)
+                .setMb2x(galleryBlurredMb2x)
+                .setMb3x(galleryBlurredMb3x);
     }
 
     @Override
@@ -256,9 +345,16 @@ public class UserCacheServiceImpl implements UserCacheService {
             recoveryRepository.save(recovery);
 
             log.error("ОШИБКА! Redis недоступен. Переключаю флаг восстановления в TRUE");
-            templateRecoveryRepository.setRecoveryStatusTrue();
+            templateRecoveryRepository.setRecoveryStatus(true);
         }
 
+    }
+
+    @Override
+    public void evictBlurredGalleryUrls(User user) {
+
+        evictWithFallback("interactionBlurredUrls", user.getAvatar(),
+                () -> cacheUtil.evictBlurredGalleryUrls(user));
     }
 
     @Override
@@ -310,7 +406,7 @@ public class UserCacheServiceImpl implements UserCacheService {
     private void handleRedisUnavailable() {
 
         log.warn("Ошибка! Redis недоступен. Устанавливаю флаг восстановления в TRUE, пишу в таблицу CacheableRecovery");
-        templateRecoveryRepository.setRecoveryStatusTrue();
+        templateRecoveryRepository.setRecoveryStatus(true);
     }
 
     private void saveCacheableRecovery(String cacheName, String cacheKey) {
@@ -320,6 +416,12 @@ public class UserCacheServiceImpl implements UserCacheService {
                 .setCacheKey(cacheKey);
 
         cacheableRecoveryRepository.save(recovery);
+    }
+
+    private void logAndThrowException(User user) {
+
+        log.error("Не могу найти главное фото пользователя с ID {}", user.getId());
+        throw new MainPhotoNotFoundException();
     }
 
 }

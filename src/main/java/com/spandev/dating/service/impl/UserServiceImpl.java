@@ -25,6 +25,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.RedisConnectionFailureException;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,10 +34,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.spandev.dating.constant.Constants.*;
@@ -166,7 +164,7 @@ public class UserServiceImpl implements UserService {
             return dto;
         } catch (RedisConnectionFailureException e) {
 
-            logAndSetRecoveryStatus();
+            logAndSetRecoveryStatus(e);
 
             return userCacheService.buildProfileDto(profileOwnerUuid, currentUser);
         }
@@ -232,7 +230,7 @@ public class UserServiceImpl implements UserService {
                 }
             } catch (Exception e) {
 
-                logAndSetRecoveryStatus();
+                logAndSetRecoveryStatus(e);
 
                 setMatchFromPG(profileOwnerUuid, currentUserUuid, profileDto);
             }
@@ -266,7 +264,7 @@ public class UserServiceImpl implements UserService {
 
         } catch (Exception e) {
 
-            logAndSetRecoveryStatus();
+            logAndSetRecoveryStatus(e);
             setILikeFromDB(currentUser.getUuidId(), profileOwnerUuid, userProfileDto);
         }
     }
@@ -280,57 +278,171 @@ public class UserServiceImpl implements UserService {
     @Override
     public String getLastActive(UUID userUuid) {
 
-        String cacheKey = LAST_SEEN_VALUE_PREFIX + userUuid;
+        Long lastSeenTimestamp = getLastSeenTimestamp(userUuid);
+        return calculateOnlineStatus(lastSeenTimestamp);
+    }
 
-        String rawValue;
+    @Override
+    public Map<UUID, String> getLastActiveBatch(List<UUID> userUuids) {
 
-        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
-        if (recoveryInProgress) {
+        if (userUuids == null || userUuids.isEmpty()) {
+            return Map.of();
+        }
 
-            // Устанавливаем статус OFFLINE
-            rawValue = (System.currentTimeMillis() / 1000) - 7200 + "";
-        } else {
+        log.debug("Batch fetching last active for {} users", userUuids.size());
 
+        // Get timestamps from cache/DB
+        Map<UUID, Long> timestamps = getLastSeenTimestampsBatch(userUuids);
+
+        // Convert timestamps to status strings
+        return timestamps.entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> calculateOnlineStatus(entry.getValue())
+                ));
+    }
+
+    private Map<UUID, Long> getLastSeenTimestampsBatch(List<UUID> userUuids) {
+
+        Map<UUID, Long> result = new HashMap<>();
+        List<UUID> missingUuids;
+
+        // Try to get from Redis first (if not in recovery mode)
+        if (!recoveryRepository.getRecoveryStatus()) {
             try {
+                Map<UUID, Long> cachedTimestamps = getFromCacheBatch(userUuids);
+                result.putAll(cachedTimestamps);
 
-                rawValue = redisTemplate.opsForValue().get(cacheKey);
+                // Track which users were not found in cache
+                missingUuids = userUuids.stream()
+                        .filter(uuid -> !cachedTimestamps.containsKey(uuid))
+                        .collect(Collectors.toList());
             } catch (Exception e) {
+                log.error("Redis batch operation failed, falling back to database", e);
+                recoveryRepository.setRecoveryStatus(true);
+                missingUuids = new ArrayList<>(userUuids);
+            }
+        } else {
+            missingUuids = new ArrayList<>(userUuids);
+        }
 
-                logAndSetRecoveryStatus();
+        // Get missing timestamps from database
+        if (!missingUuids.isEmpty()) {
+            Map<UUID, Long> dbTimestamps = getFromDatabaseBatch(missingUuids);
+            result.putAll(dbTimestamps);
+        }
 
-                // Устанавливаем статус OFFLINE
-                rawValue = (System.currentTimeMillis() / 1000) - 7200 + "";
+        return result;
+    }
+
+    private Map<UUID, Long> getFromCacheBatch(List<UUID> userUuids) {
+
+        Map<UUID, Long> result = new HashMap<>();
+
+        // Use Redis pipeline for batch operations
+        List<Object> results = redisTemplate.executePipelined((RedisCallback<Object>) connection -> {
+            for (UUID uuid : userUuids) {
+                String cacheKey = LAST_SEEN_VALUE_PREFIX + uuid.toString();
+                byte[] keyBytes = cacheKey.getBytes();
+                connection.get(keyBytes);
+            }
+            return null;
+        });
+
+        // Process results
+        for (int i = 0; i < userUuids.size(); i++) {
+            Object value = results.get(i);
+            if (value != null) {
+                try {
+                    Long timestamp = Long.parseLong(value.toString());
+                    result.put(userUuids.get(i), timestamp);
+                } catch (NumberFormatException e) {
+                    log.warn("Invalid timestamp format for user {}: {}", userUuids.get(i), value);
+                }
             }
         }
 
-        Long lastSeen = null;
+        log.debug("Cache hit for {}/{} users", result.size(), userUuids.size());
+        return result;
+    }
 
-        if (rawValue != null) {
+    private Map<UUID, Long> getFromDatabaseBatch(List<UUID> userUuids) {
 
-            lastSeen = Long.parseLong(rawValue);
+        log.debug("Fetching last seen from database for {} users", userUuids.size());
+        List<User> users = userRepository.findAllByUuidIdIn(userUuids);
+
+        return users.stream()
+                .collect(Collectors.toMap(
+                        User::getUuidId,
+                        User::getLastActive,
+                        (existing, replacement) -> existing));
+    }
+
+
+    private Long getLastSeenTimestamp(UUID userUuid) {
+        // Try Redis first
+        Long cachedTimestamp = getFromCache(userUuid);
+        if (cachedTimestamp != null) {
+            return cachedTimestamp;
         }
 
-        if (lastSeen == null) {
+        // Fallback to database
+        return getFromDatabase(userUuid);
+    }
 
-            User user = userRepository.findByUuidId(userUuid)
-                    .orElseThrow(UserNotFoundException::new);
-            lastSeen = user.getLastActive();
+    private Long getFromDatabase(UUID userUuid) {
+
+        log.debug("Fetching last seen from database for user {}", userUuid);
+
+        User user = userRepository.findByUuidId(userUuid)
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + userUuid));
+
+        return user.getLastActive();
+    }
+
+    private Long getFromCache(UUID userUuid) {
+
+        if (recoveryRepository.getRecoveryStatus()) {
+            return null;
         }
 
-        long difference = Instant.now().getEpochSecond() - lastSeen;
+        try {
+            String cacheKey = LAST_SEEN_VALUE_PREFIX + userUuid;
+            String value = redisTemplate.opsForValue().get(cacheKey);
+            if (value != null) {
+                return Long.parseLong(value);
+            }
+        } catch (Exception e) {
+            logAndSetRecoveryStatus(e);
+        }
 
-        String onlineStatus;
-        if (difference <= 300) {
-            onlineStatus = ONLINE;
-        } else if (difference <= 900) {
-            onlineStatus = WAS_JUST_ONLINE;
-        } else if (difference <= 3600) {
-            onlineStatus = WAS_RECENTLY;
+        return null;
+    }
+
+    private String calculateOnlineStatus(Long lastSeenTimestamp) {
+
+        if (lastSeenTimestamp == null) {
+            log.warn("Last seen timestamp is null, returning OFFLINE");
+            return OFFLINE;
+        }
+
+        long currentTime = Instant.now().getEpochSecond();
+        long difference = currentTime - lastSeenTimestamp;
+
+        if (difference < 0) {
+            log.warn("Last seen timestamp is in the future: {}", lastSeenTimestamp);
+            return OFFLINE;
+        }
+
+        if (difference <= ONLINE_THRESHOLD_SECONDS) {
+            return ONLINE;
+        } else if (difference <= JUST_ONLINE_THRESHOLD_SECONDS) {
+            return WAS_JUST_ONLINE;
+        } else if (difference <= RECENTLY_THRESHOLD_SECONDS) {
+            return WAS_RECENTLY;
         } else {
-            onlineStatus = OFFLINE;
+            return OFFLINE;
         }
-
-        return onlineStatus;
     }
 
     @Override
@@ -412,14 +524,14 @@ public class UserServiceImpl implements UserService {
             userCacheService.evictProfileCache(user.getUuidId());
         } catch (Exception e) {
 
-            logAndSetRecoveryStatus();
+            logAndSetRecoveryStatus(e);
         }
     }
 
-    private void logAndSetRecoveryStatus() {
+    private void logAndSetRecoveryStatus(Exception e) {
 
-        log.warn("Ошибка! Redis недоступен. Переключаю флаг восстановления в TRUE");
-        recoveryRepository.setRecoveryStatusTrue();
+        log.warn("Ошибка! Redis недоступен. Переключаю флаг восстановления в TRUE. {}", e.getMessage());
+        recoveryRepository.setRecoveryStatus(true);
     }
 
     @Override

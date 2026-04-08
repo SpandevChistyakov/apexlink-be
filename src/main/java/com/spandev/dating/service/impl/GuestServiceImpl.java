@@ -7,11 +7,9 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.model.InteractionUserResponse;
 import com.spandev.dating.repository.ProfileViewRepository;
-import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
-import com.spandev.dating.repository.UserPhotoRepository;
-import com.spandev.dating.service.iface.InteractionUserService;
-import com.spandev.dating.service.iface.UserCacheService;
+import com.spandev.dating.service.iface.GuestService;
 import com.spandev.dating.service.iface.UserService;
+import com.spandev.dating.service.util.UtilService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
@@ -20,23 +18,24 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import static com.spandev.dating.constant.Constants.OFFLINE;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class InteractionUserServiceImpl implements InteractionUserService {
+public class GuestServiceImpl implements GuestService {
 
     private final ProfileViewRepository viewRepository;
 
     private final UserMapper userMapper;
 
-    private final UserPhotoRepository photoRepository;
-
-    private final UserCacheService cacheService;
+    private final UtilService utilService;
 
     private final UserService userService;
-
-    private final RedisTemplateRecoveryRepository recoveryRepository;
 
     /**
      * Получение списка гостей профиля с пагинацией
@@ -112,8 +111,8 @@ public class InteractionUserServiceImpl implements InteractionUserService {
         }
 
         if (views.size() > pageSize) {
-            views = views.subList(0, pageSize);
             Long nextCursor = views.get(pageSize - 1).getId();
+            views = views.subList(0, pageSize);
             response
                     .setNextCursor(nextCursor)
                     .setHasMore(true);
@@ -123,47 +122,33 @@ public class InteractionUserServiceImpl implements InteractionUserService {
                     .setHasMore(false);
         }
 
+        List<User> viewers = views.stream()
+                .map(ProfileView::getViewer)
+                .toList();
+
+        Map<UUID, String> lastSeenTimes = userService.getLastActiveBatch(
+                viewers.stream().map(User::getUuidId).collect(Collectors.toList())
+        );
+        Map<Long, Integer> photoCntMap = utilService.getUserPhotoCntBatch(
+                viewers.stream().map(User::getId).collect(Collectors.toList())
+        );
+        Map<Long, UserInteractionUrlsDto> photoUrlsMap = utilService.getInteractionUrlsBatch(viewers);
+
         return views.stream().map(view -> {
 
             User viewer = view.getViewer();
-            String lastSeen = userService.getLastActive(viewer.getUuidId());
+            String onlineStatus = lastSeenTimes.getOrDefault(viewer.getUuidId(), OFFLINE);
+            int photoCnt = photoCntMap.getOrDefault(viewer.getId(), 0);
+            UserInteractionUrlsDto urls = photoUrlsMap.getOrDefault(viewer.getId(), null);
             UserInteractionDto userInteractionDto = userMapper.toUserInteractionDto(viewer);
-            userInteractionDto.setPicsCnt(getUserPhotoCnt(viewer));
-            UserInteractionUrlsDto urls = getInteractionUrls(viewer);
+            userInteractionDto.setPicsCnt(photoCnt);
+
             userInteractionDto
-                    .setOnlineStatus(lastSeen)
+                    .setOnlineStatus(onlineStatus)
                     .setUrls(urls)
-                    .setViewedAt(view.getViewedAt());
+                    .setActionTime(view.getViewedAt());
 
             return userInteractionDto;
         }).toList();
-    }
-
-    private UserInteractionUrlsDto getInteractionUrls(User viewer) {
-
-        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
-        if (recoveryInProgress) {
-
-            log.warn("Флаг восстановления активен. Использую PG для генерации ссылок");
-            return cacheService.getPreviewUrls(viewer);
-        } else {
-
-            try {
-
-                return cacheService.getPreviewGalleryUrlsFromCache(viewer);
-            } catch (Exception e) {
-
-                log.warn("Redis недоступен. Устанавливаю флаг восстановления в TRUE");
-                recoveryRepository.setRecoveryStatusTrue();
-
-                log.warn("Redis недоступен. Использую PG для генерации ссылок");
-                return cacheService.getPreviewUrls(viewer);
-            }
-        }
-    }
-
-    private int getUserPhotoCnt(User user) {
-
-        return photoRepository.getPhotoCountByUser(user.getId());
     }
 }
