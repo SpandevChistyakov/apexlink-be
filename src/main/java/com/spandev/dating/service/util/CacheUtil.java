@@ -3,6 +3,7 @@ package com.spandev.dating.service.util;
 import com.spandev.dating.dto.like.WSLikeStatsDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
+import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
 import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.service.iface.MinioService;
@@ -88,38 +89,62 @@ public class CacheUtil {
     @CacheEvict(value = "videos", key = "{#userUuid}")
     public void evictVideoCache(UUID userUuid) {
 
-        log.info("Кэш видео инвалидирован для UUID: {}", userUuid);
+        log.debug("Кэш видео инвалидирован для UUID: {}", userUuid);
     }
 
 
     @CacheEvict(value = "profiles", key = "#uuid")
     public void evictProfileCache(UUID uuid) {
 
-        log.info("Кэш профиля инвалидирован для UUID: {}", uuid);
+        log.debug("Кэш профиля инвалидирован для UUID: {}", uuid);
     }
 
     @CacheEvict(value = "profiles", allEntries = true)
     public void evictAllProfilesCache() {
 
-        log.warn("Весь кэш профилей инвалидирован!");
+        log.debug("Весь кэш профилей инвалидирован!");
+    }
+
+    @CacheEvict(value = "cityValidation", allEntries = true)
+    public void evictAllCityValidationCache() {
+
+        log.debug("Кэш городов (валидация) инвалидирован!");
+    }
+
+    @CacheEvict(value = "citySearch", allEntries = true)
+    public void evictAllCitySearchCache() {
+
+        log.debug("Кэш городов (поиск) инвалидирован!");
     }
 
     @CacheEvict(value = "interactionUrls", key = "{#user.getAvatar()}")
     public void evictPreviewGalleryUrls(User user) {
 
-        log.info("Кэш interactionUrls инвалидирован для UUID: {}", user.getUuidId());
+        log.debug("Кэш interactionUrls инвалидирован для UUID: {}", user.getUuidId());
     }
 
     @CacheEvict(value = "interactionBlurredUrls", key = "{#user.getAvatar()}")
     public void evictBlurredGalleryUrls(User user) {
 
-        log.info("Кэш interactionBlurredUrls инвалидирован для UUID: {}", user.getUuidId());
+        log.debug("Кэш interactionBlurredUrls инвалидирован для UUID: {}", user.getUuidId());
     }
 
     @CacheEvict(value = "interactionUrls", key = "{#avatar}")
     public void evictPreviewGalleryUrls(String avatar) {
 
-        log.info("Кэш interactionUrls инвалидирован по avatar: {}", avatar);
+        log.debug("Кэш interactionUrls инвалидирован по avatar: {}", avatar);
+    }
+
+    public void saveCacheRecoveryOperation(String opsFor, String operation, String cacheKey, String value) {
+
+        RedisTemplateRecovery recovery = new RedisTemplateRecovery()
+                .setOpsFor(opsFor)
+                .setOperation(operation)
+                .setCacheKey(cacheKey)
+                .setCacheValue(value);
+
+        recoveryRepository.save(recovery);
+        log.debug("Сохранил redis операцию. opsFor: {}, operation: {}, key: {}, value: {}", opsFor, operation, cacheKey, value);
     }
 
 }

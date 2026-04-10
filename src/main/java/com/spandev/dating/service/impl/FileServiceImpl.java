@@ -295,7 +295,7 @@ public class FileServiceImpl implements FileService {
     private void uploadBlurredToMinio(FileUploadRequest request, UUID userUuid, String context) {
         // Создаем размытую версию (JPEG)
         byte[] originalBytes = utilService.getBytes(request.getUserPic());
-        byte[] blurredBytes = fileServiceUtil.createBlurredImage(originalBytes, 5); // радиус 5
+        byte[] blurredBytes = fileServiceUtil.createBlurredImage(originalBytes, 7); // радиус 7
 
         // Сохраняем как .jpg
         String jpgExtension = ".jpg";

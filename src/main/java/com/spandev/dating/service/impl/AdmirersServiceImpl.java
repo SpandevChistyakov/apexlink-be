@@ -7,13 +7,16 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.model.InteractionUserResponse;
 import com.spandev.dating.repository.LikeRepository;
+import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.service.iface.AdmirersService;
 import com.spandev.dating.service.iface.UserService;
+import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.UtilService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +26,10 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import static com.spandev.dating.constant.Constants.OFFLINE;
+import static com.spandev.dating.constant.Constants.*;
+import static com.spandev.dating.constant.Constants.DELETE;
+import static com.spandev.dating.constant.Constants.HASH;
+import static com.spandev.dating.constant.RedisKey.USER_LIKES_STATS;
 
 @Service
 @Slf4j
@@ -37,6 +43,12 @@ public class AdmirersServiceImpl implements AdmirersService {
     private final UserMapper userMapper;
 
     private final UtilService utilService;
+
+    private final RedisTemplate<String, String> redisTemplate;
+
+    private final RedisTemplateRecoveryRepository recoveryRepository;
+
+    private final CacheUtil cacheUtil;
 
 
     /**
@@ -73,6 +85,7 @@ public class AdmirersServiceImpl implements AdmirersService {
 
         InteractionUserResponse response = new InteractionUserResponse();
         setAllLikesChecked(currentUser);
+        invalidateCache(currentUser);
         List<UserInteractionDto> admirers = handleAdmirers(currentUser, cursor, pageSize, response);
         response.setUsers(admirers);
 
@@ -83,6 +96,28 @@ public class AdmirersServiceImpl implements AdmirersService {
 
         log.debug("Set all user likes in checked status. UserUuid: {}", currentUser.getUuidId());
         likeRepository.setAllLikesCheckedByUser(currentUser.getId());
+    }
+
+    private void invalidateCache(User currentUser) {
+
+        String cacheKey = USER_LIKES_STATS + currentUser.getUuidId();
+
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) {
+
+            cacheUtil.saveCacheRecoveryOperation(HASH, DELETE, cacheKey, "all");
+            return;
+        }
+        try {
+
+            redisTemplate.delete(cacheKey);
+        } catch (Exception e) {
+
+            log.warn("ОШИБКА! Redis недоступен. Переключаю флаг восстановления в TRUE");
+            recoveryRepository.setRecoveryStatus(true);
+
+            cacheUtil.saveCacheRecoveryOperation(HASH, DELETE, cacheKey, "all");
+        }
     }
 
     private List<UserInteractionDto> handleAdmirers(User currentUser, int cursor, int pageSize, InteractionUserResponse response) {

@@ -110,7 +110,8 @@ public class RedisConfig {
 
         Map<String, RedisCacheConfiguration> cacheConfigs = new HashMap<>();
         cacheConfigs.put("profiles", defaultConfig.entryTtl(Duration.ofSeconds(profilesTtl)));
-        cacheConfigs.put("cities", defaultConfig.entryTtl(Duration.ofSeconds(citiesTtl)));
+        cacheConfigs.put("cityValidation", defaultConfig.entryTtl(Duration.ofSeconds(citiesTtl)));
+        cacheConfigs.put("citySearch", defaultConfig.entryTtl(Duration.ofSeconds(citiesTtl)));
         cacheConfigs.put("videos", defaultConfig.entryTtl(Duration.ofSeconds(videoUrlTtl)));
         cacheConfigs.put("interactionUrls", defaultConfig.entryTtl(Duration.ofSeconds(interactionUrls)));
         cacheConfigs.put("interactionBlurredUrls", defaultConfig.entryTtl(Duration.ofSeconds(interactionUrls)));

@@ -4,9 +4,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.model.InteractionUserResponse;
 import com.spandev.dating.search.UserSearchRequest;
 import com.spandev.dating.search.UserSearchResponse;
-import com.spandev.dating.service.iface.AdmirersService;
-import com.spandev.dating.service.iface.GuestService;
-import com.spandev.dating.service.iface.UserSearchService;
+import com.spandev.dating.service.iface.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +21,10 @@ public class UserSearchController {
     private final GuestService guestService;
 
     private final AdmirersService admirersService;
+
+    private final ULikeService uLikeService;
+
+    private final MutualLikeService mutualLikeService;
 
     @PostMapping("/a-search")
     public ResponseEntity<UserSearchResponse> aSearchUsers(
@@ -75,6 +77,28 @@ public class UserSearchController {
             @AuthenticationPrincipal User currentUser) {
 
         InteractionUserResponse response = admirersService.handleAdmirersQuery(currentUser, cursor, size);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/u-like")
+    public ResponseEntity<InteractionUserResponse> searchULike(
+            @RequestParam(defaultValue = "0") int cursor, // Курсор для пагинации
+            @RequestParam(defaultValue = "30") int size,  // Размер страницы
+            @AuthenticationPrincipal User currentUser) {
+
+        InteractionUserResponse response = uLikeService.handleULikeQuery(currentUser, cursor, size);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/mutual-like")
+    public ResponseEntity<InteractionUserResponse> searchMutualLike(
+            @RequestParam(defaultValue = "0") int cursor, // Курсор для пагинации
+            @RequestParam(defaultValue = "30") int size,  // Размер страницы
+            @AuthenticationPrincipal User currentUser) {
+
+        InteractionUserResponse response = mutualLikeService.handleMutualLikeQuery(currentUser, cursor, size);
 
         return ResponseEntity.ok(response);
     }

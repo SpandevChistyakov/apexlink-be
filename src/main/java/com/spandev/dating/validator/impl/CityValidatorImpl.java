@@ -20,7 +20,7 @@ public class CityValidatorImpl implements CityValidator {
     private final CityRepository cityRepository;
 
     @Override
-    @Cacheable(value = "cities", key = "#userRegDto.cityId")
+    @Cacheable(value = "cityValidation", key = "#userRegDto.cityId")
     public boolean validateCity(UserRegDto userRegDto) {
 
         return validateCity(userRegDto.getCityId());

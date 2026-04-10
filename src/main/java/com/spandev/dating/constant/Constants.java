@@ -1,5 +1,7 @@
 package com.spandev.dating.constant;
 
+import org.bouncycastle.pqc.crypto.util.PQCOtherInfoGenerator;
+
 public final class Constants {
 
     private Constants() {}
@@ -46,5 +48,13 @@ public final class Constants {
     public static final long ONLINE_THRESHOLD_SECONDS = 300; // 5 minutes
     public static final long JUST_ONLINE_THRESHOLD_SECONDS = 900; // 15 minutes
     public static final long RECENTLY_THRESHOLD_SECONDS = 3600; // 1 hour
+
+    // ==================== REDIS OPERATIONS ====================
+    public static final String ADD = "add";
+    public static final String REMOVE = "remove";
+    public static final String SET = "set";
+    public static final String DELETE = "delete";
+    public static final String HASH = "hash";
+    public static final String VALUE = "value";
 
 }

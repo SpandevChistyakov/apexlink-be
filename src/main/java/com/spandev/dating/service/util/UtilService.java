@@ -1,6 +1,5 @@
 package com.spandev.dating.service.util;
 
-import com.spandev.dating.dto.user.UserInteractionBlurredUrlsDto;
 import com.spandev.dating.dto.user.UserInteractionUrlsDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.exception.common.GetBytesException;

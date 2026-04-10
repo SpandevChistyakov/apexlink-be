@@ -4,6 +4,7 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.VideoAnswerDto;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserVideoService;
+import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.Status;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,8 @@ public class CacheController {
     private final UserVideoService userVideoService;
 
     private final RedisTemplate<String, String> redisTemplate;
+
+    private final CacheUtil cacheUtil;
 
     @GetMapping("/videoUrls/{userUuid}")
     public ResponseEntity<ServerResponse<List<VideoAnswerDto>>> createVideoUrls(@PathVariable UUID userUuid) {
@@ -58,6 +61,14 @@ public class CacheController {
 
         assert redisTemplate.getConnectionFactory() != null;
         redisTemplate.getConnectionFactory().getConnection().flushDb();
+    }
+
+    @DeleteMapping("/cities")
+    @Operation(description = "Удалить данные городов из кэша")
+    public void deleteAllCitiesCache() {
+
+        cacheUtil.evictAllCitySearchCache();
+        cacheUtil.evictAllCityValidationCache();
     }
 
 }

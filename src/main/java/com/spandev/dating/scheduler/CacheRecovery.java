@@ -113,21 +113,27 @@ public class CacheRecovery {
 
         for (RedisTemplateRecovery recovery : recoveries) {
             try {
-                // Операция "delete" (ops_for = "n/a")
-                if ("n/a".equals(recovery.getOpsFor()) && "delete".equals(recovery.getOperation())) {
-                    redisTemplate.delete(recovery.getCacheKey());
+                String opsFor = recovery.getOpsFor();
+                String operation = recovery.getOperation();
+                String key = recovery.getCacheKey();
+                String value = recovery.getCacheValue();
+
+                // Операция удаления ключа (независимо от типа)
+                if ("delete".equals(operation) &&
+                        ("n/a".equals(opsFor) || "hash".equals(opsFor))) {
+                    redisTemplate.delete(key);
                 }
                 // Операции с Set
-                else if ("set".equals(recovery.getOpsFor())) {
-                    if ("add".equals(recovery.getOperation())) {
-                        redisTemplate.opsForSet().add(recovery.getCacheKey(), recovery.getCacheValue());
-                    } else if ("remove".equals(recovery.getOperation())) {
-                        redisTemplate.opsForSet().remove(recovery.getCacheKey(), recovery.getCacheValue());
+                else if ("set".equals(opsFor)) {
+                    if ("add".equals(operation)) {
+                        redisTemplate.opsForSet().add(key, value);
+                    } else if ("remove".equals(operation)) {
+                        redisTemplate.opsForSet().remove(key, value);
                     }
                 }
             } catch (Exception e) {
                 log.error("Не удалось восстановить операцию RedisTemplate: {}", recovery.getId(), e);
-                continue; // Не удаляем запись — попробуем в следующий раз
+                continue;
             }
             templateRecoveryRepository.delete(recovery);
         }

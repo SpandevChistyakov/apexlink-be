@@ -77,7 +77,7 @@ public class NewUserValidatorImpl implements NewUserValidator {
 
             try {
 
-                cityValidator.validateCity(userRegDto);
+                return cityValidator.validateCity(userRegDto);
             } catch (Exception e) {
 
                 log.warn("Redis недоступен. Устанавливаю флаг восстановления в TRUE. Валидирую город без использования кэша");
@@ -85,8 +85,6 @@ public class NewUserValidatorImpl implements NewUserValidator {
                 return cityValidator.validateCity(userRegDto.getCityId());
             }
         }
-
-        return false;
     }
 
     private boolean validateTimeMark(UserRegDto userRegDto) {

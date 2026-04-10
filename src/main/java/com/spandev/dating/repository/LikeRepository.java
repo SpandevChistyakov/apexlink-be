@@ -66,6 +66,13 @@ public interface LikeRepository extends JpaRepository<Likes, Long> {
             "ORDER BY l.id DESC")
     List<Likes> findNextPage(@Param("userId") Long userId, @Param("cursor") Long cursor, Pageable pageable);
 
+    @Query("SELECT l FROM Likes l JOIN FETCH l.toUser WHERE l.fromUser.id = :userId AND l.mutual = FALSE ORDER BY l.id DESC")
+    List<Likes> findULikeFirstPage(@Param("userId") Long userId, Pageable pageable);
+
+    @Query("SELECT l FROM Likes l JOIN FETCH l.toUser WHERE l.fromUser.id = :userId AND l.mutual = FALSE " +
+            "AND l.id < :cursor ORDER BY l.id DESC")
+    List<Likes> findULikeNextPage(@Param("userId") Long userId, @Param("cursor") Long cursor, Pageable pageable);
+
 }
 
 

@@ -26,7 +26,7 @@ public class CityServiceImpl implements CityService {
     private final CityMapper cityMapper;
 
     @Override
-    @Cacheable(value = "cities", key = "#subString")
+    @Cacheable(value = "citySearch", key = "#subString")
     public List<CityDto> findCitiesBySubStringFromCache(String subString) {
 
         log.info("Cache miss для подстроки {}", subString);
