@@ -21,14 +21,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.spandev.dating.constant.Constants.*;
-import static com.spandev.dating.constant.Constants.DELETE;
-import static com.spandev.dating.constant.Constants.HASH;
 import static com.spandev.dating.constant.RedisKey.USER_LIKES_STATS;
 
 @Service
@@ -148,16 +149,17 @@ public class AdmirersServiceImpl implements AdmirersService {
                 .map(Likes::getFromUser)
                 .toList();
 
-        Map<UUID, String> lastSeenTimes = userService.getLastActiveBatch(
-                admirers.stream().map(User::getUuidId).collect(Collectors.toList())
-        );
-        Map<Long, Integer> photoCntMap = utilService.getUserPhotoCntBatch(
-                admirers.stream().map(User::getId).collect(Collectors.toList())
-        );
-
         List<UserInteractionDto> resList;
 
         if (isPremiumActive(currentUser)) {
+
+            Map<UUID, String> lastSeenTimes = userService.getLastActiveBatch(
+                    admirers.stream().map(User::getUuidId).collect(Collectors.toList())
+            );
+
+            Map<Long, Integer> photoCntMap = utilService.getUserPhotoCntBatch(
+                    admirers.stream().map(User::getId).collect(Collectors.toList())
+            );
 
             Map<Long, UserInteractionUrlsDto> photoUrlsMap = utilService.getInteractionUrlsBatch(admirers);
             resList = likes.stream().map(like -> {
@@ -185,8 +187,16 @@ public class AdmirersServiceImpl implements AdmirersService {
             resList = likes.stream().map(like -> {
 
                 User admirer = like.getFromUser();
+                int admirerAge = Period.between(admirer.getBirthDate(), LocalDate.now(ZoneId.of("UTC"))).getYears();
+                boolean premium = admirer.getPremium() != null && admirer.getPremium().isAfter(Instant.now());
+
                 UserInteractionDto dtoUser = new UserInteractionDto();
-                dtoUser.setUrls(blurredUrlsMap.get(admirer.getId()));
+                dtoUser
+                        .setName(admirer.getName())
+                        .setAge(admirerAge)
+                        .setPremium(premium)
+                        .setMainCity(admirer.getMainCity().getName())
+                        .setUrls(blurredUrlsMap.get(admirer.getId()));
 
                 return dtoUser;
             }).toList();
