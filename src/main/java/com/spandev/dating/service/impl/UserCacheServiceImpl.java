@@ -21,6 +21,7 @@ import com.spandev.dating.repository.*;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.CacheUtil;
+import com.spandev.dating.service.util.HmacUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -69,6 +70,8 @@ public class UserCacheServiceImpl implements UserCacheService {
     private final CacheableRecoveryRepository cacheableRecoveryRepository;
 
     private final RedisTemplateRecoveryRepository recoveryRepository;
+
+    private final HmacUtil hmacUtil;
 
     @Value("${app.cache.interaction-url-ttl}")
     private int interactionUrlTtl;
@@ -181,7 +184,8 @@ public class UserCacheServiceImpl implements UserCacheService {
 
             for (VideoAnswer answer : answers) {
 
-                String path = userUuid + "/" + answer.getFileName();
+                String rootDir = hmacUtil.hmacForDefault(String.valueOf(userUuid));
+                String path = rootDir + "/" + answer.getFileName();
                 String url = minioService.generatePresignedUrl(userVideoBucket, path, videoUrlTtl);
 
                 VideoAnswerDto answerDto = videoAnswerMapper.toDto(answer);

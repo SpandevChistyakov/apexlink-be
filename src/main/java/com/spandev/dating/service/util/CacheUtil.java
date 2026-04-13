@@ -36,6 +36,8 @@ public class CacheUtil {
 
     private final RedisTemplate<String, String> redisTemplate;
 
+    private final HmacUtil hmacUtil;
+
     @Value("${app.minio.user.photos.bucket}")
     private String userPhotosBucket;
 
@@ -55,8 +57,9 @@ public class CacheUtil {
 
     private String genUrl(UUID userUuid, UserPhoto photo, PhotoSize size, int expirySeconds, String extension) {
 
+        String rootDir = hmacUtil.hmacForDefault(String.valueOf(userUuid));
         String fileName = size.getName() + extension;
-        String objectName = userUuid + "/" + photo.getDir() + "/" + fileName;
+        String objectName = rootDir + "/" + photo.getDir() + "/" + fileName;
 
         return minioService.generatePresignedUrl(userPhotosBucket, objectName, expirySeconds);
     }

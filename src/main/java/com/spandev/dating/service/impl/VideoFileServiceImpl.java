@@ -165,9 +165,10 @@ public class VideoFileServiceImpl implements VideoFileService {
             updateUserProfileVersion(user);
 
             // 11. Загружаем файл в MinIO
+            String rootDir = hmacUtil.hmacForDefault(String.valueOf(user.getUuidId()));
             MinioTransferDto transferDto = new MinioTransferDto()
                     .setFileData(finalData)
-                    .setPath(user.getUuidId() + "/")
+                    .setPath(rootDir + "/")
                     .setFileName(fileName)
                     .setBucket(videoBucket);
 

@@ -143,12 +143,13 @@ public class FileServiceImpl implements FileService {
         saveUserPhoto(user, fileMeta);
         updateUserVersionFields(user, request);
 
-        uploadToMinio(request, user.getUuidId());
+        String rootDir = hmacUtil.hmacForDefault(String.valueOf(user.getUuidId()));
+        uploadToMinio(request, rootDir);
 
-        if(GALLERY_DT_2X.equals(request.getCropInfo()) || GALLERY_MB_2X.equals(request.getCropInfo())) {
+        if (GALLERY_DT_2X.equals(request.getCropInfo()) || GALLERY_MB_2X.equals(request.getCropInfo())) {
 
             String context = GALLERY_DT_2X.equals(request.getCropInfo()) ? "galleryBlurredDt2x" : "galleryBlurredMb2x";
-            uploadBlurredToMinio(request, user.getUuidId(), context);
+            uploadBlurredToMinio(request, user.getUuidId(), rootDir, context);
         }
 
         clearCache(user.getUuidId());
@@ -279,20 +280,20 @@ public class FileServiceImpl implements FileService {
         }
     }
 
-    private void uploadToMinio(FileUploadRequest request, UUID userUuid) {
+    private void uploadToMinio(FileUploadRequest request, String rootDir) {
 
         String webpExtension = "." + WEBP;
         MinioTransferDto dto = new MinioTransferDto()
                 .setFileData(utilService.getBytes(request.getUserPic()))
                 .setExtension(webpExtension)
-                .setPath(userUuid + "/" + request.getDir() + "/")
+                .setPath(rootDir + "/" + request.getDir() + "/")
                 .setFileName(request.getCropInfo() + webpExtension)
                 .setBucket(minioProfileBucket);
 
         minioService.uploadFile(dto);
     }
 
-    private void uploadBlurredToMinio(FileUploadRequest request, UUID userUuid, String context) {
+    private void uploadBlurredToMinio(FileUploadRequest request, UUID userUuid, String rootDir, String context) {
         // Создаем размытую версию (JPEG)
         byte[] originalBytes = utilService.getBytes(request.getUserPic());
         byte[] blurredBytes = fileServiceUtil.createBlurredImage(originalBytes, 7); // радиус 7
@@ -302,7 +303,7 @@ public class FileServiceImpl implements FileService {
         MinioTransferDto dto = new MinioTransferDto()
                 .setFileData(blurredBytes)
                 .setExtension(jpgExtension)
-                .setPath(userUuid + "/" + request.getDir() + "/")
+                .setPath(rootDir + "/" + request.getDir() + "/")
                 .setFileName(context + jpgExtension)  // galleryBlurredDt2x.jpg
                 .setBucket(minioProfileBucket);
 
@@ -317,7 +318,7 @@ public class FileServiceImpl implements FileService {
         try {
 
             boolean recoveryInProgress = templateRecoveryRepository.getRecoveryStatus();
-            if(recoveryInProgress){
+            if (recoveryInProgress) {
 
                 handleRedisFailed(cacheKey);
                 return;
@@ -333,7 +334,7 @@ public class FileServiceImpl implements FileService {
         }
     }
 
-    private void handleRedisFailed(String cacheKey){
+    private void handleRedisFailed(String cacheKey) {
 
         RedisTemplateRecovery recovery = new RedisTemplateRecovery()
                 .setOpsFor("n/a")

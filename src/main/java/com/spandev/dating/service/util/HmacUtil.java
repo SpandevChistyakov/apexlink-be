@@ -31,7 +31,8 @@ public class HmacUtil {
         DEVICE_FINGERPRINT("device-fingerprint", false),
         PHOTO_FINGERPRINT("photo-fingerprint", false),
         VIDEO_FINGERPRINT("video-fingerprint", false),
-        EMAIL("email", false);
+        EMAIL("email", false),
+        DEFAULT("default", false);
 
         @Getter
         private final String description;
@@ -51,13 +52,15 @@ public class HmacUtil {
             @Value("${app.encryption.hmac.device-fingerprint-key}") String deviceFingerPrintKey,
             @Value("${app.encryption.hmac.photo-fingerprint-key}") String photoFingerPrintKey,
             @Value("${app.encryption.hmac.video-fingerprint-key}") String videoFingerPrintKey,
-            @Value("${app.encryption.hmac.email-key}") String emailKey) {
+            @Value("${app.encryption.hmac.email-key}") String emailKey,
+            @Value("${app.encryption.hmac.default-key}") String defaultKey) {
 
         initializeKey(Purpose.REFRESH_TOKEN, refreshTokenKey);
         initializeKey(Purpose.DEVICE_FINGERPRINT, deviceFingerPrintKey);
         initializeKey(Purpose.PHOTO_FINGERPRINT, photoFingerPrintKey);
         initializeKey(Purpose.VIDEO_FINGERPRINT, videoFingerPrintKey);
         initializeKey(Purpose.EMAIL, emailKey);
+        initializeKey(Purpose.DEFAULT, defaultKey);
     }
 
     private void initializeKey(Purpose purpose, String base64Key) {
@@ -188,6 +191,11 @@ public class HmacUtil {
     public String hmacForEmail(String data) {
 
         return hmac(Purpose.EMAIL, data);
+    }
+
+    public String hmacForDefault(String data) {
+
+        return hmac(Purpose.DEFAULT, data);
     }
 
     public String hmacForPhotoHash(byte[] photoBytes) {

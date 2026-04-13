@@ -11,6 +11,7 @@ import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.securityservice.iface.SecurityUtilService;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserService;
+import com.spandev.dating.service.util.HmacUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,6 +38,8 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
     private final MinioService minioService;
 
     private final UserPhotoRepository userPhotoRepository;
+
+    private final HmacUtil hmacUtil;
 
     @Value("${app.security.jwt.secret}")
     private String secretKey;
@@ -103,7 +106,8 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
         if (avaPhoto.isPresent()) {
 
             UserPhoto ava = avaPhoto.get();
-            String objectName = user.getUuidId() + "/" + userAva + "/" + PhotoSize.AVATAR_HD_2X.getName() + ava.getExtension();
+            String rootDir = hmacUtil.hmacForDefault(String.valueOf(user.getUuidId()));
+            String objectName = rootDir + "/" + userAva + "/" + PhotoSize.AVATAR_HD_2X.getName() + ava.getExtension();
             thumbNailUrl = userAva == null ? null : minioService.generatePresignedUrl(userPhotosBucket, objectName, presignedUrlTtl);
         }
 

@@ -13,6 +13,7 @@ import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UrlProviderService;
 import com.spandev.dating.service.util.CacheUtil;
+import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -44,6 +45,8 @@ public class UrlProviderServiceImpl implements UrlProviderService {
     private final RedisTemplateRecoveryRepository recoveryRepository;
 
     private final RedisTemplate<String, UserPhotoUrl> userPhotoUrlRedisTemplate;
+
+    private final HmacUtil hmacUtil;
 
     @Value("${app.cache.photo-url-ttl}")
     private int urlTtl;
@@ -156,7 +159,8 @@ public class UrlProviderServiceImpl implements UrlProviderService {
         UserPhoto avatar = photoRepository.findByUserAndDir(currentUser, currentUser.getAvatar()).orElseThrow();
 
         String headerAvaName = PhotoSize.AVATAR_HD_2X.getName() + avatar.getExtension();
-        String obj = currentUser.getUuidId() + "/" + avatar.getDir() + "/" + headerAvaName;
+        String rootDir = hmacUtil.hmacForDefault(String.valueOf(currentUser.getUuidId()));
+        String obj = rootDir + "/" + avatar.getDir() + "/" + headerAvaName;
         String headerAvaUrl2x = minioService.generatePresignedUrl(userPhotosBucket, obj, urlTtl);
 
         ServerResponse<String> response = new ServerResponse<String>().setPayload(headerAvaUrl2x).setStatus(Status.SUCCESS);
