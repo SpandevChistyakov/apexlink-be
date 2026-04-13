@@ -1,12 +1,7 @@
 package com.spandev.dating.controller;
 
 import com.spandev.dating.entity.User;
-import com.spandev.dating.exception.user.UserNotFoundException;
-import com.spandev.dating.model.KafkaMessage;
-import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.kafka.dto.ViewProfileNotificationDto;
-import com.spandev.dating.service.kafka.producer.KafkaProducerService;
-import com.spandev.dating.service.util.MapperUtil;
+import com.spandev.dating.service.iface.ProfileViewService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -18,20 +13,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
-import static com.spandev.dating.constant.Constants.NOTIFICATION_EVENTS_TOPIC;
-import static com.spandev.dating.constant.Constants.PROFILE_VIEW_EVENT;
-
 @Slf4j
 @RestController
 @RequestMapping("/api/profiles")
 @RequiredArgsConstructor
 public class ProfileViewController {
 
-    private final UserRepository userRepository;
-
-    private final KafkaProducerService producerService;
-
-    private final MapperUtil mapperUtil;
+    private final ProfileViewService profileViewService;
 
     /**
      * Эндпоинт для обработки просмотра профиля и отправки
@@ -42,21 +30,7 @@ public class ProfileViewController {
 
         try {
 
-            User profileOwner = userRepository.findByUuidId(profileOwnerUuid).orElseThrow(UserNotFoundException::new);
-
-            ViewProfileNotificationDto dto = new ViewProfileNotificationDto()
-                    .setViewerUuid(currentUser.getUuidId())
-                    .setViewerId(currentUser.getId())
-                    .setProfileOwnerUuid(profileOwner.getUuidId())
-                    .setProfileOwnerId(profileOwner.getId());
-
-            String notification = mapperUtil.objToJsonString(dto);
-            KafkaMessage notificationMessage = new KafkaMessage()
-                    .setEvent(PROFILE_VIEW_EVENT)
-                    .setMessage(notification);
-
-            producerService.sendObjectAsJson(NOTIFICATION_EVENTS_TOPIC, notificationMessage);
-
+            profileViewService.handleNewView(currentUser, profileOwnerUuid);
             return ResponseEntity.ok().build();
 
         } catch (Exception e) {

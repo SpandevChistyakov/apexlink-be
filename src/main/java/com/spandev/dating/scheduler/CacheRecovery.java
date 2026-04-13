@@ -4,6 +4,7 @@ import com.spandev.dating.entity.cacheRecovery.CacheableRecovery;
 import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
 import com.spandev.dating.repository.CacheableRecoveryRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
+import com.spandev.dating.scheduler.util.SchedulerUtil;
 import com.spandev.dating.service.util.CacheUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,8 +38,10 @@ public class CacheRecovery {
 
     private final CacheUtil cacheUtil;
 
+    private final SchedulerUtil schedulerUtil;
+
     /**
-     * Запускается каждые 10 секунд.
+     * Запускается каждые 30 секунд.
      * <p>
      * Алгоритм:
      * 1. Проверяем доступность Redis
@@ -47,12 +50,12 @@ public class CacheRecovery {
      * 4. Обрабатываем их (восстанавливаем в Redis или инвалидируем кэш)
      * 5. Если таблицы пусты — снимаем флаг восстановления
      */
-    @Scheduled(fixedDelay = 10000)
+    @Scheduled(fixedDelay = 30000)
     public void startCacheRecovery() {
 
         log.debug("Запускаю восстановление кэша, время: {}", new Date());
 
-        if (!isRedisAvailable()) {
+        if (!schedulerUtil.isRedisAvailable()) {
             log.debug("Redis недоступен, пропускаем восстановление");
             return;
         }
@@ -80,23 +83,6 @@ public class CacheRecovery {
         if (templateEmpty && cacheableEmpty) {
             templateRecoveryRepository.setRecoveryStatus(false);
             log.info("Восстановление завершено, флаг сброшен в false");
-        }
-    }
-
-    /**
-     * Проверяет, доступен ли Redis.
-     * Отправляет PING и ждет ответа PONG.
-     */
-    private boolean isRedisAvailable() {
-
-        try {
-
-            String pong = redisTemplate.execute(RedisConnectionCommands::ping);
-            return "PONG".equals(pong);
-        } catch (Exception e) {
-
-            log.error("Ошибка при проверке Redis: {}", e.getMessage());
-            return false;
         }
     }
 

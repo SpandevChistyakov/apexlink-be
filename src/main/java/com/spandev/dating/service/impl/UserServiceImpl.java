@@ -3,6 +3,7 @@ package com.spandev.dating.service.impl;
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.*;
+import com.spandev.dating.dto.view.ViewStatsDto;
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
@@ -16,6 +17,7 @@ import com.spandev.dating.service.iface.AsyncPhotoService;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserService;
+import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.util.UtilService;
@@ -38,8 +40,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.spandev.dating.constant.Constants.*;
-import static com.spandev.dating.constant.RedisKey.LAST_SEEN_VALUE_PREFIX;
-import static com.spandev.dating.constant.RedisKey.USER_LIKES_SET;
+import static com.spandev.dating.constant.RedisKey.*;
 
 @Service
 @Slf4j
@@ -81,6 +82,8 @@ public class UserServiceImpl implements UserService {
     private final RedisTemplateRecoveryRepository recoveryRepository;
 
     private final LikeRepository likeRepository;
+
+    private final CacheUtil cacheUtil;
 
     @Override
     @Transactional(readOnly = true)
@@ -126,7 +129,12 @@ public class UserServiceImpl implements UserService {
 
             UserProfileDto userProfileDto = getUserProfileDto(profileOwnerUuid, currentUser);
             userProfileDto.setLastActive(getLastActive(profileOwnerUuid));
-            setViews(profileOwnerUuid, currentUser, userProfileDto);
+            ViewStatsDto viewStatsDto = getViewsDto(profileOwnerUuid, currentUser);
+            if (viewStatsDto != null) {
+                userProfileDto
+                        .setTotalViews(viewStatsDto.getTotalViews())
+                        .setNewViews(viewStatsDto.getNewViews());
+            }
 
             if (!profileOwnerUuid.equals(currentUser.getUuidId())) {
                 hideFieldsIfNotMyProfile(userProfileDto);
@@ -165,22 +173,68 @@ public class UserServiceImpl implements UserService {
         } catch (RedisConnectionFailureException e) {
 
             logAndSetRecoveryStatus(e);
-
             return userCacheService.buildProfileDto(profileOwnerUuid, currentUser);
         }
     }
 
-    private void setViews(UUID profileOwnerUuid, User currentUser, UserProfileDto userProfileDto) {
+    private ViewStatsDto getViewsDto(UUID profileOwnerUuid, User currentUser) {
 
-        if (profileOwnerUuid.equals(currentUser.getUuidId())) {
+        if (!profileOwnerUuid.equals(currentUser.getUuidId())) return null;
 
-            int newViews = viewRepository.findNewViewsCnt(currentUser.getId());
-            int totalViews = viewRepository.findTotalViewsCnt(currentUser.getId());
+        String cacheKey = USER_VIEWS_STATS + currentUser.getUuidId();
 
-            userProfileDto
-                    .setNewViews(newViews)
-                    .setTotalViews(totalViews);
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) {
+
+            log.debug("Recovery in progress. Fetching views data from DB");
+            return getViewsFromDB(currentUser);
+        } else {
+
+            try {
+
+                Map<Object, Object> entries;
+                entries = redisTemplate.opsForHash().entries(cacheKey);
+
+                if (!entries.isEmpty()) {
+                    log.debug("View stats got from redis for userUuid {}", currentUser.getUuidId());
+                    return buildViewStatsFromRedis(entries);
+                }
+
+                log.debug("View stats not found in redis for userUuid {}", currentUser.getUuidId());
+                ViewStatsDto viewStatsDto = getViewsFromDB(currentUser);
+                cacheUtil.saveViewStatsToRedis(currentUser.getUuidId(), viewStatsDto);
+
+                return viewStatsDto;
+            } catch (Exception e) {
+
+                log.debug("Redis unavailable. Fetching views data from DB");
+                recoveryRepository.setRecoveryStatus(true);
+                return getViewsFromDB(currentUser);
+            }
         }
+    }
+
+    private ViewStatsDto getViewsFromDB(User currentUser) {
+
+        int newViews = viewRepository.findNewViewsCnt(currentUser.getId());
+        int totalViews = viewRepository.findTotalViewsCnt(currentUser.getId());
+
+        return new ViewStatsDto()
+                .setNewViews(newViews)
+                .setTotalViews(totalViews);
+    }
+
+    private ViewStatsDto buildViewStatsFromRedis(Map<Object, Object> entries) {
+
+        return new ViewStatsDto()
+                .setTotalViews(getIntFromRedis(entries, "totalViews"))
+                .setNewViews(getIntFromRedis(entries, "newViews"));
+    }
+
+    private int getIntFromRedis(Map<Object, Object> entries, String key) {
+
+        Object value = entries.get(key);
+        return value != null ? Integer.parseInt(value.toString()) : 0;
     }
 
     private void hideFieldsIfNotMyProfile(UserProfileDto profileDto) {
@@ -490,7 +544,12 @@ public class UserServiceImpl implements UserService {
 
             PortraitDto portraitDto = portraitMapper.toDto(userEntity.getAutoPortrait());
             UserProfileDto userDto = userMapper.buildUserProfileDto(userEntity, userEntity.getEmailHash());
-            setViews(currentUser.getUuidId(), currentUser, userDto);
+            ViewStatsDto viewStatsDto = getViewsDto(currentUser.getUuidId(), currentUser);
+            if (viewStatsDto != null) {
+                userDto
+                        .setTotalViews(viewStatsDto.getTotalViews())
+                        .setNewViews(viewStatsDto.getNewViews());
+            }
             userDto.setAutoPortrait(portraitDto);
 
             userCacheService.evictProfileCache(userEntity.getUuidId());

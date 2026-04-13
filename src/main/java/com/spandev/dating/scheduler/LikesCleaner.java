@@ -3,6 +3,7 @@ package com.spandev.dating.scheduler;
 import com.spandev.dating.repository.LikeRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.scheduler.dto.DeleteLikesDto;
+import com.spandev.dating.scheduler.util.SchedulerUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -30,12 +31,16 @@ public class LikesCleaner {
 
     private final RedisTemplateRecoveryRepository recoveryRepository;
 
+    private final SchedulerUtil schedulerUtil;
+
     @Scheduled(cron = "0 30 5 * * *")
     @Transactional
     public void cleanOldLikes() {
 
         boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
         if (recoveryInProgress) return;
+
+        if (!schedulerUtil.isRedisAvailable()) return;
 
         Instant start = Instant.now();
         log.info("Начинаю очистку лайков старше 30 дней");
@@ -55,30 +60,29 @@ public class LikesCleaner {
                         Collectors.mapping(DeleteLikesDto::getToUserUuid, Collectors.toList())
                 ));
 
-        // Удаляем из БД
-        int deletedCount = likeRepository.deleteOldLikes(delPoint);
-        log.info("Из базы удалено лайков: {}", deletedCount);
-
         // Удаляем из Redis
         int redisSuccess = 0;
-
+        boolean redisCleanSuccess = true;
         for (Map.Entry<UUID, List<UUID>> entry : likesByUser.entrySet()) {
 
-            try {
-
-                if (!cleanFromRedis(entry.getKey(), entry.getValue())) break;
-
-                redisSuccess++;
-            } catch (Exception e) {
-
-                log.error("Ошибка при удалении из Redis для пользователя {}. " +
-                        "БД уже чистая, лайки удалятся по TTL", entry.getKey(), e);
+            if (!cleanFromRedis(entry.getKey(), entry.getValue())) {
+                redisCleanSuccess = false;
+                break;
             }
+
+            redisSuccess++;
         }
 
-        long duration = ChronoUnit.SECONDS.between(start, Instant.now());
-        log.info("Очистка завершена за {} сек. БД: {}, Redis успешно: {}",
-                duration, deletedCount, redisSuccess);
+        if (redisCleanSuccess) {
+
+            // Удаляем из БД
+            int deletedCount = likeRepository.deleteOldLikes(delPoint);
+            log.info("Из базы удалено лайков: {}", deletedCount);
+
+            long duration = ChronoUnit.SECONDS.between(start, Instant.now());
+            log.info("Очистка завершена за {} сек. БД: {}, Redis успешно: {}",
+                    duration, deletedCount, redisSuccess);
+        }
     }
 
     private boolean cleanFromRedis(UUID fromUserUuid, List<UUID> toUserUuids) {
@@ -96,7 +100,7 @@ public class LikesCleaner {
             return true;
         } catch (Exception e) {
 
-            log.error("ОШИБКА! Redis недоступен. Переключаю флаг восстановления в TRUE");
+            log.warn("Redis unavailable during likes cleanup. Setting recovery flag");
             recoveryRepository.setRecoveryStatus(true);
             return false;
         }

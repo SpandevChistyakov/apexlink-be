@@ -1,6 +1,7 @@
 package com.spandev.dating.service.util;
 
 import com.spandev.dating.dto.like.WSLikeStatsDto;
+import com.spandev.dating.dto.view.ViewStatsDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
@@ -19,7 +20,10 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
+import static com.spandev.dating.constant.Constants.DELETE;
+import static com.spandev.dating.constant.Constants.HASH;
 import static com.spandev.dating.constant.RedisKey.USER_LIKES_STATS;
+import static com.spandev.dating.constant.RedisKey.USER_VIEWS_STATS;
 
 @Slf4j
 @Component
@@ -35,8 +39,8 @@ public class CacheUtil {
     @Value("${app.minio.user.photos.bucket}")
     private String userPhotosBucket;
 
-    @Value("${app.cache.like-ttl}")
-    private int likeTtl;
+    @Value("${app.cache.statistics-ttl}")
+    private int statisticsTtl;
 
 
     public String generatePhotoUrl(UUID userUuid, UserPhoto photo, PhotoSize size, int expirySeconds) {
@@ -75,13 +79,39 @@ public class CacheUtil {
             );
 
             redisTemplate.opsForHash().putAll(key, likeStatsMap);
-            redisTemplate.expire(key, Duration.ofDays(likeTtl));
+            redisTemplate.expire(key, Duration.ofSeconds(statisticsTtl));
 
             log.debug("Статистика пользователя {} сохранена в Redis", userUuid);
 
         } catch (Exception e) {
 
             log.warn("Не удалось сохранить статистику в Redis для {}: {}", userUuid, e.getMessage());
+            recoveryRepository.setRecoveryStatus(true);
+        }
+    }
+
+    public void saveViewStatsToRedis(UUID userUuid, ViewStatsDto stats) {
+
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) return;
+
+        try {
+
+            String key = USER_VIEWS_STATS + userUuid;
+
+            Map<String, String> viewStatsMap = Map.of(
+                    "totalViews", String.valueOf(stats.getTotalViews()),
+                    "newViews", String.valueOf(stats.getNewViews())
+            );
+
+            redisTemplate.opsForHash().putAll(key, viewStatsMap);
+            redisTemplate.expire(key, Duration.ofSeconds(statisticsTtl));
+
+            log.debug("View stats cached in redis. UserUuid {}", userUuid);
+
+        } catch (Exception e) {
+
+            log.warn("Failed to cache view stats for userUuid {}: {}", userUuid, e.getMessage());
             recoveryRepository.setRecoveryStatus(true);
         }
     }
@@ -145,6 +175,30 @@ public class CacheUtil {
 
         recoveryRepository.save(recovery);
         log.debug("Сохранил redis операцию. opsFor: {}, operation: {}, key: {}, value: {}", opsFor, operation, cacheKey, value);
+    }
+
+    public void clearUserViewCache(UUID profileOwnerUuid) {
+
+        String cacheKey = USER_VIEWS_STATS + profileOwnerUuid;
+
+        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        if (recoveryInProgress) {
+
+            log.debug("Recovery in progress. Saving cache invalidation to pending");
+            saveCacheRecoveryOperation(HASH, DELETE, cacheKey, "all");
+        } else {
+
+            try {
+
+                redisTemplate.delete(cacheKey);
+                log.debug("View cache invalidated for user {}", profileOwnerUuid);
+            } catch (Exception e) {
+
+                log.warn("Redis unavailable. Saving cache invalidation to pending");
+                saveCacheRecoveryOperation(HASH, DELETE, cacheKey, "all");
+                recoveryRepository.setRecoveryStatus(true);
+            }
+        }
     }
 
 }

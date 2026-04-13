@@ -9,6 +9,7 @@ import com.spandev.dating.model.InteractionUserResponse;
 import com.spandev.dating.repository.ProfileViewRepository;
 import com.spandev.dating.service.iface.GuestService;
 import com.spandev.dating.service.iface.UserService;
+import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.UtilService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +37,8 @@ public class GuestServiceImpl implements GuestService {
     private final UtilService utilService;
 
     private final UserService userService;
+
+    private final CacheUtil cacheUtil;
 
     /**
      * Получение списка гостей профиля с пагинацией
@@ -86,16 +89,23 @@ public class GuestServiceImpl implements GuestService {
     public InteractionUserResponse handleViewsQuery(User currentUser, int cursor, int pageSize) {
 
         InteractionUserResponse response = new InteractionUserResponse();
-        setAllUsersViewsChecked(currentUser);
+        int updated = setAllUsersViewsChecked(currentUser);
+
+        if (updated > 0) {
+
+            // If there were new views, then cache should be cleaned
+            cacheUtil.clearUserViewCache(currentUser.getUuidId());
+        }
+
         List<UserInteractionDto> guests = handleGuests(currentUser, cursor, pageSize, response);
         response.setUsers(guests);
 
         return response;
     }
 
-    private void setAllUsersViewsChecked(User currentUser) {
+    private int setAllUsersViewsChecked(User currentUser) {
 
-        viewRepository.setAllCheckedByUser(currentUser.getId());
+        return viewRepository.setAllCheckedByUser(currentUser.getId());
     }
 
     private List<UserInteractionDto> handleGuests(User currentUser, int cursor, int pageSize, InteractionUserResponse response) {

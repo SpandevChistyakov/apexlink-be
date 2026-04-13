@@ -2,10 +2,16 @@ package com.spandev.dating.service.impl;
 
 import com.spandev.dating.entity.ProfileView;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.exception.user.UserNotFoundException;
+import com.spandev.dating.model.KafkaMessage;
 import com.spandev.dating.repository.ProfileViewRepository;
+import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.ProfileViewService;
 import com.spandev.dating.service.kafka.dto.ViewProfileNotificationDto;
 import com.spandev.dating.service.kafka.mapper.ViewProfileUserMapper;
+import com.spandev.dating.service.kafka.producer.KafkaProducerService;
+import com.spandev.dating.service.util.CacheUtil;
+import com.spandev.dating.service.util.MapperUtil;
 import com.spandev.dating.ws.impl.WebSocketNotificationServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +20,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
+
+import static com.spandev.dating.constant.Constants.NOTIFICATION_EVENTS_TOPIC;
+import static com.spandev.dating.constant.Constants.PROFILE_VIEW_EVENT;
 
 @Slf4j
 @Service
@@ -24,22 +34,30 @@ public class ProfileViewServiceImpl implements ProfileViewService {
 
     private final ViewProfileUserMapper userMapper;
 
+    private final UserRepository userRepository;
+
+    private final KafkaProducerService producerService;
+
+    private final MapperUtil mapperUtil;
+
+    private final CacheUtil cacheUtil;
+
     /**
-     * <p>
-     * В таблице сохраняется каждый просмотр профиля пользователя,
-     * кроме просмтра своего профиля
-     * </p>
-     * <p>
-     * Из таблицы извлекаются данные о НЕПРОСМОТРЕННЫХ посещениях
-     * профиля (поле checked=false) по полям viewer/profileOwner. Если
-     * такие записи есть, то они переводятся в статус "checked=true"
-     * и уведомление владельцу профиля НЕ отправляется. Если таких
-     * записей нет, то отправляется уведомление о новом просмтре
-     * </p>
-     * <p>
-     * В любом случае добавляется запись со статусом "checked=false"
-     * </p>
+     * Saves a profile view and determines whether a notification should be sent.
      *
+     * <p>This method is called when one user views another user's profile.
+     * It manages the notification logic to avoid spamming the profile owner.</p>
+     *
+     * <p>Notification rules:
+     * If there is an existing unchecked view (checked=false) from the same viewer to the same profile owner,
+     * that record is marked as checked=true, and a new unchecked view is added.
+     * In this case, no notification is sent because the viewer is already "known".
+     * If no unchecked view exists, a new unchecked view is added and a notification is sent.</p>
+     *
+     * <p>In both cases, a new view record with checked=false is always added.</p>
+     *
+     * @param viewProfileDto DTO containing viewer and profile owner information
+     * @return true if a notification should be sent, false otherwise
      * @see WebSocketNotificationServiceImpl#sendProfileViewNotification
      */
     @Override
@@ -47,7 +65,7 @@ public class ProfileViewServiceImpl implements ProfileViewService {
     public boolean saveProfileView(ViewProfileNotificationDto viewProfileDto) {
 
         if (viewProfileDto.getProfileOwnerUuid().equals(viewProfileDto.getViewerUuid())) {
-            log.debug("Просмотр своего профиля. UUID пользователя: {}", viewProfileDto.getProfileOwnerUuid());
+            log.debug("Attempted to view own profile. Profile owner UUID: {}", viewProfileDto.getProfileOwnerUuid());
             return false;
         }
 
@@ -61,18 +79,17 @@ public class ProfileViewServiceImpl implements ProfileViewService {
         User profileOwner = userMapper.toProfileOwner(viewProfileDto);
 
         if (!viewsList.isEmpty()) {
-
-            // по логике в списке всегда и будет только один элемент
-            // потому что если из базы возвращается просмотр с checked=false
-            // то здесь он искусственно переводится в статус checked=true
-            // и добавляется новая запись с checked=false просмотром
-            ProfileView view = viewsList.get(0);
+            // By logic, there will always be only one element in the list.
+            // Because if the database returns a view with checked=false,
+            // it is artificially set to checked=true here,
+            // and a new view record with checked=false is added.
+            ProfileView view = viewsList.getFirst();
             view.setChecked(true);
 
             notificationRequired = false;
         }
 
-        log.info("Сохраняю новый просмотр профиля. UUID гостя: {}, UUID владельца профиля: {}",
+        log.info("Saving profile view. Viewer UUID: {}, Profile owner UUID: {}",
                 viewProfileDto.getViewerUuid(), viewProfileDto.getProfileOwnerUuid());
         viewRepository.save(
                 new ProfileView()
@@ -90,5 +107,35 @@ public class ProfileViewServiceImpl implements ProfileViewService {
     public Integer getUncheckedViewCnt(Long userId) {
 
         return viewRepository.findNewViewsCnt(userId);
+    }
+
+    @Override
+    @Transactional
+    public void handleNewView(User currentUser, UUID profileOwnerUuid) {
+
+        if (!currentUser.getUuidId().equals(profileOwnerUuid)) {
+
+            cacheUtil.clearUserViewCache(profileOwnerUuid);
+        }
+
+        KafkaMessage notificationMessage = buildViewNotificationMessage(currentUser, profileOwnerUuid);
+        producerService.sendObjectAsJson(NOTIFICATION_EVENTS_TOPIC, notificationMessage);
+    }
+
+    private KafkaMessage buildViewNotificationMessage(User currentUser, UUID profileOwnerUuid) {
+
+        User profileOwner = userRepository.findByUuidId(profileOwnerUuid)
+                .orElseThrow(UserNotFoundException::new);
+
+        ViewProfileNotificationDto dto = new ViewProfileNotificationDto()
+                .setViewerUuid(currentUser.getUuidId())
+                .setViewerId(currentUser.getId())
+                .setProfileOwnerUuid(profileOwner.getUuidId())
+                .setProfileOwnerId(profileOwner.getId());
+
+        String notification = mapperUtil.objToJsonString(dto);
+        return new KafkaMessage()
+                .setEvent(PROFILE_VIEW_EVENT)
+                .setMessage(notification);
     }
 }

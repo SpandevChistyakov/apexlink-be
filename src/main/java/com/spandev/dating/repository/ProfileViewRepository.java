@@ -27,7 +27,7 @@ public interface ProfileViewRepository extends JpaRepository<ProfileView, Long> 
 
     @Modifying
     @Query("UPDATE ProfileView v SET v.checked = true WHERE v.viewed.id = :userId AND v.checked = false")
-    void setAllCheckedByUser(@Param("userId") Long userId);
+    int setAllCheckedByUser(@Param("userId") Long userId);
 
     @Query("SELECT pv FROM ProfileView pv JOIN FETCH pv.viewer WHERE pv.viewed.id = :userId AND pv.id IN (" +
             "    SELECT MAX(pv2.id) FROM ProfileView pv2 WHERE pv2.viewed.id = :userId GROUP BY pv2.viewer.id) " +
