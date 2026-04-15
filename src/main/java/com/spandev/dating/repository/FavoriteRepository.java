@@ -22,6 +22,9 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
 
     @Query("SELECT f.targetUser.uuidId FROM Favorite f WHERE f.user.uuidId = :uuidId")
     List<UUID> findAllFavorites(@Param("uuidId") UUID uuidId);
+
+    @Query("SELECT f FROM Favorite f JOIN FETCH f.targetUser WHERE f.user.uuidId = :uuidId")
+    List<Favorite> findByUserUuidId(@Param("uuidId") UUID uuidId);
 }
 
 

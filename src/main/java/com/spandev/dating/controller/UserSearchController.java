@@ -26,6 +26,8 @@ public class UserSearchController {
 
     private final MutualLikeService mutualLikeService;
 
+    private final FetchFavoriteService favoriteService;
+
     @PostMapping("/a-search")
     public ResponseEntity<UserSearchResponse> aSearchUsers(
             @RequestBody @Valid UserSearchRequest request,
@@ -99,6 +101,15 @@ public class UserSearchController {
             @AuthenticationPrincipal User currentUser) {
 
         InteractionUserResponse response = mutualLikeService.handleMutualLikeQuery(currentUser, cursor, size);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/favorites")
+    public ResponseEntity<InteractionUserResponse> searchFavorites(
+            @AuthenticationPrincipal User currentUser) {
+
+        InteractionUserResponse response = favoriteService.handleFavoriteQuery(currentUser);
 
         return ResponseEntity.ok(response);
     }
