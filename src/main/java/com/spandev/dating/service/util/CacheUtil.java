@@ -214,4 +214,18 @@ public class CacheUtil {
         }
     }
 
+    /**
+     * Инвалидирует кэш статистики лайков пользователя.
+     */
+    public void invalidateStatsCache(UUID userUuid) {
+        String cacheKey = USER_LIKES_STATS + userUuid;
+        try {
+            redisTemplate.delete(cacheKey);
+            log.debug("Invalidated likes stats cache for user {}", userUuid);
+        } catch (Exception e) {
+            // Redis может быть недоступен, статистика пересчитается при следующем запросе
+            log.debug("Could not invalidate stats cache for user {}: {}", userUuid, e.getMessage());
+        }
+    }
+
 }

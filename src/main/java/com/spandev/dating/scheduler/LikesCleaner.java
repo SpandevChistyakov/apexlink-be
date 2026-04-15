@@ -1,5 +1,6 @@
 package com.spandev.dating.scheduler;
 
+import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.LikeRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
@@ -87,8 +88,7 @@ public class LikesCleaner {
                 failedEntries.add(new RedisRecoveryEntry(fromUserUuid, toUserUuids));
             }
 
-            // Инвалидируем кэш статистики лайков пользователя
-            invalidateStatsCache(fromUserUuid);
+            cacheUtil.invalidateStatsCache(entry.getKey());
         }
 
         // Если были ошибки при удалении из Redis — сохраняем в recovery и не трогаем БД
@@ -107,9 +107,6 @@ public class LikesCleaner {
         long duration = ChronoUnit.SECONDS.between(start, Instant.now());
         log.info("Cleanup completed in {}s. DB: {}, Redis cleaned: {}",
                 duration, deletedCount, redisSuccess);
-
-        // TODO Нужно будет публиковать событие очистки лайков для отправки через webSocket уведомления
-        //  на фронт для синхронизации блока userStats для обоих (чтобы принудительно обновить состояние компонента)
     }
 
     /**
@@ -132,20 +129,6 @@ public class LikesCleaner {
         } catch (Exception e) {
             log.warn("Failed to clean Redis for user {}: {}", fromUserUuid, e.getMessage());
             return false;
-        }
-    }
-
-    /**
-     * Инвалидирует кэш статистики лайков пользователя.
-     */
-    private void invalidateStatsCache(UUID userUuid) {
-        String cacheKey = USER_LIKES_STATS + userUuid;
-        try {
-            redisTemplate.delete(cacheKey);
-            log.debug("Invalidated likes stats cache for user {}", userUuid);
-        } catch (Exception e) {
-            // Redis может быть недоступен, статистика пересчитается при следующем запросе
-            log.debug("Could not invalidate stats cache for user {}: {}", userUuid, e.getMessage());
         }
     }
 

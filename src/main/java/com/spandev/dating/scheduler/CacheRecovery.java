@@ -125,6 +125,16 @@ public class CacheRecovery {
             }
             templateRecoveryRepository.delete(recovery);
         }
+
+        // Чистим статистику лайков после падения
+        for (RedisTemplateRecovery recovery : recoveries) {
+
+            int fromIndex = recovery.getCacheKey().lastIndexOf(":") + 1;
+            String strUuid = recovery.getCacheKey().substring(fromIndex);
+            UUID uuid = UUID.fromString(strUuid);
+
+            cacheUtil.invalidateStatsCache(uuid);
+        }
     }
 
     /**
