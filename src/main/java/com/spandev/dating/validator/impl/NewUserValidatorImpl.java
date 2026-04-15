@@ -2,6 +2,7 @@ package com.spandev.dating.validator.impl;
 
 import com.spandev.dating.dto.user.UserRegDto;
 import com.spandev.dating.enums.Goal;
+import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.validator.iface.CityValidator;
 import com.spandev.dating.validator.iface.DataValidator;
@@ -23,6 +24,8 @@ public class NewUserValidatorImpl implements NewUserValidator {
     private final PersonalDataValidator personalDataValidator;
 
     private final RedisTemplateRecoveryRepository recoveryRepository;
+
+    private final RecoveryStatusCache recoveryStatusCache;
 
     @Override
     public boolean validateNewUserData(UserRegDto userRegDto) {
@@ -68,7 +71,7 @@ public class NewUserValidatorImpl implements NewUserValidator {
 
     private boolean validateCity(UserRegDto userRegDto) {
 
-        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (recoveryInProgress) {
 
             log.warn("Флаг восстановления активен. Валидирую город без использования кэша");

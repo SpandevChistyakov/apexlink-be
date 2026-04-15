@@ -16,6 +16,7 @@ import com.spandev.dating.mapper.CityMapper;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.mapper.VideoAnswerMapper;
+import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.*;
 import com.spandev.dating.service.iface.MinioService;
@@ -70,6 +71,8 @@ public class UserCacheServiceImpl implements UserCacheService {
     private final CacheableRecoveryRepository cacheableRecoveryRepository;
 
     private final RedisTemplateRecoveryRepository recoveryRepository;
+
+    private final RecoveryStatusCache recoveryStatusCache;
 
     private final HmacUtil hmacUtil;
 
@@ -334,24 +337,32 @@ public class UserCacheServiceImpl implements UserCacheService {
         String cacheKey = USER_PHOTO_URL_KEY + userUuid;
         try {
 
-            boolean recoveryInProgress = templateRecoveryRepository.getRecoveryStatus();
-            if (recoveryInProgress) return;
+            boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
+            if (recoveryInProgress) {
+
+                saveRecoveryData(cacheKey);
+                return;
+            }
 
             redisTemplate.delete(cacheKey);
         } catch (Exception e) {
 
-            RedisTemplateRecovery recovery = new RedisTemplateRecovery()
-                    .setOpsFor("n/a")
-                    .setOperation("delete")
-                    .setCacheKey(cacheKey)
-                    .setCacheValue("all");
-
-            recoveryRepository.save(recovery);
+            saveRecoveryData(cacheKey);
 
             log.error("ОШИБКА! Redis недоступен. Переключаю флаг восстановления в TRUE");
             templateRecoveryRepository.setRecoveryStatus(true);
         }
+    }
 
+    private void saveRecoveryData(String cacheKey) {
+
+        RedisTemplateRecovery recovery = new RedisTemplateRecovery()
+                .setOpsFor("n/a")
+                .setOperation("delete")
+                .setCacheKey(cacheKey)
+                .setCacheValue("all");
+
+        recoveryRepository.save(recovery);
     }
 
     @Override
@@ -390,7 +401,7 @@ public class UserCacheServiceImpl implements UserCacheService {
 
     private void evictWithFallback(String cacheName, String cacheKey, Runnable evictAction) {
 
-        boolean recoveryInProgress = templateRecoveryRepository.getRecoveryStatus();
+        boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (recoveryInProgress) {
 
             saveCacheableRecovery(cacheName, cacheKey);

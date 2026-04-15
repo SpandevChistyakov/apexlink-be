@@ -8,6 +8,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.exception.common.UnknownEventTypeException;
 import com.spandev.dating.exception.user.IllegalLikeException;
 import com.spandev.dating.model.KafkaMessage;
+import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.LikeRepository;
 import com.spandev.dating.repository.MutualLikesRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
@@ -46,6 +47,8 @@ public class LikeServiceImpl implements LikeService {
 
     private final RedisTemplateRecoveryRepository recoveryRepository;
 
+    private final RecoveryStatusCache recoveryStatusCache;
+
     @Override
     public void processLike(LikeRequestDto requestDto, User currentUser) {
 
@@ -66,7 +69,7 @@ public class LikeServiceImpl implements LikeService {
     @Override
     public WSLikeStatsDto getLikeStats(User currentUser) {
 
-        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (recoveryInProgress) {
 
             return buildLikeStatsFromDB(currentUser);

@@ -6,6 +6,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
 import com.spandev.dating.enums.PhotoSize;
+import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.service.iface.MinioService;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +39,8 @@ public class CacheUtil {
 
     private final HmacUtil hmacUtil;
 
+    private final RecoveryStatusCache recoveryStatusCache;
+
     @Value("${app.minio.user.photos.bucket}")
     private String userPhotosBucket;
 
@@ -66,7 +69,7 @@ public class CacheUtil {
 
     public void saveUserStatsToRedis(UUID userUuid, WSLikeStatsDto stats) {
 
-        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (recoveryInProgress) return;
 
         try {
@@ -95,7 +98,7 @@ public class CacheUtil {
 
     public void saveViewStatsToRedis(UUID userUuid, ViewStatsDto stats) {
 
-        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (recoveryInProgress) return;
 
         try {
@@ -180,11 +183,18 @@ public class CacheUtil {
         log.debug("Сохранил redis операцию. opsFor: {}, operation: {}, key: {}, value: {}", opsFor, operation, cacheKey, value);
     }
 
+    public void setRecoveryFlagAndSave(String opsFor, String operation, String cacheKey, String cacheValue) {
+
+        log.warn("Redis недоступен. Устанавливаю флаг восстановления в TRUE, пишу в таблицу RedisTemplateRecovery");
+        recoveryRepository.setRecoveryStatus(true);
+        saveCacheRecoveryOperation(opsFor, operation, cacheKey, cacheValue);
+    }
+
     public void clearUserViewCache(UUID profileOwnerUuid) {
 
         String cacheKey = USER_VIEWS_STATS + profileOwnerUuid;
 
-        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (recoveryInProgress) {
 
             log.debug("Recovery in progress. Saving cache invalidation to pending");

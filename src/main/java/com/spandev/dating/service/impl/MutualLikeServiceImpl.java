@@ -6,6 +6,7 @@ import com.spandev.dating.entity.MutualLikes;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.model.InteractionUserResponse;
+import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.MutualLikesRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.service.iface.MutualLikeService;
@@ -47,6 +48,7 @@ public class MutualLikeServiceImpl implements MutualLikeService {
 
     private final CacheUtil cacheUtil;
 
+    private final RecoveryStatusCache recoveryStatusCache;
     /**
      * Returns a list of user's mutual likes with pagination.
      * <p>
@@ -109,7 +111,7 @@ public class MutualLikeServiceImpl implements MutualLikeService {
 
         String cacheKey = USER_LIKES_STATS + currentUser.getUuidId();
 
-        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (recoveryInProgress) {
 
             cacheUtil.saveCacheRecoveryOperation(HASH, DELETE, cacheKey, "all");

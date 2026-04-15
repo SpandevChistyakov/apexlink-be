@@ -9,6 +9,7 @@ import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.photo.*;
+import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.PhotoDuplicateRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
@@ -73,6 +74,8 @@ public class FileServiceImpl implements FileService {
     private final RedisTemplateRecoveryRepository recoveryRepository;
 
     private final FileServiceUtil fileServiceUtil;
+
+    private final RecoveryStatusCache recoveryStatusCache;
 
     @Value("${app.minio.user.photos.bucket}")
     private String minioProfileBucket;
@@ -317,7 +320,7 @@ public class FileServiceImpl implements FileService {
         String cacheKey = USER_PHOTO_URL_KEY + userUuid;
         try {
 
-            boolean recoveryInProgress = templateRecoveryRepository.getRecoveryStatus();
+            boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
             if (recoveryInProgress) {
 
                 handleRedisFailed(cacheKey);

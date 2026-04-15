@@ -1,0 +1,27 @@
+package com.spandev.dating.repository;
+
+import com.spandev.dating.entity.Favorite;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
+
+    @Query("SELECT f FROM Favorite f WHERE f.user.uuidId = :uuidId AND f.targetUser.uuidId = :targetUuid")
+    Optional<Favorite> findByUserUuidAndTargetUserUuid(@Param("uuidId") UUID uuidId, @Param("targetUuid") UUID targetUuid);
+
+    int countByUserUuidId(UUID uuidId);
+
+    boolean existsByUserUuidIdAndTargetUserUuidId(UUID userUuid, UUID targetUuid);
+
+    void deleteByUserUuidIdAndTargetUserUuidId(UUID uuidId, UUID targetUserUuid);
+
+    @Query("SELECT f.targetUser.uuidId FROM Favorite f WHERE f.user.uuidId = :uuidId")
+    List<UUID> findAllFavorites(@Param("uuidId") UUID uuidId);
+}
+
+

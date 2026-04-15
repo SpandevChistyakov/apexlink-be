@@ -1,6 +1,7 @@
 package com.spandev.dating.service.util;
 
 import com.spandev.dating.dto.CityDto;
+import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.service.iface.CityService;
 import lombok.RequiredArgsConstructor;
@@ -18,9 +19,11 @@ public class CityUtil {
 
     private final RedisTemplateRecoveryRepository recoveryRepository;
 
+    private final RecoveryStatusCache recoveryStatusCache;
+
     public List<CityDto> findCitiesBySubString(String subString) {
 
-        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (recoveryInProgress) {
 
             log.warn("Флаг восстановления активен. Для поиска городов использую PG. Подстрока: {}", subString);

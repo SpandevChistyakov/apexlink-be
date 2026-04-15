@@ -1,5 +1,6 @@
 package com.spandev.dating.scheduler;
 
+import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -66,6 +67,8 @@ public class PgOnlineStatusSynchronizer {
 
     private final RedisTemplateRecoveryRepository recoveryRepository;
 
+    private final RecoveryStatusCache recoveryStatusCache;
+
     /**
      * Синхронизирует пользователей из Redis в PostgreSQL.
      * <p>
@@ -97,7 +100,7 @@ public class PgOnlineStatusSynchronizer {
         long totalProcessed = 0;
         long totalActiveUsers = 0;
 
-        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (recoveryInProgress) return;
 
         try (Cursor<ZSetOperations.TypedTuple<String>> cursor = redisTemplate.opsForZSet()
@@ -201,7 +204,7 @@ public class PgOnlineStatusSynchronizer {
             long now = Instant.now().getEpochSecond();
             long cutoff = now - CUTOFF_SECONDS;
 
-            boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+            boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
             if (recoveryInProgress) return;
 
             Long removed = 0L;

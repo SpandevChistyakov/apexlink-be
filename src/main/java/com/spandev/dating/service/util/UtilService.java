@@ -4,6 +4,7 @@ import com.spandev.dating.dto.user.UserInteractionUrlsDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.exception.common.GetBytesException;
 import com.spandev.dating.exception.common.GetInputStreamException;
+import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.service.iface.UserCacheService;
@@ -34,6 +35,8 @@ public class UtilService {
     private final RedisTemplateRecoveryRepository recoveryRepository;
 
     private final UserPhotoRepository photoRepository;
+
+    private final RecoveryStatusCache recoveryStatusCache;
 
     private static final Pattern ALLOWED_CHARACTERS_PATTERN =
             Pattern.compile("[^\\p{L}\\p{N}\\p{P}\\p{S}\\x20-\\x7E]",
@@ -170,7 +173,7 @@ public class UtilService {
             Function<List<User>, Map<Long, T>> dbFetcher,
             String operationName) {
 
-        if (recoveryRepository.getRecoveryStatus()) {
+        if (recoveryStatusCache.getRecoveryStatus()) {
 
             log.warn("Recovery mode active. Fetching {} from PG", operationName);
             return dbFetcher.apply(users);

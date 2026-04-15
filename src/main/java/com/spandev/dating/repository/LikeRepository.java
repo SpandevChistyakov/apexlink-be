@@ -24,7 +24,7 @@ public interface LikeRepository extends JpaRepository<Likes, Long> {
     @Query("UPDATE Likes l SET l.mutual = FALSE WHERE l.fromUser.uuidId = :fuUuid AND l.toUser.uuidId = :tuUuid")
     void setMutualFalse(@Param("fuUuid") UUID fromUserUuid, @Param("tuUuid") UUID toUserUuid);
 
-    @Query("SELECT l.fromUser.uuidId, l.toUser.uuidId FROM Likes l WHERE l.createdAt < :delPoint")
+    @Query("SELECT l.fromUser.uuidId, l.toUser.uuidId FROM Likes l WHERE l.createdAt < :delPoint AND l.mutual = FALSE")
     List<DeleteLikesDto> findLikesToDelete(@Param("delPoint") Instant delPoint);
 
     @Modifying
@@ -73,6 +73,8 @@ public interface LikeRepository extends JpaRepository<Likes, Long> {
             "AND l.id < :cursor ORDER BY l.id DESC")
     List<Likes> findULikeNextPage(@Param("userId") Long userId, @Param("cursor") Long cursor, Pageable pageable);
 
+    @Query("SELECT l.toUser.uuidId FROM Likes l WHERE l.fromUser.uuidId = :uuidId")
+    List<UUID> findAllUserUuids(@Param("uuidId") UUID uuidId);
 }
 
 

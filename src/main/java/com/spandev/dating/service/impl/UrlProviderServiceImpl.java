@@ -6,6 +6,7 @@ import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.exception.photo.UserHasNoPhotoException;
 import com.spandev.dating.exception.user.UserNotFoundException;
+import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
@@ -47,6 +48,8 @@ public class UrlProviderServiceImpl implements UrlProviderService {
     private final RedisTemplate<String, UserPhotoUrl> userPhotoUrlRedisTemplate;
 
     private final HmacUtil hmacUtil;
+
+    private final RecoveryStatusCache recoveryStatusCache;
 
     @Value("${app.cache.photo-url-ttl}")
     private int urlTtl;
@@ -111,24 +114,17 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
     private UserPhotoUrl getPhotoUrl(String cacheKey) {
 
-        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
-        if (recoveryInProgress) return null;
-
         try {
 
             return userPhotoUrlRedisTemplate.opsForValue().get(cacheKey);
         } catch (Exception e) {
 
             handleRedisUnavailable();
-
             return null;
         }
     }
 
     private void saveToCache(UUID userUuid, UserPhotoUrl photoUrl, String cacheKey) {
-
-        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
-        if (recoveryInProgress) return;
 
         try {
 
@@ -148,8 +144,11 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
     private void handleRedisUnavailable() {
 
-        log.warn("Ошибка! Redis недоступен. Устанавливаю флаг восстановления в TRUE");
-        recoveryRepository.setRecoveryStatus(true);
+        if (!recoveryStatusCache.getRecoveryStatus()) {
+
+            log.warn("Redis недоступен. Устанавливаю флаг восстановления в TRUE");
+            recoveryRepository.setRecoveryStatus(true);
+        }
     }
 
     @Override

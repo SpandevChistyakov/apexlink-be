@@ -32,4 +32,22 @@ public class UserExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(UserAlreadyFavoriteException.class)
+    public ResponseEntity<ServerResponse<Integer>> handleUserAlreadyFavorite(UserAlreadyFavoriteException e) {
+
+        log.warn("Пользователь уже в списке избранного. {}", e.getMessage());
+        ServerResponse<Integer> response = new ServerResponse<Integer>()
+                .setStatus(Status.USER_ALREADY_IN_FAVORITE_LIST);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(FavoriteLimitReachedException.class)
+    public ResponseEntity<ServerResponse<Integer>> handleFavoriteLimitReached(FavoriteLimitReachedException e) {
+
+        log.warn("Лимит избранного достигнут. {}", e.getMessage());
+        ServerResponse<Integer> response = new ServerResponse<Integer>()
+                .setStatus(Status.FAVORITE_LIMIT_REACHED);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
 }

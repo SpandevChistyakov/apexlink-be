@@ -1,5 +1,6 @@
 package com.spandev.dating.scheduler;
 
+import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.service.iface.ElasticsearchService;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,8 @@ public class EsOnlineStatusSynchronizer {
     private final ElasticsearchService elasticsearchService;
 
     private final RedisTemplateRecoveryRepository recoveryRepository;
+
+    private final RecoveryStatusCache recoveryStatusCache;
 
     @Scheduled(fixedDelay = 120000)
     public void esSynchronizer() {
@@ -64,7 +67,7 @@ public class EsOnlineStatusSynchronizer {
         Set<ZSetOperations.TypedTuple<String>> tuples;
         try {
 
-            boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+            boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
             if (recoveryInProgress) return null;
 
             // Получаем пары (userId, score) где score = last_seen timestamp

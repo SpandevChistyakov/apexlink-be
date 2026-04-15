@@ -2,13 +2,13 @@ package com.spandev.dating.scheduler;
 
 import com.spandev.dating.entity.cacheRecovery.CacheableRecovery;
 import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
+import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.CacheableRecoveryRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.scheduler.util.SchedulerUtil;
 import com.spandev.dating.service.util.CacheUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.connection.RedisConnectionCommands;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -40,6 +40,8 @@ public class CacheRecovery {
 
     private final SchedulerUtil schedulerUtil;
 
+    private final RecoveryStatusCache recoveryStatusCache;
+
     /**
      * Запускается каждые 30 секунд.
      * <p>
@@ -60,7 +62,7 @@ public class CacheRecovery {
             return;
         }
 
-        boolean recoveryInProgress = templateRecoveryRepository.getRecoveryStatus();
+        boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (!recoveryInProgress) {
             log.debug("Восстановление кэша не требуется");
             return;

@@ -1,6 +1,7 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.VideoAnswerDto;
+import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserVideoService;
@@ -20,10 +21,12 @@ public class UserVideoServiceImpl implements UserVideoService {
 
     private final RedisTemplateRecoveryRepository recoveryRepository;
 
+    private final RecoveryStatusCache recoveryStatusCache;
+
     @Override
     public List<VideoAnswerDto> getUserVideo(UUID userUuid) {
 
-        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (recoveryInProgress) {
 
             log.warn("Флаг восстановления активен. Использую базу для генерации ссылок на видео");

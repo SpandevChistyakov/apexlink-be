@@ -1,7 +1,5 @@
 package com.spandev.dating.constant;
 
-import org.bouncycastle.pqc.crypto.util.PQCOtherInfoGenerator;
-
 public final class Constants {
 
     private Constants() {}
@@ -56,5 +54,11 @@ public final class Constants {
     public static final String DELETE = "delete";
     public static final String HASH = "hash";
     public static final String VALUE = "value";
+
+    // ==================== FAVORITE ====================
+    public static final int BASE_FAVORITE_CNT = 10;
+    public static final int PREMIUM_FAVORITE_CNT = 20;
+    public static final String ADD_FAVORITE = "add-favorite";
+    public static final String REVOKE_FAVORITE = "revoke-favorite";
 
 }

@@ -6,6 +6,7 @@ import com.spandev.dating.entity.Likes;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.model.InteractionUserResponse;
+import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.LikeRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.service.iface.AdmirersService;
@@ -50,6 +51,8 @@ public class AdmirersServiceImpl implements AdmirersService {
     private final RedisTemplateRecoveryRepository recoveryRepository;
 
     private final CacheUtil cacheUtil;
+
+    private final RecoveryStatusCache recoveryStatusCache;
 
 
     /**
@@ -103,7 +106,7 @@ public class AdmirersServiceImpl implements AdmirersService {
 
         String cacheKey = USER_LIKES_STATS + currentUser.getUuidId();
 
-        boolean recoveryInProgress = recoveryRepository.getRecoveryStatus();
+        boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (recoveryInProgress) {
 
             cacheUtil.saveCacheRecoveryOperation(HASH, DELETE, cacheKey, "all");

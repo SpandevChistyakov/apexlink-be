@@ -46,6 +46,13 @@ public class UserProfileDto implements Serializable {
     @JsonProperty("iLike")
     private boolean iLike;
 
+    @JsonProperty("favorite")
+    private boolean favorite;
+
+    @JsonProperty("favoriteCnt")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer favoriteCnt;
+
     @JsonProperty("lastActive")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String lastActive;

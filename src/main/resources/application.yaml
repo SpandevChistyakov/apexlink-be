@@ -40,6 +40,7 @@ app:
   change-email-ttl: 259200
   confirmation-code-ttl: 600
   confirmation-code-900sec: 900
+  likes-cleaner-cron: 0 30 5 * * *
 
   # USER PROPERTIES
   user:
