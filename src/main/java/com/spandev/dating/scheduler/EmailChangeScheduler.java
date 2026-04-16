@@ -25,7 +25,7 @@ public class EmailChangeScheduler {
     @Value("${app.change-email-ttl}")
     private int changeEmailTtl;
 
-    @Scheduled(fixedDelay = 60000)  // 60 секунд
+    @Scheduled(fixedDelay = 600_000)  // 10 минут
     public void checkExpiredRequests() {
 
         log.debug("Проверка истекших запросов на смену email...");

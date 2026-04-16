@@ -28,7 +28,7 @@ public class AppUserDetailsService implements UserDetailsService {
 
         if (user.isPresent()) {
 
-            if (user.get().isActive()) {
+            if (user.get().getDeletedAt() == null) {
 
                 return new AppUserDetails(user.get());
             }

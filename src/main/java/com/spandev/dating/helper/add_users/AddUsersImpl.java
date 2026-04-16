@@ -70,7 +70,6 @@ public class AddUsersImpl implements AddUsers {
                             .setEmailHash(emailHash)
                             .setMainCity(userCity)
                             .setPasswordHash(encoder.encode("ffffffff"))
-                            .setActive(true)
                             .setAvatar("default")
                             .setCreatedAt(Instant.now())
                             .setHideFromUnregistered(false)

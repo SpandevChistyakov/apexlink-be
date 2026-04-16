@@ -6,10 +6,12 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -34,7 +36,7 @@ public class User {
     @Column(name = "balance", nullable = false)
     private int balance;
 
-    @Column(name = "name", nullable = false, length = 50)
+    @Column(name = "name", length = 50)
     private String name;
 
     @Column(name = "email_encrypted", columnDefinition = "BYTEA")
@@ -49,13 +51,13 @@ public class User {
     @Column(name = "gender", nullable = false)
     private int gender;
 
-    @Column(name = "avatar", nullable = false, length = 64)
+    @Column(name = "avatar", length = 64)
     private String avatar;
 
-    @Column(name = "password_hash", nullable = false, length = 256)
+    @Column(name = "password_hash", length = 256)
     private String passwordHash;
 
-    @Column(name = "birth_date", nullable = false)
+    @Column(name = "birth_date")
     private LocalDate birthDate;
 
     @OneToOne
@@ -125,38 +127,51 @@ public class User {
     @Convert(converter = PetsConverter.class)
     private Pets pets;
 
+    @CreationTimestamp
     @Column(name = "premium", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
     private Instant premium;
-
-    @Column(name = "is_active", nullable = false)
-    private boolean active;
 
     @Column(name = "last_active", nullable = false)
     private long lastActive;
 
-    @Column(name = "incognito", nullable = false)
-    private Boolean incognito;
-
     @Column(name = "hide_from_unregistered", nullable = false)
-    private Boolean hideFromUnregistered;
+    private boolean hideFromUnregistered;
 
     @Column(name = "respect_my_age_range", nullable = false)
-    private Boolean respectMyAgeRange;
+    private boolean respectMyAgeRange;
 
     @Column(name = "notify_messages", nullable = false)
-    private Boolean notifyMessages;
+    private boolean notifyMessages;
 
     @Column(name = "notify_guests", nullable = false)
-    private Boolean notifyGuests;
+    private boolean notifyGuests;
 
     @Column(name = "notify_likes", nullable = false)
-    private Boolean notifyLikes;
+    private boolean notifyLikes;
 
     @Column(name = "notify_gifts", nullable = false)
-    private Boolean notifyGifts;
+    private boolean notifyGifts;
 
+    @Column(name = "incognito", nullable = false)
+    private boolean incognito;
+
+    @CreationTimestamp
     @Column(name = "created_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
     private Instant createdAt;
+
+    @Column(name = "deleted_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant deletedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "deletion_reason", length = 50)
+    private DeletionReason deletionReason;
+
+    @Column(name = "anonymized_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant anonymizedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "deleted_by")
+    private User deletedBy;
 
     @Column(name = "profile_version")
     private Integer profileVersion;

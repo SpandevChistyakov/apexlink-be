@@ -1,6 +1,5 @@
 package com.spandev.dating.scheduler;
 
-import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.LikeRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
@@ -25,7 +24,6 @@ import java.util.stream.Collectors;
 import static com.spandev.dating.constant.Constants.REMOVE;
 import static com.spandev.dating.constant.Constants.SET;
 import static com.spandev.dating.constant.RedisKey.USER_LIKES_SET;
-import static com.spandev.dating.constant.RedisKey.USER_LIKES_STATS;
 
 @Service
 @Slf4j
@@ -33,10 +31,15 @@ import static com.spandev.dating.constant.RedisKey.USER_LIKES_STATS;
 public class LikesCleaner {
 
     private final LikeRepository likeRepository;
+
     private final RedisTemplate<String, String> redisTemplate;
+
     private final RedisTemplateRecoveryRepository recoveryRepository;
+
     private final SchedulerUtil schedulerUtil;
+
     private final RecoveryStatusCache recoveryStatusCache;
+
     private final CacheUtil cacheUtil;
 
     @Scheduled(cron = "${app.likes-cleaner-cron}")
@@ -117,6 +120,7 @@ public class LikesCleaner {
      * @return true если операция успешна, false в случае ошибки
      */
     private boolean cleanFromRedis(UUID fromUserUuid, List<UUID> toUserUuids) {
+
         String cacheKey = USER_LIKES_SET + fromUserUuid;
         Object[] toDelete = toUserUuids.stream()
                 .map(UUID::toString)
@@ -136,6 +140,7 @@ public class LikesCleaner {
      * Сохраняет неудавшиеся операции в recovery таблицу.
      */
     private void saveRecoveryData(List<RedisRecoveryEntry> entries) {
+
         for (RedisRecoveryEntry entry : entries) {
             for (UUID toUserUuid : entry.toUserUuids) {
                 cacheUtil.saveCacheRecoveryOperation(
@@ -152,5 +157,6 @@ public class LikesCleaner {
      * Внутренний класс для хранения информации о неудавшихся операциях.
      */
     private record RedisRecoveryEntry(UUID fromUserUuid, List<UUID> toUserUuids) {
+
     }
 }

@@ -60,9 +60,9 @@ public class LoginServiceImpl implements LoginService {
         sessionService.updateSession(session, authResponse, httpRequest);
         session.setUser(user);
 
-        if (!user.isActive()) {
+        if (user.getDeletedAt() != null) {
 
-            user.setActive(true);
+            user.setDeletedAt(null);
             applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
         }
 

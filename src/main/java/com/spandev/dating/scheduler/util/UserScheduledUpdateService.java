@@ -1,4 +1,4 @@
-package com.spandev.dating.scheduler;
+package com.spandev.dating.scheduler.util;
 
 import com.spandev.dating.entity.User;
 import com.spandev.dating.repository.UserRepository;

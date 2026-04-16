@@ -28,7 +28,7 @@ public class EsOnlineStatusSynchronizer {
 
     private final RecoveryStatusCache recoveryStatusCache;
 
-    @Scheduled(fixedDelay = 120000)
+    @Scheduled(fixedDelay = 120_000)
     public void esSynchronizer() {
 
         try {

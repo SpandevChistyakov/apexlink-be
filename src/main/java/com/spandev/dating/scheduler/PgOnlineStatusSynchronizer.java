@@ -2,6 +2,7 @@ package com.spandev.dating.scheduler;
 
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
+import com.spandev.dating.scheduler.util.UserScheduledUpdateService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.Cursor;

@@ -64,7 +64,7 @@ CREATE TABLE v1.auto_portrait
 
     /* === ОГРАНИЧЕНИЯ И ИНДЕКСЫ === */
     CONSTRAINT fk_auto_portrait_user FOREIGN KEY (user_id)
-        REFERENCES v1.users (id) ON DELETE CASCADE,
+        REFERENCES v1.users (id),
     CONSTRAINT uk_auto_portrait_user UNIQUE (user_id)
 );
 

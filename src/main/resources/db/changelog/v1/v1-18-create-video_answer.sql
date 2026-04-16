@@ -23,6 +23,6 @@ CREATE TABLE v1.video_answer
 CREATE INDEX video_answer_user_idx ON v1.video_answer (user_id);
 
 ALTER TABLE v1.video_answer
-    ADD CONSTRAINT video_answer_to_user_fk FOREIGN KEY (user_id) REFERENCES v1.users (id) ON DELETE CASCADE;
+    ADD CONSTRAINT video_answer_to_user_fk FOREIGN KEY (user_id) REFERENCES v1.users (id);
 
 /*--------------------------------------------------------------------------------------------------------------------*/

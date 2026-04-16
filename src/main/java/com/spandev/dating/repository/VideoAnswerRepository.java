@@ -3,6 +3,7 @@ package com.spandev.dating.repository;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.VideoAnswer;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -18,4 +19,8 @@ public interface VideoAnswerRepository extends JpaRepository<VideoAnswer, Long> 
     List<VideoAnswer> findByUserUuid(@Param("userUuid") UUID userUuid);
 
     Optional<VideoAnswer> findByUserAndFileName(User user, String fileName);
+
+    @Modifying
+    @Query("DELETE FROM VideoAnswer v WHERE v.user.id IN :userIds")
+    void deleteAllByUserIn(@Param("userIds") List<Long> userIds);
 }

@@ -61,7 +61,7 @@ public class AppUserDetails implements UserDetails {
     @Override
     public boolean isAccountNonLocked() {
 
-        return user.isActive();
+        return user.getDeletedAt() == null;
     }
 
     @Override

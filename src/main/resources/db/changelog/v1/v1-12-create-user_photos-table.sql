@@ -19,7 +19,7 @@ CREATE TABLE v1.user_photos
 );
 
 ALTER TABLE v1.user_photos
-    ADD CONSTRAINT FK_USER_PHOTOS_TO_USER FOREIGN KEY (user_id) REFERENCES v1.users (id) ON DELETE CASCADE;
+    ADD CONSTRAINT FK_USER_PHOTOS_TO_USER FOREIGN KEY (user_id) REFERENCES v1.users (id);
 
 ALTER TABLE v1.user_photos
     ADD CONSTRAINT uq_user_photos_user_dir UNIQUE (user_id, dir);

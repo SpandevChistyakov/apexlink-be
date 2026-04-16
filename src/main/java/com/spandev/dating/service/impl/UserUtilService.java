@@ -30,7 +30,6 @@ public class UserUtilService {
                 .setPartnerAgeFrom(18)
                 .setPartnerAgeTo(99)
                 .setPremium(Instant.now())
-                .setActive(true)
                 .setIncognito(false)
                 .setHideFromUnregistered(false)
                 .setRespectMyAgeRange(false)

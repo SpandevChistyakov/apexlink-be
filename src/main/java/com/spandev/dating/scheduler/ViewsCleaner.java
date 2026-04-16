@@ -17,7 +17,7 @@ public class ViewsCleaner {
 
     private final ProfileViewRepository viewRepository;
 
-    @Scheduled(cron = "0 15 5 * * *")
+    @Scheduled(cron = "${app.views-cleaner-cron}")
     @Transactional
     public void cleanViews() {
 

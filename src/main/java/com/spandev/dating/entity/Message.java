@@ -1,9 +1,12 @@
 package com.spandev.dating.entity;
 
+import com.spandev.dating.enums.messages.InitiatorType;
+import com.spandev.dating.enums.messages.MessageType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
 
@@ -21,21 +24,30 @@ public class Message {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "to_user")
-    private User toUser;
+    @JoinColumn(name = "recipient_id", nullable = false)
+    private User recipient;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "from_user")
-    private User fromUser;
+    @JoinColumn(name = "initiator_id")
+    private User initiator;
 
-    @Column(name = "message", nullable = false, length = 2000)
-    private String message;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "initiator_type", nullable = false, length = 10)
+    private InitiatorType initiatorType;
 
+    @Column(name = "content", nullable = false, length = 2000)
+    private String content;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "message_type", nullable = false, length = 20)
+    private MessageType messageType;
+
+    @CreationTimestamp
     @Column(name = "created_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
     private Instant createdAt;
 
-    @Column(name = "updated_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
-    private Instant updatedAt;
+    @Column(name = "edited_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant editedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "answer_to")

@@ -8,23 +8,26 @@ CREATE SEQUENCE v1.messages_seq AS BIGINT START WITH 1 INCREMENT BY 1;
 
 CREATE TABLE v1.messages
 (
-    id         BIGINT PRIMARY KEY                DEFAULT nextval('v1.messages_seq'::regclass),
-    to_user    BIGINT,
-    from_user  BIGINT,
-    message    VARCHAR(2000)            NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT (NOW() AT TIME ZONE 'UTC'),
-    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT (NOW() AT TIME ZONE 'UTC'),
-    answer_to  BIGINT
+    id             BIGINT PRIMARY KEY                DEFAULT nextval('v1.messages_seq'::regclass),
+    recipient_id   BIGINT                   NOT NULL,
+    initiator_id   BIGINT, -- NULL for SYSTEM
+    initiator_type VARCHAR(10)              NOT NULL CHECK (initiator_type IN ('USER', 'SYSTEM')),
+    content        VARCHAR(2000)            NOT NULL,
+    message_type   VARCHAR(20)              NOT NULL,
+    created_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT (NOW() AT TIME ZONE 'UTC'),
+    edited_at      TIMESTAMP WITH TIME ZONE,
+    answer_to      BIGINT
 );
 
-CREATE INDEX IF NOT EXISTS MESSAGES_TO_USER_FROM_USER_IDX ON v1.messages(to_user, from_user);
+CREATE INDEX IF NOT EXISTS messages_recipient_initiator_idx ON v1.messages(recipient_id, initiator_id);
 
 ALTER TABLE v1.messages
-    ADD CONSTRAINT MESSAGES_ANSWER_TO_FK FOREIGN KEY (answer_to) REFERENCES v1.messages (id) ON DELETE SET NULL;
+    ADD CONSTRAINT messages_answer_to_fk FOREIGN KEY (answer_to) REFERENCES v1.messages (id);
 
 ALTER TABLE v1.messages
-    ADD CONSTRAINT MESSAGES_TO_USER_FK FOREIGN KEY (to_user) REFERENCES v1.users (id) ON DELETE SET NULL;
+    ADD CONSTRAINT messages_recipient_fk FOREIGN KEY (recipient_id) REFERENCES v1.users (id);
+
 ALTER TABLE v1.messages
-    ADD CONSTRAINT MESSAGES_FROM_USER_FK FOREIGN KEY (from_user) REFERENCES v1.users (id) ON DELETE SET NULL;
+    ADD CONSTRAINT messages_initiator_fk FOREIGN KEY (initiator_id) REFERENCES v1.users (id);
 
 /*--------------------------------------------------------------------------------------------------------------------*/

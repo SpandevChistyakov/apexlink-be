@@ -15,7 +15,6 @@ import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.*;
 import com.spandev.dating.service.iface.AsyncPhotoService;
-import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserService;
 import com.spandev.dating.service.util.CacheUtil;
@@ -73,8 +72,6 @@ public class UserServiceImpl implements UserService {
     private final HmacUtil emailHmacUtil;
 
     private final PasswordEncoder passwordEncoder;
-
-    private final MinioService minioService;
 
     private final RedisTemplate<String, String> redisTemplate;
 
@@ -787,7 +784,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public ServerResponse<Void> freeze(User currentUser, String password) {
+    public ServerResponse<Void> softDelete(User currentUser, String password) {
 
         User user = userRepository.findByUuidId(currentUser.getUuidId()).orElseThrow(UserNotFoundException::new);
 
@@ -797,33 +794,11 @@ public class UserServiceImpl implements UserService {
             throw new PasswordNotCorrectException();
         }
 
-        user.setActive(false);
-        sessionRepository.deleteAllByUser(user.getUuidId());
         userCacheService.evictProfileCache(user.getUuidId());
-        applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
-
-        return new ServerResponse<Void>().setStatus(Status.SUCCESS);
-    }
-
-    @Override
-    @Transactional
-    public ServerResponse<Void> delete(User currentUser, String password) {
-
-        User user = userRepository.findByUuidId(currentUser.getUuidId()).orElseThrow(UserNotFoundException::new);
-
-        boolean passwordCorrect = passwordEncoder.matches(password, user.getPasswordHash());
-        if (!passwordCorrect) {
-
-            throw new PasswordNotCorrectException();
-        }
-
-        String dirToDelete = user.getUuidId().toString();
-        Long idToDelete = user.getId();
-
-        userCacheService.evictProfileCache(user.getUuidId());
-        userRepository.deleteByUuid(user.getUuidId());
-        applicationEventPublisher.publishEvent(new UserEvents.UserDeletedEvent(idToDelete));
-        minioService.deleteUserData(dirToDelete);
+        user
+                .setDeletedAt(Instant.now())
+                .setDeletionReason(DeletionReason.USER_REQUEST)
+                .setDeletedBy(user);
 
         return new ServerResponse<Void>().setStatus(Status.SUCCESS);
     }
