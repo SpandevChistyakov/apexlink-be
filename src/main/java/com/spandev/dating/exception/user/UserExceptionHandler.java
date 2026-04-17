@@ -1,6 +1,7 @@
 package com.spandev.dating.exception.user;
 
 import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.dto.security.AuthResponse;
 import com.spandev.dating.service.util.Status;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
@@ -47,6 +48,15 @@ public class UserExceptionHandler {
         log.warn("Лимит избранного достигнут. {}", e.getMessage());
         ServerResponse<Integer> response = new ServerResponse<Integer>()
                 .setStatus(Status.FAVORITE_LIMIT_REACHED);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(AccountDeactivatedException.class)
+    public ResponseEntity<ServerResponse<AuthResponse>> handleAccountDeactivated(AccountDeactivatedException e) {
+
+        log.warn("Пользователь удалён. {}", e.getMessage());
+        ServerResponse<AuthResponse> response = new ServerResponse<AuthResponse>()
+                .setStatus(Status.USER_ACCOUNT_DELETED);
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 

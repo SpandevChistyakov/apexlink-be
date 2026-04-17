@@ -5,8 +5,10 @@ import com.spandev.dating.dto.security.AuthResponse;
 import com.spandev.dating.dto.security.CredentialsDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserSession;
+import com.spandev.dating.enums.DeletionReason;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.security.BadCredentialsException;
+import com.spandev.dating.exception.user.AccountDeactivatedException;
 import com.spandev.dating.repository.UserSessionRepository;
 import com.spandev.dating.securityservice.iface.LoginService;
 import com.spandev.dating.securityservice.iface.SecurityUtilService;
@@ -53,6 +55,12 @@ public class LoginServiceImpl implements LoginService {
 
         dataValid(credentialsDto);
         User user = utilService.fetchUser(credentialsDto.getEmail());
+
+        if (user.getDeletionReason() != null && !user.getDeletionReason().equals(DeletionReason.USER_REQUEST)) {
+
+            throw new AccountDeactivatedException();
+        }
+
         UserSession session = createSession(user);
         AuthResponse authResponse = utilService.buildTokenDto(session, LOGIN_ACTION);
 
@@ -60,9 +68,12 @@ public class LoginServiceImpl implements LoginService {
         sessionService.updateSession(session, authResponse, httpRequest);
         session.setUser(user);
 
-        if (user.getDeletedAt() != null) {
+        if (user.getDeletedAt() != null && user.getDeletionReason().equals(DeletionReason.USER_REQUEST)) {
 
-            user.setDeletedAt(null);
+            user
+                    .setDeletedAt(null)
+                    .setDeletionReason(null)
+                    .setDeletedBy(null);
             applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
         }
 

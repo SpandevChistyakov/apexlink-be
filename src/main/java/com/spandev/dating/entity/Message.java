@@ -52,4 +52,7 @@ public class Message {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "answer_to")
     private Message answerTo;
+
+    @Column(name = "checked", nullable = false)
+    private boolean checked;
 }

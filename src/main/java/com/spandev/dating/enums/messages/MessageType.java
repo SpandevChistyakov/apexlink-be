@@ -6,5 +6,6 @@ public enum MessageType {
     MATCH,
     LIKE_RECEIVED,
     SYSTEM_ALERT,
+    SYSTEM_NOTIFICATION,
     MODERATION
 }

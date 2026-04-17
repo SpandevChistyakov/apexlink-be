@@ -16,7 +16,8 @@ CREATE TABLE v1.messages
     message_type   VARCHAR(20)              NOT NULL,
     created_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT (NOW() AT TIME ZONE 'UTC'),
     edited_at      TIMESTAMP WITH TIME ZONE,
-    answer_to      BIGINT
+    answer_to      BIGINT,
+    checked        BOOLEAN                  NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS messages_recipient_initiator_idx ON v1.messages(recipient_id, initiator_id);
