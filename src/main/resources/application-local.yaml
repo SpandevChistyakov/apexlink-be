@@ -118,6 +118,14 @@ app:
       default-key: "RfRfkWnuThV7Fk1AEXb0TXPZwe0BWrvkSiSRz9Xspf8="
 
 # =======================================================
+# DEBEZIUM CONNECTOR REGISTRATION
+# =======================================================
+debezium:
+  connector:
+    auto-register: true  # ← ВКЛЮЧЕНО только для локальной разработки
+    connect-url: http://localhost:8083
+
+# =======================================================
 # SERVER
 # =======================================================
 server:

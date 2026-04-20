@@ -7,6 +7,7 @@ import com.spandev.dating.entity.Likes;
 import com.spandev.dating.entity.MutualLikes;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.repository.LikeRepository;
+import com.spandev.dating.repository.MessageRepository;
 import com.spandev.dating.repository.MutualLikesRepository;
 import com.spandev.dating.service.iface.ProfileViewService;
 import com.spandev.dating.service.iface.UserService;
@@ -42,6 +43,10 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
 
     private final CacheUtil cacheUtil;
 
+    private final MessageRepository messageRepository;
+
+    private static final String MESSAGE_TOPIC = "/notificationTopic/user/%s/newMessage";
+
     private static final String NOTIFICATION_TOPIC = "/notificationTopic/user/%s/newView";
 
     private static final String LIKES_TOPIC = "/notificationTopic/user/%s/likes";
@@ -51,6 +56,29 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
     private static final String BROADCAST_TOPIC = "/notificationTopic/broadcast";
 
     private static final String USER_TOPIC = "/notificationTopic/user/%s";
+
+    @Override
+    public void sendNewMessageNotification(User recipient) {
+
+        UUID recipientUuid = recipient.getUuidId();
+
+        try {
+
+            String userOnlineStatus = userService.getLastActive(recipientUuid);
+            if (OFFLINE.equals(userOnlineStatus)) {
+                return;
+            }
+
+            Integer uncheckedMsgCnt = messageRepository.countUncheckedByUserUuid(recipientUuid);
+            String topic = String.format(MESSAGE_TOPIC, recipientUuid);
+            messagingTemplate.convertAndSend(topic, uncheckedMsgCnt);
+
+            log.info("Уведомление о новом сообщении отправлено. Всего новых: {}", uncheckedMsgCnt);
+
+        } catch (Exception e) {
+            log.error("Не удалось отправить уведомление пользователю {}: {}", recipientUuid, e.getMessage(), e);
+        }
+    }
 
     @Override
     public void sendProfileViewNotification(ViewProfileNotificationDto viewProfileDto) {

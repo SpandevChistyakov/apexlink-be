@@ -12,16 +12,16 @@ databaseChangeLog:
       file: v1-4-create-users-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-5-create-roles.sql
+      file: v1-5-create-roles-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-6-create-authorities.sql
+      file: v1-6-create-authorities-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-7-create-user-role.sql
+      file: v1-7-create-user-role-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-8-create-role-authority.sql
+      file: v1-8-create-role-authority-table.sql
       relativeToChangelogFile: true
   - include:
       file: v1-9-insert-roles.sql
@@ -39,41 +39,44 @@ databaseChangeLog:
       file: v1-13-create-likes-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-14-create-gifts.sql
+      file: v1-14-create-gifts-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-15-create-auto-portrait.sql
+      file: v1-15-create-auto-portrait-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-16-create-messages.sql
+      file: v1-16-create-messages-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-17-create-user-city-bind-table.sql
+      file: v1-17-create-outbox_messages-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-18-create-video_answer.sql
+      file: v1-18-create-user-city-bind-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-19-create-change_email_request.sql
+      file: v1-19-create-video_answer.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-20-create-change_password_request.sql
+      file: v1-20-create-change_email_request.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-21-create-user_sessions-table.sql
+      file: v1-21-create-change_password_request.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-22-create-profile_view-table.sql
+      file: v1-22-create-user_sessions-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-23-create-photo_duplicates-table.sql
+      file: v1-23-create-profile_view-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-24-create-mutual_likes-table.sql
+      file: v1-24-create-photo_duplicates-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-25-create-likes_recovery-table.sql
+      file: v1-25-create-mutual_likes-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-26-create-favorites-table.sql
+      file: v1-26-create-likes_recovery-table.sql
+      relativeToChangelogFile: true
+  - include:
+      file: v1-27-create-favorites-table.sql
       relativeToChangelogFile: true

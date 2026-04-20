@@ -49,6 +49,8 @@ public class Status {
     public static final Status INVALID_FILE_TYPE = new Status(400, "INVALID_FILE_TYPE", "Некорректный тип файла");
     public static final Status INVALID_FILE_SIZE = new Status(400, "INVALID_FILE_SIZE", "Некорректный размер файла");
     public static final Status INVALID_EMAIL_EXCEPTION = new Status(400, "INVALID_EMAIL_EXCEPTION", "Некорректный Email");
+    public static final Status SELF_MESSAGE_EXCEPTION = new Status(400, "SELF_MESSAGE_EXCEPTION", "Отправка сообщения самому себе не поддерживается");
+    public static final Status MSG_TOO_LONG_EXCEPTION = new Status(400, "MSG_TOO_LONG_EXCEPTION", "ОДлина сообщения превышает допустимый максимум");
     public static final Status EMAIL_ALREADY_IN_USE_EXCEPTION = new Status(400, "EMAIL_ALREADY_IN_USE_EXCEPTION", "Email уже используется");
     public static final Status CHANGE_EMAIL_CONFIRMATION_CODE_INCORRECT = new Status(400, "CHANGE_EMAIL_CONFIRMATION_CODE_INCORRECT", "Код подтверждения неверен");
     public static final Status PASSWORD_NOT_VALID_EXCEPTION = new Status(400, "PASSWORD_NOT_VALID_EXCEPTION", "Некорректный пароль");

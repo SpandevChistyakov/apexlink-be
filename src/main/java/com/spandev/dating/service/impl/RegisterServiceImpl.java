@@ -3,21 +3,24 @@ package com.spandev.dating.service.impl;
 import com.spandev.dating.dto.ConfirmRegDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.UserRegDto;
+import com.spandev.dating.entity.Message;
 import com.spandev.dating.entity.ReservedUser;
 import com.spandev.dating.entity.Role;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.Goal;
+import com.spandev.dating.enums.messages.InitiatorType;
+import com.spandev.dating.enums.messages.MessageType;
 import com.spandev.dating.events.UserEvents;
+import com.spandev.dating.model.KafkaMessage;
+import com.spandev.dating.repository.MessageRepository;
 import com.spandev.dating.repository.ReservedUserRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.service.iface.RegisterService;
 import com.spandev.dating.service.iface.RoleService;
 import com.spandev.dating.service.iface.UserService;
-import com.spandev.dating.service.util.EmailCrypto;
-import com.spandev.dating.service.util.HmacUtil;
-import com.spandev.dating.service.util.Status;
-import com.spandev.dating.service.util.UtilService;
+import com.spandev.dating.service.kafka.producer.KafkaProducerService;
+import com.spandev.dating.service.util.*;
 import com.spandev.dating.validator.iface.DataValidator;
 import com.spandev.dating.validator.iface.NewUserValidator;
 import lombok.RequiredArgsConstructor;
@@ -36,8 +39,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.spandev.dating.constant.Constants.CONFIRM_TOKEN_LENGTH;
-import static com.spandev.dating.constant.Constants.SIMPLE_USER_ROLE;
+import static com.spandev.dating.constant.Constants.*;
 
 @Service
 @Slf4j
@@ -102,7 +104,6 @@ public class RegisterServiceImpl implements RegisterService {
 
         user = saveUser(user);
         applicationEventPublisher.publishEvent(new UserEvents.UserCreatedEvent(user.getId()));
-
         reservedUserRepository.delete(reservedUser);
 
         return HttpStatus.OK;

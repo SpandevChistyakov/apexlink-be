@@ -85,7 +85,8 @@ public class SecurityConfig {
                                 "/api/email",
                                 "/api/secure/changePassRequest",
                                 "/api/email/confirmationCode",
-                                "/api/likes"
+                                "/api/likes",
+                                "/api/messages"
                         ).authenticated()
 
                         .requestMatchers(HttpMethod.GET,

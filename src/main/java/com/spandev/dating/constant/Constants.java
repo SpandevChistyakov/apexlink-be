@@ -61,4 +61,7 @@ public final class Constants {
     public static final String ADD_FAVORITE = "add-favorite";
     public static final String REVOKE_FAVORITE = "revoke-favorite";
 
+    // ==================== MESSAGES ====================
+    public static final int MSG_MAX_LENGTH = 2000;
+
 }

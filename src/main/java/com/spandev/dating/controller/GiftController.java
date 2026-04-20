@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
 @RestController
-@RequestMapping("/gifts")
+@RequestMapping("/api/gifts")
 @RequiredArgsConstructor
 public class GiftController {
 
