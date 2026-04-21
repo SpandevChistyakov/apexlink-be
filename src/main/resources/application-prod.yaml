@@ -106,6 +106,9 @@ kafka:
     notification-events:
       partitions: 3
       replication: 3
+    chat-message-events:
+      partitions: 3
+      replication: 3
 
 # =======================================================
 # LOGGING

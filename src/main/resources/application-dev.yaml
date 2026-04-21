@@ -106,10 +106,13 @@ kafka:
   topics:
     user-events:
       partitions: 2
-      replication: 2
+      replication: 1
     notification-events:
       partitions: 2
-      replication: 2
+      replication: 1
+    chat-message-events:
+      partitions: 2
+      replication: 1
 
 # =======================================================
 # LOGGING

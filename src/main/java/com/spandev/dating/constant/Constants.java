@@ -33,6 +33,7 @@ public final class Constants {
     // ==================== KAFKA TOPICS ====================
     public static final String NOTIFICATION_EVENTS_TOPIC = "notification-events-topic";
     public static final String USER_EVENTS_TOPIC = "user-events-topic";
+    public static final String CHAT_MESSAGE_EVENTS_TOPIC = "chat.v1.events.MESSAGE";
 
     // ==================== EVENTS ====================
     public static final String PROFILE_VIEW_EVENT = "profile-view-event";
