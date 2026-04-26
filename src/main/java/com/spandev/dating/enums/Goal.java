@@ -6,18 +6,13 @@ import lombok.Getter;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 @Getter
 public enum Goal {
 
     SERIOUS(1, "Серьёзные отношения"),
-    FRIENDSHIP(2, "Дружба"),
-    FLIRT(3, "Флирт"),
-    ROMANCE(4, "Романтика"),
-    MARRIAGE(5, "Создание семьи"),
-    OPEN(6, "Свободные отношения"),
-    TRIP(7, "Совместное путешествие"),
-    RENT(8, "Совместная аренда жилья"),
+    MARRIAGE(2, "Создание семьи"),
     NA(9999, "Не указано");
 
     private static final Map<Integer, Goal> BY_ID = new HashMap<>();
@@ -57,5 +52,14 @@ public enum Goal {
     public String toString() {
 
         return name;
+    }
+
+    public static boolean hasId(Integer id) {
+
+        for (Goal goal : values()) {
+
+            if (Objects.equals(goal.getId(), id)) return true;
+        }
+        return false;
     }
 }

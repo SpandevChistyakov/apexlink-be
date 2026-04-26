@@ -1,11 +1,11 @@
 package com.spandev.dating.controller;
 
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.dto.like.LikeRequestDto;
+import com.spandev.dating.dto.messages.ChatPreview;
 import com.spandev.dating.dto.messages.MessageDto;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.service.iface.LikeService;
-import com.spandev.dating.service.iface.MessageService;
+import com.spandev.dating.service.iface.ChatService;
+import com.spandev.dating.service.iface.UserMessageService;
 import com.spandev.dating.service.util.Status;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
@@ -13,10 +13,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -24,7 +23,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class MessageController {
 
-    private final MessageService messageService;
+    private final UserMessageService messageService;
+
+    private final ChatService chatService;
 
     @PostMapping
     @Operation(summary = "Обработка сообщения", description = "Эндпоинт для отправки сообщения")
@@ -34,6 +35,19 @@ public class MessageController {
 
         ServerResponse<Void> response = new ServerResponse<Void>().setStatus(Status.SUCCESS);
         messageService.processMessage(msgDto, currentUser);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @GetMapping("/chatPreview")
+    @Operation(summary = "Получить список превью сообщений", description = "Получить список превью сообщений")
+    public ResponseEntity<ServerResponse<List<ChatPreview>>> getChatPreviewList(@AuthenticationPrincipal User currentUser) {
+
+        List<ChatPreview> resList = chatService.getChatPreviewList(currentUser);
+
+        ServerResponse<List<ChatPreview>> response = new ServerResponse<List<ChatPreview>>()
+                .setPayload(resList)
+                .setStatus(Status.SUCCESS);
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }

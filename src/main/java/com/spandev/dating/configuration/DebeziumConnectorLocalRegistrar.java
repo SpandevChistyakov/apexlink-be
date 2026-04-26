@@ -91,7 +91,7 @@ public class DebeziumConnectorLocalRegistrar {
                   "name": "%s",
                   "config": {
                     "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
-                    "database.hostname": "postgres",
+                    "database.hostname": "apexlink-postgres",
                     "database.port": "5432",
                     "database.user": "post",
                     "database.password": "post",

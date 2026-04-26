@@ -176,7 +176,7 @@ public class MinioServiceImpl implements MinioService {
         }
 
         try {
-            // Убедимся, что путь заканчивается слешем для корректной работы с префиксом
+
             String normalizedPath = directoryPath.endsWith("/") ? directoryPath : directoryPath + "/";
 
             // Получаем список всех объектов в каталоге и его подкаталогах
@@ -223,7 +223,6 @@ public class MinioServiceImpl implements MinioService {
                                 .build()
                 );
 
-                // Логируем ошибки, если они есть
                 for (Result<DeleteError> deleteResult : deleteResults) {
                     DeleteError error = deleteResult.get();
                     if (error != null) {
@@ -251,7 +250,7 @@ public class MinioServiceImpl implements MinioService {
             }
 
         } catch (Exception e) {
-            // Логируем более информативное сообщение об ошибке
+
             String errorMessage = e.getMessage() != null ? e.getMessage() : "Причина не указана";
             log.error("ОШИБКА! Не могу удалить каталог {} из MinIO (Bucket: {}): {}",
                     directoryPath, bucketName, errorMessage);

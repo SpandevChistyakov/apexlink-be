@@ -60,7 +60,7 @@ public class GalleryUser {
     private Integer partnerAgeTo;
 
     @Field(type = FieldType.Integer)
-    private List<Integer> goals;
+    private Integer goal;
 
     @Field(type = FieldType.Integer)
     private List<Integer> languages;
@@ -70,9 +70,6 @@ public class GalleryUser {
 
     @Field(type = FieldType.Integer)
     private List<Integer> professions;
-
-    @Field(type = FieldType.Integer)
-    private Integer relations;
 
     @Field(type = FieldType.Integer)
     private Integer children;

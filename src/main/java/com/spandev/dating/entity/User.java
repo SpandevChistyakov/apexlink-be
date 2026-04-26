@@ -2,6 +2,7 @@ package com.spandev.dating.entity;
 
 import com.spandev.dating.enumConverter.*;
 import com.spandev.dating.enums.*;
+import com.spandev.dating.enums.AccessType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,7 +12,6 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -27,17 +27,31 @@ public class User {
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
 
-    @Column(name = "phone", unique = true, length = 64)
-    private String phone;
+    @Column(name = "phone_encrypted", columnDefinition = "BYTEA")
+    private byte[] phoneEncrypted;
 
-    @Column(name = "uuid_id", unique = true)
+    @Column(name = "phone_iv", columnDefinition = "BYTEA")
+    private byte[] phoneIv;
+
+    @Column(name = "phone_hash", length = 64, unique = true)
+    private String phoneHash;
+
+    @Column(name = "uuid_id", nullable = false, unique = true)
     private UUID uuidId;
-
-    @Column(name = "balance", nullable = false)
-    private int balance;
 
     @Column(name = "name", length = 50)
     private String name;
+
+    @Column(name = "gender")
+    @Convert(converter = GenderConverter.class)
+    private Gender gender;
+
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
+
+    @OneToOne
+    @JoinColumn(name = "main_city")
+    private City mainCity;
 
     @Column(name = "email_encrypted", columnDefinition = "BYTEA")
     private byte[] emailEncrypted;
@@ -48,29 +62,42 @@ public class User {
     @Column(name = "email_hash", length = 64, unique = true)
     private String emailHash;
 
-    @Column(name = "gender", nullable = false)
-    private int gender;
+    @Column(name = "password_hash", length = 256)
+    private String passwordHash;
+
+    @Column(name = "access_type", nullable = false)
+    @Convert(converter = AccessTypeConverter.class)
+    private AccessType accessType;
 
     @Column(name = "avatar", length = 64)
     private String avatar;
 
-    @Column(name = "password_hash", length = 256)
-    private String passwordHash;
+    @CreationTimestamp
+    @Column(name = "created_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
+    private Instant createdAt;
 
-    @Column(name = "birth_date")
-    private LocalDate birthDate;
+    @Column(name = "deleted_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant deletedAt;
 
-    @OneToOne
-    @JoinColumn(name = "main_city")
-    private City mainCity;
+    @Column(name = "deletion_reason")
+    @Convert(converter = DeletionReasonConverter.class)
+    private DeletionReason deletionReason;
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "user_city", schema = "v1",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "city_id")
-    )
-    private List<City> secondaryCities;
+    @Column(name = "anonymized_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant anonymizedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "deleted_by")
+    private User deletedBy;
+
+    @Column(name = "profile_version")
+    private Integer profileVersion;
+
+    @Column(name = "photo_access_version")
+    private Integer photoAccessVersion;
+
+    @Column(name = "balance", nullable = false)
+    private int balance;
 
     @Column(name = "readiness_statuses", length = 64)
     @Convert(converter = ReadinessStatusesListConverter.class)
@@ -91,9 +118,9 @@ public class User {
     @Column(name = "partner_age_to", nullable = false)
     private int partnerAgeTo;
 
-    @Column(name = "goals", length = 64)
-    @Convert(converter = GoalsListConverter.class)
-    private List<Goal> goals;
+    @Column(name = "goal")
+    @Convert(converter = GoalConverter.class)
+    private Goal goal;
 
     @Column(name = "languages", length = 512)
     @Convert(converter = LanguagesListConverter.class)
@@ -106,10 +133,6 @@ public class User {
     @Column(name = "professions", length = 256)
     @Convert(converter = ProfessionsListConverter.class)
     private List<Professions> professions;
-
-    @Column(name = "relations")
-    @Convert(converter = RelationsConverter.class)
-    private Relations relations;
 
     @Column(name = "children")
     @Convert(converter = ChildrenConverter.class)
@@ -127,8 +150,7 @@ public class User {
     @Convert(converter = PetsConverter.class)
     private Pets pets;
 
-    @CreationTimestamp
-    @Column(name = "premium", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
+    @Column(name = "premium", columnDefinition = "TIMESTAMP WITH TIME ZONE")
     private Instant premium;
 
     @Column(name = "last_active", nullable = false)
@@ -155,29 +177,13 @@ public class User {
     @Column(name = "incognito", nullable = false)
     private boolean incognito;
 
-    @CreationTimestamp
-    @Column(name = "created_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
-    private Instant createdAt;
-
-    @Column(name = "deleted_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
-    private Instant deletedAt;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "deletion_reason", length = 50)
-    private DeletionReason deletionReason;
-
-    @Column(name = "anonymized_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
-    private Instant anonymizedAt;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "deleted_by")
-    private User deletedBy;
-
-    @Column(name = "profile_version")
-    private Integer profileVersion;
-
-    @Column(name = "photo_access_version")
-    private Integer photoAccessVersion;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "user_city", schema = "v1",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "city_id")
+    )
+    private List<City> secondaryCities;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<UserPhoto> userPhotos;

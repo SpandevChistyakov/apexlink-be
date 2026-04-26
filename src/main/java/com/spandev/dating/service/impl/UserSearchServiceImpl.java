@@ -4,6 +4,8 @@ import com.spandev.dating.dto.user.UserGalleryDto;
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.GalleryUser;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.Gender;
+import com.spandev.dating.enums.Goal;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.search.SearchFilters;
 import com.spandev.dating.search.UserSearchResponse;
@@ -42,10 +44,10 @@ public class UserSearchServiceImpl implements UserSearchService {
     public UserSearchResponse search(SearchFilters filters, String cursor, int size, User currentUser) {
 
         if (currentUser != null)
-            filters.setGender(currentUser.getGender() == 1 ? 2 : 1);
+            filters.setGender(currentUser.getGender().equals(Gender.MALE) ? 2 : 1);
 
         // 1. Строим запрос с курсором
-        NativeQuery query = buildSearchQueryWithCursor(filters, cursor, size, currentUser);
+        NativeQuery query = buildSearchQueryWithCursor(filters, cursor, size);
 
         // 2. Выполняем поиск
         SearchHits<GalleryUser> searchHits = elasticsearchOperations.search(query, GalleryUser.class);
@@ -65,7 +67,7 @@ public class UserSearchServiceImpl implements UserSearchService {
         return new UserSearchResponse(users, nextCursor, hasMore);
     }
 
-    private NativeQuery buildSearchQueryWithCursor(SearchFilters filters, String cursor, int size, User currentUser) {
+    private NativeQuery buildSearchQueryWithCursor(SearchFilters filters, String cursor, int size) {
 
         Integer minAge = filters.getAge() != null ? filters.getAge().getMin() : null;
         Integer maxAge = filters.getAge() != null ? filters.getAge().getMax() : null;
@@ -78,15 +80,13 @@ public class UserSearchServiceImpl implements UserSearchService {
                 filters.getCities(),
                 filters.getReadinessStatuses(),
                 filters.getLanguages(),
-                filters.getGoals(),
+                filters.getGoal(),
                 filters.getInterests(),
-                filters.getRelations(),
                 filters.getProfessions(),
                 filters.getChildren(),
                 filters.getPets(),
                 filters.getAlcohol(),
-                filters.getSmoking(),
-                currentUser
+                filters.getSmoking()
         );
 
         // Добавляем курсорный фильтр если есть
@@ -223,15 +223,13 @@ public class UserSearchServiceImpl implements UserSearchService {
             List<Integer> filterCities,
             List<Integer> readinessStatuses,
             List<Integer> languages,
-            List<Integer> goals,
+            int goal,
             List<Integer> interests,
-            List<Integer> relations,
             List<Integer> professions,
             List<Integer> children,
             List<Integer> pets,
             List<Integer> alcohol,
-            List<Integer> smoking,
-            User currentUser) {
+            List<Integer> smoking) {
 
         StringBuilder sb = new StringBuilder();
         sb.append("""
@@ -247,6 +245,13 @@ public class UserSearchServiceImpl implements UserSearchService {
             String genderFilter = String.format("""
                     {"term": {"gender": %d}}
                     """, gender);
+            filters.add(genderFilter);
+        }
+
+        if (Goal.hasId(goal)) {
+            String genderFilter = String.format("""
+                    {"term": {"goal": %d}}
+                    """, goal);
             filters.add(genderFilter);
         }
 
@@ -297,9 +302,7 @@ public class UserSearchServiceImpl implements UserSearchService {
         // Упрощенная генерация фильтров для списков Integer
         addTermsFilter(filters, "readinessStatuses", readinessStatuses);
         addTermsFilter(filters, "languages", languages);
-        addTermsFilter(filters, "goals", goals);
         addTermsFilter(filters, "interests", interests);
-        addTermsFilter(filters, "relations", relations);
         addTermsFilter(filters, "professions", professions);
         addTermsFilter(filters, "children", children);
         addTermsFilter(filters, "pets", pets);

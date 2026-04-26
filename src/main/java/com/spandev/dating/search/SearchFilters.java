@@ -21,17 +21,13 @@ public class SearchFilters {
 
     private Boolean isOnline;
 
-    private Boolean hasPhoto;
-
     private List<Integer> regions;
 
     private List<Integer> cities;
 
     private List<Integer> readinessStatuses;
 
-    private List<Integer> goals;
-
-    private List<Integer> relations;
+    private int goal;
 
     private List<Integer> children;
 
@@ -46,8 +42,6 @@ public class SearchFilters {
     private List<Integer> interests;
 
     private List<Integer> professions;
-
-    private List<Integer> wealth;
 
     private List<Integer> sports;
 

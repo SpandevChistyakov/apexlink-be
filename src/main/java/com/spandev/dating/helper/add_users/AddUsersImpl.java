@@ -2,9 +2,10 @@ package com.spandev.dating.helper.add_users;
 
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.Gender;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.util.EmailCrypto;
+import com.spandev.dating.service.util.DataEncryptionService;
 import com.spandev.dating.service.util.HmacUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,7 +35,7 @@ public class AddUsersImpl implements AddUsers {
 
     private final HmacUtil emailHmacUtil;
 
-    private final EmailCrypto emailCrypto;
+    private final DataEncryptionService emailCrypto;
 
     private final SaveUsers saveUsers;
 
@@ -63,7 +64,7 @@ public class AddUsersImpl implements AddUsers {
                     new User()
                             .setUuidId(UUID.randomUUID())
                             .setBalance(0)
-                            .setGender(gender)
+                            .setGender(Gender.fromId(gender))
                             .setName(nameService.getName(gender))
                             .setEmailEncrypted(emailEncrypted)
                             .setEmailIv(iv)

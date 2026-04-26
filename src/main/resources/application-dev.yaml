@@ -94,10 +94,16 @@ app:
       photo-fingerprint-key: ${DEV_HMAC_PHOTO_KEY}
       video-fingerprint-key: ${DEV_HMAC_VIDEO_KEY}
       email-key: ${DEV_HMAC_EMAIL_KEY}
+      phone-key: ${DEV_HMAC_PHONE_KEY}
 
   cache:
     keys:
       prefix: "apex:dev:"
+
+  super-admin:
+    email: ${SUPER_ADMIN_EMAIL_KEY}
+    password: ${SUPER_ADMIN_PASSWORD_KEY}
+    phone: ${SUPER_ADMIN_PHONE_KEY}
 
 # =======================================================
 # KAFKA TOPICS (dev)

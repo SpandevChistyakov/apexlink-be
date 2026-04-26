@@ -12,13 +12,14 @@ import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.MessageRepository;
 import com.spandev.dating.repository.OutboxMessageRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.iface.MessageService;
+import com.spandev.dating.service.iface.UserMessageService;
 import com.spandev.dating.service.util.MapperUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.*;
 
 import static com.spandev.dating.constant.Constants.MSG_MAX_LENGTH;
@@ -26,7 +27,7 @@ import static com.spandev.dating.constant.Constants.MSG_MAX_LENGTH;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class MessageServiceImpl implements MessageService {
+public class UserMessageServiceImpl implements UserMessageService {
 
     private final MessageRepository messageRepository;
 
@@ -37,7 +38,7 @@ public class MessageServiceImpl implements MessageService {
     private final MapperUtil mapperUtil;
 
     /**
-     * Обрабатывает входящее сообщение и сохраняет его в базу данных.
+     * Обрабатывает входящее сообщение от пользователя и сохраняет его в базу данных.
      * <p>
      * В рамках одной транзакции выполняются следующие операции:
      * <ul>
@@ -85,46 +86,15 @@ public class MessageServiceImpl implements MessageService {
         Message msg = new Message()
                 .setRecipient(users.get("recipient"))
                 .setInitiator(users.get("initiator"))
+                .setClientMessageId(msgDto.getClientMessageId())
                 .setInitiatorType(InitiatorType.valueOf(msgDto.getInitiatorType()))
                 .setContent(msgDto.getContent())
                 .setMessageType(MessageType.valueOf(msgDto.getMessageType()))
                 .setAnswerTo(answerToMsg)
+                .setCreatedAt(Instant.now())
                 .setChecked(false);
 
         return messageRepository.save(msg);
-    }
-
-    private void saveOutboxMsg(Message msg) {
-
-        Map<String, Object> payload = getPayloadObj(msg);
-
-        String payloadJson = mapperUtil.objToJsonString(payload);
-
-        OutboxMessage outboxMsg = new OutboxMessage()
-                .setAggregateId(msg.getId())
-                .setAggregateType("MESSAGE")
-                .setEventType("MESSAGE_CREATED")
-                .setPayload(payloadJson);
-
-        outboxMessageRepository.save(outboxMsg);
-
-        log.debug("Outbox message saved for message_id: {}", msg.getId());
-    }
-
-    private Map<String, Object> getPayloadObj(Message msg) {
-
-        Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("message_id", msg.getId());
-        payload.put("recipient_id", msg.getRecipient().getUuidId().toString());
-        payload.put("initiator_id", msg.getInitiator().getUuidId().toString());
-        payload.put("initiator_type", msg.getInitiatorType().name());
-        payload.put("content", msg.getContent());
-        payload.put("message_type", msg.getMessageType().name());
-        payload.put("answer_to", msg.getAnswerTo() != null ? msg.getAnswerTo().getId() : null);
-        payload.put("checked", false);
-        payload.put("created_at", msg.getCreatedAt().toString());
-
-        return payload;
     }
 
     private Map<String, User> getUsers(MessageDto msgDto, User currentUser) {
@@ -163,5 +133,40 @@ public class MessageServiceImpl implements MessageService {
         Optional<Message> msg = messageRepository.findById(msgId);
 
         return msg.orElse(null);
+    }
+
+    private void saveOutboxMsg(Message msg) {
+
+        Map<String, Object> payload = getPayloadObj(msg);
+
+        String payloadJson = mapperUtil.objToJsonString(payload);
+
+        OutboxMessage outboxMsg = new OutboxMessage()
+                .setAggregateId(msg.getId())
+                .setAggregateType("MESSAGE")
+                .setEventType("MESSAGE_CREATED")
+                .setPayload(payloadJson)
+                .setClientMessageId(msg.getClientMessageId());
+
+        outboxMessageRepository.save(outboxMsg);
+
+        log.debug("Outbox message saved for message_id: {}", msg.getId());
+    }
+
+    private Map<String, Object> getPayloadObj(Message msg) {
+
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("message_id", msg.getId());
+        payload.put("client_message_id", String.valueOf(msg.getClientMessageId()));
+        payload.put("recipient_id", msg.getRecipient().getUuidId().toString());
+        payload.put("initiator_id", msg.getInitiator().getUuidId().toString());
+        payload.put("initiator_type", msg.getInitiatorType().name());
+        payload.put("content", msg.getContent());
+        payload.put("message_type", msg.getMessageType().name());
+        payload.put("answer_to", msg.getAnswerTo() != null ? msg.getAnswerTo().getId() : null);
+        payload.put("checked", false);
+        payload.put("created_at", Instant.now().toString());
+
+        return payload;
     }
 }

@@ -23,14 +23,14 @@ public abstract class GalleryUserMapper {
     @Mapping(target = "picsCnt", source = ".", qualifiedByName = "mapPicsCnt")
     @Mapping(target = "id", source = "id", qualifiedByName = "mapLongToString")
     @Mapping(target = "uuidId", source = "uuidId")
-    @Mapping(target = "goals", source = "goals", qualifiedByName = "mapToGoals")
+    @Mapping(target = "goal", source = "goal", qualifiedByName = "mapToGoal")
+    @Mapping(target = "gender", source = "gender", qualifiedByName = "mapToGender")
     @Mapping(target = "alcohol", source = "alcohol", qualifiedByName = "mapToAlcohol")
     @Mapping(target = "children", source = "children", qualifiedByName = "mapToChildren")
     @Mapping(target = "interests", source = "interests", qualifiedByName = "mapToInterests")
     @Mapping(target = "languages", source = "languages", qualifiedByName = "mapToLanguages")
     @Mapping(target = "pets", source = "pets", qualifiedByName = "mapToPets")
     @Mapping(target = "professions", source = "professions", qualifiedByName = "mapToProfessions")
-    @Mapping(target = "relations", source = "relations", qualifiedByName = "mapToRelations")
     @Mapping(target = "smoking", source = "smoking", qualifiedByName = "mapToSmoking")
     @Mapping(target = "readinessStatuses", source = ".", qualifiedByName = "mapToReadinessStatuses")
     @Mapping(target = "partnerAgeFrom", source = "partnerAgeFrom")
@@ -42,13 +42,6 @@ public abstract class GalleryUserMapper {
 
         if (smoking == null) return null;
         return smoking.getId();
-    }
-
-    @Named("mapToRelations")
-    Integer mapToRelations(Relations relations) {
-
-        if (relations == null) return null;
-        return relations.getId();
     }
 
     @Named("mapToProfessions")
@@ -152,11 +145,16 @@ public abstract class GalleryUserMapper {
         return value != null ? value.toString() : null;
     }
 
-    @Named("mapToGoals")
-    List<Integer> mapToGoals(List<Goal> goals) {
+    @Named("mapToGoal")
+    int mapToGoals(Goal goal) {
 
-        if (goals == null || goals.isEmpty()) return null;
-        return goals.stream().map(Goal::getId).toList();
+        return goal.getId();
+    }
+
+    @Named("mapToGender")
+    int mapToGender(Gender gender) {
+
+        return gender.getId();
     }
 
     @Named("mapToReadinessStatuses")

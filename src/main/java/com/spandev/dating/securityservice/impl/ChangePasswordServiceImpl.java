@@ -16,7 +16,7 @@ import com.spandev.dating.securityservice.iface.ChangePasswordService;
 import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserSessionService;
-import com.spandev.dating.service.util.EmailCrypto;
+import com.spandev.dating.service.util.DataEncryptionService;
 import com.spandev.dating.service.util.Status;
 import com.spandev.dating.validator.iface.DataValidator;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +44,7 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
 
     private final EmailService emailService;
 
-    private final EmailCrypto emailCrypto;
+    private final DataEncryptionService encryptionService;
 
     private final UserSessionService sessionService;
 
@@ -106,7 +106,7 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
 
         String confirmToken = generateToken(user, passwordRequest.getId(), "confirm");
         String cancelToken = generateToken(user, passwordRequest.getId(), "cancel");
-        String email = emailCrypto.decrypt(user.getEmailEncrypted(), user.getEmailIv());
+        String email = encryptionService.decrypt(user.getEmailEncrypted(), user.getEmailIv());
 
         emailService.sendChangePasswordInstruction(email, confirmToken, cancelToken);
     }

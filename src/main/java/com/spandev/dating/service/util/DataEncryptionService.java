@@ -12,7 +12,7 @@ import java.security.SecureRandom;
 import java.util.Arrays;
 
 @Service
-public class EmailCrypto {
+public class DataEncryptionService {
 
     private static final String ALGORITHM = "AES/GCM/NoPadding";
 
@@ -25,7 +25,7 @@ public class EmailCrypto {
     private final byte[] hmacKey;
 
     // Конструктор с инициализацией ключей
-    public EmailCrypto(
+    public DataEncryptionService(
             @Value("${app.encryption.aes-key:dev-key}")
             String aesKeyString,
             @Value("${app.encryption.hmac-key:dev-key}")

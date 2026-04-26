@@ -2,25 +2,22 @@ package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.ConfirmRegDto;
 import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.dto.messages.MessageDto;
 import com.spandev.dating.dto.user.UserRegDto;
-import com.spandev.dating.entity.Message;
 import com.spandev.dating.entity.ReservedUser;
 import com.spandev.dating.entity.Role;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.Gender;
 import com.spandev.dating.enums.Goal;
-import com.spandev.dating.enums.messages.InitiatorType;
 import com.spandev.dating.enums.messages.MessageType;
 import com.spandev.dating.events.UserEvents;
-import com.spandev.dating.model.KafkaMessage;
-import com.spandev.dating.repository.MessageRepository;
 import com.spandev.dating.repository.ReservedUserRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.iface.EmailService;
-import com.spandev.dating.service.iface.RegisterService;
-import com.spandev.dating.service.iface.RoleService;
-import com.spandev.dating.service.iface.UserService;
-import com.spandev.dating.service.kafka.producer.KafkaProducerService;
-import com.spandev.dating.service.util.*;
+import com.spandev.dating.service.iface.*;
+import com.spandev.dating.service.util.DataEncryptionService;
+import com.spandev.dating.service.util.HmacUtil;
+import com.spandev.dating.service.util.Status;
+import com.spandev.dating.service.util.UtilService;
 import com.spandev.dating.validator.iface.DataValidator;
 import com.spandev.dating.validator.iface.NewUserValidator;
 import lombok.RequiredArgsConstructor;
@@ -34,12 +31,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.time.Instant;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.spandev.dating.constant.Constants.*;
+import static com.spandev.dating.constant.Constants.APP_USER;
+import static com.spandev.dating.constant.Constants.CONFIRM_TOKEN_LENGTH;
 
 @Service
 @Slf4j
@@ -64,13 +61,15 @@ public class RegisterServiceImpl implements RegisterService {
 
     private final EmailService emailService;
 
-    private final EmailCrypto emailCrypto;
+    private final DataEncryptionService encryptionService;
 
     private final HmacUtil emailHmacUtil;
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
     private final UtilService utilService;
+
+    private final SystemMessageService messageService;
 
     @Override
     @Transactional
@@ -103,6 +102,7 @@ public class RegisterServiceImpl implements RegisterService {
                 .setLastActive(Instant.now().getEpochSecond());
 
         user = saveUser(user);
+        sendGreetingMsg(user);
         applicationEventPublisher.publishEvent(new UserEvents.UserCreatedEvent(user.getId()));
         reservedUserRepository.delete(reservedUser);
 
@@ -118,12 +118,6 @@ public class RegisterServiceImpl implements RegisterService {
         return emailIsNotValid || tokenIsNotValid || timeMarkIsNotValid;
     }
 
-    private void setRole(User user) {
-
-        Role simpleUserRole = roleService.findByRoleName(SIMPLE_USER_ROLE);
-        user.setRoleList(List.of(simpleUserRole));
-    }
-
     private UserRegDto buildUserDto(ReservedUser reservedUser) {
 
         log.info("Хочу создать UserDto. На входе ReservedUser. ID: {}, EmailHash: {}, Token: {}",
@@ -131,12 +125,12 @@ public class RegisterServiceImpl implements RegisterService {
 
         UserRegDto userRegDto =
                 new UserRegDto()
-                        .setGender(reservedUser.getGender())
+                        .setGender(reservedUser.getGender().getId())
                         .setUuidId(reservedUser.getUuidId())
                         .setName(reservedUser.getName())
                         .setBirthDate(reservedUser.getBirthDate())
                         .setPasswordHash(reservedUser.getPass())
-                        .setGoal(reservedUser.getGoals().getFirst().getId())
+                        .setGoal(reservedUser.getGoal().getId())
                         .setCityId(reservedUser.getCityId());
 
         log.info("УСПЕШНО! UserDto создал");
@@ -149,6 +143,12 @@ public class RegisterServiceImpl implements RegisterService {
         return userUtilService.buildUser(userRegDto);
     }
 
+    private void setRole(User user) {
+
+        Role simpleUserRole = roleService.findByRoleName(APP_USER);
+        user.setRoleList(List.of(simpleUserRole));
+    }
+
     private User saveUser(User user) {
 
         log.info("Хочу сохранить пользователя в базе. EmailHash: {}, UUID: {}", user.getEmailHash(), user.getUuidId());
@@ -158,6 +158,16 @@ public class RegisterServiceImpl implements RegisterService {
         log.info("УСПЕШНО! Пользователя сохранил. ID: {}", user.getId());
 
         return user;
+    }
+
+    private void sendGreetingMsg(User newUser) {
+
+        MessageDto messageDto = new MessageDto()
+                .setClientMessageId(UUID.randomUUID())
+                .setMessageType(MessageType.ADMINISTRATION.name())
+                .setContent("Holas, " + newUser.getName())
+                .setChatId(newUser.getUuidId());
+        messageService.processMessage(messageDto, true);
     }
 
     @Override
@@ -182,7 +192,7 @@ public class RegisterServiceImpl implements RegisterService {
         log.info("Хочу сохранить ReservedUser");
 
         reservedUser = reservedUserRepository.save(reservedUser);
-        String email = emailCrypto.decrypt(reservedUser.getEmailEncrypted(), reservedUser.getEmailIv());
+        String email = encryptionService.decrypt(reservedUser.getEmailEncrypted(), reservedUser.getEmailIv());
         emailService.sendNewUserEmail(email, reservedUser.getConfirmToken(), pass);
 
         log.info("УСПЕШНО! ReservedUser сохранил. ID: {}", reservedUser.getId());
@@ -210,18 +220,18 @@ public class RegisterServiceImpl implements RegisterService {
 
         String randomNum = utilService.generateConfirmCode(CONFIRM_TOKEN_LENGTH);
 
-        byte[] iv = emailCrypto.generateIv();
-        byte[] emailEncrypted = emailCrypto.encrypt(userRegDto.getEmail(), iv);
+        byte[] iv = encryptionService.generateIv();
+        byte[] emailEncrypted = encryptionService.encrypt(userRegDto.getEmail(), iv);
         String emailHash = emailHmacUtil.hmacForEmail(userRegDto.getEmail());
 
         ReservedUser reservedUser =
                 new ReservedUser()
                         .setUuidId(UUID.randomUUID())
-                        .setGender(userRegDto.getGender())
+                        .setGender(Gender.fromId(userRegDto.getGender()))
                         .setName(userRegDto.getName())
                         .setBirthDate(userRegDto.getBirthDate())
                         .setPass(encoder.encode(pass))
-                        .setGoals(Collections.singletonList(Goal.fromId(userRegDto.getGoal())))
+                        .setGoal(Goal.fromId(userRegDto.getGoal()))
                         .setCityId(userRegDto.getCityId())
                         .setEmailIv(iv)
                         .setEmailEncrypted(emailEncrypted)

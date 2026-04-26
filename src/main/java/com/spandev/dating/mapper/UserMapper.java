@@ -13,7 +13,7 @@ import com.spandev.dating.enums.*;
 import com.spandev.dating.exception.CityNotFoundException;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.CityService;
-import com.spandev.dating.service.util.EmailCrypto;
+import com.spandev.dating.service.util.DataEncryptionService;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -25,7 +25,10 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 
 @Mapper(config = CentralMapperConfig.class)
 public abstract class UserMapper {
@@ -34,7 +37,7 @@ public abstract class UserMapper {
 
     protected UserRepository userRepository;
 
-    protected EmailCrypto emailCrypto;
+    protected DataEncryptionService emailCrypto;
 
     @Autowired
     public void setCityService(CityService cityService) {
@@ -49,7 +52,7 @@ public abstract class UserMapper {
     }
 
     @Autowired
-    public void setEmailCrypto(EmailCrypto emailCrypto) {
+    public void setEmailCrypto(DataEncryptionService emailCrypto) {
 
         this.emailCrypto = emailCrypto;
     }
@@ -62,7 +65,8 @@ public abstract class UserMapper {
     @Mapping(target = "premium", source = "user", qualifiedByName = "mapToPremium")
     @Mapping(target = "avatar", source = "user.avatar")
     @Mapping(target = "age", source = "user.birthDate", qualifiedByName = "mapToAge")
-    @Mapping(target = "goals", source = "user", qualifiedByName = "mapToIntGoalList")
+    @Mapping(target = "goal", source = "user", qualifiedByName = "mapToIntGoal")
+    @Mapping(target = "gender", source = "gender", qualifiedByName = "mapToIntGender")
     @Mapping(target = "readinessStatuses", source = "user", qualifiedByName = "mapToIntReadinessStatusesList")
     @Mapping(target = "alcohol", source = "user", qualifiedByName = "mapToAlcohol")
     @Mapping(target = "children", source = "user", qualifiedByName = "mapToChildren")
@@ -70,14 +74,14 @@ public abstract class UserMapper {
     @Mapping(target = "languages", source = "user", qualifiedByName = "mapToLanguages")
     @Mapping(target = "pets", source = "user", qualifiedByName = "mapToPets")
     @Mapping(target = "professions", source = "user", qualifiedByName = "mapToProfessions")
-    @Mapping(target = "relations", source = "user", qualifiedByName = "mapToRelations")
     @Mapping(target = "smoking", source = "user", qualifiedByName = "mapToSmoking")
     @Mapping(target = "email", source = "user", qualifiedByName = "mapToEmail")
     public abstract UserProfileDto buildUserProfileDto(User user, @Context String currentUserEmailHash);
 
     @Mapping(target = "birthDate", source = "birthDate", qualifiedByName = "strToLocalDate")
     @Mapping(target = "mainCity", source = "cityId", qualifiedByName = "idToCity")
-    @Mapping(target = "goals", source = "goal", qualifiedByName = "mapToGoalList")
+    @Mapping(target = "goal", source = "goal", qualifiedByName = "mapToGoal")
+    @Mapping(target = "gender", source = "gender", qualifiedByName = "mapToGender")
     @Mapping(target = "emailIv", ignore = true)
     @Mapping(target = "emailEncrypted", ignore = true)
     @Mapping(target = "emailHash", ignore = true)
@@ -150,13 +154,6 @@ public abstract class UserMapper {
 
         if (user.getSmoking() == null) return null;
         return user.getSmoking().getId();
-    }
-
-    @Named("mapToRelations")
-    Integer mapToRelations(User user) {
-
-        if (user.getRelations() == null) return null;
-        return user.getRelations().getId();
     }
 
     @Named("mapToProfessions")
@@ -286,10 +283,22 @@ public abstract class UserMapper {
         return LocalDate.parse(date, fmt);
     }
 
-    @Named("mapToGoalList")
-    List<Goal> mapToGoalList(int goal) {
+    @Named("mapToGoal")
+    Goal mapToGoal(int goal) {
 
-        return Collections.singletonList(Goal.fromId(goal));
+        return Goal.fromId(goal);
+    }
+
+    @Named("mapToGender")
+    Gender mapToGender(int gender) {
+
+        return Gender.fromId(gender);
+    }
+
+    @Named("mapToIntGender")
+    int mapToIntGender(Gender gender) {
+
+        return gender.getId();
     }
 
     @Named("mapToIntReadinessStatusesList")
@@ -298,10 +307,10 @@ public abstract class UserMapper {
         return user.getReadinessStatuses().stream().map(ReadinessStatuses::getId).toList();
     }
 
-    @Named("mapToIntGoalList")
-    List<Integer> mapToIntGoalList(User user) {
+    @Named("mapToIntGoal")
+    int mapToIntGoal(User user) {
 
-        return user.getGoals().stream().map(Goal::getId).toList();
+        return user.getGoal().getId();
     }
 
     @Named("mapToAge")

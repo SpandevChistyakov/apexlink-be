@@ -17,12 +17,13 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Optional;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -36,6 +37,7 @@ public class JwtAuthProvider implements AuthenticationProvider {
 
     @Transactional(readOnly = true)
     public Authentication validateToken(String token) {
+
         log.debug("Validating JWT token...");
 
         try {
@@ -80,6 +82,7 @@ public class JwtAuthProvider implements AuthenticationProvider {
     }
 
     private Collection<GrantedAuthority> getAuthorities(User user) {
+
         Collection<GrantedAuthority> authorities = new ArrayList<>();
 
         if (user.getRoleList() != null) {
@@ -101,8 +104,8 @@ public class JwtAuthProvider implements AuthenticationProvider {
         }
 
         if (authorities.isEmpty()) {
-            log.warn("User {} has no authorities, using default ROLE_SIMPLE", user.getEmailHash());
-            authorities.add(new SimpleGrantedAuthority("ROLE_SIMPLE"));
+            log.warn("User {} has no authorities, using default ROLE_APP_USER", user.getEmailHash());
+            authorities.add(new SimpleGrantedAuthority("ROLE_APP_USER"));
         }
 
         log.info("User {} authorities: {}", user.getEmailHash(), authorities);

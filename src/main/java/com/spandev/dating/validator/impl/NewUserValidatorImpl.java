@@ -55,12 +55,7 @@ public class NewUserValidatorImpl implements NewUserValidator {
 
     private boolean validateGoal(UserRegDto userRegDto) {
 
-        if (
-                userRegDto.getGoal() == (Goal.ROMANCE.getId()) ||
-                        userRegDto.getGoal() == (Goal.MARRIAGE.getId()) ||
-                        userRegDto.getGoal() == (Goal.FRIENDSHIP.getId()) ||
-                        userRegDto.getGoal() == (Goal.OPEN.getId())
-        ) {
+        if (Goal.hasId(userRegDto.getGoal())) {
 
             return true;
         }

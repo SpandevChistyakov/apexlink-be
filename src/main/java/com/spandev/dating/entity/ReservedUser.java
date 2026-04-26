@@ -1,6 +1,8 @@
 package com.spandev.dating.entity;
 
-import com.spandev.dating.enumConverter.GoalsListConverter;
+import com.spandev.dating.enumConverter.GenderConverter;
+import com.spandev.dating.enumConverter.GoalConverter;
+import com.spandev.dating.enums.Gender;
 import com.spandev.dating.enums.Goal;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -8,7 +10,6 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -28,7 +29,8 @@ public class ReservedUser {
     private UUID uuidId;
 
     @Column(name = "gender", nullable = false)
-    private int gender;
+    @Convert(converter = GenderConverter.class)
+    private Gender gender;
 
     @Column(name = "name", nullable = false, length = 64)
     private String name;
@@ -39,9 +41,9 @@ public class ReservedUser {
     @Column(name = "pass", nullable = false, length = 256)
     private String pass;
 
-    @Column(name = "goals", length = 32)
-    @Convert(converter = GoalsListConverter.class)
-    private List<Goal> goals;
+    @Column(name = "goal")
+    @Convert(converter = GoalConverter.class)
+    private Goal goal;
 
     @Column(name = "city_id", nullable = false)
     private Long cityId;

@@ -1,5 +1,7 @@
 package com.spandev.dating.entity;
 
+import com.spandev.dating.enumConverter.InitiatorTypeConverter;
+import com.spandev.dating.enumConverter.MessageTypeConverter;
 import com.spandev.dating.enums.messages.InitiatorType;
 import com.spandev.dating.enums.messages.MessageType;
 import jakarta.persistence.*;
@@ -9,6 +11,7 @@ import lombok.experimental.Accessors;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Getter
@@ -31,15 +34,18 @@ public class Message {
     @JoinColumn(name = "initiator_id")
     private User initiator;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "initiator_type", nullable = false, length = 10)
+    @Column(name = "client_message_id", nullable = false, unique = true)
+    private UUID clientMessageId;
+
+    @Column(name = "initiator_type", nullable = false)
+    @Convert(converter = InitiatorTypeConverter.class)
     private InitiatorType initiatorType;
 
     @Column(name = "content", nullable = false, length = 2000)
     private String content;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "message_type", nullable = false, length = 20)
+    @Column(name = "message_type", nullable = false)
+    @Convert(converter = MessageTypeConverter.class)
     private MessageType messageType;
 
     @CreationTimestamp

@@ -1,6 +1,7 @@
 package com.spandev.dating.repository;
 
 import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.AccessType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -31,4 +32,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT u FROM User u WHERE u.anonymizedAt IS NULL AND u.deletedAt < :delPoint")
     List<User> findAllToAnonymize(@Param("delPoint") Instant delPoint);
+
+    boolean existsByAccessType(AccessType accessType);
 }

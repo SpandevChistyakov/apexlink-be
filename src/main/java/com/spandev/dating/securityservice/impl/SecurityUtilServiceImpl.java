@@ -82,7 +82,9 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
                 .withSubject(String.valueOf(user.getUuidId()))
                 .withClaim("sessionId", sessionId)
                 .withClaim("avatar", user.getAvatar())
-                .withClaim("gender", user.getGender())
+                .withClaim("gender", user.getGender().getId())
+                .withClaim("roleId", user.getAccessType().getId())
+                .withClaim("roleName", user.getAccessType().name())
                 .withClaim("premium", premium)
                 .withIssuer("apexlink.ru")
                 .withIssuedAt(now)
@@ -120,6 +122,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
     }
 
     private String getNewRefreshToken(UserSession session, String queryType) {
+
         log.info("Тип запроса: {}", queryType);
         String newToken = null;
         boolean needToUpdate = session.getTokenLastUsedAt()

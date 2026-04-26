@@ -8,7 +8,7 @@ public final class Constants {
     public static final String SPRING = "spring";
 
     // ==================== USER ====================
-    public static final String SIMPLE_USER_ROLE = "ROLE_SIMPLE";
+    public static final String APP_USER = "ROLE_APP_USER";
     public static final int MIN_AGE = 18;
     public static final int MAX_AGE = 99;
 

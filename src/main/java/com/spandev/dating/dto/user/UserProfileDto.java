@@ -93,9 +93,8 @@ public class UserProfileDto implements Serializable {
     @JsonProperty("partnerAgeTo")
     private int partnerAgeTo;
 
-    @JsonProperty("goals")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<Integer> goals;
+    @JsonProperty("goal")
+    private int goal;
 
     @JsonProperty("languages")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)

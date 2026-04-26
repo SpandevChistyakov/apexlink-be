@@ -13,6 +13,8 @@ public class MessageDto {
 
     private UUID chatId; // UUID пользователя
 
+    private UUID clientMessageId;
+
     private String content;
 
     private String initiatorType;

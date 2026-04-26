@@ -3,6 +3,7 @@ package com.spandev.dating.ws.impl;
 import com.spandev.dating.dto.like.LikeRequestDto;
 import com.spandev.dating.dto.like.WSLikeStatsDto;
 import com.spandev.dating.dto.like.WSMutualLikeDto;
+import com.spandev.dating.dto.messages.WSMessageDto;
 import com.spandev.dating.entity.Likes;
 import com.spandev.dating.entity.MutualLikes;
 import com.spandev.dating.entity.User;
@@ -11,6 +12,7 @@ import com.spandev.dating.repository.MessageRepository;
 import com.spandev.dating.repository.MutualLikesRepository;
 import com.spandev.dating.service.iface.ProfileViewService;
 import com.spandev.dating.service.iface.UserService;
+import com.spandev.dating.service.kafka.dto.KafkaChatMessage;
 import com.spandev.dating.service.kafka.dto.ViewProfileNotificationDto;
 import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.ws.iface.WebSocketNotificationService;
@@ -18,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.List;
@@ -58,26 +61,57 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
     private static final String USER_TOPIC = "/notificationTopic/user/%s";
 
     @Override
-    public void sendNewMessageNotification(User recipient) {
+    public void sendNewMessageNotification(KafkaChatMessage messageData) {
 
-        UUID recipientUuid = recipient.getUuidId();
+        UUID initiatorUuid = messageData.getInitiator();
+        UUID recipientUuid = messageData.getRecipient();
+        int recipientMsgCnt = getUncheckedMsgCnt(recipientUuid);
 
-        try {
+        notifyRecipient(recipientUuid, initiatorUuid, messageData.getContent(), recipientMsgCnt);
+        notifyInitiator(initiatorUuid, recipientUuid);
+    }
 
-            String userOnlineStatus = userService.getLastActive(recipientUuid);
-            if (OFFLINE.equals(userOnlineStatus)) {
-                return;
-            }
+    private void notifyInitiator(UUID initiatorUuid, UUID recipientUuid) {
 
-            Integer uncheckedMsgCnt = messageRepository.countUncheckedByUserUuid(recipientUuid);
-            String topic = String.format(MESSAGE_TOPIC, recipientUuid);
-            messagingTemplate.convertAndSend(topic, uncheckedMsgCnt);
-
-            log.info("Уведомление о новом сообщении отправлено. Всего новых: {}", uncheckedMsgCnt);
-
-        } catch (Exception e) {
-            log.error("Не удалось отправить уведомление пользователю {}: {}", recipientUuid, e.getMessage(), e);
+        String userOnlineStatus = userService.getLastActive(initiatorUuid);
+        if (OFFLINE.equals(userOnlineStatus)) {
+            return;
         }
+
+        String topic = String.format(MESSAGE_TOPIC, initiatorUuid);
+
+        WSMessageDto messageDto = new WSMessageDto()
+                .setChatId(recipientUuid)
+                .setDelivered(true);
+        messagingTemplate.convertAndSend(topic, messageDto);
+
+        log.info("Уведомление об успешной доставке отправлено пользователю {}", initiatorUuid);
+    }
+
+    private void notifyRecipient(UUID recipientUuid, UUID initiatorUuid, String content, int unreadMsgCnt) {
+
+        String userOnlineStatus = userService.getLastActive(recipientUuid);
+        if (OFFLINE.equals(userOnlineStatus)) {
+            return;
+        }
+
+        String topic = String.format(MESSAGE_TOPIC, recipientUuid);
+        int chatMsgCnt = messageRepository.findChatMsgCnt(recipientUuid, initiatorUuid);
+
+        WSMessageDto messageDto = new WSMessageDto()
+                .setChatId(initiatorUuid)
+                .setContent(content)
+                .setTotalMsgCnt(unreadMsgCnt)
+                .setChatMsgCnt(chatMsgCnt);
+        messagingTemplate.convertAndSend(topic, messageDto);
+
+        log.info("Уведомление о новом сообщении отправлено пользователю {}", recipientUuid);
+    }
+
+    @Transactional(readOnly = true)
+    public int getUncheckedMsgCnt(UUID uuid) {
+
+        return messageRepository.countUncheckedByUserUuid(uuid);
     }
 
     @Override

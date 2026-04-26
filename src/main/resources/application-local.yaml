@@ -115,7 +115,13 @@ app:
       photo-fingerprint-key: "fVlVP4EfYFHYeq6ED4BONRrXCN184NU1hUdkltewk14="
       video-fingerprint-key: "fVlVP4EfYFHYeq6ED4BONRrXCN184NU1hUdkltewk14="
       email-key: "RfRfkWnuThV7Fk1AEXb0TXPZwe0BWrvkSiSRz9Xspf8="
+      phone-key: "RfRfkWnuThV7Fk1AEXb0TXPZwe0BWrvkSiSRz9Xspf8="
       default-key: "RfRfkWnuThV7Fk1AEXb0TXPZwe0BWrvkSiSRz9Xspf8="
+
+  super-admin:
+    email: "super.admin@apexlink.ru"
+    password: "ffffffff"
+    phone: "+7.123.123.12.12"
 
 # =======================================================
 # DEBEZIUM CONNECTOR REGISTRATION

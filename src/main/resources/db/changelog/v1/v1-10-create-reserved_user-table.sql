@@ -14,7 +14,7 @@ CREATE TABLE v1.reserved_users
     name            VARCHAR(64)  NOT NULL,
     birth_date      DATE         NOT NULL,
     pass            VARCHAR(256) NOT NULL,
-    goals           VARCHAR(32)  NOT NULL,
+    goal            INTEGER      NOT NULL,
     city_id         BIGINT       NOT NULL,
     email_encrypted BYTEA        NOT NULL,
     email_iv        BYTEA        NOT NULL,

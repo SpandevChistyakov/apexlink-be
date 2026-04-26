@@ -17,7 +17,7 @@ import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.ChangeEmailService;
 import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.service.iface.UserCacheService;
-import com.spandev.dating.service.util.EmailCrypto;
+import com.spandev.dating.service.util.DataEncryptionService;
 import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.util.UtilService;
@@ -60,7 +60,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private final ChangeCredentialsUtil changeCredentialsUtil;
 
-    private final EmailCrypto emailCrypto;
+    private final DataEncryptionService encryptionService;
 
     private final HmacUtil emailHmacUtil;
 
@@ -131,8 +131,8 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
         String userAgent = utilService.getUserAgent(httpServletRequest);
         String ipAddress = utilService.getClientIp(httpServletRequest);
 
-        byte[] newEmailIv = emailCrypto.generateIv();
-        byte[] newEmailEncrypted = emailCrypto.encrypt(requestDto.getNewEmail(), newEmailIv);
+        byte[] newEmailIv = encryptionService.generateIv();
+        byte[] newEmailEncrypted = encryptionService.encrypt(requestDto.getNewEmail(), newEmailIv);
         String newEmailHash = emailHmacUtil.hmacForEmail(requestDto.getNewEmail());
 
         byte[] oldEmailIv = user.getEmailIv();
@@ -157,7 +157,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private String getEmailDecrypted(byte[] emailEncrypted, byte[] emailIv) {
 
-        return emailCrypto.decrypt(emailEncrypted, emailIv);
+        return encryptionService.decrypt(emailEncrypted, emailIv);
     }
 
     @Override

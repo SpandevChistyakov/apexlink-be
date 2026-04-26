@@ -32,6 +32,7 @@ public class HmacUtil {
         PHOTO_FINGERPRINT("photo-fingerprint", false),
         VIDEO_FINGERPRINT("video-fingerprint", false),
         EMAIL("email", false),
+        PHONE("phone", false),
         DEFAULT("default", false);
 
         @Getter
@@ -53,6 +54,7 @@ public class HmacUtil {
             @Value("${app.encryption.hmac.photo-fingerprint-key}") String photoFingerPrintKey,
             @Value("${app.encryption.hmac.video-fingerprint-key}") String videoFingerPrintKey,
             @Value("${app.encryption.hmac.email-key}") String emailKey,
+            @Value("${app.encryption.hmac.phone-key}") String phone,
             @Value("${app.encryption.hmac.default-key}") String defaultKey) {
 
         initializeKey(Purpose.REFRESH_TOKEN, refreshTokenKey);
@@ -60,6 +62,7 @@ public class HmacUtil {
         initializeKey(Purpose.PHOTO_FINGERPRINT, photoFingerPrintKey);
         initializeKey(Purpose.VIDEO_FINGERPRINT, videoFingerPrintKey);
         initializeKey(Purpose.EMAIL, emailKey);
+        initializeKey(Purpose.PHONE, phone);
         initializeKey(Purpose.DEFAULT, defaultKey);
     }
 
@@ -191,6 +194,11 @@ public class HmacUtil {
     public String hmacForEmail(String data) {
 
         return hmac(Purpose.EMAIL, data);
+    }
+
+    public String hmacForPhone(String data) {
+
+        return hmac(Purpose.PHONE, data);
     }
 
     public String hmacForDefault(String data) {

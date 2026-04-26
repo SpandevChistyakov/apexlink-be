@@ -691,11 +691,6 @@ public class UserServiceImpl implements UserService {
         User userEntity = userRepository.findByUuidId(currentUser.getUuidId())
                 .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с UUID " + currentUser.getUuidId()));
 
-        List<Goal> userGoals = new ArrayList<>();
-        for (int goal : dto.getGoals()) {
-            userGoals.add(Goal.fromId(goal));
-        }
-
         List<Professions> userProfessions = new ArrayList<>();
         for (int profession : dto.getProfessions()) {
             userProfessions.add(Professions.fromId(profession));
@@ -714,9 +709,8 @@ public class UserServiceImpl implements UserService {
         userEntity
                 .setPartnerAgeFrom(dto.getPartnerAgeFrom())
                 .setPartnerAgeTo(dto.getPartnerAgeTo())
-                .setRelations(Relations.fromId(dto.getRelations()))
                 .setChildren(Children.fromId(dto.getChildren()))
-                .setGoals(userGoals)
+                .setGoal(Goal.fromId(dto.getGoal()))
                 .setSmoking(Smoking.fromId(dto.getSmoking()))
                 .setAlcohol(Alcohol.fromId(dto.getAlcohol()))
                 .setPets(Pets.fromId(dto.getPets()))

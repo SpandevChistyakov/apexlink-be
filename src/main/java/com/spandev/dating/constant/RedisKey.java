@@ -15,4 +15,6 @@ public class RedisKey {
     public static final String USER_VIEWS_STATS = "apex:user:views-stats:";
 
     public static final String USER_FAVORITE_SET = "apex:user:favorite-set:";
+
+    public static final String USER_CHATS_PREVIEW = "apex:user:chats-preview:";
 }

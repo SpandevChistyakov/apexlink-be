@@ -1,12 +1,10 @@
 /*--------------------------------------------------------------------------------------------------------------------*/
 /* insert_roles */
 
-INSERT INTO v1.roles (role) VALUES
-('ROLE_SUPER'),
-('ROLE_ADMIN'),
-('ROLE_MODER'),
-('ROLE_PREMIUM'),
-('ROLE_VIP'),
-('ROLE_SIMPLE');
-
+INSERT INTO v1.roles (role)
+VALUES ('ROLE_APP_USER'),
+       ('ROLE_MODERATOR'),
+       ('ROLE_SUPPORT'),
+       ('ROLE_ADMIN'),
+       ('ROLE_SUPER_ADMIN');
 /*--------------------------------------------------------------------------------------------------------------------*/

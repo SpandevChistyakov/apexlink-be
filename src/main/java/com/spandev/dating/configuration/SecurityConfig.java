@@ -96,7 +96,8 @@ public class SecurityConfig {
                                 "/api/discovery/guests/**",
                                 "/api/discovery/a-search/**",
                                 "/api/discovery/admirers/**",
-                                "/api/profiles"
+                                "/api/profiles",
+                                "/api/messages/chatPreview"
                         ).authenticated()
 
                         .requestMatchers(HttpMethod.PUT,
@@ -165,13 +166,10 @@ public class SecurityConfig {
     @Bean
     public RoleHierarchy roleHierarchy() {
 
-        RoleHierarchyImpl roleHierarchy = new RoleHierarchyImpl();
-        String hierarchy =
-                "ROLE_SUPER > ROLE_ADMIN " +
-                        "ROLE_ADMIN > ROLE_MODER " +
-                        "ROLE_MODER > ROLE_PREMIUM " +
-                        "ROLE_PREMIUM > ROLE_SIMPLE ";
-        roleHierarchy.setHierarchy(hierarchy);
-        return roleHierarchy;
+        return RoleHierarchyImpl.withDefaultRolePrefix()
+                .role("SUPER_ADMIN").implies("ADMIN")
+                .role("ADMIN").implies("MODERATOR")
+                .role("ADMIN").implies("SUPPORT")
+                .build();
     }
 }
