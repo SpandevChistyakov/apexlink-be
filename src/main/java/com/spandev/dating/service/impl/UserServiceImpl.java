@@ -142,12 +142,8 @@ public class UserServiceImpl implements UserService {
             userProfileDto
                     .setFavorite(favorite)
                     .setLastActive(getLastActive(profileOwnerUuid));
-            ViewStatsDto viewStatsDto = getViewsDto(profileOwnerUuid, currentUser);
-            if (viewStatsDto != null) {
-                userProfileDto
-                        .setTotalViews(viewStatsDto.getTotalViews())
-                        .setNewViews(viewStatsDto.getNewViews());
-            }
+
+            setViewsData(profileOwnerUuid, currentUser, userProfileDto);
 
             if (!profileOwnerUuid.equals(currentUser.getUuidId())) {
                 hideFieldsIfNotMyProfile(userProfileDto);
@@ -619,12 +615,7 @@ public class UserServiceImpl implements UserService {
 
             PortraitDto portraitDto = portraitMapper.toDto(userEntity.getAutoPortrait());
             UserProfileDto userDto = userMapper.buildUserProfileDto(userEntity, userEntity.getEmailHash());
-            ViewStatsDto viewStatsDto = getViewsDto(currentUser.getUuidId(), currentUser);
-            if (viewStatsDto != null) {
-                userDto
-                        .setTotalViews(viewStatsDto.getTotalViews())
-                        .setNewViews(viewStatsDto.getNewViews());
-            }
+            setViewsData(currentUser.getUuidId(), currentUser, userDto);
             userDto.setAutoPortrait(portraitDto);
 
             userCacheService.evictProfileCache(userEntity.getUuidId());
@@ -634,6 +625,16 @@ public class UserServiceImpl implements UserService {
 
             log.error("ОШИБКА! Не могу обновить данные {}", e.getMessage());
             return new ServerResponse<UserProfileDto>().setStatus(Status.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    private void setViewsData(UUID profileOwnerUuid, User currentUser, UserProfileDto userDto) {
+
+        ViewStatsDto viewStatsDto = getViewsDto(profileOwnerUuid, currentUser);
+        if (viewStatsDto != null) {
+            userDto
+                    .setTotalViews(viewStatsDto.getTotalViews())
+                    .setNewViews(viewStatsDto.getNewViews());
         }
     }
 
@@ -727,6 +728,7 @@ public class UserServiceImpl implements UserService {
                 .setLanguages(userLanguages);
 
         UserProfileDto newUser = userMapper.buildUserProfileDto(userEntity, userEntity.getEmailHash());
+        setViewsData(currentUser.getUuidId(), currentUser, newUser);
         userCacheService.evictProfileCache(userEntity.getUuidId());
         applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
 
@@ -752,6 +754,7 @@ public class UserServiceImpl implements UserService {
 
             log.debug("Хочу смапить пользователя на UserProfileDto");
             UserProfileDto newUser = userMapper.buildUserProfileDto(userEntity, userEntity.getEmailHash());
+            setViewsData(currentUser.getUuidId(), currentUser, newUser);
             log.debug("УСПЕШНО! UserProfileDto создал. Возвращаю");
 
             userCacheService.evictProfileCache(userEntity.getUuidId());
