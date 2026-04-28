@@ -531,9 +531,7 @@ public class UserServiceImpl implements UserService {
 
     private Long getFromCache(UUID userUuid) {
 
-        if (recoveryStatusCache.getRecoveryStatus()) {
-            return null;
-        }
+        if (recoveryStatusCache.getRecoveryStatus()) return null;
 
         try {
             String cacheKey = LAST_SEEN_VALUE_PREFIX + userUuid;
@@ -711,6 +709,14 @@ public class UserServiceImpl implements UserService {
                 .setPartnerAgeTo(dto.getPartnerAgeTo())
                 .setChildren(Children.fromId(dto.getChildren()))
                 .setGoal(Goal.fromId(dto.getGoal()))
+                .setAttachmentType(AttachmentType.fromId(dto.getAttachmentType()))
+                .setConflictStyle(ConflictStyle.fromId(dto.getConflictStyle()))
+                .setCommunicationFormat(CommunicationFormat.fromId(dto.getCommunicationFormat()))
+                .setTravelStyle(TravelStyle.fromId(dto.getTravelStyle()))
+                .setHumorStyle(HumorStyle.fromId(dto.getHumorStyle()))
+                .setSocialEnergy(SocialEnergy.fromId(dto.getSocialEnergy()))
+                .setPlanningStyle(PlanningStyle.fromId(dto.getPlanningStyle()))
+                .setLifePace(LifePace.fromId(dto.getLifePace()))
                 .setSmoking(Smoking.fromId(dto.getSmoking()))
                 .setAlcohol(Alcohol.fromId(dto.getAlcohol()))
                 .setPets(Pets.fromId(dto.getPets()))

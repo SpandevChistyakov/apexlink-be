@@ -71,37 +71,11 @@ public class PortraitServiceImpl implements PortraitService {
     private void sanitizeFields(PortraitDto dto) {
 
         if (dto == null) return;
-
-        dto.setBackground(trimAndLimit(dto.getBackground()));
-        dto.setWorldView(trimAndLimit(dto.getWorldView()));
-        dto.setLifeMotto(trimAndLimit(dto.getLifeMotto()));
-        dto.setFormativeEvent(trimAndLimit(dto.getFormativeEvent()));
-        dto.setSuccessDefinition(trimAndLimit(dto.getSuccessDefinition()));
-        dto.setStrengths(trimAndLimit(dto.getStrengths()));
-        dto.setGrowthAreas(trimAndLimit(dto.getGrowthAreas()));
-        dto.setValuedQualitiesInOthers(trimAndLimit(dto.getValuedQualitiesInOthers()));
-        dto.setForgivenessBoundaries(trimAndLimit(dto.getForgivenessBoundaries()));
-        dto.setConflictStyle(trimAndLimit(dto.getConflictStyle()));
-        dto.setCommunicationFormats(trimAndLimit(dto.getCommunicationFormats()));
-        dto.setWorkPassion(trimAndLimit(dto.getWorkPassion()));
         dto.setHobbies(trimAndLimit(dto.getHobbies()));
-        dto.setEnergySources(trimAndLimit(dto.getEnergySources()));
-        dto.setEnergyDrains(trimAndLimit(dto.getEnergyDrains()));
-        dto.setMorningRitual(trimAndLimit(dto.getMorningRitual()));
         dto.setWeekendIdeal(trimAndLimit(dto.getWeekendIdeal()));
-        dto.setDigitalLife(trimAndLimit(dto.getDigitalLife()));
         dto.setCulturalTaste(trimAndLimit(dto.getCulturalTaste()));
-        dto.setFoodPreferences(trimAndLimit(dto.getFoodPreferences()));
-        dto.setTravelStyle(trimAndLimit(dto.getTravelStyle()));
-        dto.setSpecialPlaces(trimAndLimit(dto.getSpecialPlaces()));
-        dto.setSensoryPreferences(trimAndLimit(dto.getSensoryPreferences()));
-        dto.setFavoriteFlowers(trimAndLimit(dto.getFavoriteFlowers()));
-        dto.setProudestMoment(trimAndLimit(dto.getProudestMoment()));
-        dto.setAdventurousAct(trimAndLimit(dto.getAdventurousAct()));
-        dto.setChildhoodDream(trimAndLimit(dto.getChildhoodDream()));
         dto.setCurrentDream(trimAndLimit(dto.getCurrentDream()));
-        dto.setHappinessDefinition(trimAndLimit(dto.getHappinessDefinition()));
-        dto.setFears(trimAndLimit(dto.getFears()));
+        dto.setWorkPassion(trimAndLimit(dto.getWorkPassion()));
         dto.setChosenSuperpower(trimAndLimit(dto.getChosenSuperpower()));
         dto.setTimeTravelDestination(trimAndLimit(dto.getTimeTravelDestination()));
         dto.setDreamDinnerGuest(trimAndLimit(dto.getDreamDinnerGuest()));
@@ -111,36 +85,11 @@ public class PortraitServiceImpl implements PortraitService {
     private boolean dtoNotEmpty(PortraitDto dto) {
 
         return dto != null && (
-                isNotEmpty(dto.getBackground()) ||
-                        isNotEmpty(dto.getWorldView()) ||
-                        isNotEmpty(dto.getLifeMotto()) ||
-                        isNotEmpty(dto.getFormativeEvent()) ||
-                        isNotEmpty(dto.getSuccessDefinition()) ||
-                        isNotEmpty(dto.getStrengths()) ||
-                        isNotEmpty(dto.getGrowthAreas()) ||
-                        isNotEmpty(dto.getValuedQualitiesInOthers()) ||
-                        isNotEmpty(dto.getForgivenessBoundaries()) ||
-                        isNotEmpty(dto.getConflictStyle()) ||
-                        isNotEmpty(dto.getCommunicationFormats()) ||
-                        isNotEmpty(dto.getWorkPassion()) ||
-                        isNotEmpty(dto.getHobbies()) ||
-                        isNotEmpty(dto.getEnergySources()) ||
-                        isNotEmpty(dto.getEnergyDrains()) ||
-                        isNotEmpty(dto.getMorningRitual()) ||
+                isNotEmpty(dto.getHobbies()) ||
                         isNotEmpty(dto.getWeekendIdeal()) ||
-                        isNotEmpty(dto.getDigitalLife()) ||
                         isNotEmpty(dto.getCulturalTaste()) ||
-                        isNotEmpty(dto.getFoodPreferences()) ||
-                        isNotEmpty(dto.getTravelStyle()) ||
-                        isNotEmpty(dto.getSpecialPlaces()) ||
-                        isNotEmpty(dto.getSensoryPreferences()) ||
-                        isNotEmpty(dto.getFavoriteFlowers()) ||
-                        isNotEmpty(dto.getProudestMoment()) ||
-                        isNotEmpty(dto.getAdventurousAct()) ||
-                        isNotEmpty(dto.getChildhoodDream()) ||
                         isNotEmpty(dto.getCurrentDream()) ||
-                        isNotEmpty(dto.getHappinessDefinition()) ||
-                        isNotEmpty(dto.getFears()) ||
+                        isNotEmpty(dto.getWorkPassion()) ||
                         isNotEmpty(dto.getChosenSuperpower()) ||
                         isNotEmpty(dto.getTimeTravelDestination()) ||
                         isNotEmpty(dto.getDreamDinnerGuest()) ||

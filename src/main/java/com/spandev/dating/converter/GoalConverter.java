@@ -1,14 +1,14 @@
-package com.spandev.dating.enumConverter;
+package com.spandev.dating.converter;
 
-import com.spandev.dating.enums.Pets;
+import com.spandev.dating.enums.Goal;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 @Converter
-public class PetsConverter implements AttributeConverter<Pets, Integer> {
+public class GoalConverter implements AttributeConverter<Goal, Integer> {
 
     @Override
-    public Integer convertToDatabaseColumn(Pets attribute) {
+    public Integer convertToDatabaseColumn(Goal attribute) {
 
         if (attribute == null) {
             return null;
@@ -17,11 +17,11 @@ public class PetsConverter implements AttributeConverter<Pets, Integer> {
     }
 
     @Override
-    public Pets convertToEntityAttribute(Integer dbData) {
+    public Goal convertToEntityAttribute(Integer dbData) {
 
         if (dbData == null) {
             return null;
         }
-        return Pets.fromId(dbData);
+        return Goal.fromId(dbData);
     }
 }

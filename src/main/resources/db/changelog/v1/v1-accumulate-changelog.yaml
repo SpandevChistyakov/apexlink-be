@@ -80,3 +80,6 @@ databaseChangeLog:
   - include:
       file: v1-27-create-favorites-table.sql
       relativeToChangelogFile: true
+  - include:
+      file: v1-28-create-moderation-table.sql
+      relativeToChangelogFile: true

@@ -96,6 +96,32 @@ public class UserProfileDto implements Serializable {
     @JsonProperty("goal")
     private int goal;
 
+    @JsonProperty("attachmentType")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer attachmentType;
+
+    @JsonProperty("conflictStyle")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer conflictStyle;
+
+    @JsonProperty("communicationFormat")
+    private int communicationFormat;
+
+    @JsonProperty("travelStyle")
+    private int travelStyle;
+
+    @JsonProperty("humorStyle")
+    private int humorStyle;
+
+    @JsonProperty("socialEnergy")
+    private int socialEnergy;
+
+    @JsonProperty("planningStyle")
+    private int planningStyle;
+
+    @JsonProperty("lifePace")
+    private int lifePace;
+
     @JsonProperty("languages")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<Integer> languages;
@@ -109,23 +135,23 @@ public class UserProfileDto implements Serializable {
     private List<Integer> professions;
 
     @JsonProperty("relations")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer relations;
 
     @JsonProperty("children")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer children;
 
     @JsonProperty("smoking")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer smoking;
 
     @JsonProperty("alcohol")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer alcohol;
 
     @JsonProperty("pets")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer pets;
 
     @JsonProperty("premium")

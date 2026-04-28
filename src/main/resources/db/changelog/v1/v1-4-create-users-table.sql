@@ -47,6 +47,14 @@ CREATE TABLE v1.users
     partner_age_from          INTEGER                  NOT NULL,               -- искомый возраст от
     partner_age_to            INTEGER                  NOT NULL,               -- искомый возраст до
     goal                      INTEGER,                                         -- цель знакомства
+    attachment_type           INTEGER,                                         -- тип привязанности (только для алгоритма)
+    conflict_style            INTEGER,                                         -- поведение в конфликте (только для алгоритма)
+    communication_format      INTEGER,                                         -- удобные форматы общения
+    travel_style              INTEGER,                                         -- какой тип отдыха вам ближе
+    humor_style               INTEGER,                                         -- какой юмор вам ближе
+    social_energy             INTEGER,                                         -- как вы восстанавливаете силы
+    planning_style            INTEGER,                                         -- как вы относитесь к планам
+    life_pace                 INTEGER,                                         -- жизненный ритм
     languages                 VARCHAR(512),                                    -- языки
     interests                 VARCHAR(512),                                    -- интересы
     professions               VARCHAR(256),                                    -- профессии
@@ -100,7 +108,7 @@ ALTER TABLE v1.users
          main_city IS NOT NULL)
         );
 
--- Проверка для неанонимизированных APP_USER
+-- Проверка для не анонимизированных APP_USER
 ALTER TABLE v1.users
     ADD CONSTRAINT app_user_fields_check CHECK (
         access_type <> 1 OR anonymized_at IS NOT NULL OR
@@ -126,6 +134,15 @@ CREATE INDEX users_pending_anonymization_idx ON v1.users (deleted_at) WHERE dele
 
 -- 4. Для аналитики
 CREATE INDEX users_deleted_idx ON v1.users (deleted_at, deletion_reason) WHERE deleted_at IS NOT NULL;
+
+-- ============================================================
+-- Ограничение: только один активный супер администратор
+-- ============================================================
+CREATE UNIQUE INDEX users_one_super_admin_idx
+    ON v1.users ((access_type = 5))
+WHERE access_type = 5 AND deleted_at IS NULL;
+
+COMMENT ON INDEX v1.users_one_super_admin_idx IS 'Обеспечивает существование только одного активного супер администратора';
 
 COMMENT
 ON COLUMN v1.users.access_type IS '1=APP_USER, 2=MODERATOR, 3=SUPPORT, 4=ADMIN, 5=SUPER_ADMIN';

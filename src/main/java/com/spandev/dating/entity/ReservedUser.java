@@ -1,7 +1,7 @@
 package com.spandev.dating.entity;
 
-import com.spandev.dating.enumConverter.GenderConverter;
-import com.spandev.dating.enumConverter.GoalConverter;
+import com.spandev.dating.converter.GenderConverter;
+import com.spandev.dating.converter.GoalConverter;
 import com.spandev.dating.enums.Gender;
 import com.spandev.dating.enums.Goal;
 import jakarta.persistence.*;

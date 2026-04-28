@@ -1,7 +1,7 @@
 package com.spandev.dating.entity;
 
-import com.spandev.dating.enumConverter.InitiatorTypeConverter;
-import com.spandev.dating.enumConverter.MessageTypeConverter;
+import com.spandev.dating.converter.InitiatorTypeConverter;
+import com.spandev.dating.converter.MessageTypeConverter;
 import com.spandev.dating.enums.messages.InitiatorType;
 import com.spandev.dating.enums.messages.MessageType;
 import jakarta.persistence.*;

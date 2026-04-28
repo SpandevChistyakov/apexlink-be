@@ -1,11 +1,13 @@
 package com.spandev.dating.configuration;
 
 import com.spandev.dating.entity.City;
+import com.spandev.dating.entity.Role;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.AccessType;
 import com.spandev.dating.enums.Gender;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.iface.RoleService;
 import com.spandev.dating.service.util.DataEncryptionService;
 import com.spandev.dating.service.util.HmacUtil;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +20,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
+
+import static com.spandev.dating.constant.Constants.APP_USER;
+import static com.spandev.dating.constant.Constants.SUPER_ADMIN;
 
 @Slf4j
 @Configuration
@@ -34,6 +40,8 @@ public class SuperAdminInitializer implements CommandLineRunner {
     private final HmacUtil emailHmacUtil;
 
     private final CityRepository cityRepository;
+
+    private final RoleService roleService;
 
     @Value("${app.super-admin.email}")
     private String superAdminEmail;
@@ -72,6 +80,7 @@ public class SuperAdminInitializer implements CommandLineRunner {
         LocalDate birthDate = LocalDate.parse("1978-01-22");
 
         City mainCity = cityRepository.findByName("Ростов-на-Дону");
+        Role superAdminRole = roleService.findByRoleName(SUPER_ADMIN);
 
         User superAdmin = new User()
                 .setPhoneEncrypted(phoneEncrypted)
@@ -79,6 +88,7 @@ public class SuperAdminInitializer implements CommandLineRunner {
                 .setPhoneHash(phoneHash)
                 .setUuidId(UUID.randomUUID())
                 .setName("Андрей")
+                .setRoleList(List.of(superAdminRole))
                 .setGender(Gender.MALE)
                 .setBirthDate(birthDate)
                 .setMainCity(mainCity)

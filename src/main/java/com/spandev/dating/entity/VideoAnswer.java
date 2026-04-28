@@ -1,14 +1,17 @@
 package com.spandev.dating.entity;
 
+import com.spandev.dating.converter.AiModerationVerdictConverter;
+import com.spandev.dating.converter.HumanModerationVerdictConverter;
+import com.spandev.dating.converter.VideoAnswerTypeConverter;
+import com.spandev.dating.enums.AiModerationVerdict;
+import com.spandev.dating.enums.HumanModerationVerdict;
 import com.spandev.dating.enums.VideoAnswerType;
-import com.spandev.dating.enumConverter.VideoAnswerTypeConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 @Entity
@@ -26,7 +29,6 @@ public class VideoAnswer {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    @OnDelete(action = OnDeleteAction.CASCADE)
     private User user;
 
     @Column(name = "file_name", nullable = false, unique = true, length = 512)
@@ -53,5 +55,33 @@ public class VideoAnswer {
 
     @Column(name = "created_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
     private Instant createdAt;
+
+    @Column(name = "ai_verdict")
+    @Convert(converter = AiModerationVerdictConverter.class)
+    private AiModerationVerdict aiVerdict;
+
+    @Column(name = "ai_score", precision = 4, scale = 3)
+    private BigDecimal aiScore;
+
+    @Column(name = "ai_checked_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant aiCheckedAt;
+
+    @Column(name = "human_verdict")
+    @Convert(converter = HumanModerationVerdictConverter.class)
+    private HumanModerationVerdict humanVerdict;
+
+    @Column(name = "human_checked_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant humanCheckedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "human_moderator_id")
+    private User humanModerator;
+
+    @PrePersist
+    void onCreate() {
+        if (createdAt == null) {
+            createdAt = Instant.now();
+        }
+    }
 
 }

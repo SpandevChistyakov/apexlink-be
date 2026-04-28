@@ -66,6 +66,14 @@ public abstract class UserMapper {
     @Mapping(target = "avatar", source = "user.avatar")
     @Mapping(target = "age", source = "user.birthDate", qualifiedByName = "mapToAge")
     @Mapping(target = "goal", source = "user", qualifiedByName = "mapToIntGoal")
+    @Mapping(target = "attachmentType", source = "user", qualifiedByName = "mapToIntAttachmentType")
+    @Mapping(target = "conflictStyle", source = "user", qualifiedByName = "mapToIntConflictStyle")
+    @Mapping(target = "communicationFormat", source = "user", qualifiedByName = "mapToIntCommunicationFormat")
+    @Mapping(target = "travelStyle", source = "user", qualifiedByName = "mapToIntTravelStyle")
+    @Mapping(target = "humorStyle", source = "user", qualifiedByName = "mapToIntHumorStyle")
+    @Mapping(target = "socialEnergy", source = "user", qualifiedByName = "mapToIntSocialEnergy")
+    @Mapping(target = "planningStyle", source = "user", qualifiedByName = "mapToIntPlanningStyle")
+    @Mapping(target = "lifePace", source = "user", qualifiedByName = "mapToIntLifePace")
     @Mapping(target = "gender", source = "gender", qualifiedByName = "mapToIntGender")
     @Mapping(target = "readinessStatuses", source = "user", qualifiedByName = "mapToIntReadinessStatusesList")
     @Mapping(target = "alcohol", source = "user", qualifiedByName = "mapToAlcohol")
@@ -311,6 +319,54 @@ public abstract class UserMapper {
     int mapToIntGoal(User user) {
 
         return user.getGoal().getId();
+    }
+
+    @Named("mapToIntAttachmentType")
+    int mapToIntAttachmentType(User user) {
+
+        return user.getAttachmentType().getId();
+    }
+
+    @Named("mapToIntConflictStyle")
+    int mapToIntConflictStyle(User user) {
+
+        return user.getConflictStyle().getId();
+    }
+
+    @Named("mapToIntCommunicationFormat")
+    int mapToIntCommunicationFormat(User user) {
+
+        return user.getCommunicationFormat().getId();
+    }
+
+    @Named("mapToIntTravelStyle")
+    int mapToIntTravelStyle(User user) {
+
+        return user.getTravelStyle().getId();
+    }
+
+    @Named("mapToIntHumorStyle")
+    int mapToIntHumorStyle(User user) {
+
+        return user.getHumorStyle().getId();
+    }
+
+    @Named("mapToIntSocialEnergy")
+    int mapToIntSocialEnergy(User user) {
+
+        return user.getSocialEnergy().getId();
+    }
+
+    @Named("mapToIntPlanningStyle")
+    int mapToIntPlanningStyle(User user) {
+
+        return user.getPlanningStyle().getId();
+    }
+
+    @Named("mapToIntLifePace")
+    int mapToIntLifePace(User user) {
+
+        return user.getLifePace().getId();
     }
 
     @Named("mapToAge")

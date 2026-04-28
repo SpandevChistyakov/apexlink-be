@@ -1,4 +1,4 @@
-package com.spandev.dating.enumConverter;
+package com.spandev.dating.converter;
 
 import com.spandev.dating.enums.AccessType;
 import jakarta.persistence.AttributeConverter;

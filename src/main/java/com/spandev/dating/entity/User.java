@@ -1,6 +1,6 @@
 package com.spandev.dating.entity;
 
-import com.spandev.dating.enumConverter.*;
+import com.spandev.dating.converter.*;
 import com.spandev.dating.enums.*;
 import com.spandev.dating.enums.AccessType;
 import jakarta.persistence.*;
@@ -121,6 +121,38 @@ public class User {
     @Column(name = "goal")
     @Convert(converter = GoalConverter.class)
     private Goal goal;
+
+    @Column(name = "attachment_type")
+    @Convert(converter = AttachmentTypeConverter.class)
+    private AttachmentType attachmentType;
+
+    @Column(name = "conflict_style")
+    @Convert(converter = ConflictStyleConverter.class)
+    private ConflictStyle conflictStyle;
+
+    @Column(name = "communication_format")
+    @Convert(converter = CommunicationFormatConverter.class)
+    private CommunicationFormat communicationFormat;
+
+    @Column(name = "travel_style")
+    @Convert(converter = TravelStyleConverter.class)
+    private TravelStyle travelStyle;
+
+    @Column(name = "humor_style")
+    @Convert(converter = HumorStyleConverter.class)
+    private HumorStyle humorStyle;
+
+    @Column(name = "social_energy")
+    @Convert(converter = SocialEnergyConverter.class)
+    private SocialEnergy socialEnergy;
+
+    @Column(name = "planning_style")
+    @Convert(converter = PlanningStyleConverter.class)
+    private PlanningStyle planningStyle;
+
+    @Column(name = "life_pace")
+    @Convert(converter = LifePaceConverter.class)
+    private LifePace lifePace;
 
     @Column(name = "languages", length = 512)
     @Convert(converter = LanguagesListConverter.class)
