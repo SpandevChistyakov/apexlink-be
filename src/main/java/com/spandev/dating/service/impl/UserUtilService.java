@@ -12,6 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.Collections;
 
+import static com.spandev.dating.constant.Constants.MAX_AGE;
+import static com.spandev.dating.constant.Constants.MIN_AGE;
+
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -27,8 +30,16 @@ public class UserUtilService {
 
         user
                 .setUuidId(dto.getUuidId())
-                .setPartnerAgeFrom(18)
-                .setPartnerAgeTo(99)
+                .setAttachmentType(AttachmentType.NA)
+                .setConflictStyle(ConflictStyle.NA)
+                .setCommunicationFormat(CommunicationFormat.NA)
+                .setTravelStyle(TravelStyle.NA)
+                .setHumorStyle(HumorStyle.NA)
+                .setSocialEnergy(SocialEnergy.NA)
+                .setPlanningStyle(PlanningStyle.NA)
+                .setLifePace(LifePace.NA)
+                .setPartnerAgeFrom(MIN_AGE)
+                .setPartnerAgeTo(MAX_AGE)
                 .setPremium(Instant.now())
                 .setAccessType(AccessType.APP_USER)
                 .setIncognito(false)

@@ -301,6 +301,8 @@ public class UserServiceImpl implements UserService {
                 .setBalance(null)
                 .setEmail(null)
                 .setBirthDate(null)
+                .setAttachmentType(null)
+                .setConflictStyle(null)
                 .setActive(null)
                 .setIncognito(null)
                 .setHideFromNoPhoto(null)
