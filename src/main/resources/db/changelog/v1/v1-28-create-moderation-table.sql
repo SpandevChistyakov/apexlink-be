@@ -15,6 +15,8 @@ CREATE TABLE v1.moderation
     human_verdict      INTEGER,                           -- 1(approved), 2(rejected)
     human_checked_at   TIMESTAMP WITH TIME ZONE,
     human_moderator_id BIGINT,
+    appeal_status      INTEGER,                           -- 1(pending), 2(resolved)
+    final_status       INTEGER                  NOT NULL, -- 1(approved), 2(pending), 3(rejected)
     created_at         TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
     updated_at         TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
 
@@ -31,8 +33,13 @@ COMMENT
 ON COLUMN v1.moderation.ai_verdict IS '1=clean, 2=suspicious, 3=rejected';
 COMMENT
 ON COLUMN v1.moderation.human_verdict IS '1=approved, 2=rejected';
+COMMENT
+ON COLUMN v1.moderation.appeal_status IS '1=pending, 2=resolved';
+COMMENT
+ON COLUMN v1.moderation.final_status IS '1=approved, 2=pending, 3=rejected';
 
 CREATE INDEX moderation_user_idx ON v1.moderation (user_id);
+CREATE INDEX moderation_final_status_idx ON v1.moderation (final_status);
 CREATE INDEX moderation_pending_human_idx ON v1.moderation (ai_verdict, human_verdict) WHERE ai_verdict = 2 AND human_verdict IS NULL;
 
 /*--------------------------------------------------------------------------------------------------------------------*/

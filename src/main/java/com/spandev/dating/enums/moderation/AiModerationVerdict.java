@@ -1,4 +1,4 @@
-package com.spandev.dating.enums;
+package com.spandev.dating.enums.moderation;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
@@ -39,6 +39,14 @@ public enum AiModerationVerdict {
             throw new IllegalArgumentException("Неизвестный AiModerationVerdict ID: " + id);
         }
         return result;
+    }
+
+    public static AiModerationVerdict fromCode(String code) {
+        if (code == null) return null;
+        for (AiModerationVerdict v : values()) {
+            if (v.name.equalsIgnoreCase(code)) return v;
+        }
+        throw new IllegalArgumentException("Unknown AiModerationVerdict code: " + code);
     }
 
     @JsonValue

@@ -7,6 +7,7 @@ import com.spandev.dating.entity.PhotoDuplicate;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
+import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.photo.*;
 import com.spandev.dating.model.RecoveryStatusCache;
@@ -257,7 +258,8 @@ public class FileServiceImpl implements FileService {
                     .setPhotoHash(fileMeta.get("hash"))
                     .setDescription(fileMeta.get("description"))
                     .setUploadedAt(Instant.now())
-                    .setIsAvatar(isFirstPhoto);
+                    .setIsAvatar(isFirstPhoto)
+                    .setFinalStatus(FinalModerationStatus.PENDING);
 
             userPhotoRepository.save(userPhoto);
 

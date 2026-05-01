@@ -1,4 +1,4 @@
-package com.spandev.dating.enums;
+package com.spandev.dating.enums.moderation;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
@@ -6,15 +6,16 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.HashMap;
 import java.util.Map;
 
-public enum HumanModerationVerdict {
+public enum FinalModerationStatus {
 
     APPROVED(1, "approved"),
-    REJECTED(2, "rejected");
+    PENDING(2, "pending"),
+    REJECTED(3, "rejected");
 
-    private static final Map<Integer, HumanModerationVerdict> BY_ID = new HashMap<>();
+    private static final Map<Integer, FinalModerationStatus> BY_ID = new HashMap<>();
 
     static {
-        for (HumanModerationVerdict accessType : values()) {
+        for (FinalModerationStatus accessType : values()) {
             BY_ID.put(accessType.id, accessType);
         }
     }
@@ -23,19 +24,19 @@ public enum HumanModerationVerdict {
 
     private final String name;
 
-    HumanModerationVerdict(Integer id, String name) {
+    FinalModerationStatus(Integer id, String name) {
 
         this.id = id;
         this.name = name;
     }
 
     @JsonCreator
-    public static HumanModerationVerdict fromId(Integer id) {
+    public static FinalModerationStatus fromId(Integer id) {
 
         if (id == null) return null;
-        HumanModerationVerdict result = BY_ID.get(id);
+        FinalModerationStatus result = BY_ID.get(id);
         if (result == null) {
-            throw new IllegalArgumentException("Неизвестный HumanModerationVerdict ID: " + id);
+            throw new IllegalArgumentException("Неизвестный AccessType ID: " + id);
         }
         return result;
     }

@@ -1,6 +1,6 @@
 package com.spandev.dating.converter;
 
-import com.spandev.dating.enums.AiModerationVerdict;
+import com.spandev.dating.enums.moderation.AiModerationVerdict;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 

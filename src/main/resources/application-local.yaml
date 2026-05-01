@@ -123,6 +123,10 @@ app:
     password: "ffffffff"
     phone: "+7.123.123.12.12"
 
+  moderation:
+    service:
+      url: http://127.0.0.1:8000
+
 # =======================================================
 # DEBEZIUM CONNECTOR REGISTRATION
 # =======================================================

@@ -1,6 +1,7 @@
 package com.spandev.dating.service.util;
 
 import com.spandev.dating.dto.like.WSLikeStatsDto;
+import com.spandev.dating.dto.moderation.FieldModerationStatsDto;
 import com.spandev.dating.dto.view.ViewStatsDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
@@ -23,8 +24,7 @@ import java.util.UUID;
 
 import static com.spandev.dating.constant.Constants.DELETE;
 import static com.spandev.dating.constant.Constants.HASH;
-import static com.spandev.dating.constant.RedisKey.USER_LIKES_STATS;
-import static com.spandev.dating.constant.RedisKey.USER_VIEWS_STATS;
+import static com.spandev.dating.constant.RedisKey.*;
 
 @Slf4j
 @Component
@@ -41,11 +41,16 @@ public class CacheUtil {
 
     private final RecoveryStatusCache recoveryStatusCache;
 
+    private final MapperUtil mapperUtil;
+
     @Value("${app.minio.user.photos.bucket}")
     private String userPhotosBucket;
 
     @Value("${app.cache.statistics-ttl}")
     private int statisticsTtl;
+
+    @Value("${app.cache.fields-moderation-ttl}")
+    private int fieldsModerationTtl;
 
 
     public String generatePhotoUrl(UUID userUuid, UserPhoto photo, PhotoSize size, int expirySeconds) {
@@ -118,6 +123,28 @@ public class CacheUtil {
         } catch (Exception e) {
 
             log.warn("Failed to cache view stats for userUuid {}: {}", userUuid, e.getMessage());
+            recoveryRepository.setRecoveryStatus(true);
+        }
+    }
+
+    public void saveFieldsModerationStatsToRedis(UUID userUuid, FieldModerationStatsDto stats) {
+
+        boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
+        if (recoveryInProgress) return;
+
+        try {
+
+            String key = FIELDS_MODERATION_STATS + userUuid;
+            String value = mapperUtil.objToJsonString(stats);
+
+            redisTemplate.opsForValue().set(key, value);
+            redisTemplate.expire(key, Duration.ofSeconds(fieldsModerationTtl));
+
+            log.debug("FieldModerationStats cached in redis. UserUuid {}", userUuid);
+
+        } catch (Exception e) {
+
+            log.warn("Failed to cache FieldModerationStats for userUuid {}: {}", userUuid, e.getMessage());
             recoveryRepository.setRecoveryStatus(true);
         }
     }
@@ -218,6 +245,7 @@ public class CacheUtil {
      * Инвалидирует кэш статистики лайков пользователя.
      */
     public void invalidateStatsCache(UUID userUuid) {
+
         String cacheKey = USER_LIKES_STATS + userUuid;
         try {
             redisTemplate.delete(cacheKey);

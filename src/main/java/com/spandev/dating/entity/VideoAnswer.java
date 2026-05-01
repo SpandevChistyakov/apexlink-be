@@ -1,10 +1,10 @@
 package com.spandev.dating.entity;
 
-import com.spandev.dating.converter.AiModerationVerdictConverter;
-import com.spandev.dating.converter.HumanModerationVerdictConverter;
-import com.spandev.dating.converter.VideoAnswerTypeConverter;
-import com.spandev.dating.enums.AiModerationVerdict;
-import com.spandev.dating.enums.HumanModerationVerdict;
+import com.spandev.dating.converter.*;
+import com.spandev.dating.enums.moderation.AiModerationVerdict;
+import com.spandev.dating.enums.moderation.AppealStatus;
+import com.spandev.dating.enums.moderation.FinalModerationStatus;
+import com.spandev.dating.enums.moderation.HumanModerationVerdict;
 import com.spandev.dating.enums.VideoAnswerType;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -76,6 +76,14 @@ public class VideoAnswer {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "human_moderator_id")
     private User humanModerator;
+
+    @Column(name = "appeal_status")
+    @Convert(converter = AppealStatusConverter.class)
+    private AppealStatus appealStatus;
+
+    @Column(name = "final_status", nullable = false)
+    @Convert(converter = FinalModerationStatusConverter.class)
+    private FinalModerationStatus finalStatus;
 
     @PrePersist
     void onCreate() {

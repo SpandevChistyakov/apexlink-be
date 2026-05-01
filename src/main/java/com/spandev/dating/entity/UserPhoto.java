@@ -1,9 +1,13 @@
 package com.spandev.dating.entity;
 
 import com.spandev.dating.converter.AiModerationVerdictConverter;
+import com.spandev.dating.converter.AppealStatusConverter;
+import com.spandev.dating.converter.FinalModerationStatusConverter;
 import com.spandev.dating.converter.HumanModerationVerdictConverter;
-import com.spandev.dating.enums.AiModerationVerdict;
-import com.spandev.dating.enums.HumanModerationVerdict;
+import com.spandev.dating.enums.moderation.AiModerationVerdict;
+import com.spandev.dating.enums.moderation.AppealStatus;
+import com.spandev.dating.enums.moderation.FinalModerationStatus;
+import com.spandev.dating.enums.moderation.HumanModerationVerdict;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -67,5 +71,13 @@ public class UserPhoto {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "human_moderator_id")
     private User humanModerator;
+
+    @Column(name = "appeal_status")
+    @Convert(converter = AppealStatusConverter.class)
+    private AppealStatus appealStatus;
+
+    @Column(name = "final_status", nullable = false)
+    @Convert(converter = FinalModerationStatusConverter.class)
+    private FinalModerationStatus finalStatus;
 
 }

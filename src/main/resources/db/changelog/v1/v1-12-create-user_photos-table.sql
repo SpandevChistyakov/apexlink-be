@@ -16,12 +16,14 @@ CREATE TABLE v1.user_photos
     uploaded_at        TIMESTAMP WITH TIME ZONE NOT NULL,
     is_avatar          BOOLEAN                  NOT NULL,
     description        VARCHAR(50),
-    ai_verdict         INTEGER,       -- 1(clean), 2(suspicious), 3(rejected)
-    ai_score           DECIMAL(4, 3), -- 0.000–1.000
+    ai_verdict         INTEGER,                           -- 1(clean), 2(suspicious), 3(rejected)
+    ai_score           DECIMAL(4, 3),                     -- 0.000–1.000
     ai_checked_at      TIMESTAMP WITH TIME ZONE,
-    human_verdict      INTEGER,       -- 1(approved), 2(rejected)
+    human_verdict      INTEGER,                           -- 1(approved), 2(rejected)
     human_checked_at   TIMESTAMP WITH TIME ZONE,
-    human_moderator_id BIGINT
+    human_moderator_id BIGINT,
+    appeal_status      INTEGER,                           -- 1(pending), 2(resolved)
+    final_status       INTEGER                  NOT NULL  -- 1(approved), 2(pending), 3(rejected)
 );
 
 ALTER TABLE v1.user_photos
@@ -34,6 +36,7 @@ ALTER TABLE v1.user_photos
 
 CREATE INDEX idx_user_photos_photo_hash ON v1.user_photos (photo_hash);
 CREATE INDEX user_photos_user_idx ON v1.user_photos (user_id);
+CREATE INDEX user_photos_final_status_idx ON v1.user_photos (final_status);
 CREATE INDEX user_photos_pending_human_idx ON v1.user_photos (ai_verdict, human_verdict) WHERE ai_verdict = 2 AND human_verdict IS NULL;
 
 /*--------------------------------------------------------------------------------------------------------------------*/

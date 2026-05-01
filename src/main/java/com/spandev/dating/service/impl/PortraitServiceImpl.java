@@ -6,15 +6,22 @@ import com.spandev.dating.entity.AutoPortrait;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.repository.AutoPortraitRepository;
+import com.spandev.dating.service.iface.ModerationService;
 import com.spandev.dating.service.iface.PortraitService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.lang.reflect.Field;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
+
+import static com.spandev.dating.constant.RedisKey.FIELDS_MODERATION_STATS;
 
 @Slf4j
 @Service
@@ -26,6 +33,10 @@ public class PortraitServiceImpl implements PortraitService {
     private final AutoPortraitRepository portraitRepository;
 
     private final UserCacheService userCacheService;
+
+    private final ModerationService moderationService;
+
+    private final RedisTemplate<String, String> redisTemplate;
 
     @Override
     @Transactional
@@ -51,6 +62,8 @@ public class PortraitServiceImpl implements PortraitService {
                 portrait = updatePortrait(portrait, currentUser, portraitDto);
             }
 
+            moderatePortrait(portraitDto, currentUser);
+
             portrait = portraitRepository.save(portrait);
             updatedDto = portraitMapper.toDto(portrait);
             currentUser.setAutoPortrait(portrait);
@@ -62,6 +75,8 @@ public class PortraitServiceImpl implements PortraitService {
             }
         }
 
+        String cacheKey = FIELDS_MODERATION_STATS + currentUser.getUuidId();
+        redisTemplate.delete(cacheKey);
         userCacheService.evictProfileCache(currentUser.getUuidId());
         log.debug("УСПЕШНО! Портрет обновил");
 
@@ -131,6 +146,37 @@ public class PortraitServiceImpl implements PortraitService {
 
         log.info("Обновляю портрет для пользователя с UUID {}", currentUser.getUuidId());
         return portraitMapper.updateFromDto(portraitDto, portrait);
+    }
+
+    private void moderatePortrait(PortraitDto portraitDto, User currentUser) {
+
+        Map<String, String> portraitFields = getPortraitFields(portraitDto);
+        moderationService.moderateBatch(currentUser.getId(), portraitFields);
+    }
+
+    private Map<String, String> getPortraitFields(PortraitDto portraitDto) {
+
+        Map<String, String> result = new HashMap<>();
+
+        for (Field f : portraitDto.getClass().getDeclaredFields()) {
+            if (f.getName().equals("userId")) continue;
+
+            f.setAccessible(true);
+            try {
+                Object value = f.get(portraitDto);
+                if (value != null && !value.toString().isEmpty()) {
+                    result.put(toSnakeCase(f.getName()), value.toString());
+                }
+            } catch (IllegalAccessException ignored) {
+            }
+        }
+
+        return result;
+    }
+
+    private String toSnakeCase(String camelCase) {
+
+        return camelCase.replaceAll("([A-Z])", "_$1").toLowerCase();
     }
 
 }

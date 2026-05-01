@@ -1,11 +1,11 @@
 package com.spandev.dating.entity;
 
-import com.spandev.dating.converter.AiModerationVerdictConverter;
-import com.spandev.dating.converter.HumanModerationVerdictConverter;
-import com.spandev.dating.converter.UserFieldConverter;
-import com.spandev.dating.enums.AiModerationVerdict;
-import com.spandev.dating.enums.HumanModerationVerdict;
+import com.spandev.dating.converter.*;
 import com.spandev.dating.enums.UserField;
+import com.spandev.dating.enums.moderation.AiModerationVerdict;
+import com.spandev.dating.enums.moderation.AppealStatus;
+import com.spandev.dating.enums.moderation.FinalModerationStatus;
+import com.spandev.dating.enums.moderation.HumanModerationVerdict;
 import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -61,6 +61,14 @@ public class Moderation {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "human_moderator_id")
     private User humanModerator;
+
+    @Column(name = "appeal_status")
+    @Convert(converter = AppealStatusConverter.class)
+    private AppealStatus appealStatus;
+
+    @Column(name = "final_status", nullable = false)
+    @Convert(converter = FinalModerationStatusConverter.class)
+    private FinalModerationStatus finalStatus;
 
     @Column(name = "created_at", nullable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE")
     private Instant createdAt;

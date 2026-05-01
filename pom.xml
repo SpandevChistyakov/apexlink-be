@@ -165,6 +165,12 @@
             <version>${auth0-jwt.version}</version>
         </dependency>
 
+        <!-- Feign client -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+
         <!-- Storage -->
         <dependency>
             <groupId>io.minio</groupId>

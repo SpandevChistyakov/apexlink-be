@@ -2,12 +2,15 @@ package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.dto.moderation.FieldModerationStatsDto;
 import com.spandev.dating.dto.user.*;
 import com.spandev.dating.dto.view.ViewStatsDto;
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
+import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.events.UserEvents;
+import com.spandev.dating.exception.moderation.ContentRejectedException;
 import com.spandev.dating.exception.security.PasswordNotCorrectException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.PortraitMapper;
@@ -15,12 +18,10 @@ import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.*;
 import com.spandev.dating.service.iface.AsyncPhotoService;
+import com.spandev.dating.service.iface.ModerationService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserService;
-import com.spandev.dating.service.util.CacheUtil;
-import com.spandev.dating.service.util.HmacUtil;
-import com.spandev.dating.service.util.Status;
-import com.spandev.dating.service.util.UtilService;
+import com.spandev.dating.service.util.*;
 import com.spandev.dating.validator.iface.CityValidator;
 import com.spandev.dating.validator.iface.PersonalDataValidator;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import static com.spandev.dating.constant.Constants.*;
@@ -48,8 +50,6 @@ import static com.spandev.dating.constant.RedisKey.*;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-
-    private final UserSessionRepository sessionRepository;
 
     private final ProfileViewRepository viewRepository;
 
@@ -86,6 +86,10 @@ public class UserServiceImpl implements UserService {
     private final FavoriteRepository favoriteRepository;
 
     private final RecoveryStatusCache recoveryStatusCache;
+
+    private final ModerationService moderationService;
+
+    private final FieldModerationStatsUtil fieldModerationStatsUtil;
 
     @Override
     @Transactional(readOnly = true)
@@ -289,9 +293,44 @@ public class UserServiceImpl implements UserService {
 
     private void hideFieldsIfNotMyProfile(UserProfileDto profileDto) {
 
-        if (profileDto.getAutoPortrait() != null) {
-            profileDto.getAutoPortrait().setUserId(null);
+        FieldModerationStatsDto statsDto = fieldModerationStatsUtil.getStats(profileDto.getUuid());
+
+        if (statsDto != null) {
+
+            Map<String, FieldModerationStatsDto.FieldModerationData> statsMap = statsDto.getModerationStatsMap();
+
+            if (profileDto.getAutoPortrait() != null) {
+                PortraitDto portrait = profileDto.getAutoPortrait();
+                portrait.setUserId(null);
+
+                hideIfNotApproved(portrait.getHobbies(), statsMap, "hobbies", portrait::setHobbies);
+                hideIfNotApproved(portrait.getWeekendIdeal(), statsMap, "weekendIdeal", portrait::setWeekendIdeal);
+                hideIfNotApproved(portrait.getCulturalTaste(), statsMap, "culturalTaste", portrait::setCulturalTaste);
+                hideIfNotApproved(portrait.getCurrentDream(), statsMap, "currentDream", portrait::setCurrentDream);
+                hideIfNotApproved(portrait.getWorkPassion(), statsMap, "workPassion", portrait::setWorkPassion);
+                hideIfNotApproved(portrait.getChosenSuperpower(), statsMap, "chosenSuperpower", portrait::setChosenSuperpower);
+                hideIfNotApproved(portrait.getTimeTravelDestination(), statsMap, "timeTravelDestination", portrait::setTimeTravelDestination);
+                hideIfNotApproved(portrait.getDreamDinnerGuest(), statsMap, "dreamDinnerGuest", portrait::setDreamDinnerGuest);
+            }
+
+            hideIfNotApproved(profileDto.getAboutMe(), statsMap, "aboutMe", profileDto::setAboutMe);
+            hideIfNotApproved(profileDto.getAboutPartner(), statsMap, "aboutPartner", profileDto::setAboutPartner);
         }
+
+        clearPrivateFields(profileDto);
+    }
+
+    private void hideIfNotApproved(String value, Map<String, FieldModerationStatsDto.FieldModerationData> statsMap,
+                                   String fieldName, Consumer<String> setter) {
+
+        if (value == null || value.isEmpty()) return;
+        FieldModerationStatsDto.FieldModerationData data = statsMap.get(fieldName);
+        if (data == null || data.getFinalStatus() != FinalModerationStatus.APPROVED) {
+            setter.accept(null);
+        }
+    }
+
+    private void clearPrivateFields(UserProfileDto profileDto) {
 
         profileDto
                 .setBalance(null)
@@ -740,24 +779,33 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public ServerResponse<UserProfileDto> updateUserData(ProfileFieldDto dto, User currentUser) {
 
-        String data = utilService.sanitizeProfileFieldText(dto.getData());
+        String data = utilService.sanitizeProfileFieldText(dto.getContent());
 
         try {
 
             log.info("Иду за пользователем в базу. ID: {}", currentUser.getId());
-            User userEntity = userRepository.findByUuidId(currentUser.getUuidId())
+            User user = userRepository.findByUuidId(currentUser.getUuidId())
                     .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с UUID " + currentUser.getUuidId()));
 
-            log.info("Пользователя получил.");
+            log.debug("Пользователя получил.");
 
-            updField(dto.getField(), data, userEntity);
+            String key = FIELDS_MODERATION_STATS + user.getUuidId();
+            redisTemplate.delete(key);
+
+            if (data != null && !data.isBlank()) {
+
+                String snakeName = UserField.fromCamelName(dto.getField()).getSnakeName();
+                moderationService.moderate(user.getId(), snakeName, dto.getContent());
+            }
+
+            updField(dto.getField(), data, user);
 
             log.debug("Хочу смапить пользователя на UserProfileDto");
-            UserProfileDto newUser = userMapper.buildUserProfileDto(userEntity, userEntity.getEmailHash());
+            UserProfileDto newUser = userMapper.buildUserProfileDto(user, user.getEmailHash());
             setViewsData(currentUser.getUuidId(), currentUser, newUser);
             log.debug("УСПЕШНО! UserProfileDto создал. Возвращаю");
 
-            userCacheService.evictProfileCache(userEntity.getUuidId());
+            userCacheService.evictProfileCache(user.getUuidId());
 
             return new ServerResponse<UserProfileDto>().setPayload(newUser).setStatus(Status.SUCCESS);
         } catch (UserNotFoundException e) {

@@ -97,7 +97,8 @@ public class SecurityConfig {
                                 "/api/discovery/a-search/**",
                                 "/api/discovery/admirers/**",
                                 "/api/profiles",
-                                "/api/messages/chatPreview"
+                                "/api/messages/chatPreview",
+                                "/api/moderation/**"
                         ).authenticated()
 
                         .requestMatchers(HttpMethod.PUT,

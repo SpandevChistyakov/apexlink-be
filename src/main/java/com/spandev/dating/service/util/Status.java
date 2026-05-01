@@ -74,6 +74,7 @@ public class Status {
     public static final Status FILE_READ_ERROR = new Status(400, "FILE_READ_ERROR", "Ошибка чтения файла");
     public static final Status NO_SUCH_ALGORITHM_EXCEPTION = new Status(400, "NO_SUCH_ALGORITHM_EXCEPTION", "Алгоритм не найден");
     public static final Status INCORRECT_TYPE_EMAIL_CONFIRMATION_TOKEN = new Status(400, "INCORRECT_TYPE_EMAIL_CONFIRMATION_TOKEN", "Неверный тип токена");
+    public static final Status CONTENT_REJECTED = new Status(400, "CONTENT_REJECTED", "Контент отклонён модерацией");
 
     // --- 401 Unauthorized ---
     public static final Status UNAUTHORIZED = new Status(401, "UNAUTHORIZED", "Требуется авторизация");

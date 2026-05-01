@@ -101,6 +101,10 @@ app:
     password: ${SUPER_ADMIN_PASSWORD_KEY}
     phone: ${SUPER_ADMIN_PHONE_KEY}
 
+  moderation:
+    service:
+      url: ${MODERATION_SERVICE_URL_KEY}
+
 # =======================================================
 # KAFKA TOPICS (prod)
 # =======================================================

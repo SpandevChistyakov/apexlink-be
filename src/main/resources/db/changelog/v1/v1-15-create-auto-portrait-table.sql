@@ -11,13 +11,14 @@ CREATE TABLE v1.auto_portrait
     id                      BIGINT PRIMARY KEY                DEFAULT nextval('v1.auto_portrait_seq'::regclass),
     user_id                 BIGINT                   NOT NULL UNIQUE,
 
+    /* === 1. ОБЩЕЕ === */
     hobbies                 VARCHAR(500),
     weekend_ideal           VARCHAR(500),
     cultural_taste          VARCHAR(500),
     current_dream           VARCHAR(500),
     work_passion            VARCHAR(500),
 
-    /* === 6. ГИПОТЕТИЧЕСКОЕ И ФИЛОСОФСКОЕ === */
+    /* === 2. ГИПОТЕТИЧЕСКОЕ И ФИЛОСОФСКОЕ === */
     chosen_superpower       VARCHAR(500),
     time_travel_destination VARCHAR(500),
     dream_dinner_guest      VARCHAR(500),

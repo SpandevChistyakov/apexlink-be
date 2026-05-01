@@ -11,5 +11,5 @@ public class ProfileFieldDto {
 
     private String field;
 
-    private String data;
+    private String content;
 }
