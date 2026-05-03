@@ -1,11 +1,11 @@
 package com.spandev.dating.entity;
 
 import com.spandev.dating.converter.*;
+import com.spandev.dating.enums.VideoAnswerType;
 import com.spandev.dating.enums.moderation.AiModerationVerdict;
 import com.spandev.dating.enums.moderation.AppealStatus;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.enums.moderation.HumanModerationVerdict;
-import com.spandev.dating.enums.VideoAnswerType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,8 +22,8 @@ import java.time.Instant;
 public class VideoAnswer {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "VIDEO_ANSWER_SEQ")
-    @SequenceGenerator(name = "VIDEO_ANSWER_SEQ", sequenceName = "v1.VIDEO_ANSWER_SEQ", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "video_answer_seq")
+    @SequenceGenerator(name = "video_answer_seq", sequenceName = "v1.video_answer_seq", allocationSize = 1)
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
 
@@ -87,6 +87,7 @@ public class VideoAnswer {
 
     @PrePersist
     void onCreate() {
+
         if (createdAt == null) {
             createdAt = Instant.now();
         }

@@ -35,8 +35,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.*;
 
-import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
-
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -332,9 +330,8 @@ public class UserCacheServiceImpl implements UserCacheService {
     }
 
     @Override
-    public void evictAllPhotoUrlsCacheByUserUuid(UUID userUuid) {
+    public void deleteByKeyFromRedisTemplate(String cacheKey) {
 
-        String cacheKey = USER_PHOTO_URL_KEY + userUuid;
         try {
 
             boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();

@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
+
 @Slf4j
 @RestController
 @RequiredArgsConstructor
@@ -45,7 +47,8 @@ public class CacheController {
     @Operation(description = "Удалить все данные из кэша URL ссылок пользователя по userUuid")
     public void deleteFullPhotoUrls(@PathVariable UUID userUuid) {
 
-        userCacheService.evictAllPhotoUrlsCacheByUserUuid(userUuid);
+        String cacheKey = USER_PHOTO_URL_KEY + userUuid;
+        userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
     }
 
     @DeleteMapping("/videos/{userUuid}")

@@ -26,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
+import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -70,7 +72,9 @@ public class UserPhotoServiceImpl implements UserPhotoService {
         userRepository.save(user);
 
         userCacheService.evictProfileCache(user.getUuidId());
-        userCacheService.evictAllPhotoUrlsCacheByUserUuid(user.getUuidId());
+
+        String cacheKey = USER_PHOTO_URL_KEY + user.getUuidId();
+        userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
         user.setPhotoAccessVersion(user.getPhotoAccessVersion() + 1);
 
         eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
@@ -108,7 +112,9 @@ public class UserPhotoServiceImpl implements UserPhotoService {
         }
 
         userCacheService.evictProfileCache(user.getUuidId());
-        userCacheService.evictAllPhotoUrlsCacheByUserUuid(user.getUuidId());
+
+        String cacheKey = USER_PHOTO_URL_KEY + user.getUuidId();
+        userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
 
         user.setProfileVersion(user.getProfileVersion() + 1);
         user.setPhotoAccessVersion(user.getPhotoAccessVersion() + 1);
@@ -145,7 +151,9 @@ public class UserPhotoServiceImpl implements UserPhotoService {
 
         photo.setDescription(description);
         upgradePhotoVersion(currentUser);
-        userCacheService.evictAllPhotoUrlsCacheByUserUuid(currentUser.getUuidId());
+
+        String cacheKey = USER_PHOTO_URL_KEY + currentUser.getUuidId();
+        userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
         userCacheService.evictProfileCache(currentUser.getUuidId());
 
         log.info("Описание фото обновлено. Фото: {}, Пользователь: {}",

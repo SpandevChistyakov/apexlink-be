@@ -39,7 +39,7 @@ public interface UserCacheService {
 
     void evictVideoCache(UUID uuid);
 
-    void evictAllPhotoUrlsCacheByUserUuid(UUID userUuid);
+    void deleteByKeyFromRedisTemplate(String cacheKey);
 
     void evictAllProfilesCache();
 }

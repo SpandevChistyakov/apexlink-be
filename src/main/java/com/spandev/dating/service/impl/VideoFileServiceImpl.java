@@ -6,6 +6,7 @@ import com.spandev.dating.dto.VideoUploadRequest;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.VideoAnswer;
 import com.spandev.dating.enums.VideoAnswerType;
+import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.common.GetBytesException;
 import com.spandev.dating.exception.video.InvalidVideoException;
@@ -22,7 +23,6 @@ import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -36,7 +36,6 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
-import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -346,7 +345,7 @@ public class VideoFileServiceImpl implements VideoFileService {
                 .setDuration(duration)
                 .setMimeType(videoFile.getContentType())
                 .setHasWatermark(hasWatermark)
-                .setCreatedAt(Instant.now());
+                .setFinalStatus(FinalModerationStatus.PENDING);
 
         videoAnswerRepository.save(videoAnswer);
 

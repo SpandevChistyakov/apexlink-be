@@ -10,7 +10,6 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.events.UserEvents;
-import com.spandev.dating.exception.moderation.ContentRejectedException;
 import com.spandev.dating.exception.security.PasswordNotCorrectException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.PortraitMapper;
@@ -311,6 +310,7 @@ public class UserServiceImpl implements UserService {
                 hideIfNotApproved(portrait.getChosenSuperpower(), statsMap, "chosenSuperpower", portrait::setChosenSuperpower);
                 hideIfNotApproved(portrait.getTimeTravelDestination(), statsMap, "timeTravelDestination", portrait::setTimeTravelDestination);
                 hideIfNotApproved(portrait.getDreamDinnerGuest(), statsMap, "dreamDinnerGuest", portrait::setDreamDinnerGuest);
+                hideIfNotApproved(portrait.getOneRuleAsRuler(), statsMap, "oneRuleAsRuler", portrait::setOneRuleAsRuler);
             }
 
             hideIfNotApproved(profileDto.getAboutMe(), statsMap, "aboutMe", profileDto::setAboutMe);

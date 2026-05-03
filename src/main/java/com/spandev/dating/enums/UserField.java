@@ -19,7 +19,7 @@ public enum UserField {
     CULTURAL_TASTE(5, "cultural_taste", "culturalTaste", "Что вас вдохновляет (кино, музыка, книги)"),
     CURRENT_DREAM(6, "current_dream", "currentDream", "О чем мечтаете"),
     WORK_PASSION(7, "work_passion", "workPassion", "Что вас вдохновляет в работе (главном занятии)"),
-    CHOSEN_SUPER_POWER(8, "chosen_super_power", "chosenSuperPower", "Сверхспособность"),
+    CHOSEN_SUPERPOWER(8, "chosen_superpower", "chosenSuperpower", "Сверхспособность"),
     TIME_TRAVEL_DESTINATION(9, "time_travel_destination", "timeTravelDestination", "Машина времени: пункт назначения"),
     DREAM_DINNER_GUEST(10, "dream_dinner_guest", "dreamDinnerGuest", "Разговор с любым человеком, когда-либо жившим на земле"),
     ONE_RULE_AS_RULER(11, "one_rule_as_ruler", "oneRuleAsRuler", "Если бы вы были правителем...");

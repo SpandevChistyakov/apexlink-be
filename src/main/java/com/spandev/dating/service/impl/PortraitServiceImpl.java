@@ -76,7 +76,7 @@ public class PortraitServiceImpl implements PortraitService {
         }
 
         String cacheKey = FIELDS_MODERATION_STATS + currentUser.getUuidId();
-        redisTemplate.delete(cacheKey);
+        userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
         userCacheService.evictProfileCache(currentUser.getUuidId());
         log.debug("УСПЕШНО! Портрет обновил");
 
