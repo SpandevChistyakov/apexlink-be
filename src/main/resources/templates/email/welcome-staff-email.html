@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добро пожаловать в команду ApexLink!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', 'Helvetica Neue', Helvetica, sans-serif;
+            line-height: 1.6;
+            color: #1E2A3A;
+            background: linear-gradient(135deg, #1A2A6C, #b21f6b, #fdbb4d);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 620px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35);
+        }
+        .header {
+            background: linear-gradient(135deg, #0F2027, #203A43, #2C5364);
+            padding: 36px 32px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+        .header h1 {
+            font-size: 30px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            letter-spacing: -0.3px;
+        }
+        .header .badge-staff {
+            display: inline-block;
+            background: rgba(255,215,0,0.2);
+            backdrop-filter: blur(4px);
+            border-radius: 60px;
+            padding: 6px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 10px;
+            border: 1px solid rgba(255,215,0,0.5);
+            color: #FFE484;
+        }
+        .header p {
+            font-size: 16px;
+            opacity: 0.85;
+            margin-top: 10px;
+        }
+        .content {
+            padding: 44px 36px;
+        }
+        .greeting-block {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .greeting-block h2 {
+            font-size: 24px;
+            color: #1F2B3C;
+            margin-bottom: 8px;
+        }
+        .greeting-block p {
+            color: #4A5B6E;
+            font-size: 15px;
+        }
+        .staff-card {
+            background: #F1F5FE;
+            border-radius: 24px;
+            padding: 28px 30px;
+            margin: 30px 0;
+            border: 1px solid #E0E9FF;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.02);
+        }
+        .credential-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #DCE5F5;
+        }
+        .credential-row:last-child {
+            border-bottom: none;
+        }
+        .credential-label {
+            font-weight: 700;
+            color: #2C3E50;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .credential-value {
+            font-weight: 700;
+            color: #1E4D8F;
+            font-size: 16px;
+            background: white;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-family: monospace;
+        }
+        .role-highlight {
+            background: #e9ecf9;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-weight: 700;
+            color: #b21f6b;
+        }
+        .admin-access {
+            background: #2C5364;
+            border-radius: 20px;
+            padding: 20px 24px;
+            margin: 28px 0;
+            color: white;
+            text-align: center;
+        }
+        .admin-access p {
+            font-size: 14px;
+            margin-top: 8px;
+            opacity: 0.9;
+        }
+        .token-section {
+            text-align: center;
+            margin: 32px 0;
+        }
+        .token-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #3A546D;
+            margin-bottom: 12px;
+            letter-spacing: 0.8px;
+        }
+        .token-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: #C44569;
+            letter-spacing: 4px;
+            background: #FFF2F5;
+            padding: 14px 18px;
+            border-radius: 28px;
+            border: 2px solid #FFABCA;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+        .security-notice {
+            background: #FEF6E0;
+            border-left: 5px solid #FDbb4d;
+            padding: 22px 24px;
+            border-radius: 20px;
+            margin: 30px 0 20px;
+        }
+        .security-notice h3 {
+            color: #BC6F25;
+            margin-bottom: 12px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .security-notice ul {
+            padding-left: 22px;
+            color: #4A3B22;
+        }
+        .security-notice li {
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .staff-note {
+            background: #EAF7F0;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            border: 1px solid #B8E0C2;
+        }
+        .action-button {
+            display: inline-block;
+            background: linear-gradient(95deg, #144272, #2C5A8C);
+            color: white;
+            text-align: center;
+            padding: 14px 28px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 15px;
+            margin: 12px 0;
+            border: none;
+            width: auto;
+            transition: 0.2s;
+        }
+        .footer {
+            text-align: center;
+            padding: 28px 24px;
+            background: #F7F9FC;
+            color: #6C7A8E;
+            font-size: 12px;
+            border-top: 1px solid #E2E8F2;
+        }
+        .brand {
+            font-weight: 800;
+            background: linear-gradient(120deg, #b21f6b, #1A2A6C);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        @media (max-width: 560px) {
+            .content {
+                padding: 28px 20px;
+            }
+            .header {
+                padding: 28px 20px;
+            }
+            .credential-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .token-value {
+                font-size: 24px;
+                letter-spacing: 2px;
+            }
+        }
+        hr {
+            margin: 12px 0;
+            border: none;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #ccc, transparent);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>✨ ДОБРО ПОЖАЛОВАТЬ В КОМАНДУ ✨</h1>
+        <div class="badge-staff">🔐 Сотрудник ApexLink</div>
+        <p>Доступ к админ-панели • Корпоративная безопасность</p>
+    </div>
+
+    <div class="content">
+        <div class="greeting-block">
+            <h2>Здравствуйте, {{name}}!</h2>
+            <p>Ваша учётная запись сотрудника успешно создана. Теперь вы имеете доступ к рабочему порталу ApexLink и внутренним инструментам платформы.</p>
+        </div>
+
+        <!-- Блок с учётными данными и ролью -->
+        <div class="staff-card">
+            <div class="credential-row">
+                <span class="credential-label">📧 Корпоративный email:</span>
+                <span class="credential-value">{{email}}</span>
+            </div>
+            <div class="credential-row">
+                <span class="credential-label">🔑 Временный пароль:</span>
+                <span class="credential-value">{{password}}</span>
+            </div>
+            <div class="credential-row">
+                <span class="credential-label">👤 Роль сотрудника:</span>
+                <span class="credential-value role-highlight">{{role}}</span>
+            </div>
+        </div>
+
+        <!-- Токен для двухфакторной настройки (если нужно) -->
+<!--        <div class="token-section">-->
+<!--            <div class="token-label">⚡ ОДНОРАЗОВЫЙ ТОКЕН ПОДТВЕРЖДЕНИЯ (2FA Setup)</div>-->
+<!--            <div class="token-value">{{token}}</div>-->
+<!--            <p style="font-size: 12px; color: #706c7a; margin-top: 12px;">Используйте этот токен для настройки двухфакторной аутентификации в течение 10 минут.</p>-->
+<!--        </div>-->
+
+        <!-- Специфический блок для сотрудников: админ-панель и доступы -->
+        <div class="admin-access">
+            <strong style="font-size: 17px;">🛡️ Вход в панель управления</strong>
+            <p style="margin-top: 8px;">Авторизуйтесь на корпоративном портале:<br>
+                <span style="background: #00000030; padding: 5px 10px; border-radius: 30px; font-family: monospace;">https://admin.apexlink.company/dashboard</span></p>
+            <p>⚠️ Используйте свой email и временный пароль, который указан выше. При первом входе система потребует сменить пароль.</p>
+        </div>
+
+        <!-- Правила безопасности с акцентом на служебную информацию -->
+        <div class="security-notice">
+            <h3>🔒 ◈ КОРПОРАТИВНЫЕ ПРАВИЛА БЕЗОПАСНОСТИ ◈</h3>
+            <ul>
+                <li><strong>✔️ Никогда не передавайте</strong> свой пароль или токен доступа сторонним лицам, даже внутри компании.</li>
+                <li><strong>✔️ Обязательно смените временный пароль</strong> при первом входе в аккаунт сотрудника.</li>
+                <li><strong>✔️ Доступ к персональным данным пользователей</strong> строго регламентирован. Любые действия логируются.</li>
+                <li><strong>✔️ Выход из системы</strong> после завершения рабочей сессии — обязателен на публичных устройствах.</li>
+<!--                <li><strong>✔️ Токен {{token}}</strong> действителен только для привязки 2FA и теряет силу через 10 минут.</li>-->
+                <li><strong>✔️ Сообщите администратору</strong> если вы не запрашивали создание учётной записи сотрудника.</li>
+            </ul>
+        </div>
+
+        <div class="staff-note">
+            <span style="font-size: 22px;">📋</span>
+            <p style="font-weight: 600; margin: 5px 0;">Важные ссылки и ресурсы</p>
+            <p style="font-size: 13px;">• База знаний сотрудников: <strong>help.apexlink.internal</strong><br>
+                • График дежурств и KPI доступны в личном кабинете после авторизации.<br>
+                • Техническая поддержка для сотрудников: <strong>support-team@apexlink.company</strong></p>
+            <hr>
+            <p style="font-size: 12px; margin-top: 12px;">После получения доступа вы сможете работать с модерацией, отчётами и управлением пользователями в рамках вашей роли: <strong style="background: #d9e3f0; padding: 2px 8px; border-radius: 16px;">{{role}}</strong>.</p>
+        </div>
+
+        <p style="text-align: center; color: #5F6F85; font-size: 13px; margin: 20px 0 0 0;">
+            Данное письмо содержит конфиденциальную информацию. Не пересылайте его третьим лицам.
+        </p>
+        <p style="text-align: center; font-size: 13px; margin-top: 10px;">
+            <span style="background: #f0f2fa; padding: 4px 12px; border-radius: 50px;">🔐 Система внутренней безопасности ApexLink</span>
+        </p>
+    </div>
+
+    <div class="footer">
+        <p>Это автоматическое служебное сообщение. Пожалуйста, не отвечайте на него.</p>
+        <p>&copy; 2025 <span class="brand">ApexLink</span> — платформа для значимых знакомств. Все права защищены.</p>
+        <p style="margin-top: 8px;">📌 Данный email отправлен в рамках процесса онбординга сотрудников.</p>
+    </div>
+</div>
+</body>
+</html>

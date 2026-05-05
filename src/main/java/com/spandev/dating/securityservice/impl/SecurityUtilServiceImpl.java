@@ -6,6 +6,7 @@ import com.spandev.dating.dto.security.AuthResponse;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.entity.UserSession;
+import com.spandev.dating.enums.AccessType;
 import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.securityservice.iface.SecurityUtilService;
@@ -74,22 +75,26 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
 
         Date now = new Date();
         Date validity = new Date(now.getTime() + ttlAccessToken);
-
         Algorithm algorithm = Algorithm.HMAC256(secretKey);
-        String premium = user.getPremium().isAfter(Instant.now()) ? "y" : "n";
 
-        return JWT.create()
+        com.auth0.jwt.JWTCreator.Builder builder = JWT.create()
                 .withSubject(String.valueOf(user.getUuidId()))
                 .withClaim("sessionId", sessionId)
                 .withClaim("avatar", user.getAvatar())
+                .withClaim("name", user.getName())
                 .withClaim("gender", user.getGender().getId())
                 .withClaim("roleId", user.getAccessType().getId())
                 .withClaim("roleName", user.getAccessType().name())
-                .withClaim("premium", premium)
                 .withIssuer("apexlink.ru")
                 .withIssuedAt(now)
-                .withExpiresAt(validity)
-                .sign(algorithm);
+                .withExpiresAt(validity);
+
+        if (AccessType.APP_USER.equals(user.getAccessType())) {
+            String premium = user.getPremium().isAfter(Instant.now()) ? "y" : "n";
+            builder.withClaim("premium", premium);
+        }
+
+        return builder.sign(algorithm);
     }
 
     @Override

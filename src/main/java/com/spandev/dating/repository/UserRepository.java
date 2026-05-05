@@ -34,4 +34,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findAllToAnonymize(@Param("delPoint") Instant delPoint);
 
     boolean existsByAccessType(AccessType accessType);
+
+    @Query("SELECT u FROM User u JOIN FETCH u.autoPortrait WHERE u.id = :userId")
+    User findByIdWithPortrait(@Param("userId") Long userId);
 }

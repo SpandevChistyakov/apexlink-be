@@ -7,11 +7,13 @@ import com.spandev.dating.enums.UserField;
 import com.spandev.dating.enums.moderation.AiModerationVerdict;
 import com.spandev.dating.enums.moderation.AppealStatus;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
+import com.spandev.dating.events.PendingTextsCountChangedEvent;
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.ModerationRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +38,8 @@ public class FieldModerationStatsUtil {
     private final RedisTemplateRecoveryRepository recoveryRepository;
 
     private final RedisTemplate<String, String> redisTemplate;
+
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
     public FieldModerationStatsDto getStats(UUID uuid) {
@@ -111,7 +115,7 @@ public class FieldModerationStatsUtil {
                         .setFinalStatus(FinalModerationStatus.PENDING);
 
                 redisTemplate.delete(cacheKey);
-                // TODO Отправлять уведомление модераторам о необходимости проверки
+                eventPublisher.publishEvent(new PendingTextsCountChangedEvent());
             }
         }
     }

@@ -5,6 +5,7 @@ import com.spandev.dating.dto.like.WSLikeStatsDto;
 import com.spandev.dating.entity.Likes;
 import com.spandev.dating.entity.MutualLikes;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.AccessType;
 import com.spandev.dating.exception.common.UnknownEventTypeException;
 import com.spandev.dating.exception.user.IllegalLikeException;
 import com.spandev.dating.model.KafkaMessage;
@@ -118,6 +119,8 @@ public class LikeServiceImpl implements LikeService {
     }
 
     private WSLikeStatsDto buildLikeStatsFromDB(User currentUser) {
+
+        if(!AccessType.APP_USER.equals(currentUser.getAccessType())) return null;
 
         UUID userUuid = currentUser.getUuidId();
         Long userId = currentUser.getId();

@@ -1,9 +1,12 @@
 package com.spandev.dating.controller;
 
+import com.spandev.dating.annotation.RequireAppUser;
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.*;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.AccessType;
+import com.spandev.dating.exception.security.IllegalAccessTypeException;
 import com.spandev.dating.helper.add_users.AddUsers;
 import com.spandev.dating.service.iface.PortraitService;
 import com.spandev.dating.service.iface.UserService;
@@ -12,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,18 +34,20 @@ public class UserController {
 
     private final AddUsers addUsersService;
 
+    @RequireAppUser
     @GetMapping("/profileData/{uuid}")
     @Operation(description = "Получить данные пользователя")
     public ResponseEntity<ServerResponse<UserProfileDto>> getUser(
-            @PathVariable String uuid,
+            @PathVariable UUID uuid,
             @AuthenticationPrincipal User currentUser) {
 
         log.info("Иду за пользователем {}", currentUser.getUuidId());
 
-        return userService.buildUserProfileDto(UUID.fromString(uuid), currentUser);
+        return userService.buildUserProfileDto(uuid, currentUser);
 
     }
 
+    @RequireAppUser
     @PutMapping("/personalData")
     @Operation(description = "")
     public ResponseEntity<ServerResponse<UserProfileDto>> updatePersonalData(
@@ -53,6 +59,7 @@ public class UserController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @RequireAppUser
     @PutMapping("/field")
     @Operation(description = "")
     public ResponseEntity<ServerResponse<UserProfileDto>> updateProfileField(
@@ -64,6 +71,7 @@ public class UserController {
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
+    @RequireAppUser
     @PutMapping("/mainData")
     @Operation(description = "")
     public ResponseEntity<ServerResponse<UserProfileDto>> updateMainData(
@@ -75,6 +83,7 @@ public class UserController {
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
+    @RequireAppUser
     @PutMapping("/readinessStatus")
     @Operation(description = "")
     public ResponseEntity<Void> updateUserProfileStatus(
@@ -86,6 +95,7 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
+    @RequireAppUser
     @PutMapping("/portrait/{userUuid}")
     @Operation(description = "")
     public ResponseEntity<ServerResponse<PortraitDto>> updPortrait(
@@ -98,6 +108,7 @@ public class UserController {
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
+    @RequireAppUser
     @PatchMapping("/profileVisibility")
     @Operation(description = "")
     public ResponseEntity<ServerResponse<Void>> updProfileVisibility(
@@ -109,6 +120,7 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
+    @RequireAppUser
     @PatchMapping("/notificationPolicies")
     @Operation(description = "Обновление политик уведомлений пользователя о событиях")
     public ResponseEntity<ServerResponse<Void>> updNotificationPolicies(
@@ -120,6 +132,7 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
+    @RequireAppUser
     @DeleteMapping
     @Operation(description = "")
     public ResponseEntity<ServerResponse<Void>> deleteAccount(

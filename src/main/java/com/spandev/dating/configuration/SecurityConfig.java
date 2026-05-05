@@ -98,6 +98,7 @@ public class SecurityConfig {
                                 "/api/discovery/admirers/**",
                                 "/api/profiles",
                                 "/api/messages/chatPreview",
+                                "/moderate/**",
                                 "/api/moderation/**"
                         ).authenticated()
 

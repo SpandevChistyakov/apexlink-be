@@ -62,6 +62,13 @@ public class Moderation {
     @JoinColumn(name = "human_moderator_id")
     private User humanModerator;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "locked_by")
+    private User lockedBy;
+
+    @Column(name = "locked_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant lockedAt;
+
     @Column(name = "appeal_status")
     @Convert(converter = AppealStatusConverter.class)
     private AppealStatus appealStatus;

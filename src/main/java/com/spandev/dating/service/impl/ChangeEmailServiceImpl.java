@@ -17,10 +17,7 @@ import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.ChangeEmailService;
 import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.service.iface.UserCacheService;
-import com.spandev.dating.service.util.DataEncryptionService;
-import com.spandev.dating.service.util.HmacUtil;
-import com.spandev.dating.service.util.Status;
-import com.spandev.dating.service.util.UtilService;
+import com.spandev.dating.service.util.*;
 import com.spandev.dating.validator.iface.DataValidator;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -46,8 +43,6 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private final PasswordEncoder passwordEncoder;
 
-    private final DataValidator dataValidator;
-
     private final UtilService utilService;
 
     private final ChangeEmailRequestRepository changeEmailRequestRepository;
@@ -56,7 +51,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private final UserCacheService userCacheService;
 
-    private final EmailAvailabilityRepository emailAvailabilityRepository;
+    private final EmailUtil emailUtil;
 
     private final ChangeCredentialsUtil changeCredentialsUtil;
 
@@ -82,7 +77,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
         checkPassword(requestDto.getPass(), user.getPasswordHash());
         searchForActiveRequest(user);
-        validateNewEmail(requestDto.getNewEmail());
+        emailUtil.validateNewEmail(requestDto.getNewEmail());
 
         String randomNum = utilService.generateConfirmCode(CONFIRM_TOKEN_LENGTH);
         ChangeEmailRequest requestToSave = buildRequestEntity(user, requestDto, randomNum, httpServletRequest);
@@ -99,21 +94,6 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
             log.warn("Неверный пароль");
             throw new PasswordNotCorrectException("Проверьте введённые данные");
-        }
-    }
-
-    private void validateNewEmail(String newEmail) {
-
-        String emailHash = emailHmacUtil.hmacForEmail(newEmail);
-        if (emailAvailabilityRepository.isEmailInUse(emailHash)) {
-
-            throw new EmailAlreadyInUseException("Email уже используется");
-        }
-
-        if (!dataValidator.validateEmail(newEmail)) {
-
-            log.error("Невалидный Email");
-            throw new InvalidEmailException("Невалидный Email");
         }
     }
 

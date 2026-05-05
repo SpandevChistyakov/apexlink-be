@@ -1,0 +1,85 @@
+package com.spandev.dating.aspect;
+
+import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.AccessType;
+import com.spandev.dating.exception.security.IllegalAccessTypeException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.springframework.stereotype.Component;
+
+@Aspect
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class AuthorizationAspect {
+
+    @Around("@annotation(com.spandev.dating.annotation.RequireSuperAdmin)")
+    public Object checkSuperAdmin(ProceedingJoinPoint joinPoint) throws Throwable {
+
+        User currentUser = extractUser(joinPoint);
+
+        if (!AccessType.SUPER_ADMIN.equals(currentUser.getAccessType())) {
+            log.warn("У пользователя {} нет AccessType SUPER_ADMIN. Текущий тип: {}",
+                    currentUser.getUuidId(),
+                    currentUser.getAccessType().name());
+            throw new IllegalAccessTypeException("Только SUPER_ADMIN имеет доступ к этому ресурсу");
+        }
+
+        return joinPoint.proceed();
+    }
+
+    @Around("@annotation(com.spandev.dating.annotation.RequireModerator)")
+    public Object checkModerator(ProceedingJoinPoint joinPoint) throws Throwable {
+
+        User currentUser = extractUser(joinPoint);
+
+        if (!currentUser.getAccessType().hasModeratorRights()) {
+            log.warn("У пользователя {} нет AccessType MODERATOR. Текущий тип: {}",
+                    currentUser.getUuidId(),
+                    currentUser.getAccessType().name());
+            throw new IllegalAccessTypeException("Только MODERATOR, ADMIN, SUPER_ADMIN имеют доступ к этому ресурсу");
+        }
+
+        return joinPoint.proceed();
+    }
+
+    @Around("@annotation(com.spandev.dating.annotation.RequireAppUser)")
+    public Object checkAppUser(ProceedingJoinPoint joinPoint) throws Throwable {
+
+        User currentUser = extractUser(joinPoint);
+
+        if (!AccessType.APP_USER.equals(currentUser.getAccessType())) {
+            log.warn("У пользователя {} нет AccessType APP_USER. Текущий тип: {}",
+                    currentUser.getUuidId(),
+                    currentUser.getAccessType().name());
+            throw new IllegalAccessTypeException("Только APP_USER имеют доступ к этому ресурсу");
+        }
+
+        return joinPoint.proceed();
+    }
+
+    private User extractUser(ProceedingJoinPoint joinPoint) {
+
+        log.debug("Выполняется проверка доступа к профилю пользователя");
+
+        Object[] args = joinPoint.getArgs();
+
+        User currentUser = null;
+        for (Object arg : args) {
+            if (arg instanceof User) {
+                currentUser = (User) arg;
+                break;
+            }
+        }
+
+        if (currentUser == null) {
+            log.error("CurrentUser не найден в аргументах метода");
+            throw new IllegalAccessTypeException("Пользователь не аутентифицирован");
+        }
+
+        return currentUser;
+    }
+}

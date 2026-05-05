@@ -15,6 +15,8 @@ CREATE TABLE v1.moderation
     human_verdict      INTEGER,                           -- 1(approved), 2(rejected)
     human_checked_at   TIMESTAMP WITH TIME ZONE,
     human_moderator_id BIGINT,
+    locked_by          BIGINT,
+    locked_at          TIMESTAMP WITH TIME ZONE,
     appeal_status      INTEGER,                           -- 1(pending), 2(resolved)
     final_status       INTEGER                  NOT NULL, -- 1(approved), 2(pending), 3(rejected)
     created_at         TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
@@ -24,6 +26,8 @@ CREATE TABLE v1.moderation
         FOREIGN KEY (user_id) REFERENCES v1.users (id),
     CONSTRAINT moderation_human_fk
         FOREIGN KEY (human_moderator_id) REFERENCES v1.users (id),
+    CONSTRAINT moderation_locked_by_fk
+        FOREIGN KEY (locked_by) REFERENCES v1.users (id),
     CONSTRAINT moderation_user_field_unique UNIQUE (user_id, field_name)
 );
 

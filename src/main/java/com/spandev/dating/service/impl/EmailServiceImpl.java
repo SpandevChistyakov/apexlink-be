@@ -1,5 +1,6 @@
 package com.spandev.dating.service.impl;
 
+import com.spandev.dating.dto.staffUser.StaffUserDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.service.iface.EmailService;
 import lombok.RequiredArgsConstructor;
@@ -46,6 +47,26 @@ public class EmailServiceImpl implements EmailService {
 
         } catch (Exception e) {
             log.error("Ошибка отправки письма на: {}", to, e);
+            throw new RuntimeException("Не удалось отправить письмо", e);
+        }
+    }
+
+    @Override
+    public void sendNewStaffUserEmail(StaffUserDto staffUserDto, String pass) {
+
+        String email = staffUserDto.getEmail();
+        try {
+            String emailContent = loadEmailTemplate("welcome-staff-email.html")
+                    .replace("{{email}}", email)
+                    .replace("{{password}}", pass)
+                    .replace("{{name}}", staffUserDto.getName())
+                    .replace("{{role}}", staffUserDto.getRole());
+
+            sendEmail(email, "Добро пожаловать в ApexLink! Ваши учетные данные", emailContent);
+            log.info("Письмо с учетными данными для нового сотрудника отправлено на: {}", email);
+
+        } catch (Exception e) {
+            log.error("Ошибка отправки письма на: {}", email, e);
             throw new RuntimeException("Не удалось отправить письмо", e);
         }
     }

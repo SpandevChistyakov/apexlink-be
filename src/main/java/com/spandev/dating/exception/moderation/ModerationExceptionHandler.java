@@ -1,8 +1,6 @@
 package com.spandev.dating.exception.moderation;
 
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.exception.photo.*;
-import com.spandev.dating.model.InteractionUserResponse;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.service.util.Status;
 import lombok.extern.slf4j.Slf4j;
@@ -25,5 +23,25 @@ public class ModerationExceptionHandler {
                 .setPayload(null)
                 .setStatus(Status.CONTENT_REJECTED);
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(ModerationNotFoundException.class)
+    public ResponseEntity<ServerResponse<Void>> handleModerationNotFound(ModerationNotFoundException e) {
+
+        log.warn("Запись в таблице модерации не найдена: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setPayload(null)
+                .setStatus(Status.MODERATION_NOT_FOUND);
+        return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(TextChangedException.class)
+    public ResponseEntity<ServerResponse<Void>> handleModerationNotFound(TextChangedException e) {
+
+        log.warn("Содержимое поля было изменено: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setPayload(null)
+                .setStatus(Status.TEXT_CHANGED);
+        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
     }
 }

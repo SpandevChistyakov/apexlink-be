@@ -1,5 +1,6 @@
 package com.spandev.dating.service.impl;
 
+import com.spandev.dating.adminService.iface.ModerationService;
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.FieldModerationStatsDto;
@@ -17,7 +18,6 @@ import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.*;
 import com.spandev.dating.service.iface.AsyncPhotoService;
-import com.spandev.dating.service.iface.ModerationService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserService;
 import com.spandev.dating.service.util.*;
@@ -790,13 +790,10 @@ public class UserServiceImpl implements UserService {
             log.debug("Пользователя получил.");
 
             String key = FIELDS_MODERATION_STATS + user.getUuidId();
-            redisTemplate.delete(key);
+            userCacheService.deleteByKeyFromRedisTemplate(key);
 
-            if (data != null && !data.isBlank()) {
-
-                String snakeName = UserField.fromCamelName(dto.getField()).getSnakeName();
-                moderationService.moderate(user.getId(), snakeName, dto.getContent());
-            }
+            String snakeName = UserField.fromCamelName(dto.getField()).getSnakeName();
+            moderationService.moderate(user.getId(), snakeName, data);
 
             updField(dto.getField(), data, user);
 

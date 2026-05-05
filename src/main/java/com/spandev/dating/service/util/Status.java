@@ -86,10 +86,12 @@ public class Status {
 
     // --- 403 Forbidden ---
     public static final Status FORBIDDEN = new Status(403, "FORBIDDEN", "Доступ запрещён");
+    public static final Status ILLEGAL_ACCESS_TYPE = new Status(403, "ILLEGAL_ACCESS_TYPE", "Доступ запрещен");
     public static final Status ACTION_NOT_ALLOWED_EXCEPTION = new Status(403, "ACTION_NOT_ALLOWED_EXCEPTION", "Данное действие недоступно для пользователя");
 
     // --- 404 Not Found ---
     public static final Status NOT_FOUND = new Status(404, "NOT_FOUND", "Ресурс не найден");
+    public static final Status MODERATION_NOT_FOUND = new Status(404, "MODERATION_NOT_FOUND", "Запись не найдена");
     public static final Status SESSION_NOT_FOUND = new Status(404, "SESSION_NOT_FOUND", "Сессия не найдена");
     public static final Status USER_NOT_FOUND = new Status(404, "USER_NOT_FOUND", "Пользователь не найден");
     public static final Status USER_HAS_NO_PHOTO = new Status(404, "USER_HAS_NO_PHOTO", "У пользователя нет фото");
@@ -103,6 +105,7 @@ public class Status {
 
     // --- 409 Conflict ---
     public static final Status CONFLICT = new Status(409, "CONFLICT", "Конфликт данных");
+    public static final Status TEXT_CHANGED = new Status(409, "TEXT_CHANGED", "Содержимое было изменено");
     public static final Status NOT_COMPLETED_REQUEST_EXCEPTION = new Status(409, "NOT_COMPLETED_REQUEST_EXCEPTION", "У пользователя уже есть незавершённый запрос на смену email");
     public static final Status PASSWORD_CHANGE_TOKEN_ALREADY_USED = new Status(409, "PASSWORD_CHANGE_TOKEN_ALREADY_USED", "Токен уже использован. Запросите новый");
     public static final Status PASSWORD_CHANGE_REQUEST_ALREADY_COMPLETED = new Status(409, "PASSWORD_CHANGE_REQUEST_ALREADY_COMPLETED", "Запрос на смену пароля уже был выполнен");

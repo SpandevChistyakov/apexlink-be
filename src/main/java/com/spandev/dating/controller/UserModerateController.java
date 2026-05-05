@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/moderation")
 @RequiredArgsConstructor
-public class ModerationController {
+public class UserModerateController {
 
     private final FieldModerationStatsUtil fieldModerationStatsUtil;
 

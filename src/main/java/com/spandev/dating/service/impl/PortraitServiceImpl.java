@@ -1,18 +1,17 @@
 package com.spandev.dating.service.impl;
 
+import com.spandev.dating.adminService.iface.ModerationService;
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.AutoPortrait;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.repository.AutoPortraitRepository;
-import com.spandev.dating.service.iface.ModerationService;
 import com.spandev.dating.service.iface.PortraitService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,8 +34,6 @@ public class PortraitServiceImpl implements PortraitService {
     private final UserCacheService userCacheService;
 
     private final ModerationService moderationService;
-
-    private final RedisTemplate<String, String> redisTemplate;
 
     @Override
     @Transactional

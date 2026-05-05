@@ -10,6 +10,9 @@ public final class Constants {
     // ==================== USER ====================
     public static final String APP_USER = "ROLE_APP_USER";
     public static final String SUPER_ADMIN = "ROLE_SUPER_ADMIN";
+    public static final String ADMIN = "ROLE_ADMIN";
+    public static final String MODERATOR = "ROLE_MODERATOR";
+    public static final String SUPPORT = "ROLE_SUPPORT";
     public static final int MIN_AGE = 18;
     public static final int MAX_AGE = 99;
 

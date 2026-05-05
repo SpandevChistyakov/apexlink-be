@@ -1,6 +1,7 @@
 package com.spandev.dating.exception.security;
 
 import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.service.util.Status;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
@@ -165,6 +166,15 @@ public class SecurityExceptionHandler {
         ServerResponse<Void> response = new ServerResponse<Void>()
                 .setStatus(Status.SESSION_NOT_FOUND);
         return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(IllegalAccessTypeException.class)
+    public ResponseEntity<ServerResponse<UserProfileDto>> handleIllegalAccessType(IllegalAccessTypeException e) {
+
+        log.warn("IllegalAccessTypeException: {}", e.getMessage());
+        ServerResponse<UserProfileDto> response = new ServerResponse<UserProfileDto>()
+                .setStatus(Status.ILLEGAL_ACCESS_TYPE);
+        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
     }
 
 }

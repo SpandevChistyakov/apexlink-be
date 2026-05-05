@@ -1,0 +1,24 @@
+package com.spandev.dating.listeners;
+
+import com.spandev.dating.events.PendingTextsCountChangedEvent;
+import com.spandev.dating.ws.iface.StaffNotificationService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionalEventListener;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class ModerationListener {
+
+    private final StaffNotificationService staffNotificationService;
+
+    @Async
+    @TransactionalEventListener(PendingTextsCountChangedEvent.class)
+    public void handlePendingTextsCountChangedEvent() {
+
+        staffNotificationService.sendNewPendingTextsCnt();
+    }
+}

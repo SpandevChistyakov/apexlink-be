@@ -14,10 +14,7 @@ import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.repository.ReservedUserRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.*;
-import com.spandev.dating.service.util.DataEncryptionService;
-import com.spandev.dating.service.util.HmacUtil;
-import com.spandev.dating.service.util.Status;
-import com.spandev.dating.service.util.UtilService;
+import com.spandev.dating.service.util.*;
 import com.spandev.dating.validator.iface.DataValidator;
 import com.spandev.dating.validator.iface.NewUserValidator;
 import lombok.RequiredArgsConstructor;
@@ -63,13 +60,15 @@ public class RegisterServiceImpl implements RegisterService {
 
     private final DataEncryptionService encryptionService;
 
-    private final HmacUtil emailHmacUtil;
+    private final HmacUtil hmacUtil;
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
     private final UtilService utilService;
 
     private final SystemMessageService messageService;
+
+    private final PasswordUtil passwordUtil;
 
     @Override
     @Transactional
@@ -80,7 +79,7 @@ public class RegisterServiceImpl implements RegisterService {
             return HttpStatus.BAD_REQUEST;
         }
 
-        String emailHash = emailHmacUtil.hmacForEmail(dto.getEmail());
+        String emailHash = hmacUtil.hmacForEmail(dto.getEmail());
         Optional<ReservedUser> optUser = reservedUserRepository.findByEmailHashAndTimeMark(emailHash, dto.getTimeMark());
 
         String token = optUser.map(ReservedUser::getConfirmToken).orElse(null);
@@ -186,7 +185,7 @@ public class RegisterServiceImpl implements RegisterService {
             return new ServerResponse<Status>().setStatus(Status.CONFLICT);
         }
 
-        String pass = genPass();
+        String pass = passwordUtil.genPass();
         ReservedUser reservedUser = createReservedUser(userRegDto, pass);
 
         log.info("Хочу сохранить ReservedUser");
@@ -222,7 +221,7 @@ public class RegisterServiceImpl implements RegisterService {
 
         byte[] iv = encryptionService.generateIv();
         byte[] emailEncrypted = encryptionService.encrypt(userRegDto.getEmail(), iv);
-        String emailHash = emailHmacUtil.hmacForEmail(userRegDto.getEmail());
+        String emailHash = hmacUtil.hmacForEmail(userRegDto.getEmail());
 
         ReservedUser reservedUser =
                 new ReservedUser()
@@ -244,51 +243,13 @@ public class RegisterServiceImpl implements RegisterService {
         return reservedUser;
     }
 
-    private String genPass() {
-
-        String upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        String lower = "abcdefghijklmnopqrstuvwxyz";
-        String digits = "0123456789";
-        String special = "!@#$%^&*";
-        String allChars = upper + lower + digits + special;
-
-        SecureRandom random = new SecureRandom();
-        StringBuilder password = new StringBuilder();
-
-        // Гарантируем минимум по одному символу каждого типа
-        password.append(upper.charAt(random.nextInt(upper.length())));
-        password.append(lower.charAt(random.nextInt(lower.length())));
-        password.append(digits.charAt(random.nextInt(digits.length())));
-        password.append(special.charAt(random.nextInt(special.length())));
-
-        // Добиваем до нужной длины
-        for (int i = 4; i < 12; i++) { // 12 символов total
-            password.append(allChars.charAt(random.nextInt(allChars.length())));
-        }
-
-        // Перемешиваем символы
-        return shuffleString(password.toString(), random);
-    }
-
-    private String shuffleString(String input, SecureRandom random) {
-
-        char[] chars = input.toCharArray();
-        for (int i = chars.length - 1; i > 0; i--) {
-            int j = random.nextInt(i + 1);
-            char temp = chars[i];
-            chars[i] = chars[j];
-            chars[j] = temp;
-        }
-        return new String(chars);
-    }
-
     @Override
     @Transactional
     public HttpStatus deleteReservedUser(UserRegDto userRegDto) {
 
         try {
 
-            String emailHash = emailHmacUtil.hmacForEmail(userRegDto.getEmail());
+            String emailHash = hmacUtil.hmacForEmail(userRegDto.getEmail());
             reservedUserRepository.deleteByEmailHashAndTimeMark(emailHash, userRegDto.getTimeMark());
             return HttpStatus.OK;
         } catch (DataAccessException e) {
@@ -303,7 +264,7 @@ public class RegisterServiceImpl implements RegisterService {
 
         log.info("Хочу получить данные из таблицы зарезервированных пользователей по email {}", email);
 
-        Optional<ReservedUser> mbUser = reservedUserRepository.findByEmailHash(emailHmacUtil.hmacForEmail(email));
+        Optional<ReservedUser> mbUser = reservedUserRepository.findByEmailHash(hmacUtil.hmacForEmail(email));
 
         String logMsg = mbUser.isEmpty() ? "УСПЕШНО! Email {} свободен!" : "ОШИБКА! Email {} занят";
 
