@@ -1,6 +1,6 @@
 package com.spandev.dating.adminService.impl;
 
-import com.spandev.dating.adminService.iface.ModerationService;
+import com.spandev.dating.adminService.iface.TextModerationService;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.*;
 import com.spandev.dating.entity.AutoPortrait;
@@ -14,7 +14,6 @@ import com.spandev.dating.enums.moderation.HumanModerationVerdict;
 import com.spandev.dating.events.PendingTextsCountChangedEvent;
 import com.spandev.dating.events.TextModeratedEvent;
 import com.spandev.dating.exception.moderation.ModerationNotFoundException;
-import com.spandev.dating.exception.moderation.TextChangedException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.feign.ModerationClient;
 import com.spandev.dating.repository.ModerationRepository;
@@ -45,7 +44,7 @@ import static com.spandev.dating.constant.RedisKey.FIELDS_MODERATION_STATS;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ModerationServiceImpl implements ModerationService {
+public class TextModerationServiceImpl implements TextModerationService {
 
     private final ModerationClient client;
 
@@ -152,6 +151,8 @@ public class ModerationServiceImpl implements ModerationService {
                     .setAiVerdict(moderationVerdict)
                     .setAiScore(BigDecimal.valueOf(result.aiScore()))
                     .setAiCheckedAt(Instant.now())
+                    .setLockedAt(null)
+                    .setLockedBy(null)
                     .setAppealStatus(null)
                     .setHumanVerdict(null)
                     .setHumanCheckedAt(null)
@@ -185,10 +186,11 @@ public class ModerationServiceImpl implements ModerationService {
             return new ServerResponse<PendingTextDto>().setPayload(null).setStatus(Status.SUCCESS);
         }
 
+        Instant lockedAt = Instant.now();
         Moderation moderation = optNext.get();
         moderation
                 .setLockedBy(currentUser)
-                .setLockedAt(Instant.now());
+                .setLockedAt(lockedAt);
 
         Moderation withUser = moderationRepository.findByIdWithUser(moderation.getId())
                 .orElseThrow(ModerationNotFoundException::new);
@@ -201,6 +203,7 @@ public class ModerationServiceImpl implements ModerationService {
                 .setUserName(user.getName())
                 .setUserAge((int) ChronoUnit.YEARS.between(user.getBirthDate(), LocalDate.now()))
                 .setContent(findContentField(moderation, user))
+                .setLockedAt(lockedAt.getEpochSecond())
                 .setFieldName(moderation.getFieldName().getDescription());
 
         eventPublisher.publishEvent(new PendingTextsCountChangedEvent());
@@ -210,19 +213,36 @@ public class ModerationServiceImpl implements ModerationService {
 
     @Override
     @Transactional
-    public void approveText(PendingTextDto text) {
+    public void handleModerateText(PendingTextDto text, String decision) {
 
-        Moderation moderation = moderationRepository.findByIdWithUser(text.getModerationId())
-                .orElseThrow(ModerationNotFoundException::new);
+        Optional<Moderation> optModeration = moderationRepository.findByIdWithUser(text.getModerationId());
 
-        checkHash(text, moderation);
+        if (optModeration.isEmpty() || textChanged(text, optModeration.get())) {
+
+            return;
+        }
+
+        Moderation moderation = optModeration.get();
+        FinalModerationStatus finalStatus = null;
+        HumanModerationVerdict verdict = null;
+
+        if ("approve".equals(decision)) {
+
+            finalStatus = FinalModerationStatus.APPROVED;
+            verdict = HumanModerationVerdict.APPROVED;
+        } else if ("reject".equals(decision)) {
+
+            finalStatus = FinalModerationStatus.REJECTED;
+            verdict = HumanModerationVerdict.REJECTED;
+        }
+
         AppealStatus appealStatus = moderation.getAppealStatus() != null ? AppealStatus.RESOLVED : null;
 
         moderation
                 .setAppealStatus(appealStatus)
-                .setFinalStatus(FinalModerationStatus.APPROVED)
+                .setFinalStatus(finalStatus)
                 .setHumanCheckedAt(Instant.now())
-                .setHumanVerdict(HumanModerationVerdict.APPROVED)
+                .setHumanVerdict(verdict)
                 .setLockedAt(null)
                 .setLockedBy(null)
                 .setUpdatedAt(Instant.now());
@@ -233,12 +253,39 @@ public class ModerationServiceImpl implements ModerationService {
         eventPublisher.publishEvent(new TextModeratedEvent().setModeration(moderation));
     }
 
-    private void checkHash(PendingTextDto text, Moderation moderation) {
+    @Override
+    @Transactional
+    public void revokeLastDecision(PendingTextDto text) {
 
-        if (!text.getContentHash().equals(moderation.getContentHash())) {
+        Optional<Moderation> optModeration = moderationRepository.findByIdWithUser(text.getModerationId());
 
-            throw new TextChangedException();
+        if (optModeration.isEmpty() || textChanged(text, optModeration.get())) {
+
+            return;
         }
+
+        Moderation moderation = optModeration.get();
+        AppealStatus appealStatus = moderation.getAppealStatus() != null ? AppealStatus.PENDING : null;
+
+        moderation
+                .setAppealStatus(appealStatus)
+                .setFinalStatus(FinalModerationStatus.PENDING)
+                .setHumanCheckedAt(null)
+                .setHumanVerdict(null)
+                .setLockedAt(null)
+                .setLockedBy(null)
+                .setUpdatedAt(Instant.now());
+
+        String key = FIELDS_MODERATION_STATS + moderation.getUser().getUuidId();
+        userCacheService.deleteByKeyFromRedisTemplate(key);
+
+        eventPublisher.publishEvent(new TextModeratedEvent().setModeration(moderation));
+        eventPublisher.publishEvent(new PendingTextsCountChangedEvent());
+    }
+
+    private boolean textChanged(PendingTextDto text, Moderation moderation) {
+
+        return !text.getContentHash().equals(moderation.getContentHash());
     }
 
     private String findContentField(Moderation moderation, User user) {
@@ -288,6 +335,8 @@ public class ModerationServiceImpl implements ModerationService {
                 .setAiVerdict(AiModerationVerdict.fromCode(result.aiVerdict()))
                 .setAiScore(BigDecimal.valueOf(result.aiScore()))
                 .setAiCheckedAt(Instant.now())
+                .setLockedBy(null)
+                .setLockedAt(null)
                 .setHumanVerdict(null)
                 .setHumanCheckedAt(null)
                 .setHumanModerator(null)

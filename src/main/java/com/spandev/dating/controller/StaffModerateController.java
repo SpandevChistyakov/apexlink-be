@@ -1,6 +1,6 @@
 package com.spandev.dating.controller;
 
-import com.spandev.dating.adminService.iface.ModerationService;
+import com.spandev.dating.adminService.iface.TextModerationService;
 import com.spandev.dating.annotation.RequireModerator;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.PendingTextDto;
@@ -18,11 +18,11 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class StaffModerateController {
 
-    private final ModerationService moderationService;
+    private final TextModerationService moderationService;
 
     @RequireModerator
     @GetMapping("/cnt")
-    public ResponseEntity<ServerResponse<Integer>> getCntItemsToModerate(@AuthenticationPrincipal User currentUser) {
+    public ResponseEntity<ServerResponse<Integer>> getCntItemsToModerate() {
 
         ServerResponse<Integer> response = moderationService.getCntItemsToModerate();
         return new ResponseEntity<>(response, HttpStatus.OK);
@@ -30,7 +30,8 @@ public class StaffModerateController {
 
     @RequireModerator
     @GetMapping("/text")
-    public ResponseEntity<ServerResponse<PendingTextDto>> getTextToModerate(@AuthenticationPrincipal User currentUser) {
+    public ResponseEntity<ServerResponse<PendingTextDto>> getTextToModerate(
+            @AuthenticationPrincipal User currentUser) {
 
         ServerResponse<PendingTextDto> response = moderationService.getTextToModerate(currentUser);
         return new ResponseEntity<>(response, HttpStatus.OK);
@@ -39,10 +40,27 @@ public class StaffModerateController {
     @RequireModerator
     @PostMapping("/approveText")
     public ResponseEntity<ServerResponse<Void>> approveText(
-            @RequestBody PendingTextDto text,
-            @AuthenticationPrincipal User currentUser) {
+            @RequestBody PendingTextDto text) {
 
-        moderationService.approveText(text);
+        moderationService.handleModerateText(text, "approve");
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/rejectText")
+    public ResponseEntity<ServerResponse<Void>> rejectText(
+            @RequestBody PendingTextDto text) {
+
+        moderationService.handleModerateText(text, "reject");
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/revokeLastDecision")
+    public ResponseEntity<ServerResponse<Void>> revokeLastDecision(
+            @RequestBody PendingTextDto text) {
+
+        moderationService.revokeLastDecision(text);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 

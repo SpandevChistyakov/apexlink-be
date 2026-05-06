@@ -7,7 +7,7 @@ import com.spandev.dating.entity.User;
 
 import java.util.Map;
 
-public interface ModerationService {
+public interface TextModerationService {
 
     ModerationResult moderate(Long userId, String fieldName, String content);
 
@@ -17,5 +17,7 @@ public interface ModerationService {
 
     ServerResponse<PendingTextDto> getTextToModerate(User currentUser);
 
-    void approveText(PendingTextDto text);
+    void handleModerateText(PendingTextDto text, String decision);
+
+    void revokeLastDecision(PendingTextDto text);
 }

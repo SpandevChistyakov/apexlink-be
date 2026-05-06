@@ -1,6 +1,6 @@
 package com.spandev.dating.service.impl;
 
-import com.spandev.dating.adminService.iface.ModerationService;
+import com.spandev.dating.adminService.iface.TextModerationService;
 import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.FieldModerationStatsDto;
@@ -86,7 +86,7 @@ public class UserServiceImpl implements UserService {
 
     private final RecoveryStatusCache recoveryStatusCache;
 
-    private final ModerationService moderationService;
+    private final TextModerationService moderationService;
 
     private final FieldModerationStatsUtil fieldModerationStatsUtil;
 
