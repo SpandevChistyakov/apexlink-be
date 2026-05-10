@@ -8,7 +8,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 @Aspect
@@ -20,9 +19,9 @@ public class AuthorizationAspect {
     @Around("@annotation(com.spandev.dating.annotation.RequireSuperAdmin)")
     public Object checkSuperAdmin(ProceedingJoinPoint joinPoint) throws Throwable {
 
-        User currentUser = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = extractUser(joinPoint);
 
-        if (!AccessType.SUPER_ADMIN.equals(currentUser.getAccessType())) {
+        if (currentUser.getAccessType().isSuperAdmin()) {
             log.warn("У пользователя {} нет AccessType SUPER_ADMIN. Текущий тип: {}",
                     currentUser.getUuidId(),
                     currentUser.getAccessType().name());
@@ -35,7 +34,7 @@ public class AuthorizationAspect {
     @Around("@annotation(com.spandev.dating.annotation.RequireModerator)")
     public Object checkModerator(ProceedingJoinPoint joinPoint) throws Throwable {
 
-        User currentUser = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = extractUser(joinPoint);
 
         if (!currentUser.getAccessType().hasModeratorRights()) {
             log.warn("У пользователя {} нет AccessType MODERATOR. Текущий тип: {}",

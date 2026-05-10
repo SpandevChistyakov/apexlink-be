@@ -2,23 +2,20 @@ package com.spandev.dating.service.util;
 
 import com.spandev.dating.dto.moderation.FieldModerationStatsDto;
 import com.spandev.dating.entity.Moderation;
-import com.spandev.dating.entity.User;
-import com.spandev.dating.enums.UserField;
 import com.spandev.dating.enums.moderation.AiModerationVerdict;
-import com.spandev.dating.enums.moderation.AppealStatus;
-import com.spandev.dating.enums.moderation.FinalModerationStatus;
-import com.spandev.dating.events.PendingTextsCountChangedEvent;
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.ModerationRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import static com.spandev.dating.constant.RedisKey.FIELDS_MODERATION_STATS;
 
@@ -38,8 +35,6 @@ public class FieldModerationStatsUtil {
     private final RedisTemplateRecoveryRepository recoveryRepository;
 
     private final RedisTemplate<String, String> redisTemplate;
-
-    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
     public FieldModerationStatsDto getStats(UUID uuid) {
@@ -96,27 +91,5 @@ public class FieldModerationStatsUtil {
         }
 
         return new FieldModerationStatsDto().setModerationStatsMap(fieldMap);
-    }
-
-    @Transactional
-    public void fieldAppealRequest(User currentUser, String fieldName) {
-
-        UserField field = UserField.fromCamelName(fieldName);
-        String cacheKey = FIELDS_MODERATION_STATS + currentUser.getUuidId();
-
-        Optional<Moderation> optModeration = moderationRepository.findByUserIdAndFieldName(currentUser.getId(), field);
-        if (optModeration.isPresent()) {
-
-            Moderation moderation = optModeration.get();
-            if (!moderation.getAiVerdict().equals(AiModerationVerdict.CLEAN) && moderation.getHumanVerdict() == null) {
-
-                moderation
-                        .setAppealStatus(AppealStatus.PENDING)
-                        .setFinalStatus(FinalModerationStatus.PENDING);
-
-                redisTemplate.delete(cacheKey);
-                eventPublisher.publishEvent(new PendingTextsCountChangedEvent());
-            }
-        }
     }
 }

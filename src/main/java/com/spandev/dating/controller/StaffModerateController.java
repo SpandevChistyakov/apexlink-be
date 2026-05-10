@@ -1,10 +1,12 @@
 package com.spandev.dating.controller;
 
+import com.spandev.dating.adminService.iface.PhotoDescriptionModerationService;
 import com.spandev.dating.adminService.iface.TextModerationService;
 import com.spandev.dating.annotation.RequireModerator;
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.dto.moderation.PendingTextDto;
+import com.spandev.dating.dto.moderation.PendingItemDto;
 import com.spandev.dating.entity.User;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -12,55 +14,132 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import static com.spandev.dating.constant.Constants.APPROVE;
+import static com.spandev.dating.constant.Constants.REJECT;
+
 @Slf4j
 @RestController
 @RequestMapping("/moderate")
 @RequiredArgsConstructor
 public class StaffModerateController {
 
-    private final TextModerationService moderationService;
+    private final TextModerationService textModerationService;
+
+    private final PhotoDescriptionModerationService descriptionModerationService;
+
+
+    //****************************************************************//
+    //*******************  СВОБОДНЫЕ ТЕКСТЫ ПРОФИЛЯ  *****************//
+    //****************************************************************//
 
     @RequireModerator
-    @GetMapping("/cnt")
-    public ResponseEntity<ServerResponse<Integer>> getCntItemsToModerate() {
+    @GetMapping("/textCnt")
+    @Operation(description = "Получить количество текстов, ожидающих модерации")
+    public ResponseEntity<ServerResponse<Integer>> getCntTextsToModerate(
+            @AuthenticationPrincipal User currentUser) {
 
-        ServerResponse<Integer> response = moderationService.getCntItemsToModerate();
+        ServerResponse<Integer> response = textModerationService.getCntItemsToModerate();
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @RequireModerator
     @GetMapping("/text")
-    public ResponseEntity<ServerResponse<PendingTextDto>> getTextToModerate(
+    @Operation(description = "Получить очередной текст для модерации")
+    public ResponseEntity<ServerResponse<PendingItemDto>> getTextToModerate(
             @AuthenticationPrincipal User currentUser) {
 
-        ServerResponse<PendingTextDto> response = moderationService.getTextToModerate(currentUser);
+        ServerResponse<PendingItemDto> response = textModerationService.getTextToModerate(currentUser);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @RequireModerator
     @PostMapping("/approveText")
+    @Operation(description = "Одобрить текст")
     public ResponseEntity<ServerResponse<Void>> approveText(
-            @RequestBody PendingTextDto text) {
+            @AuthenticationPrincipal User currentUser,
+            @RequestBody PendingItemDto text) {
 
-        moderationService.handleModerateText(text, "approve");
+        textModerationService.handleModerateText(currentUser, text, APPROVE);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
     @RequireModerator
     @PostMapping("/rejectText")
+    @Operation(description = "Отклонить текст")
     public ResponseEntity<ServerResponse<Void>> rejectText(
-            @RequestBody PendingTextDto text) {
+            @AuthenticationPrincipal User currentUser,
+            @RequestBody PendingItemDto text) {
 
-        moderationService.handleModerateText(text, "reject");
+        textModerationService.handleModerateText(currentUser, text, REJECT);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
     @RequireModerator
     @PostMapping("/revokeLastDecision")
+    @Operation(description = "Отменить последнее решение модерации по тексту (по полю moderationId)")
     public ResponseEntity<ServerResponse<Void>> revokeLastDecision(
-            @RequestBody PendingTextDto text) {
+            @AuthenticationPrincipal User currentUser,
+            @RequestBody PendingItemDto text) {
 
-        moderationService.revokeLastDecision(text);
+        textModerationService.revokeLastDecision(text);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+
+    //****************************************************************//
+    //***********************  ОПИСАНИЕ ФОТО  ************************//
+    //****************************************************************//
+
+    @RequireModerator
+    @GetMapping("/descriptionCnt")
+    @Operation(description = "Получить количество описаний фото, ожидающих модерации")
+    public ResponseEntity<ServerResponse<Integer>> getDescriptionCntToModerate(
+            @AuthenticationPrincipal User currentUser) {
+
+        ServerResponse<Integer> response = descriptionModerationService.getCntItemsToModerate();
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @GetMapping("/photoDescription")
+    @Operation(description = "Получить очередное описание фото для модерации")
+    public ResponseEntity<ServerResponse<PendingItemDto>> getPhotoDescriptionToModerate(
+            @AuthenticationPrincipal User currentUser) {
+
+        ServerResponse<PendingItemDto> response = descriptionModerationService.getDescriptionToModerate(currentUser);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/approveDescription")
+    @Operation(description = "Одобрить описание фото")
+    public ResponseEntity<ServerResponse<Void>> approveDescription(
+            @AuthenticationPrincipal User currentUser,
+            @RequestBody PendingItemDto text) {
+
+        descriptionModerationService.handleModerateDescription(currentUser, text, APPROVE);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/rejectDescription")
+    @Operation(description = "Отклонить описание фото")
+    public ResponseEntity<ServerResponse<Void>> rejectDescription(
+            @AuthenticationPrincipal User currentUser,
+            @RequestBody PendingItemDto text) {
+
+        descriptionModerationService.handleModerateDescription(currentUser, text, REJECT);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/revokeLastPhotoDescriptionDecision")
+    @Operation(description = "Отменить последнее решение модерации по описанию фото (по полю moderationId)")
+    public ResponseEntity<ServerResponse<Void>> revokeLastPhotoDescriptionDecision(
+            @AuthenticationPrincipal User currentUser,
+            @RequestBody PendingItemDto text) {
+
+        descriptionModerationService.revokeLastDecision(text);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 

@@ -6,6 +6,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.service.iface.UserPhotoService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -45,12 +46,12 @@ public class UserPhotoController {
 
     @PutMapping("/description")
     @Operation(description = "Редактировать описание фото пользователя")
-    public ResponseEntity<ServerResponse<Void>> updatePhotoDescription(
+    public ResponseEntity<ServerResponse<PhotoDescriptionDto>> updatePhotoDescription(
             @RequestBody PhotoDescriptionDto descriptionDto,
             @AuthenticationPrincipal User currentUser) {
 
-        userPhotoService.updatePhotoDescription(currentUser, descriptionDto);
+        ServerResponse<PhotoDescriptionDto> res = userPhotoService.updatePhotoDescription(currentUser, descriptionDto);
 
-        return ResponseEntity.noContent().build();
+        return new ResponseEntity<>(res, HttpStatus.OK);
     }
 }

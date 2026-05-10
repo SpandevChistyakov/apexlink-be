@@ -1,7 +1,9 @@
 package com.spandev.dating.scheduler;
 
+import com.spandev.dating.events.PendingDescriptionCountChangedEvent;
 import com.spandev.dating.events.PendingTextsCountChangedEvent;
 import com.spandev.dating.repository.ModerationRepository;
+import com.spandev.dating.repository.PhotoDescriptionModerationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -17,7 +19,9 @@ import java.time.temporal.ChronoUnit;
 @RequiredArgsConstructor
 public class ModerationLockCleanupScheduler {
 
-    private final ModerationRepository moderationRepository;
+    private final ModerationRepository textModerationRepository;
+
+    private final PhotoDescriptionModerationRepository descriptionModerationRepository;
 
     private final ApplicationEventPublisher eventPublisher;
 
@@ -25,14 +29,21 @@ public class ModerationLockCleanupScheduler {
     @Scheduled(fixedDelay = 30_000)
     public void cleanExpiredModerationLocks() {
 
-        log.debug("Запущена очистка просроченных блокировок в таблице moderation");
+        log.debug("Запущена очистка просроченных блокировок в таблицах moderation и photoDescriptionModeration");
         Instant delPoint = Instant.now().minus(10, ChronoUnit.MINUTES);
-        int updated = moderationRepository.unlockExpired(delPoint);
+        int textsAffected = textModerationRepository.unlockExpired(delPoint);
+        int descriptionsAffected = descriptionModerationRepository.unlockExpired(delPoint);
 
-        if (updated > 0) {
+        if (textsAffected > 0) {
 
-            log.info("Разблокировано {} записей. Обновляем счётчики", updated);
+            log.info("Разблокировано {} записей в таблице moderation. Обновляем счётчики", textsAffected);
             eventPublisher.publishEvent(new PendingTextsCountChangedEvent());
+        }
+
+        if (descriptionsAffected > 0) {
+
+            log.info("Разблокировано {} записей в таблице photoDescriptionModeration. Обновляем счётчики", descriptionsAffected);
+            eventPublisher.publishEvent(new PendingDescriptionCountChangedEvent());
         }
     }
 }

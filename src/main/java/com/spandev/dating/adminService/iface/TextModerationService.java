@@ -2,7 +2,7 @@ package com.spandev.dating.adminService.iface;
 
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.ModerationResult;
-import com.spandev.dating.dto.moderation.PendingTextDto;
+import com.spandev.dating.dto.moderation.PendingItemDto;
 import com.spandev.dating.entity.User;
 
 import java.util.Map;
@@ -15,9 +15,9 @@ public interface TextModerationService {
 
     ServerResponse<Integer> getCntItemsToModerate();
 
-    ServerResponse<PendingTextDto> getTextToModerate(User currentUser);
+    ServerResponse<PendingItemDto> getTextToModerate(User currentUser);
 
-    void handleModerateText(PendingTextDto text, String decision);
+    void handleModerateText(User currentUser, PendingItemDto text, String decision);
 
-    void revokeLastDecision(PendingTextDto text);
+    void revokeLastDecision(PendingItemDto text);
 }

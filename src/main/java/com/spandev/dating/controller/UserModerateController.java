@@ -1,10 +1,13 @@
 package com.spandev.dating.controller;
 
+import com.spandev.dating.adminService.iface.UserAppealRequestService;
+import com.spandev.dating.annotation.RequireAppUser;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.FieldModerationStatsDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.service.util.FieldModerationStatsUtil;
 import com.spandev.dating.service.util.Status;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -20,7 +23,11 @@ public class UserModerateController {
 
     private final FieldModerationStatsUtil fieldModerationStatsUtil;
 
+    private final UserAppealRequestService appealRequestService;
+
+    @RequireAppUser
     @GetMapping("/fieldStats")
+    @Operation(description = "Получить статус модерации полей профиля, включая поля автопортрета")
     public ResponseEntity<ServerResponse<FieldModerationStatsDto>> getStats(@AuthenticationPrincipal User currentUser) {
 
         ServerResponse<FieldModerationStatsDto> res = new ServerResponse<FieldModerationStatsDto>().setStatus(Status.SUCCESS);
@@ -30,14 +37,28 @@ public class UserModerateController {
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
+    @RequireAppUser
     @PostMapping("/appeal/{fieldName}")
+    @Operation(description = "Оспорить решения модерации по названию поля")
     public ResponseEntity<ServerResponse<Void>> fieldAppealRequest(
             @PathVariable String fieldName,
-            @AuthenticationPrincipal User currentUser
-    ) {
-        fieldModerationStatsUtil.fieldAppealRequest(currentUser, fieldName);
+            @AuthenticationPrincipal User currentUser) {
+
+        appealRequestService.fieldAppealRequest(currentUser, fieldName);
 
         return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @RequireAppUser
+    @PostMapping("/appeal/photoDescription/{photoId}")
+    @Operation(description = "Оспорить решения модерации по описанию фото. По photoId")
+    public ResponseEntity<ServerResponse<Void>> photoDescriptionAppealRequest(
+            @PathVariable Long photoId,
+            @AuthenticationPrincipal User currentUser) {
+
+        appealRequestService.photoDescriptionAppealRequest(currentUser, photoId);
+
+        return ResponseEntity.noContent().build();
     }
 
 }

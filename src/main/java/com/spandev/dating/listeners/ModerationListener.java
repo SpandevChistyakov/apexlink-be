@@ -1,5 +1,6 @@
 package com.spandev.dating.listeners;
 
+import com.spandev.dating.events.PendingDescriptionCountChangedEvent;
 import com.spandev.dating.events.PendingTextsCountChangedEvent;
 import com.spandev.dating.ws.iface.StaffNotificationService;
 import lombok.RequiredArgsConstructor;
@@ -20,5 +21,12 @@ public class ModerationListener {
     public void handlePendingTextsCountChangedEvent() {
 
         staffNotificationService.sendNewPendingTextsCnt();
+    }
+
+    @Async
+    @TransactionalEventListener(PendingDescriptionCountChangedEvent.class)
+    public void handlePendingDescriptionCountChangedEvent() {
+
+        staffNotificationService.sendNewPendingDescriptionCnt();
     }
 }

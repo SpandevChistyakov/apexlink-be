@@ -1,10 +1,14 @@
 package com.spandev.dating.service.impl;
 
+import com.spandev.dating.adminService.iface.PhotoDescriptionModerationService;
 import com.spandev.dating.dto.MinioTransferDto;
 import com.spandev.dating.dto.PhotoDescriptionDto;
 import com.spandev.dating.dto.ProcessPhotoDto;
+import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.dto.moderation.photoDescription.DescriptionResult;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
+import com.spandev.dating.events.PendingDescriptionCountChangedEvent;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.common.ActionNotAllowedException;
 import com.spandev.dating.exception.photo.OnlyOnePhotoException;
@@ -15,6 +19,7 @@ import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserPhotoService;
+import com.spandev.dating.service.util.Status;
 import com.spandev.dating.validator.iface.PersonalDataValidator;
 import com.spandev.dating.validator.iface.UserDataValidator;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
+import static com.spandev.dating.constant.Constants.CLEAN;
+import static com.spandev.dating.constant.Constants.REJECTED;
 import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
 
 @Slf4j
@@ -46,6 +53,8 @@ public class UserPhotoServiceImpl implements UserPhotoService {
     private final MinioService minioService;
 
     private final ApplicationEventPublisher eventPublisher;
+
+    private final PhotoDescriptionModerationService moderationService;
 
     @Value("${app.minio.user.photos.bucket}")
     private String photoBucket;
@@ -120,6 +129,7 @@ public class UserPhotoServiceImpl implements UserPhotoService {
         user.setPhotoAccessVersion(user.getPhotoAccessVersion() + 1);
 
         eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+        eventPublisher.publishEvent(new PendingDescriptionCountChangedEvent());
 
         log.info("Фото {} удалено пользователем {}", photoId, userUuid);
     }
@@ -137,7 +147,7 @@ public class UserPhotoServiceImpl implements UserPhotoService {
 
     @Override
     @Transactional
-    public void updatePhotoDescription(User currentUser, PhotoDescriptionDto descriptionDto) {
+    public ServerResponse<PhotoDescriptionDto> updatePhotoDescription(User currentUser, PhotoDescriptionDto descriptionDto) {
 
         String rawDescription = descriptionDto.getDescription();
         String description = rawDescription == null || rawDescription.isBlank() ? null : rawDescription.trim();
@@ -149,6 +159,7 @@ public class UserPhotoServiceImpl implements UserPhotoService {
                         "Не могу найти фото: " + descriptionDto.getPhotoId()
                 ));
 
+        DescriptionResult moderationResult = moderationService.moderate(photo.getId(), description);
         photo.setDescription(description);
         upgradePhotoVersion(currentUser);
 
@@ -158,6 +169,27 @@ public class UserPhotoServiceImpl implements UserPhotoService {
 
         log.info("Описание фото обновлено. Фото: {}, Пользователь: {}",
                 descriptionDto.getPhotoId(), currentUser.getUuidId());
+
+        PhotoDescriptionDto result = new PhotoDescriptionDto();
+        if (moderationResult == null) {
+
+            result
+                    .setDescModerationStatus("1")
+                    .setAppealAllowed("0");
+        } else {
+
+            String aiVerdict = moderationResult.aiVerdict();
+            result = new PhotoDescriptionDto()
+                    .setDescModerationStatus(convertModerationStatus(aiVerdict))
+                    .setAppealAllowed(REJECTED.equals(aiVerdict) ? "1" : "0");
+        }
+
+        return new ServerResponse<PhotoDescriptionDto>().setPayload(result).setStatus(Status.SUCCESS);
+    }
+
+    private String convertModerationStatus(String aiVerdict) {
+
+        return REJECTED.equals(aiVerdict) ? "3" : CLEAN.equals(aiVerdict) ? "1" : "2";
     }
 
     private void upgradePhotoVersion(User currentUser) {

@@ -69,4 +69,9 @@ public final class Constants {
     // ==================== MESSAGES ====================
     public static final int MSG_MAX_LENGTH = 2000;
 
+    public static final String APPROVE = "approve";
+    public static final String REJECT = "reject";
+    public static final String REJECTED = "rejected";
+    public static final String CLEAN = "clean";
+
 }

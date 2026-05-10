@@ -3,4 +3,6 @@ package com.spandev.dating.ws.iface;
 public interface StaffNotificationService {
 
     void sendNewPendingTextsCnt();
+
+    void sendNewPendingDescriptionCnt();
 }

@@ -2,6 +2,8 @@ package com.spandev.dating.ws.impl;
 
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.repository.ModerationRepository;
+import com.spandev.dating.repository.PhotoDescriptionModerationRepository;
+import com.spandev.dating.ws.dto.PendingDescriptionCountPayload;
 import com.spandev.dating.ws.dto.PendingTextsCountPayload;
 import com.spandev.dating.ws.iface.StaffNotificationService;
 import lombok.RequiredArgsConstructor;
@@ -16,17 +18,31 @@ public class StaffNotificationServiceImpl implements StaffNotificationService {
 
     private final SimpMessagingTemplate messagingTemplate;
 
-    private final ModerationRepository moderationRepository;
+    private final ModerationRepository textModerationRepository;
+
+    private final PhotoDescriptionModerationRepository descriptionModerationRepository;
 
     private static final String PENDING_TEXTS_CNT = "/notificationTopic/staff/pendingTextsCnt";
+
+    private static final String PENDING_DESCRIPTION_CNT = "/notificationTopic/staff/pendingDescriptionCnt";
 
     @Override
     public void sendNewPendingTextsCnt() {
 
-        int count = moderationRepository.countByFinalStatusAndLockedByIsNull(FinalModerationStatus.PENDING);
+        int count = textModerationRepository.countByFinalStatusAndLockedByIsNull(FinalModerationStatus.PENDING);
         PendingTextsCountPayload payload = new PendingTextsCountPayload().setCount(count);
 
-        log.debug("Отправка нового количества ожидающих текстов: {}", count);
+        log.debug("Отправка нового количества ожидающих модерации текстов: {}", count);
         messagingTemplate.convertAndSend(PENDING_TEXTS_CNT, payload);
+    }
+
+    @Override
+    public void sendNewPendingDescriptionCnt() {
+
+        int count = descriptionModerationRepository.countByFinalStatusAndLockedByIsNull(FinalModerationStatus.PENDING);
+        PendingDescriptionCountPayload payload = new PendingDescriptionCountPayload().setCount(count);
+
+        log.debug("Отправка нового количества ожидающих модерации описаний фото: {}", count);
+        messagingTemplate.convertAndSend(PENDING_DESCRIPTION_CNT, payload);
     }
 }

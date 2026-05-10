@@ -1,6 +1,7 @@
 package com.spandev.dating.adminService.impl;
 
 import com.spandev.dating.adminService.iface.TextModerationService;
+import com.spandev.dating.adminService.util.AdminServiceUtil;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.*;
 import com.spandev.dating.entity.AutoPortrait;
@@ -27,9 +28,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -39,6 +37,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static com.spandev.dating.constant.Constants.APPROVE;
+import static com.spandev.dating.constant.Constants.REJECT;
 import static com.spandev.dating.constant.RedisKey.FIELDS_MODERATION_STATS;
 
 @Slf4j
@@ -56,6 +56,8 @@ public class TextModerationServiceImpl implements TextModerationService {
 
     private final UserCacheService userCacheService;
 
+    private final AdminServiceUtil util;
+
     /**
      * Модерирует одно поле. Возвращает ModerationResult.
      */
@@ -64,7 +66,7 @@ public class TextModerationServiceImpl implements TextModerationService {
     public ModerationResult moderate(Long userId, String fieldName, String content) {
 
         if (content.isBlank()) {
-            handleEmptyContent(userId, fieldName, content);
+            handleEmptyContent(userId, fieldName);
             eventPublisher.publishEvent(new PendingTextsCountChangedEvent());
             return null;
         }
@@ -79,13 +81,10 @@ public class TextModerationServiceImpl implements TextModerationService {
         return result;
     }
 
-    private void handleEmptyContent(Long userId, String fieldName, String content) {
+    private void handleEmptyContent(Long userId, String fieldName) {
 
-        if (content.isBlank()) {
-
-            UserField field = mapUserField(fieldName);
-            moderationRepository.deleteByUserIdAndFieldName(userId, field);
-        }
+        UserField field = mapUserField(fieldName);
+        moderationRepository.deleteByUserIdAndFieldName(userId, field);
     }
 
     private UserField mapUserField(String fieldName) {
@@ -134,7 +133,7 @@ public class TextModerationServiceImpl implements TextModerationService {
             if (record.getUser() != null) {
 
                 String newContent = fields.get(result.fieldName());
-                String newContentHash = sha256(newContent);
+                String newContentHash = util.sha256(newContent);
 
                 if (newContentHash.equals(record.getContentHash())) {
                     continue;
@@ -143,11 +142,11 @@ public class TextModerationServiceImpl implements TextModerationService {
 
             AiModerationVerdict moderationVerdict = AiModerationVerdict.fromCode(result.aiVerdict());
 
-            FinalModerationStatus finalStatus = getFinalStatus(result);
+            FinalModerationStatus finalStatus = util.getFinalStatus(moderationVerdict);
             record
                     .setUser(getUser(userId))
                     .setFieldName(UserField.fromSnakeName(result.fieldName()))
-                    .setContentHash(sha256(content))
+                    .setContentHash(util.sha256(content))
                     .setAiVerdict(moderationVerdict)
                     .setAiScore(BigDecimal.valueOf(result.aiScore()))
                     .setAiCheckedAt(Instant.now())
@@ -176,14 +175,19 @@ public class TextModerationServiceImpl implements TextModerationService {
         return new ServerResponse<Integer>().setPayload(cntToModerate).setStatus(Status.SUCCESS);
     }
 
+    /**
+     * Возвращает текст из очереди на модерацию
+     */
     @Override
     @Transactional
-    public ServerResponse<PendingTextDto> getTextToModerate(User currentUser) {
+    public ServerResponse<PendingItemDto> getTextToModerate(User currentUser) {
 
         Optional<Moderation> optNext = moderationRepository.findNextForModeration();
 
         if (optNext.isEmpty()) {
-            return new ServerResponse<PendingTextDto>().setPayload(null).setStatus(Status.SUCCESS);
+
+            // Текстов для модерации нет
+            return new ServerResponse<PendingItemDto>().setPayload(null).setStatus(Status.SUCCESS);
         }
 
         Instant lockedAt = Instant.now();
@@ -196,7 +200,7 @@ public class TextModerationServiceImpl implements TextModerationService {
                 .orElseThrow(ModerationNotFoundException::new);
         User user = withUser.getUser();
 
-        PendingTextDto dto = new PendingTextDto()
+        PendingItemDto dto = new PendingItemDto()
                 .setModerationId(moderation.getId())
                 .setGender(user.getGender().getId())
                 .setContentHash(withUser.getContentHash())
@@ -208,12 +212,12 @@ public class TextModerationServiceImpl implements TextModerationService {
 
         eventPublisher.publishEvent(new PendingTextsCountChangedEvent());
 
-        return new ServerResponse<PendingTextDto>().setPayload(dto).setStatus(Status.SUCCESS);
+        return new ServerResponse<PendingItemDto>().setPayload(dto).setStatus(Status.SUCCESS);
     }
 
     @Override
     @Transactional
-    public void handleModerateText(PendingTextDto text, String decision) {
+    public void handleModerateText(User currentUser, PendingItemDto text, String decision) {
 
         Optional<Moderation> optModeration = moderationRepository.findByIdWithUser(text.getModerationId());
 
@@ -226,11 +230,11 @@ public class TextModerationServiceImpl implements TextModerationService {
         FinalModerationStatus finalStatus = null;
         HumanModerationVerdict verdict = null;
 
-        if ("approve".equals(decision)) {
+        if (APPROVE.equals(decision)) {
 
             finalStatus = FinalModerationStatus.APPROVED;
             verdict = HumanModerationVerdict.APPROVED;
-        } else if ("reject".equals(decision)) {
+        } else if (REJECT.equals(decision)) {
 
             finalStatus = FinalModerationStatus.REJECTED;
             verdict = HumanModerationVerdict.REJECTED;
@@ -243,6 +247,7 @@ public class TextModerationServiceImpl implements TextModerationService {
                 .setFinalStatus(finalStatus)
                 .setHumanCheckedAt(Instant.now())
                 .setHumanVerdict(verdict)
+                .setHumanModerator(currentUser)
                 .setLockedAt(null)
                 .setLockedBy(null)
                 .setUpdatedAt(Instant.now());
@@ -255,7 +260,7 @@ public class TextModerationServiceImpl implements TextModerationService {
 
     @Override
     @Transactional
-    public void revokeLastDecision(PendingTextDto text) {
+    public void revokeLastDecision(PendingItemDto text) {
 
         Optional<Moderation> optModeration = moderationRepository.findByIdWithUser(text.getModerationId());
 
@@ -283,7 +288,7 @@ public class TextModerationServiceImpl implements TextModerationService {
         eventPublisher.publishEvent(new PendingTextsCountChangedEvent());
     }
 
-    private boolean textChanged(PendingTextDto text, Moderation moderation) {
+    private boolean textChanged(PendingItemDto text, Moderation moderation) {
 
         return !text.getContentHash().equals(moderation.getContentHash());
     }
@@ -314,10 +319,10 @@ public class TextModerationServiceImpl implements TextModerationService {
                 .findByUserIdAndFieldName(result.userId(), field)
                 .orElseGet(Moderation::new);
 
+        String newContentHash = util.sha256(content);
+
         // Если запись уже была
         if (record.getUser() != null) {
-
-            String newContentHash = sha256(content);
 
             // Если content не изменился, просто возвращаем управление
             if (newContentHash.equals(record.getContentHash())) {
@@ -326,12 +331,13 @@ public class TextModerationServiceImpl implements TextModerationService {
             }
         }
 
-        FinalModerationStatus finalStatus = getFinalStatus(result);
+        AiModerationVerdict verdict = AiModerationVerdict.fromCode(result.aiVerdict());
+        FinalModerationStatus finalStatus = util.getFinalStatus(verdict);
 
         record
                 .setUser(getUser(result.userId()))
                 .setFieldName(UserField.fromSnakeName(result.fieldName()))
-                .setContentHash(sha256(content))
+                .setContentHash(newContentHash)
                 .setAiVerdict(AiModerationVerdict.fromCode(result.aiVerdict()))
                 .setAiScore(BigDecimal.valueOf(result.aiScore()))
                 .setAiCheckedAt(Instant.now())
@@ -346,37 +352,8 @@ public class TextModerationServiceImpl implements TextModerationService {
         moderationRepository.save(record);
     }
 
-    private FinalModerationStatus getFinalStatus(ModerationResult result) {
-
-        AiModerationVerdict verdict = AiModerationVerdict.fromCode(result.aiVerdict());
-
-        // CLEAN -> APPROVED
-        // REJECTED -> REJECTED
-        // SUSPICIOUS -> PENDING
-        return
-                verdict.equals(AiModerationVerdict.CLEAN) ?
-                        FinalModerationStatus.APPROVED :
-                        verdict.equals(AiModerationVerdict.REJECTED) ?
-                        FinalModerationStatus.REJECTED : FinalModerationStatus.PENDING;
-    }
-
     private User getUser(Long userId) {
 
         return userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
-    }
-
-    private String sha256(String content) {
-
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] hash = md.digest(content.getBytes(StandardCharsets.UTF_8));
-            StringBuilder hex = new StringBuilder();
-            for (byte b : hash) {
-                hex.append(String.format("%02x", b));
-            }
-            return hex.toString();
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
-        }
     }
 }
