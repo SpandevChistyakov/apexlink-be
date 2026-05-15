@@ -20,6 +20,7 @@ import com.spandev.dating.feign.ModerationClient;
 import com.spandev.dating.repository.ModerationRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.UserCacheService;
+import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -56,7 +57,9 @@ public class TextModerationServiceImpl implements TextModerationService {
 
     private final UserCacheService userCacheService;
 
-    private final AdminServiceUtil util;
+    private final AdminServiceUtil adminServiceUtil;
+
+    private final HmacUtil hmacUtil;
 
     /**
      * Модерирует одно поле. Возвращает ModerationResult.
@@ -133,7 +136,7 @@ public class TextModerationServiceImpl implements TextModerationService {
             if (record.getUser() != null) {
 
                 String newContent = fields.get(result.fieldName());
-                String newContentHash = util.sha256(newContent);
+                String newContentHash = hmacUtil.sha256(newContent);
 
                 if (newContentHash.equals(record.getContentHash())) {
                     continue;
@@ -142,11 +145,11 @@ public class TextModerationServiceImpl implements TextModerationService {
 
             AiModerationVerdict moderationVerdict = AiModerationVerdict.fromCode(result.aiVerdict());
 
-            FinalModerationStatus finalStatus = util.getFinalStatus(moderationVerdict);
+            FinalModerationStatus finalStatus = adminServiceUtil.getFinalStatus(moderationVerdict);
             record
                     .setUser(getUser(userId))
                     .setFieldName(UserField.fromSnakeName(result.fieldName()))
-                    .setContentHash(util.sha256(content))
+                    .setContentHash(hmacUtil.sha256(content))
                     .setAiVerdict(moderationVerdict)
                     .setAiScore(BigDecimal.valueOf(result.aiScore()))
                     .setAiCheckedAt(Instant.now())
@@ -275,6 +278,7 @@ public class TextModerationServiceImpl implements TextModerationService {
         moderation
                 .setAppealStatus(appealStatus)
                 .setFinalStatus(FinalModerationStatus.PENDING)
+                .setHumanModerator(null)
                 .setHumanCheckedAt(null)
                 .setHumanVerdict(null)
                 .setLockedAt(null)
@@ -319,7 +323,7 @@ public class TextModerationServiceImpl implements TextModerationService {
                 .findByUserIdAndFieldName(result.userId(), field)
                 .orElseGet(Moderation::new);
 
-        String newContentHash = util.sha256(content);
+        String newContentHash = hmacUtil.sha256(content);
 
         // Если запись уже была
         if (record.getUser() != null) {
@@ -332,7 +336,7 @@ public class TextModerationServiceImpl implements TextModerationService {
         }
 
         AiModerationVerdict verdict = AiModerationVerdict.fromCode(result.aiVerdict());
-        FinalModerationStatus finalStatus = util.getFinalStatus(verdict);
+        FinalModerationStatus finalStatus = adminServiceUtil.getFinalStatus(verdict);
 
         record
                 .setUser(getUser(result.userId()))

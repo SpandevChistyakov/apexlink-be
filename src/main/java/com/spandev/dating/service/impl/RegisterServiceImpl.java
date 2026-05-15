@@ -102,7 +102,6 @@ public class RegisterServiceImpl implements RegisterService {
 
         user = saveUser(user);
         sendGreetingMsg(user);
-        applicationEventPublisher.publishEvent(new UserEvents.UserCreatedEvent(user.getId()));
         reservedUserRepository.delete(reservedUser);
 
         return HttpStatus.OK;

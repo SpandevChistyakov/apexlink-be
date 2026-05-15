@@ -1,5 +1,6 @@
 package com.spandev.dating.controller;
 
+import com.spandev.dating.annotation.RequireAppUser;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.model.InteractionUserResponse;
 import com.spandev.dating.search.UserSearchRequest;
@@ -28,6 +29,7 @@ public class UserSearchController {
 
     private final FetchFavoriteService favoriteService;
 
+    @RequireAppUser
     @PostMapping("/a-search")
     public ResponseEntity<UserSearchResponse> aSearchUsers(
             @RequestBody @Valid UserSearchRequest request,
@@ -61,6 +63,7 @@ public class UserSearchController {
         return ResponseEntity.ok(result);
     }
 
+    @RequireAppUser
     @GetMapping("/guests")
     public ResponseEntity<InteractionUserResponse> searchGuests(
             @RequestParam(defaultValue = "0") int cursor, // Курсор для пагинации
@@ -72,6 +75,7 @@ public class UserSearchController {
         return ResponseEntity.ok(response);
     }
 
+    @RequireAppUser
     @GetMapping("/admirers")
     public ResponseEntity<InteractionUserResponse> searchAdmirers(
             @RequestParam(defaultValue = "0") int cursor, // Курсор для пагинации
@@ -83,6 +87,7 @@ public class UserSearchController {
         return ResponseEntity.ok(response);
     }
 
+    @RequireAppUser
     @GetMapping("/u-like")
     public ResponseEntity<InteractionUserResponse> searchULike(
             @RequestParam(defaultValue = "0") int cursor, // Курсор для пагинации
@@ -94,6 +99,7 @@ public class UserSearchController {
         return ResponseEntity.ok(response);
     }
 
+    @RequireAppUser
     @GetMapping("/mutual-like")
     public ResponseEntity<InteractionUserResponse> searchMutualLike(
             @RequestParam(defaultValue = "0") int cursor, // Курсор для пагинации
@@ -105,6 +111,7 @@ public class UserSearchController {
         return ResponseEntity.ok(response);
     }
 
+    @RequireAppUser
     @GetMapping("/favorites")
     public ResponseEntity<InteractionUserResponse> searchFavorites(
             @AuthenticationPrincipal User currentUser) {

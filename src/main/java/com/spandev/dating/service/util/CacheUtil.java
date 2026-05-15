@@ -65,7 +65,7 @@ public class CacheUtil {
 
     private String genUrl(UUID userUuid, UserPhoto photo, PhotoSize size, int expirySeconds, String extension) {
 
-        String rootDir = hmacUtil.hmacForDefault(String.valueOf(userUuid));
+        String rootDir = hmacUtil.sha256(String.valueOf(userUuid));
         String fileName = size.getName() + extension;
         String objectName = rootDir + "/" + photo.getDir() + "/" + fileName;
 

@@ -37,7 +37,6 @@ COMMENT
 ON COLUMN v1.photo_description_moderation.final_status IS '1=approved, 2=pending, 3=rejected';
 
 CREATE INDEX pdm_user_photo_idx ON v1.photo_description_moderation (user_photo_id);
-CREATE INDEX pdm_final_status_idx ON v1.photo_description_moderation (final_status);
 CREATE INDEX pdm_pending_human_idx ON v1.photo_description_moderation (ai_verdict, human_verdict) WHERE ai_verdict = 2 AND human_verdict IS NULL;
 
 /*--------------------------------------------------------------------------------------------------------------------*/

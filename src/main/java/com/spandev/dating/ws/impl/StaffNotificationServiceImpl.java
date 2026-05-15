@@ -3,7 +3,9 @@ package com.spandev.dating.ws.impl;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.repository.ModerationRepository;
 import com.spandev.dating.repository.PhotoDescriptionModerationRepository;
+import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.ws.dto.PendingDescriptionCountPayload;
+import com.spandev.dating.ws.dto.PendingPhotosCountPayload;
 import com.spandev.dating.ws.dto.PendingTextsCountPayload;
 import com.spandev.dating.ws.iface.StaffNotificationService;
 import lombok.RequiredArgsConstructor;
@@ -22,9 +24,13 @@ public class StaffNotificationServiceImpl implements StaffNotificationService {
 
     private final PhotoDescriptionModerationRepository descriptionModerationRepository;
 
+    private final UserPhotoRepository photoRepository;
+
     private static final String PENDING_TEXTS_CNT = "/notificationTopic/staff/pendingTextsCnt";
 
     private static final String PENDING_DESCRIPTION_CNT = "/notificationTopic/staff/pendingDescriptionCnt";
+
+    private static final String PENDING_PHOTOS_CNT = "/notificationTopic/staff/pendingPhotosCnt";
 
     @Override
     public void sendNewPendingTextsCnt() {
@@ -44,5 +50,15 @@ public class StaffNotificationServiceImpl implements StaffNotificationService {
 
         log.debug("Отправка нового количества ожидающих модерации описаний фото: {}", count);
         messagingTemplate.convertAndSend(PENDING_DESCRIPTION_CNT, payload);
+    }
+
+    @Override
+    public void sendNewPendingPhotosCnt() {
+
+        int count = photoRepository.countByFinalStatusAndLockedByIsNull(FinalModerationStatus.PENDING);
+        PendingPhotosCountPayload payload = new PendingPhotosCountPayload().setCount(count);
+
+        log.debug("Отправка нового количества ожидающих модерации фото: {}", count);
+        messagingTemplate.convertAndSend(PENDING_PHOTOS_CNT, payload);
     }
 }

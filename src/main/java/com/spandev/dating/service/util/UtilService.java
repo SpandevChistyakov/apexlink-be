@@ -2,6 +2,7 @@ package com.spandev.dating.service.util;
 
 import com.spandev.dating.dto.user.UserInteractionUrlsDto;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.exception.common.GetBytesException;
 import com.spandev.dating.exception.common.GetInputStreamException;
 import com.spandev.dating.model.RecoveryStatusCache;
@@ -199,7 +200,8 @@ public class UtilService {
     @Transactional(readOnly = true)
     public Map<Long, Integer> getUserPhotoCntBatch(List<Long> userIds) {
 
-        List<Object[]> results = photoRepository.getPhotoCountByUserBatch(userIds);
+        FinalModerationStatus status = FinalModerationStatus.APPROVED;
+        List<Object[]> results = photoRepository.getApprovedPhotoCountByUserBatch(userIds, status);
         return results.stream()
                 .collect(Collectors.toMap(
                         row -> (Long) row[0],

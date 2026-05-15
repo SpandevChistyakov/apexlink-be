@@ -70,14 +70,15 @@ CREATE TABLE v1.users
     notify_guests             BOOLEAN                  NOT NULL,               -- уведомления о гостях
     notify_likes              BOOLEAN                  NOT NULL,               -- уведомления о лайках
     notify_gifts              BOOLEAN                  NOT NULL,               -- уведомления о подарках
-    incognito                 BOOLEAN                  NOT NULL                -- режим инкогнито
+    incognito                 BOOLEAN                  NOT NULL,               -- режим инкогнито
+    verified                  BOOLEAN                                          -- статус верификации профиля
 );
 
 -- ============================================================
 -- FOREIGN KEY
 -- ============================================================
 ALTER TABLE v1.users
-    ADD CONSTRAINT USER_MAIN_CITY_FK FOREIGN KEY (main_city) REFERENCES v1.cities (id);
+    ADD CONSTRAINT user_main_city_fk FOREIGN KEY (main_city) REFERENCES v1.cities (id);
 
 ALTER TABLE v1.users
     ADD CONSTRAINT users_deleted_by_fk FOREIGN KEY (deleted_by) REFERENCES v1.users (id);
@@ -116,6 +117,7 @@ ALTER TABLE v1.users
          partner_age_to <= 99 AND
          partner_age_to >= partner_age_from AND
          premium IS NOT NULL AND
+         verified IS NOT NULL AND
          last_active > 0)
         );
 
@@ -142,7 +144,8 @@ CREATE UNIQUE INDEX users_one_super_admin_idx
     ON v1.users ((access_type = 5))
 WHERE access_type = 5 AND deleted_at IS NULL;
 
-COMMENT ON INDEX v1.users_one_super_admin_idx IS 'Обеспечивает существование только одного активного супер администратора';
+COMMENT
+ON INDEX v1.users_one_super_admin_idx IS 'Обеспечивает существование только одного активного супер администратора';
 
 COMMENT
 ON COLUMN v1.users.access_type IS '1=APP_USER, 2=MODERATOR, 3=SUPPORT, 4=ADMIN, 5=SUPER_ADMIN';

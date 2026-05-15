@@ -99,7 +99,8 @@ public class SecurityConfig {
                                 "/api/profiles",
                                 "/api/messages/chatPreview",
                                 "/moderate/**",
-                                "/api/moderation/**"
+                                "/api/moderation/**",
+                                "/api/cache/videoUrls/**"
                         ).authenticated()
 
                         .requestMatchers(HttpMethod.PUT,
@@ -135,20 +136,19 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
                                 "/swagger-resources/**",
-                                "/webjars/**",
-                                "/api/cache/**"
+                                "/webjars/**"
                         ).permitAll()
 
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/cache/**",
                                 "/api/users/addTest/**"
-                        ).permitAll()
+                        ).authenticated()
 
                         .requestMatchers(
                                 HttpMethod.DELETE,
                                 "/api/cache/**"
-                        ).permitAll()
+                        ).authenticated()
 
                         // === ВСЕ ОСТАЛЬНЫЕ ===
                         .anyRequest().authenticated()

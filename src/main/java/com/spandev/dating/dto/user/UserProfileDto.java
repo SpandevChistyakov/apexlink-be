@@ -169,6 +169,9 @@ public class UserProfileDto implements Serializable {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean verified;
 
+    @JsonProperty("verifiedPhotosCnt")
+    private Integer verifiedPhotosCnt;
+
     @JsonProperty("hideFromUnregistered")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean hideFromUnregistered;

@@ -61,4 +61,20 @@ public class UserModerateController {
         return ResponseEntity.noContent().build();
     }
 
+
+    /**
+     * С фронта не вызывается пока не будет автомодерации
+     */
+    @RequireAppUser
+    @PostMapping("/appeal/photo/{photoId}")
+    @Operation(description = "Оспорить решения модерации фото. По photoId")
+    public ResponseEntity<ServerResponse<Void>> photoAppealRequest(
+            @PathVariable Long photoId,
+            @AuthenticationPrincipal User currentUser) {
+
+        appealRequestService.photoAppealRequest(currentUser, photoId);
+
+        return ResponseEntity.noContent().build();
+    }
+
 }

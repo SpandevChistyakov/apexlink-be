@@ -50,6 +50,26 @@ public class AuthorizationAspect {
     public Object checkAppUser(ProceedingJoinPoint joinPoint) throws Throwable {
 
         User currentUser = extractUser(joinPoint);
+        checkAccessType(currentUser);
+
+        return joinPoint.proceed();
+    }
+
+    @Around("@annotation(com.spandev.dating.annotation.RequireVerifiedAppUser)")
+    public Object checkVerifiedAppUser(ProceedingJoinPoint joinPoint) throws Throwable {
+
+        User currentUser = extractUser(joinPoint);
+        checkAccessType(currentUser);
+
+        if (!currentUser.getVerified()) {
+            log.warn("Пользователь не верифицирован. UUID: {}", currentUser.getUuidId());
+            throw new IllegalAccessTypeException("Только верифицированные пользователя имеют доступ к этому ресурсу");
+        }
+
+        return joinPoint.proceed();
+    }
+
+    private void checkAccessType(User currentUser) {
 
         if (!AccessType.APP_USER.equals(currentUser.getAccessType())) {
             log.warn("У пользователя {} нет AccessType APP_USER. Текущий тип: {}",
@@ -57,8 +77,6 @@ public class AuthorizationAspect {
                     currentUser.getAccessType().name());
             throw new IllegalAccessTypeException("Только APP_USER имеют доступ к этому ресурсу");
         }
-
-        return joinPoint.proceed();
     }
 
     private User extractUser(ProceedingJoinPoint joinPoint) {

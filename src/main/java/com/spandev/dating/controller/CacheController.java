@@ -2,6 +2,7 @@ package com.spandev.dating.controller;
 
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.VideoAnswerDto;
+import com.spandev.dating.entity.User;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserVideoService;
 import com.spandev.dating.service.util.CacheUtil;
@@ -12,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -34,11 +36,23 @@ public class CacheController {
     private final CacheUtil cacheUtil;
 
     @GetMapping("/videoUrls/{userUuid}")
-    public ResponseEntity<ServerResponse<List<VideoAnswerDto>>> createVideoUrls(@PathVariable UUID userUuid) {
+    public ResponseEntity<ServerResponse<List<VideoAnswerDto>>> createVideoUrls(
+            @AuthenticationPrincipal User currentUser,
+            @PathVariable UUID userUuid) {
 
         ServerResponse<List<VideoAnswerDto>> response = new ServerResponse<>();
-        List<VideoAnswerDto> res = userVideoService.getUserVideo(userUuid);
-        response.setStatus(Status.SUCCESS).setPayload(res);
+
+        boolean notVerified = !currentUser.getVerified();
+        boolean notMyProfile = !currentUser.getUuidId().equals(userUuid);
+
+        if (notVerified && notMyProfile) {
+
+            response.setStatus(Status.NOT_VERIFIED).setPayload(null);
+        } else {
+
+            List<VideoAnswerDto> res = userVideoService.getUserVideo(userUuid);
+            response.setStatus(Status.SUCCESS).setPayload(res);
+        }
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }

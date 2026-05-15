@@ -1,19 +1,16 @@
 package com.spandev.dating.service.impl;
 
+import com.spandev.dating.adminService.iface.PhotoDescriptionModerationService;
 import com.spandev.dating.dto.FileUploadRequest;
 import com.spandev.dating.dto.MinioTransferDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.PhotoDuplicate;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
-import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
-import com.spandev.dating.events.UserEvents;
+import com.spandev.dating.events.PendingPhotosCountChangedEvent;
 import com.spandev.dating.exception.photo.*;
-import com.spandev.dating.model.RecoveryStatusCache;
-import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.PhotoDuplicateRepository;
-import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.FileService;
@@ -28,7 +25,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -68,15 +64,9 @@ public class FileServiceImpl implements FileService {
 
     private final PhotoDuplicateRepository photoDuplicateRepository;
 
-    private final RedisTemplate<String, UserPhotoUrl> userPhotoUrlRedisTemplate;
-
-    private final RedisTemplateRecoveryRepository templateRecoveryRepository;
-
-    private final RedisTemplateRecoveryRepository recoveryRepository;
+    private final PhotoDescriptionModerationService descriptionModerationService;
 
     private final FileServiceUtil fileServiceUtil;
-
-    private final RecoveryStatusCache recoveryStatusCache;
 
     @Value("${app.minio.user.photos.bucket}")
     private String minioProfileBucket;
@@ -144,10 +134,10 @@ public class FileServiceImpl implements FileService {
         }
 
         Map<String, String> fileMeta = extractFileMetadata(request, photoHash);
-        saveUserPhoto(user, fileMeta);
+        handlePhotoAndDescription(user, fileMeta);
         updateUserVersionFields(user, request);
 
-        String rootDir = hmacUtil.hmacForDefault(String.valueOf(user.getUuidId()));
+        String rootDir = hmacUtil.sha256(String.valueOf(user.getUuidId()));
         uploadToMinio(request, rootDir);
 
         if (GALLERY_DT_2X.equals(request.getCropInfo()) || GALLERY_MB_2X.equals(request.getCropInfo())) {
@@ -157,8 +147,6 @@ public class FileServiceImpl implements FileService {
         }
 
         clearCache(user.getUuidId());
-
-        applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
 
         return new ServerResponse<Void>().setStatus(Status.SUCCESS);
     }
@@ -245,23 +233,20 @@ public class FileServiceImpl implements FileService {
                 : "unknown";
     }
 
-    private void saveUserPhoto(User user, Map<String, String> fileMeta) {
+    /**
+     * На каждое фото нарезается несколько кропов под разный контекст.
+     * В базе создается одна запись, в MinIO это несколько файлов (миниатюра, для галереи и т.д.).
+     * Если имя crop - origin, то создаем запись в базе (это первый crop фото), остальные загружаем в MinIO
+     */
+    private void handlePhotoAndDescription(User user, Map<String, String> fileMeta) {
 
         boolean isFirstPhoto = userPhotoRepository.findFirstByUser(user).isEmpty();
 
         if (shouldSavePhoto(user, fileMeta)) {
 
-            UserPhoto userPhoto = new UserPhoto()
-                    .setUser(user)
-                    .setDir(fileMeta.get("dir"))
-                    .setExtension(fileMeta.get("ext"))
-                    .setPhotoHash(fileMeta.get("hash"))
-                    .setDescription(fileMeta.get("description"))
-                    .setUploadedAt(Instant.now())
-                    .setIsAvatar(isFirstPhoto)
-                    .setFinalStatus(FinalModerationStatus.PENDING);
-
-            userPhotoRepository.save(userPhoto);
+            UserPhoto userPhoto = savePhoto(user, fileMeta, isFirstPhoto);
+            handleDescription(userPhoto.getId(), userPhoto.getDescription());
+            applicationEventPublisher.publishEvent(new PendingPhotosCountChangedEvent());
 
             if (user.getAvatar().equals("default")) {
 
@@ -274,6 +259,30 @@ public class FileServiceImpl implements FileService {
 
         return userPhotoRepository.findByUserAndDir(user, fileMeta.get("dir")).isEmpty()
                 && ORIGIN.equals(fileMeta.get("name"));
+    }
+
+    private UserPhoto savePhoto(User user, Map<String, String> fileMeta, boolean isFirstPhoto) {
+
+        UserPhoto userPhoto = new UserPhoto()
+                .setUser(user)
+                .setDir(fileMeta.get("dir"))
+                .setExtension(fileMeta.get("ext"))
+                .setPhotoHash(fileMeta.get("hash"))
+                .setDescription(fileMeta.get("description"))
+                .setUploadedAt(Instant.now())
+                .setIsAvatar(isFirstPhoto)
+                .setVerified(false)
+                .setFinalStatus(FinalModerationStatus.PENDING);
+
+        return userPhotoRepository.save(userPhoto);
+    }
+
+    private void handleDescription(Long photoId, String description) {
+
+        if (description != null && !description.isBlank()) {
+
+            descriptionModerationService.moderate(photoId, description);
+        }
     }
 
     private void updateUserVersionFields(User user, FileUploadRequest request) {
@@ -320,34 +329,8 @@ public class FileServiceImpl implements FileService {
     private void clearCache(UUID userUuid) {
 
         String cacheKey = USER_PHOTO_URL_KEY + userUuid;
-        try {
-
-            boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
-            if (recoveryInProgress) {
-
-                handleRedisFailed(cacheKey);
-                return;
-            }
-            userPhotoUrlRedisTemplate.delete(cacheKey);
-            userCacheService.evictProfileCache(userUuid);
-            log.debug("Кэш пользователя {} очищен", userUuid);
-        } catch (Exception e) {
-
-            log.error("ОШИБКА! Redis недоступен. Переключаю флаг восстановления в TRUE");
-            handleRedisFailed(cacheKey);
-            templateRecoveryRepository.setRecoveryStatus(true);
-        }
-    }
-
-    private void handleRedisFailed(String cacheKey) {
-
-        RedisTemplateRecovery recovery = new RedisTemplateRecovery()
-                .setOpsFor("n/a")
-                .setOperation("delete")
-                .setCacheKey(cacheKey)
-                .setCacheValue("all");
-
-        recoveryRepository.save(recovery);
+        userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
+        userCacheService.evictProfileCache(userUuid);
     }
 
     private void validateImage(MultipartFile file) throws IOException {

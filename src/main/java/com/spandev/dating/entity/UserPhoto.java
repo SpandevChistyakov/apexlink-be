@@ -72,6 +72,13 @@ public class UserPhoto {
     @JoinColumn(name = "human_moderator_id")
     private User humanModerator;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "locked_by")
+    private User lockedBy;
+
+    @Column(name = "locked_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant lockedAt;
+
     @Column(name = "appeal_status")
     @Convert(converter = AppealStatusConverter.class)
     private AppealStatus appealStatus;
@@ -79,5 +86,8 @@ public class UserPhoto {
     @Column(name = "final_status", nullable = false)
     @Convert(converter = FinalModerationStatusConverter.class)
     private FinalModerationStatus finalStatus;
+
+    @Column(name = "verified", nullable = false)
+    private Boolean verified;
 
 }

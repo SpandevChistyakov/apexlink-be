@@ -4,14 +4,17 @@ import com.spandev.dating.adminService.iface.UserAppealRequestService;
 import com.spandev.dating.entity.Moderation;
 import com.spandev.dating.entity.PhotoDescriptionModeration;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.enums.UserField;
 import com.spandev.dating.enums.moderation.AiModerationVerdict;
 import com.spandev.dating.enums.moderation.AppealStatus;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.events.PendingDescriptionCountChangedEvent;
+import com.spandev.dating.events.PendingPhotosCountChangedEvent;
 import com.spandev.dating.events.PendingTextsCountChangedEvent;
 import com.spandev.dating.repository.ModerationRepository;
 import com.spandev.dating.repository.PhotoDescriptionModerationRepository;
+import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.service.iface.UserCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +35,8 @@ public class UserAppealRequestServiceImpl implements UserAppealRequestService {
     private final ModerationRepository moderationRepository;
 
     private final PhotoDescriptionModerationRepository photoDescriptionModerationRepository;
+
+    private final UserPhotoRepository photoRepository;
 
     private final UserCacheService userCacheService;
 
@@ -88,5 +93,33 @@ public class UserAppealRequestServiceImpl implements UserAppealRequestService {
             }
         }
 
+    }
+
+    /**
+     * С фронта не вызывается пока не будет автомодерации
+     */
+    @Override
+    @Transactional
+    public void photoAppealRequest(User currentUser, Long photoId) {
+
+        Optional<UserPhoto> optPhoto = photoRepository.findById(photoId);
+        if (optPhoto.isPresent()) {
+
+            UserPhoto photo = optPhoto.get();
+            if (
+                    !photo.getAiVerdict().equals(AiModerationVerdict.CLEAN) &&
+                            photo.getHumanVerdict() == null &&
+                            !AppealStatus.PENDING.equals(photo.getAppealStatus())
+            ) {
+
+                photo
+                        .setAppealStatus(AppealStatus.PENDING)
+                        .setFinalStatus(FinalModerationStatus.PENDING);
+
+                String cacheKey = USER_PHOTO_URL_KEY + currentUser.getUuidId();
+                userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
+                eventPublisher.publishEvent(new PendingPhotosCountChangedEvent());
+            }
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.spandev.dating.controller;
 
+import com.spandev.dating.annotation.RequireAppUser;
 import com.spandev.dating.dto.PhotoDescriptionDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.User;
@@ -20,6 +21,7 @@ public class UserPhotoController {
 
     private final UserPhotoService userPhotoService;
 
+    @RequireAppUser
     @PutMapping("/{userUuid}/{photoId}")
     @Operation(description = "Изменение главного фото пользователя")
     public ResponseEntity<Void> setMainPhoto(
@@ -44,6 +46,7 @@ public class UserPhotoController {
         return ResponseEntity.noContent().build();
     }
 
+    @RequireAppUser
     @PutMapping("/description")
     @Operation(description = "Редактировать описание фото пользователя")
     public ResponseEntity<ServerResponse<PhotoDescriptionDto>> updatePhotoDescription(

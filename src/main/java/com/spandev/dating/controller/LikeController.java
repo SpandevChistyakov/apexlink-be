@@ -1,5 +1,6 @@
 package com.spandev.dating.controller;
 
+import com.spandev.dating.annotation.RequireVerifiedAppUser;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.like.LikeRequestDto;
 import com.spandev.dating.dto.like.WSLikeStatsDto;
@@ -23,6 +24,7 @@ public class LikeController {
     private final LikeService likeService;
 
     @PostMapping
+    @RequireVerifiedAppUser
     @Operation(
             summary = "Обработка Like/RevokeLike",
             description = "Эндпоинт для отправки Like/RevokeLike другому пользователю. " +

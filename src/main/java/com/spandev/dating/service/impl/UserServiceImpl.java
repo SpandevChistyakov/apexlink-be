@@ -129,6 +129,16 @@ public class UserServiceImpl implements UserService {
         HttpStatus status = HttpStatus.OK;
         ServerResponse<UserProfileDto> resultDto = new ServerResponse<UserProfileDto>().setStatus(Status.SUCCESS);
 
+        boolean notVerified = !currentUser.getVerified();
+        boolean notMyProfile = !currentUser.getUuidId().equals(profileOwnerUuid);
+        if (notVerified && notMyProfile) {
+
+            resultDto
+                    .setPayload(null)
+                    .setStatus(Status.NOT_VERIFIED);
+            return new ResponseEntity<>(resultDto, HttpStatus.OK);
+        }
+
         try {
             log.info("Построение профиля пользователя: {}, запросил: {}", profileOwnerUuid, currentUser.getUuidId());
 

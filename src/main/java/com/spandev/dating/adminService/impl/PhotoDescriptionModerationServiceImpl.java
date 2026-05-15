@@ -15,12 +15,14 @@ import com.spandev.dating.enums.moderation.AppealStatus;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.enums.moderation.HumanModerationVerdict;
 import com.spandev.dating.events.PendingDescriptionCountChangedEvent;
+import com.spandev.dating.events.UrlUpdateNeededEvent;
 import com.spandev.dating.exception.moderation.ModerationNotFoundException;
 import com.spandev.dating.exception.photo.PhotoNotFoundException;
 import com.spandev.dating.feign.ModerationClient;
 import com.spandev.dating.repository.PhotoDescriptionModerationRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.service.iface.UserCacheService;
+import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -48,7 +50,9 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
 
     private final PhotoDescriptionModerationRepository moderationRepository;
 
-    private final AdminServiceUtil util;
+    private final AdminServiceUtil adminServiceUtil;
+
+    private final HmacUtil hmacUtil;
 
     private final UserPhotoRepository photoRepository;
 
@@ -154,17 +158,20 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
                 .setLockedBy(null)
                 .setUpdatedAt(Instant.now());
 
-        if (APPROVE.equals(decision)) {
+        User user = moderation.getUserPhoto().getUser();
 
-            User user = moderation.getUserPhoto().getUser();
-            int currentPhotoVersion = user.getPhotoAccessVersion();
-            user.setPhotoAccessVersion(currentPhotoVersion + 1);
+        int currentPhotoVersion = user.getPhotoAccessVersion();
+        user.setPhotoAccessVersion(currentPhotoVersion + 1);
 
-            UUID userUuid = user.getUuidId();
-            String cacheKey = USER_PHOTO_URL_KEY + userUuid;
-            userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
-            userCacheService.evictProfileCache(userUuid);
-        }
+        UUID userUuid = user.getUuidId();
+        String cacheKey = USER_PHOTO_URL_KEY + userUuid;
+
+        userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
+        userCacheService.evictProfileCache(userUuid);
+        eventPublisher.publishEvent(
+                new UrlUpdateNeededEvent()
+                        .setDescriptionModerationId(text.getModerationId())
+        );
     }
 
     @Override
@@ -185,6 +192,7 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
         moderation
                 .setAppealStatus(appealStatus)
                 .setFinalStatus(FinalModerationStatus.PENDING)
+                .setHumanModerator(null)
                 .setHumanCheckedAt(null)
                 .setHumanVerdict(null)
                 .setLockedAt(null)
@@ -201,6 +209,10 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
         userCacheService.evictProfileCache(userUuid);
 
         eventPublisher.publishEvent(new PendingDescriptionCountChangedEvent());
+        eventPublisher.publishEvent(
+                new UrlUpdateNeededEvent()
+                        .setDescriptionModerationId(text.getModerationId())
+        );
     }
 
     private void saveModerationRecord(DescriptionResult result, String content) {
@@ -208,7 +220,7 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
         PhotoDescriptionModeration record =
                 moderationRepository.findByUserPhotoId(result.userPhotoId()).orElseGet(PhotoDescriptionModeration::new);
 
-        String newContentHash = util.sha256(content);
+        String newContentHash = hmacUtil.sha256(content);
 
         // Если запись уже была
         if (record.getContentHash() != null) {
@@ -221,7 +233,7 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
         }
 
         AiModerationVerdict verdict = AiModerationVerdict.fromCode(result.aiVerdict());
-        FinalModerationStatus finalStatus = util.getFinalStatus(verdict);
+        FinalModerationStatus finalStatus = adminServiceUtil.getFinalStatus(verdict);
 
         record
                 .setUserPhoto(getPhoto(result.userPhotoId()))

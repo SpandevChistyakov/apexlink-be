@@ -1,5 +1,6 @@
 package com.spandev.dating.controller;
 
+import com.spandev.dating.annotation.RequireVerifiedAppUser;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.favorite.FavoriteRequestDto;
 import com.spandev.dating.entity.User;
@@ -25,6 +26,7 @@ public class FavoriteController {
     private final FavoriteService favoriteService;
 
     @PostMapping
+    @RequireVerifiedAppUser
     @Operation(
             summary = "Добавление в избранное / удаление из избранного",
             description = "Эндпоинт для обработки операций с избранным. " +

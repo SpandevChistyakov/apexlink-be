@@ -1,5 +1,6 @@
 package com.spandev.dating.controller;
 
+import com.spandev.dating.annotation.RequireAppUser;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.VideoUploadRequest;
 import com.spandev.dating.entity.User;
@@ -23,6 +24,7 @@ public class VideoFileController {
 
     private final VideoFileService fileService;
 
+    @RequireAppUser
     @PostMapping("/upload")
     @Operation(description = "Загрузка видео")
     public ResponseEntity<ServerResponse<Void>> uploadVideo(
@@ -48,6 +50,7 @@ public class VideoFileController {
         return new ResponseEntity<>(response, status);
     }
 
+    @RequireAppUser
     @DeleteMapping("/{fileName}")
     @Operation(description = "Удалить видео пользователя")
     public ResponseEntity<Void> deleteVideo(

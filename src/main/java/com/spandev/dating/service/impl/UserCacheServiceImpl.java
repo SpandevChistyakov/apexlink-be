@@ -10,6 +10,7 @@ import com.spandev.dating.entity.cacheRecovery.CacheableRecovery;
 import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
 import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.enums.ReadinessStatuses;
+import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.photo.MainPhotoNotFoundException;
 import com.spandev.dating.mapper.CityMapper;
@@ -106,7 +107,9 @@ public class UserCacheServiceImpl implements UserCacheService {
         userProfileDto.setAutoPortrait(portraitDto);
         List<CityDto> cityDtoList = buildCityDtoList(user);
         CityDto mainCity = cityMapper.cityToCityDto(user.getMainCity());
+        int verifiedPhotosCnt = photoRepository.countByUserIdAndFinalStatus(user.getId(), FinalModerationStatus.APPROVED);
         userProfileDto
+                .setVerifiedPhotosCnt(verifiedPhotosCnt)
                 .setSecondaryCities(cityDtoList)
                 .setMainCity(mainCity)
                 .setPhotoAccessVersion(user.getPhotoAccessVersion());
@@ -185,7 +188,7 @@ public class UserCacheServiceImpl implements UserCacheService {
 
             for (VideoAnswer answer : answers) {
 
-                String rootDir = hmacUtil.hmacForDefault(String.valueOf(userUuid));
+                String rootDir = hmacUtil.sha256(String.valueOf(userUuid));
                 String path = rootDir + "/" + answer.getFileName();
                 String url = minioService.generatePresignedUrl(userVideoBucket, path, videoUrlTtl);
 

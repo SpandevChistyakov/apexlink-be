@@ -30,7 +30,6 @@ public class FilterUtils {
                 // ******************
                 // ******************
                 || path.startsWith("/api/discovery/search")
-                || path.startsWith("/api/cache/")
                 || path.startsWith("/static/models")
                 || path.startsWith("/register/deleteReservedUser")
                 || path.startsWith("/allocation")

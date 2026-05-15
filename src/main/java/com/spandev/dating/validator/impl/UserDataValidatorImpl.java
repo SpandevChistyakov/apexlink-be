@@ -50,7 +50,9 @@ public class UserDataValidatorImpl implements UserDataValidator {
             throw new PhotoAlreadyMainException("Фото уже является главным");
         }
 
-        photoDto.setMain(main.get()).setCandidate(candidate.get());
+        photoDto
+                .setMain(main.get())
+                .setCandidate(candidate.get());
 
         return photoDto;
     }

@@ -82,6 +82,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
                 .withClaim("sessionId", sessionId)
                 .withClaim("avatar", user.getAvatar())
                 .withClaim("name", user.getName())
+                .withClaim("verified", user.getVerified())
                 .withClaim("gender", user.getGender().getId())
                 .withClaim("roleId", user.getAccessType().getId())
                 .withClaim("roleName", user.getAccessType().name())
@@ -113,7 +114,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
         if (avaPhoto.isPresent()) {
 
             UserPhoto ava = avaPhoto.get();
-            String rootDir = hmacUtil.hmacForDefault(String.valueOf(user.getUuidId()));
+            String rootDir = hmacUtil.sha256(String.valueOf(user.getUuidId()));
             String objectName = rootDir + "/" + userAva + "/" + PhotoSize.AVATAR_HD_2X.getName() + ava.getExtension();
             thumbNailUrl = userAva == null ? null : minioService.generatePresignedUrl(userPhotosBucket, objectName, presignedUrlTtl);
         }

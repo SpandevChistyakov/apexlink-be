@@ -1,6 +1,7 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.VideoAnswerDto;
+import com.spandev.dating.entity.User;
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.service.iface.UserCacheService;
@@ -9,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 

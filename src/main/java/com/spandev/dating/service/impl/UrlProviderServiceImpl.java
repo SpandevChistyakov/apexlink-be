@@ -5,6 +5,7 @@ import com.spandev.dating.entity.PhotoDescriptionModeration;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.enums.PhotoSize;
+import com.spandev.dating.enums.moderation.AppealStatus;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.exception.photo.UserHasNoPhotoException;
 import com.spandev.dating.exception.user.UserNotFoundException;
@@ -67,17 +68,22 @@ public class UrlProviderServiceImpl implements UrlProviderService {
     @Transactional(readOnly = true)
     public ResponseEntity<ServerResponse<UserPhotoUrl>> getUserPhotoUrls(UUID userUuid, User currentUser, String breakPoint) {
 
-        boolean notOwner = !userUuid.equals(currentUser.getUuidId());
+        boolean notVerified = !currentUser.getVerified();
+        boolean notOwner = !currentUser.getUuidId().equals(userUuid);
+        if (notVerified && notOwner) {
+            ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>()
+                    .setPayload(null)
+                    .setStatus(Status.NOT_VERIFIED);
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        }
+
         String cacheKey = USER_PHOTO_URL_KEY + userUuid;
         UserPhotoUrl cachedUrl = getPhotoUrl(cacheKey);
 
         if (cachedUrl != null && cachedUrl.getExpiresAt() > System.currentTimeMillis()) {
 
             log.info("Cache hit для PhotoUrls пользователя {}", userUuid);
-
-            if (notOwner) {
-                cutoutDescription(cachedUrl);
-            }
+            cutoutDataIfNotOwner(notOwner, cachedUrl);
 
             ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>()
                     .setPayload(cachedUrl)
@@ -93,7 +99,8 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
             if (user.getAvatar().equals("default")) {
 
-                throw new UserHasNoPhotoException("Пользователь еще не загрузил фото");
+                ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>().setPayload(null).setStatus(Status.SUCCESS);
+                return new ResponseEntity<>(response, HttpStatus.OK);
             }
 
             UserPhotoUrl photoUrl = new UserPhotoUrl();
@@ -108,9 +115,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
                     .setExpiresAt(System.currentTimeMillis() + (urlTtl * 1000L));
 
             saveToCache(user.getUuidId(), photoUrl, cacheKey);
-            if (notOwner) {
-                cutoutDescription(photoUrl);
-            }
+            cutoutDataIfNotOwner(notOwner, photoUrl);
 
             ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>().setPayload(photoUrl).setStatus(Status.SUCCESS);
             return new ResponseEntity<>(response, HttpStatus.OK);
@@ -170,10 +175,16 @@ public class UrlProviderServiceImpl implements UrlProviderService {
     @Transactional(readOnly = true)
     public ResponseEntity<ServerResponse<String>> getHeaderAvatarUrl(User currentUser) {
 
+        if("default".equals(currentUser.getAvatar())){
+
+            ServerResponse<String> response = new ServerResponse<String>().setPayload(null).setStatus(Status.SUCCESS);
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        }
+
         UserPhoto avatar = photoRepository.findByUserAndDir(currentUser, currentUser.getAvatar()).orElseThrow();
 
         String headerAvaName = PhotoSize.AVATAR_HD_2X.getName() + avatar.getExtension();
-        String rootDir = hmacUtil.hmacForDefault(String.valueOf(currentUser.getUuidId()));
+        String rootDir = hmacUtil.sha256(String.valueOf(currentUser.getUuidId()));
         String obj = rootDir + "/" + avatar.getDir() + "/" + headerAvaName;
         String headerAvaUrl2x = minioService.generatePresignedUrl(userPhotosBucket, obj, urlTtl);
 
@@ -224,12 +235,23 @@ public class UrlProviderServiceImpl implements UrlProviderService {
                     photoMap.put("mp3x", myProfileDt3xUrl);
                 }
 
+                String photoAppealAllowed = appealAllowed(
+                        photo.getFinalStatus(),
+                        photo.getAppealStatus()
+                );
+                photoMap.put("photoModerationStatus", photo.getFinalStatus().getId().toString());
+                photoMap.put("photoAppealAllowed", photoAppealAllowed);
+
                 PhotoDescriptionModeration descModeration = moderationByPhotoId.get(photo.getId());
                 if (descModeration != null) {
 
+                    String descriptionAppealAllowed = appealAllowed(
+                            descModeration.getFinalStatus(),
+                            descModeration.getAppealStatus()
+                    );
                     photoMap.put("description", photo.getDescription());
                     photoMap.put("descModerationStatus", descModeration.getFinalStatus().getId().toString());
-                    photoMap.put("appealAllowed", appealAllowed(descModeration));
+                    photoMap.put("descriptionAppealAllowed", descriptionAppealAllowed);
                 }
 
                 photoMap.put("t2x", thumbnailUrl2x);
@@ -242,27 +264,40 @@ public class UrlProviderServiceImpl implements UrlProviderService {
         }
     }
 
-    private void cutoutDescription(UserPhotoUrl cachedUrl) {
+    private void cutoutDataIfNotOwner(boolean notOwner, UserPhotoUrl urls) {
 
-        for (Map<String, String> photoMap : cachedUrl.getPhotoUrls().values()) {
+        if (!notOwner) return;
 
-            String status = photoMap.get("descModerationStatus");
+        Iterator<Map.Entry<String, Map<String, String>>> iterator = urls.getPhotoUrls().entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<String, Map<String, String>> entry = iterator.next();
+            Map<String, String> value = entry.getValue();
 
-            // Для не владельца вырезаем сервисные поля
-            photoMap.remove("descModerationStatus");
-            photoMap.remove("appealAllowed");
+            String descModerationStatus = value.get("descModerationStatus");
+            String photoModerationStatus = value.get("photoModerationStatus");
 
-            // Если не одобрено, то вырезаем и само описание
-            if (!"1".equals(status)) {
-                photoMap.remove("description");
+            // Удаляем служебные поля
+            value.remove("descModerationStatus");
+            value.remove("descriptionAppealAllowed");
+            value.remove("photoAppealAllowed");
+            value.remove("photoModerationStatus");
+
+            // Если фото не одобрено — удаляем всю запись
+            if (!"1".equals(photoModerationStatus)) {
+                iterator.remove();
+                continue;
+            }
+
+            // Если описание не одобрено — удаляем описание
+            if (!"1".equals(descModerationStatus)) {
+                value.remove("description");
             }
         }
     }
 
-    private String appealAllowed(PhotoDescriptionModeration descModeration) {
+    private String appealAllowed(FinalModerationStatus finalStatus, AppealStatus appealStatus) {
 
-        boolean allowed = FinalModerationStatus.REJECTED.equals(descModeration.getFinalStatus()) &&
-                descModeration.getAppealStatus() == null;
+        boolean allowed = FinalModerationStatus.REJECTED.equals(finalStatus) && appealStatus == null;
 
         return allowed ? "1" : "0";
     }

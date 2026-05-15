@@ -47,7 +47,10 @@ public enum PhotoSize {
 
     // Просмотр фото
     VIEW_2X("view2x."),
-    VIEW_3X("view3x.");
+    VIEW_3X("view3x."),
+
+    // Оригинал
+    ORIGIN("origin.");
 
     private final String name;
 

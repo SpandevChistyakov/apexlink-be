@@ -24,6 +24,7 @@ public interface ModerationRepository extends JpaRepository<Moderation, Long> {
 
     @Query(value = """
             SELECT * FROM v1.moderation m
+            -- final_status = 2 = PENDING (см. enums.moderation.FinalModerationStatus.java)
             WHERE m.final_status = 2
               AND m.human_verdict IS NULL
               AND m.locked_by IS NULL

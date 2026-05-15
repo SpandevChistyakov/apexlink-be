@@ -4,6 +4,7 @@ import com.spandev.dating.configuration.CentralMapperConfig;
 import com.spandev.dating.entity.GalleryUser;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
+import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
@@ -136,7 +137,10 @@ public abstract class GalleryUserMapper {
     @Named("mapPicsCnt")
     int mapPicsCnt(User user) {
 
-        return user.getUserPhotos() != null ? user.getUserPhotos().size() : 0;
+        if (user.getUserPhotos() == null) return 0;
+        return (int) user.getUserPhotos().stream()
+                .filter(e -> FinalModerationStatus.APPROVED.equals(e.getFinalStatus()))
+                .count();
     }
 
     @Named("mapLongToString")

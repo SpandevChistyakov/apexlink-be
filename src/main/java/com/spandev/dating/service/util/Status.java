@@ -38,6 +38,7 @@ public class Status {
 
     // --- 400 Bad Request ---
     public static final Status BAD_REQUEST = new Status(400, "BAD_REQUEST", "Некорректный запрос");
+    public static final Status NOT_VERIFIED = new Status(400, "NOT_VERIFIED", "Пользователь не верифицирован");
     public static final Status UNKNOWN_EVENT_TYPE = new Status(400, "UNKNOWN_EVENT_TYPE", "Unknown event type");
     public static final Status ILLEGAL_LIKE_EXCEPTION = new Status(400, "ILLEGAL_LIKE_EXCEPTION", "Некорректное использование Like/RevokeLike");
     public static final Status INVALID_VIDEO = new Status(400, "INVALID_VIDEO", "Некорректное видео");

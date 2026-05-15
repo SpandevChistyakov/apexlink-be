@@ -43,6 +43,7 @@ public class UserUtilService {
                 .setPremium(Instant.now())
                 .setAccessType(AccessType.APP_USER)
                 .setIncognito(false)
+                .setVerified(false)
                 .setHideFromUnregistered(false)
                 .setRespectMyAgeRange(false)
                 .setNotifyMessages(false)

@@ -1,5 +1,6 @@
 package com.spandev.dating.controller;
 
+import com.spandev.dating.annotation.RequireVerifiedAppUser;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.service.iface.ProfileViewService;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class ProfileViewController {
      * Эндпоинт для обработки просмотра профиля и отправки
      * уведомления владельцу профиля
      */
+    @RequireVerifiedAppUser
     @PostMapping("/{profileOwnerUuid}/view")
     public ResponseEntity<?> viewProfile(@AuthenticationPrincipal User currentUser, @PathVariable UUID profileOwnerUuid) {
 

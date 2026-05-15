@@ -1,6 +1,7 @@
 package com.spandev.dating.controller;
 
 import com.spandev.dating.adminService.iface.PhotoDescriptionModerationService;
+import com.spandev.dating.adminService.iface.PhotoModerationService;
 import com.spandev.dating.adminService.iface.TextModerationService;
 import com.spandev.dating.annotation.RequireModerator;
 import com.spandev.dating.dto.ServerResponse;
@@ -26,6 +27,8 @@ public class StaffModerateController {
     private final TextModerationService textModerationService;
 
     private final PhotoDescriptionModerationService descriptionModerationService;
+
+    private final PhotoModerationService photoModerationService;
 
 
     //****************************************************************//
@@ -140,6 +143,63 @@ public class StaffModerateController {
             @RequestBody PendingItemDto text) {
 
         descriptionModerationService.revokeLastDecision(text);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    //****************************************************************//
+    //**************************   ФОТО   ****************************//
+    //****************************************************************//
+
+    @RequireModerator
+    @GetMapping("/photoCnt")
+    @Operation(description = "Получить количество описаний фото, ожидающих модерации")
+    public ResponseEntity<ServerResponse<Integer>> getPhotosCntToModerate(
+            @AuthenticationPrincipal User currentUser) {
+
+        ServerResponse<Integer> response = photoModerationService.getCntItemsToModerate();
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @GetMapping("/photoUrl")
+    @Operation(description = "Получить очередное фото для модерации")
+    public ResponseEntity<ServerResponse<PendingItemDto>> getPhotosToModerate(
+            @AuthenticationPrincipal User currentUser) {
+
+        ServerResponse<PendingItemDto> response = photoModerationService.getPhotoToModerate(currentUser);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/approvePhoto")
+    @Operation(description = "Одобрить фото")
+    public ResponseEntity<ServerResponse<Void>> approvePhoto(
+            @AuthenticationPrincipal User currentUser,
+            @RequestBody PendingItemDto itemDto) {
+
+        photoModerationService.handleModeratePhoto(currentUser, itemDto, APPROVE);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/rejectPhoto")
+    @Operation(description = "Заблокировать фото")
+    public ResponseEntity<ServerResponse<Void>> rejectPhoto(
+            @AuthenticationPrincipal User currentUser,
+            @RequestBody PendingItemDto itemDto) {
+
+        photoModerationService.handleModeratePhoto(currentUser, itemDto, REJECT);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/revokeLastPhotoDecision")
+    @Operation(description = "Отменить последнее решение модерации фото (по полю moderationId)")
+    public ResponseEntity<ServerResponse<Void>> revokeLastPhotoDecision(
+            @AuthenticationPrincipal User currentUser,
+            @RequestBody PendingItemDto itemDto) {
+
+        photoModerationService.revokeLastDecision(itemDto);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 

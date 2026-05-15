@@ -209,6 +209,9 @@ public class User {
     @Column(name = "incognito", nullable = false)
     private boolean incognito;
 
+    @Column(name = "verified", nullable = false)
+    private Boolean verified;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "user_city", schema = "v1",

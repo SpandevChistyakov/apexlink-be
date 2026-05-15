@@ -8,10 +8,10 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.photoDescription.DescriptionResult;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
+import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.events.PendingDescriptionCountChangedEvent;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.common.ActionNotAllowedException;
-import com.spandev.dating.exception.photo.OnlyOnePhotoException;
 import com.spandev.dating.exception.photo.PhotoNotFoundException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.UserPhotoRepository;
@@ -67,16 +67,15 @@ public class UserPhotoServiceImpl implements UserPhotoService {
         User user = userRepository.findByUuidId(userUuid)
                 .orElseThrow(() -> new UserNotFoundException("User not found: " + userUuid));
 
-        // Инвалидируем кэш фото для страниц галереи, гостей, нравится
         userCacheService.evictPreviewGalleryUrls(user);
         userCacheService.evictBlurredGalleryUrls(user);
+
+        userPhotoRepository.clearAvatarForUser(user.getId());
 
         photoDto.getMain().setIsAvatar(false);
         photoDto.getCandidate().setIsAvatar(true);
         user.setAvatar(photoDto.getCandidate().getDir());
 
-        // Сохраняем изменения!
-        userPhotoRepository.save(photoDto.getMain());
         userPhotoRepository.save(photoDto.getCandidate());
         userRepository.save(user);
 
@@ -104,10 +103,10 @@ public class UserPhotoServiceImpl implements UserPhotoService {
         User user = userRepository.findByUuidId(userUuid)
                 .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя: " + userUuid));
 
-        int photoCount = userPhotoRepository.getPhotoCountByUser(user.getId());
-        if (photoCount <= 1) {
-            throw new OnlyOnePhotoException("У пользователя только одно фото. Удаление запрещено");
-        }
+//        int photoCount = userPhotoRepository.getPhotoCountByUser(user.getId());
+//        if (photoCount <= 1) {
+//            throw new OnlyOnePhotoException("У пользователя только одно фото. Удаление запрещено");
+//        }
 
         UserPhoto photoToDelete = userPhotoRepository.findByUserAndId(user, photoId)
                 .orElseThrow(() -> new PhotoNotFoundException("Не могу найти фото: " + photoId));
@@ -128,8 +127,12 @@ public class UserPhotoServiceImpl implements UserPhotoService {
         user.setProfileVersion(user.getProfileVersion() + 1);
         user.setPhotoAccessVersion(user.getPhotoAccessVersion() + 1);
 
-        eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+        if (user.getVerified()) {
+
+            eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+        }
         eventPublisher.publishEvent(new PendingDescriptionCountChangedEvent());
+//        eventPublisher.publishEvent(new ChangedEvent());
 
         log.info("Фото {} удалено пользователем {}", photoId, userUuid);
     }
@@ -200,14 +203,24 @@ public class UserPhotoServiceImpl implements UserPhotoService {
 
     private void changeMainPhoto(User user) {
 
-        UserPhoto newMain = userPhotoRepository.findFirstByUserNotMain(user.getId(), user.getAvatar());
+        Long id = user.getId();
+        String ava = user.getAvatar();
+        FinalModerationStatus status = FinalModerationStatus.APPROVED;
+        UserPhoto newMain = userPhotoRepository.findFirstByUserAndFinalStatusNotMain(id, ava, status);
 
+        // Если нет подтверждённого фото, ищем первое неподтверждённое
         if (newMain == null) {
-            // Ищем любую другую фото пользователя
-            newMain = userPhotoRepository.findFirstByUser(user)
-                    .orElseThrow(() -> new IllegalStateException(
-                            "Не могу найти фото пользователя после удаления " + user.getId()
-                    ));
+
+            newMain = userPhotoRepository.findFirstByUserNotMain(id, ava);
+            eventPublisher.publishEvent(new UserEvents.UserDeletedEvent(user.getId()));
+            user.setVerified(false);
+
+            // Если нет вообще никакого фото, устанавливаем аву в default и возвращаем управление
+            if (newMain == null) {
+
+                user.setAvatar("default");
+                return;
+            }
         }
 
         newMain.setIsAvatar(true);
