@@ -37,11 +37,13 @@ public interface MutualLikesRepository extends JpaRepository<MutualLikes, Long> 
     void setMutualLikesCheckedByUserId(@Param("userId") Long userId);
 
     @Query("SELECT ml FROM MutualLikes ml JOIN FETCH ml.firstUser fu JOIN FETCH ml.secondUser su " +
-            "WHERE fu.id = :userId OR su.id = :userId ORDER BY ml.id DESC")
+            "WHERE (fu.id = :userId AND su.verified = TRUE) OR (su.id = :userId AND fu.verified = TRUE) " +
+            "ORDER BY ml.id DESC")
     List<MutualLikes> findMutualLikeFirstPage(@Param("userId") Long userId, Pageable pageable);
 
     @Query("SELECT ml FROM MutualLikes ml JOIN FETCH ml.firstUser fu JOIN FETCH ml.secondUser su " +
-            "WHERE fu.id = :userId OR su.id = :userId AND ml.id < :cursor ORDER BY ml.id DESC")
+            "WHERE (fu.id = :userId AND su.verified = TRUE) OR (su.id = :userId AND fu.verified = TRUE) " +
+            "AND ml.id < :cursor ORDER BY ml.id DESC")
     List<MutualLikes> findMutualLikeNextPage(@Param("userId") Long userId, @Param("cursor") Long cursor, Pageable pageable);
 }
 

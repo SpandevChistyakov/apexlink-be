@@ -74,4 +74,6 @@ public final class Constants {
     public static final String REJECTED = "rejected";
     public static final String CLEAN = "clean";
 
+    public static final String DEFAULT_AVATAR = "default";
+
 }

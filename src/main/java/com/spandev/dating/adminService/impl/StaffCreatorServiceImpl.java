@@ -27,6 +27,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import static com.spandev.dating.constant.Constants.DEFAULT_AVATAR;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -113,7 +115,7 @@ public class StaffCreatorServiceImpl implements StaffCreatorService {
                 .setEmailHash(emailHash)
                 .setPasswordHash(encoder.encode(password))
                 .setAccessType(accessType)
-                .setAvatar("default")
+                .setAvatar(DEFAULT_AVATAR)
                 .setReadinessStatuses(null)
                 .setReadinessStatusesSetAt(null)
                 .setLastActive(Instant.now().getEpochSecond())

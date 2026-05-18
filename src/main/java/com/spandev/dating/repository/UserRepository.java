@@ -35,6 +35,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByAccessType(AccessType accessType);
 
-    @Query("SELECT u FROM User u JOIN FETCH u.autoPortrait WHERE u.id = :userId")
-    User findByIdWithPortrait(@Param("userId") Long userId);
+    @Query("SELECT u.verified FROM User u WHERE u.uuidId = :uuidId")
+    Boolean findByIdVerified(@Param("uuidId") UUID uuidId);
 }

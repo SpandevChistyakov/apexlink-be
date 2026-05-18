@@ -47,7 +47,7 @@ app:
 
   # USER PROPERTIES
   user:
-    max-photos: 12
+    max-photos: 6
 
   # PHOTOS
   photos:

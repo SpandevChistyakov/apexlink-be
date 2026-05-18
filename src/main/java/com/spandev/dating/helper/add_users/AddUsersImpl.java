@@ -18,6 +18,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
+import static com.spandev.dating.constant.Constants.DEFAULT_AVATAR;
+
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -71,7 +73,7 @@ public class AddUsersImpl implements AddUsers {
                             .setEmailHash(emailHash)
                             .setMainCity(userCity)
                             .setPasswordHash(encoder.encode("ffffffff"))
-                            .setAvatar("default")
+                            .setAvatar(DEFAULT_AVATAR)
                             .setCreatedAt(Instant.now())
                             .setHideFromUnregistered(false)
                             .setRespectMyAgeRange(false)

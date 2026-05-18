@@ -13,9 +13,11 @@ import com.spandev.dating.enums.moderation.HumanModerationVerdict;
 import com.spandev.dating.events.PendingPhotosCountChangedEvent;
 import com.spandev.dating.events.UrlUpdateNeededEvent;
 import com.spandev.dating.events.UserEvents;
+import com.spandev.dating.events.VerifiedStatusChangedEvent;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
+import com.spandev.dating.service.iface.UserPhotoService;
 import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
@@ -29,11 +31,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.spandev.dating.constant.Constants.APPROVE;
-import static com.spandev.dating.constant.Constants.REJECT;
+import static com.spandev.dating.constant.Constants.*;
 import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
 
 @Slf4j
@@ -42,6 +44,8 @@ import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
 public class PhotoModerationServiceImpl implements PhotoModerationService {
 
     private final UserPhotoRepository photoRepository;
+
+    private final UserPhotoService photoService;
 
     private final ApplicationEventPublisher eventPublisher;
 
@@ -118,47 +122,18 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
         UserPhoto photo = optPhoto.get();
         User user = photo.getUser();
 
-        FinalModerationStatus finalStatus = null;
-        HumanModerationVerdict verdict = null;
+        FinalModerationStatus finalStatus = setFinalStatus(decision);
+        HumanModerationVerdict verdict = setVerdict(decision);
+        photo = setPhoto(photo, finalStatus, verdict, currentUser);
 
+        boolean hasOtherVerifiedPhotos = hasOtherVerifiedPhotos(user, photo);
+        int currentPhotoVersion = user.getPhotoAccessVersion();
         if (APPROVE.equals(decision)) {
 
-            finalStatus = FinalModerationStatus.APPROVED;
-            verdict = HumanModerationVerdict.APPROVED;
-        } else if (REJECT.equals(decision)) {
+            handleApproved(user, currentPhotoVersion, hasOtherVerifiedPhotos, photo);
+        } else {
 
-            finalStatus = FinalModerationStatus.REJECTED;
-            verdict = HumanModerationVerdict.REJECTED;
-        }
-
-        AppealStatus appealStatus = photo.getAppealStatus() != null ? AppealStatus.RESOLVED : null;
-
-        photo
-                .setAppealStatus(appealStatus)
-                .setFinalStatus(finalStatus)
-                .setHumanCheckedAt(Instant.now())
-                .setHumanVerdict(verdict)
-                .setHumanModerator(currentUser)
-                .setLockedAt(null)
-                .setLockedBy(null);
-
-        if (APPROVE.equals(decision)) {
-
-            int currentPhotoVersion = user.getPhotoAccessVersion();
-            user
-                    .setPhotoAccessVersion(currentPhotoVersion + 1)
-                    .setVerified(true);
-
-            boolean hasOtherVerifiedPhotos = hasOtherVerifiedPhotos(user, photo);
-            if (!hasOtherVerifiedPhotos) {
-
-                photo.setIsAvatar(true);
-                user.setAvatar(photo.getDir());
-                eventPublisher.publishEvent(new UserEvents.UserCreatedEvent(user.getId()));
-            } else {
-
-                eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
-            }
+            handleRejected(photo, user, hasOtherVerifiedPhotos);
         }
 
         UUID userUuid = user.getUuidId();
@@ -166,6 +141,100 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
         userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
         userCacheService.evictProfileCache(userUuid);
         eventPublisher.publishEvent(new UrlUpdateNeededEvent().setPhotoId(photo.getId()));
+    }
+
+    private FinalModerationStatus setFinalStatus(String decision) {
+
+        if (APPROVE.equals(decision)) {
+
+            return FinalModerationStatus.APPROVED;
+        } else if (REJECT.equals(decision)) {
+
+            return FinalModerationStatus.REJECTED;
+        }
+
+        throw new IllegalArgumentException("Unknown decision: " + decision);
+    }
+
+    private HumanModerationVerdict setVerdict(String decision) {
+
+        if (APPROVE.equals(decision)) {
+
+            return HumanModerationVerdict.APPROVED;
+        } else if (REJECT.equals(decision)) {
+
+            return HumanModerationVerdict.REJECTED;
+        }
+
+        throw new IllegalArgumentException("Unknown decision: " + decision);
+    }
+
+    private UserPhoto setPhoto(
+            UserPhoto photo,
+            FinalModerationStatus finalStatus,
+            HumanModerationVerdict verdict,
+            User currentUser
+    ) {
+
+        AppealStatus appealStatus = photo.getAppealStatus() != null ? AppealStatus.RESOLVED : null;
+
+        return photo
+                .setAppealStatus(appealStatus)
+                .setFinalStatus(finalStatus)
+                .setHumanCheckedAt(Instant.now())
+                .setHumanVerdict(verdict)
+                .setHumanModerator(currentUser)
+                .setLockedAt(null)
+                .setLockedBy(null);
+    }
+
+    private void handleApproved(User user, int currentPhotoVersion, boolean hasOtherVerifiedPhotos, UserPhoto photo) {
+
+        user
+                .setPhotoAccessVersion(currentPhotoVersion + 1)
+                .setVerified(true);
+
+        if (!hasOtherVerifiedPhotos) {
+
+            String ava = user.getAvatar();
+            if (!DEFAULT_AVATAR.equals(ava)) {
+
+                UserPhoto actualMain = photoRepository.findByUserAndDir(user, ava).orElseThrow();
+
+                if (!Objects.equals(actualMain.getId(), photo.getId())) {
+
+                    photoRepository.clearAvatarForUser(user.getId());
+                    actualMain.setIsAvatar(false);
+                    photo.setIsAvatar(true);
+
+                    photoRepository.saveAll(List.of(actualMain, photo));
+                }
+
+            }
+
+            user.setAvatar(photo.getDir());
+            eventPublisher.publishEvent(new UserEvents.UserCreatedEvent(user.getId()));
+            eventPublisher.publishEvent(new VerifiedStatusChangedEvent().setUserUuid(user.getUuidId()));
+        } else {
+
+            eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+        }
+    }
+
+    private void handleRejected(UserPhoto photo, User user, boolean hasOtherVerifiedPhotos) {
+
+        if (photo.getIsAvatar()) {
+
+            photoService.changeMainPhoto(user);
+        }
+
+        if (!hasOtherVerifiedPhotos) {
+
+            // Сюда можем попасть когда модератор одобрил первое фото пользователя ошибочно,
+            // затем нажал на отмену и отклонил фото
+            eventPublisher.publishEvent(new VerifiedStatusChangedEvent().setUserUuid(user.getUuidId()));
+            eventPublisher.publishEvent(new UserEvents.UserDeletedEvent(user.getId()));
+        }
     }
 
     @Override
@@ -199,14 +268,20 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
 
             user.setVerified(false);
             eventPublisher.publishEvent(new UserEvents.UserDeletedEvent(user.getId()));
+            eventPublisher.publishEvent(new VerifiedStatusChangedEvent().setUserUuid(user.getUuidId()));
         } else {
 
             if (photo.getIsAvatar()) {
 
+                // Сюда попадаем если модератор одобрил фото (У него есть 10 секунд на отмену последнего решения)
+                // Если в течение этих 10 секунд пользователь успевает установить это фото как главное, а после
+                // этого модератор отменяет решение. В этом случае попадаем сюда
                 Long userId = user.getId();
-                String ava = user.getAvatar();
                 FinalModerationStatus status = FinalModerationStatus.APPROVED;
-                UserPhoto newMainPhoto = photoRepository.findFirstByUserAndFinalStatusNotMain(userId, ava, status);
+                UserPhoto newMainPhoto = photoRepository.findFirstApprovedPhotoExcluding(userId, photo.getId(), status)
+                        .orElseThrow(() -> new IllegalStateException(
+                                String.format("No approved photo found for user %d despite hasOtherVerifiedPhotos=true", user.getId())
+                        ));
                 photoRepository.clearAvatarForUser(userId);
 
                 user.setAvatar(newMainPhoto.getDir());

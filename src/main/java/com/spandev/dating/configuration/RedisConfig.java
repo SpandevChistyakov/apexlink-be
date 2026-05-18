@@ -115,6 +115,7 @@ public class RedisConfig {
         cacheConfigs.put("videos", defaultConfig.entryTtl(Duration.ofSeconds(videoUrlTtl)));
         cacheConfigs.put("interactionUrls", defaultConfig.entryTtl(Duration.ofSeconds(interactionUrls)));
         cacheConfigs.put("interactionBlurredUrls", defaultConfig.entryTtl(Duration.ofSeconds(interactionUrls)));
+        cacheConfigs.put("userRights", defaultConfig.entryTtl(Duration.ofMinutes(10)));
 
         CacheManager cacheManager = RedisCacheManager.builder(jedisConnectionFactory())
                 .cacheDefaults(defaultConfig)

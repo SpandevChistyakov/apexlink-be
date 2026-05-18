@@ -73,6 +73,8 @@ public class UserCacheServiceImpl implements UserCacheService {
 
     private final RecoveryStatusCache recoveryStatusCache;
 
+    private final ProfileViewRepository viewRepository;
+
     private final HmacUtil hmacUtil;
 
     @Value("${app.cache.interaction-url-ttl}")
@@ -106,6 +108,7 @@ public class UserCacheServiceImpl implements UserCacheService {
         UserProfileDto userProfileDto = userMapper.buildUserProfileDto(user, currentUser.getEmailHash());
         userProfileDto.setAutoPortrait(portraitDto);
         List<CityDto> cityDtoList = buildCityDtoList(user);
+        setViews(userProfileDto, user.getId());
         CityDto mainCity = cityMapper.cityToCityDto(user.getMainCity());
         int verifiedPhotosCnt = photoRepository.countByUserIdAndFinalStatus(user.getId(), FinalModerationStatus.APPROVED);
         userProfileDto
@@ -169,6 +172,15 @@ public class UserCacheServiceImpl implements UserCacheService {
         return list;
     }
 
+    private void setViews(UserProfileDto dto, Long userId) {
+
+        int newViews = viewRepository.findNewViewsCnt(userId);
+        int totalViews = viewRepository.findTotalViewsCnt(userId);
+        dto
+                .setNewViews(newViews)
+                .setTotalViews(totalViews);
+    }
+
     @Override
     @Cacheable(value = "videos", key = "{#userUuid}")
     public List<VideoAnswerDto> getUserVideoUrlsFromCache(UUID userUuid) {
@@ -217,12 +229,13 @@ public class UserCacheServiceImpl implements UserCacheService {
         UUID userUuid = user.getUuidId();
         UserInteractionUrlsDto urlsDto = new UserInteractionUrlsDto();
 
-        UserPhoto mainPhoto = photoRepository.findMainPhotoByUserId(user.getId());
-        if (mainPhoto == null) {
+        Optional<UserPhoto> optMainPhoto = photoRepository.findMainPhotoByUserId(user.getId());
+        if (optMainPhoto.isEmpty()) {
 
             logAndThrowException(user);
         }
 
+        UserPhoto mainPhoto = optMainPhoto.orElseThrow(MainPhotoNotFoundException::new);
         enrichBlurredUrlsDto(userUuid, mainPhoto, urlsDto);
 
         return urlsDto;
@@ -234,7 +247,8 @@ public class UserCacheServiceImpl implements UserCacheService {
         List<UUID> uuids = users.stream().map(User::getUuidId).toList();
         Map<Long, UserInteractionUrlsDto> urlsDtoMap = new HashMap<>();
 
-        List<UserPhoto> mainPhotos = photoRepository.findMainPhotosByUserIds(uuids);
+        FinalModerationStatus status = FinalModerationStatus.APPROVED;
+        List<UserPhoto> mainPhotos = photoRepository.findMainPhotosByUserIdsAndStatus(uuids, status);
         for (UserPhoto mainPhoto : mainPhotos) {
 
             if (mainPhoto == null) continue;
@@ -264,11 +278,13 @@ public class UserCacheServiceImpl implements UserCacheService {
         UUID userUuid = user.getUuidId();
         UserInteractionUrlsDto urlsDto = new UserInteractionUrlsDto();
 
-        UserPhoto mainPhoto = photoRepository.findMainPhotoByUserId(user.getId());
-        if (mainPhoto == null) {
+        Optional<UserPhoto> optMainPhoto = photoRepository.findMainPhotoByUserId(user.getId());
+        if (optMainPhoto.isEmpty()) {
 
             logAndThrowException(user);
         }
+
+        UserPhoto mainPhoto = optMainPhoto.orElseThrow(MainPhotoNotFoundException::new);
         enrichUrlsDto(userUuid, mainPhoto, urlsDto);
 
         return urlsDto;
@@ -280,7 +296,8 @@ public class UserCacheServiceImpl implements UserCacheService {
         List<UUID> userUuids = users.stream().map(User::getUuidId).toList();
         Map<Long, UserInteractionUrlsDto> resMap = new HashMap<>();
 
-        List<UserPhoto> mainPhotos = photoRepository.findMainPhotosByUserIds(userUuids);
+        FinalModerationStatus status = FinalModerationStatus.APPROVED;
+        List<UserPhoto> mainPhotos = photoRepository.findMainPhotosByUserIdsAndStatus(userUuids, status);
 
         for (UserPhoto mainPhoto : mainPhotos) {
 

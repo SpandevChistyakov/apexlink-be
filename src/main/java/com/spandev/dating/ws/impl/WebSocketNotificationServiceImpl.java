@@ -7,6 +7,7 @@ import com.spandev.dating.dto.messages.WSMessageDto;
 import com.spandev.dating.entity.Likes;
 import com.spandev.dating.entity.MutualLikes;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.LikeRepository;
 import com.spandev.dating.repository.MessageRepository;
 import com.spandev.dating.repository.MutualLikesRepository;
@@ -22,10 +23,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 import static com.spandev.dating.constant.Constants.OFFLINE;
 
@@ -57,8 +55,6 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
     private static final String MUTUAL_LIKE_TOPIC = "/notificationTopic/user/%s/mutualLike";
 
     private static final String BROADCAST_TOPIC = "/notificationTopic/broadcast";
-
-    private static final String USER_TOPIC = "/notificationTopic/user/%s";
 
     @Override
     public void sendNewMessageNotification(KafkaChatMessage messageData) {
@@ -294,15 +290,5 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
     public void broadcastToAll(String message) {
 
         messagingTemplate.convertAndSend(BROADCAST_TOPIC, message);
-    }
-
-    /**
-     * Отправить конкретному пользователю
-     */
-    @Override
-    public void sendToUser(UUID userUuid, Object payload) {
-
-        String userTopic = String.format(USER_TOPIC, userUuid);
-        messagingTemplate.convertAndSend(userTopic, payload);
     }
 }

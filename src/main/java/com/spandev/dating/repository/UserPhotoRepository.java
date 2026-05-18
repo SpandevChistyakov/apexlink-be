@@ -24,16 +24,26 @@ public interface UserPhotoRepository extends JpaRepository<UserPhoto, Long> {
             "AND u.dir <> :avatar " +
             "AND u.finalStatus = :status " +
             "ORDER BY u.id LIMIT 1")
-    UserPhoto findFirstByUserAndFinalStatusNotMain(
+    Optional<UserPhoto> findFirstByUserAndFinalStatusNotMain(
             @Param("userId") Long userId,
             @Param("avatar") String avatar,
             @Param("status") FinalModerationStatus status);
 
     @Query("SELECT u FROM UserPhoto u " +
             "WHERE u.user.id = :userId " +
+            "AND u.id <> :excludedId " +
+            "AND u.finalStatus = :status " +
+            "ORDER BY u.id LIMIT 1")
+    Optional<UserPhoto> findFirstApprovedPhotoExcluding(
+            @Param("userId") Long userId,
+            @Param("excludedId") Long excludedId,
+            @Param("status") FinalModerationStatus status);
+
+    @Query("SELECT u FROM UserPhoto u " +
+            "WHERE u.user.id = :userId " +
             "AND u.dir <> :avatar " +
             "ORDER BY u.id LIMIT 1")
-    UserPhoto findFirstByUserNotMain(
+    Optional<UserPhoto> findFirstByUserNotMain(
             @Param("userId") Long userId,
             @Param("avatar") String avatar);
 
@@ -48,16 +58,14 @@ public interface UserPhotoRepository extends JpaRepository<UserPhoto, Long> {
 
     Optional<UserPhoto> findByUserAndId(User currentUser, Long photoId);
 
-    @Query("SELECT COUNT(u.id) FROM UserPhoto u WHERE u.user.id = :userId")
-    int getPhotoCountByUser(@Param("userId") Long userId);
-
     Optional<UserPhoto> findByPhotoHash(String photoHash);
 
     @Query("SELECT u FROM UserPhoto u WHERE u.user.id = :userId AND u.isAvatar = true")
-    UserPhoto findMainPhotoByUserId(@Param("userId") Long userId);
+    Optional<UserPhoto> findMainPhotoByUserId(@Param("userId") Long userId);
 
-    @Query("SELECT up FROM UserPhoto up JOIN FETCH up.user u WHERE u.uuidId IN :uuids AND up.isAvatar = true")
-    List<UserPhoto> findMainPhotosByUserIds(@Param("uuids") List<UUID> uuids);
+    @Query("SELECT up FROM UserPhoto up JOIN FETCH up.user u " +
+            "WHERE u.uuidId IN :uuids AND up.isAvatar = true AND up.finalStatus = :status")
+    List<UserPhoto> findMainPhotosByUserIdsAndStatus(@Param("uuids") List<UUID> uuids, @Param("status") FinalModerationStatus status);
 
     @Query("SELECT u.user.id as userId, COUNT(u.id) as photoCnt " +
             "FROM UserPhoto u " +

@@ -26,8 +26,7 @@ import java.util.Date;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
-import static com.spandev.dating.constant.Constants.LOGIN_ACTION;
-import static com.spandev.dating.constant.Constants.REFRESH_ROTATION_INTERVAL;
+import static com.spandev.dating.constant.Constants.*;
 
 @Service
 @RequiredArgsConstructor
@@ -82,7 +81,6 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
                 .withClaim("sessionId", sessionId)
                 .withClaim("avatar", user.getAvatar())
                 .withClaim("name", user.getName())
-                .withClaim("verified", user.getVerified())
                 .withClaim("gender", user.getGender().getId())
                 .withClaim("roleId", user.getAccessType().getId())
                 .withClaim("roleName", user.getAccessType().name())
@@ -102,13 +100,13 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
     @Transactional(readOnly = true)
     public AuthResponse buildTokenDto(UserSession session, String queryType) {
 
-        String thumbNailUrl = "default";
+        String thumbNailUrl = DEFAULT_AVATAR;
         User user = session.getUser();
 
         String newAccessToken = createAccessToken(user, session.getId());
         String newRefreshToken = getNewRefreshToken(session, queryType);
 
-        String userAva = user.getAvatar().equals("default") ? null : user.getAvatar();
+        String userAva = user.getAvatar().equals(DEFAULT_AVATAR) ? null : user.getAvatar();
         Optional<UserPhoto> avaPhoto = userPhotoRepository.findByUserAndDir(user, user.getAvatar());
 
         if (avaPhoto.isPresent()) {

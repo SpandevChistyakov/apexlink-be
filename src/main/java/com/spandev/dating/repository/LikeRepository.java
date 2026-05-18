@@ -55,22 +55,24 @@ public interface LikeRepository extends JpaRepository<Likes, Long> {
     @Query("UPDATE Likes l SET l.checked = TRUE WHERE l.toUser.id = :id")
     void setAllLikesCheckedByUser(@Param("id") Long id);
 
-    @Query("SELECT l FROM Likes l JOIN FETCH l.fromUser WHERE l.toUser.id = :userId AND l.mutual = FALSE AND l.id IN (" +
+    @Query("SELECT l FROM Likes l JOIN FETCH l.fromUser fu WHERE l.toUser.id = :userId AND l.mutual = FALSE " +
+            "AND fu.verified = TRUE AND l.id IN (" +
             "    SELECT MAX(l2.id) FROM Likes l2 WHERE l2.toUser.id = :userId GROUP BY l2.fromUser.id) " +
             "ORDER BY l.id DESC")
     List<Likes> findFirstPage(@Param("userId") Long userId, Pageable pageable);
 
-    @Query("SELECT l FROM Likes l JOIN FETCH l.fromUser WHERE l.toUser.id = :userId AND l.mutual = FALSE " +
-            "AND l.id < :cursor AND l.id IN (" +
+    @Query("SELECT l FROM Likes l JOIN FETCH l.fromUser fu WHERE l.toUser.id = :userId AND l.mutual = FALSE " +
+            "AND fu.verified = TRUE AND l.id < :cursor AND l.id IN (" +
             "    SELECT MAX(l2.id) FROM Likes l2 WHERE l2.toUser.id = :userId GROUP BY l2.fromUser.id) " +
             "ORDER BY l.id DESC")
     List<Likes> findNextPage(@Param("userId") Long userId, @Param("cursor") Long cursor, Pageable pageable);
 
-    @Query("SELECT l FROM Likes l JOIN FETCH l.toUser WHERE l.fromUser.id = :userId AND l.mutual = FALSE ORDER BY l.id DESC")
+    @Query("SELECT l FROM Likes l JOIN FETCH l.toUser tu WHERE l.fromUser.id = :userId " +
+            "AND l.mutual = FALSE AND tu.verified = TRUE ORDER BY l.id DESC")
     List<Likes> findULikeFirstPage(@Param("userId") Long userId, Pageable pageable);
 
-    @Query("SELECT l FROM Likes l JOIN FETCH l.toUser WHERE l.fromUser.id = :userId AND l.mutual = FALSE " +
-            "AND l.id < :cursor ORDER BY l.id DESC")
+    @Query("SELECT l FROM Likes l JOIN FETCH l.toUser tu WHERE l.fromUser.id = :userId AND l.mutual = FALSE " +
+            " AND tu.verified = TRUE AND l.id < :cursor ORDER BY l.id DESC")
     List<Likes> findULikeNextPage(@Param("userId") Long userId, @Param("cursor") Long cursor, Pageable pageable);
 
     @Query("SELECT l.toUser.uuidId FROM Likes l WHERE l.fromUser.uuidId = :uuidId")

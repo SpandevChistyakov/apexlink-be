@@ -26,11 +26,11 @@ public class StaffNotificationServiceImpl implements StaffNotificationService {
 
     private final UserPhotoRepository photoRepository;
 
-    private static final String PENDING_TEXTS_CNT = "/notificationTopic/staff/pendingTextsCnt";
+    private static final String PENDING_TEXTS_CNT = "/notificationTopic/moderation/pendingTextsCnt";
 
-    private static final String PENDING_DESCRIPTION_CNT = "/notificationTopic/staff/pendingDescriptionCnt";
+    private static final String PENDING_DESCRIPTION_CNT = "/notificationTopic/moderation/pendingDescriptionCnt";
 
-    private static final String PENDING_PHOTOS_CNT = "/notificationTopic/staff/pendingPhotosCnt";
+    private static final String PENDING_PHOTOS_CNT = "/notificationTopic/moderation/pendingPhotosCnt";
 
     @Override
     public void sendNewPendingTextsCnt() {

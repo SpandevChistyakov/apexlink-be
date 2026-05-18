@@ -12,5 +12,7 @@ public interface UserPhotoService {
 
     void deletePhoto(UUID userUuid, User currentUser, Long photoId);
 
+    void changeMainPhoto(User user);
+
     ServerResponse<PhotoDescriptionDto> updatePhotoDescription(User currentUser, PhotoDescriptionDto descriptionDto);
 }

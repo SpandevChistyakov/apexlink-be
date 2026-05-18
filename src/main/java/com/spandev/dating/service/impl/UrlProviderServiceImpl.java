@@ -33,6 +33,7 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
+import static com.spandev.dating.constant.Constants.DEFAULT_AVATAR;
 import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
 
 @Service
@@ -97,7 +98,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
             User user = userRepository.findByUuidId(userUuid)
                     .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с uuidId " + userUuid));
 
-            if (user.getAvatar().equals("default")) {
+            if (user.getAvatar().equals(DEFAULT_AVATAR)) {
 
                 ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>().setPayload(null).setStatus(Status.SUCCESS);
                 return new ResponseEntity<>(response, HttpStatus.OK);
@@ -175,7 +176,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
     @Transactional(readOnly = true)
     public ResponseEntity<ServerResponse<String>> getHeaderAvatarUrl(User currentUser) {
 
-        if("default".equals(currentUser.getAvatar())){
+        if(DEFAULT_AVATAR.equals(currentUser.getAvatar())){
 
             ServerResponse<String> response = new ServerResponse<String>().setPayload(null).setStatus(Status.SUCCESS);
             return new ResponseEntity<>(response, HttpStatus.OK);

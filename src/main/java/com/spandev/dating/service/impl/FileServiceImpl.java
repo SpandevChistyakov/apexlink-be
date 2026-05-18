@@ -38,6 +38,7 @@ import java.io.InputStream;
 import java.time.Instant;
 import java.util.*;
 
+import static com.spandev.dating.constant.Constants.DEFAULT_AVATAR;
 import static com.spandev.dating.constant.Constants.WEBP;
 import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
 
@@ -248,7 +249,7 @@ public class FileServiceImpl implements FileService {
             handleDescription(userPhoto.getId(), userPhoto.getDescription());
             applicationEventPublisher.publishEvent(new PendingPhotosCountChangedEvent());
 
-            if (user.getAvatar().equals("default")) {
+            if (user.getAvatar().equals(DEFAULT_AVATAR)) {
 
                 user.setAvatar(fileMeta.get("dir"));
             }

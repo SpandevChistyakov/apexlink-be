@@ -19,10 +19,11 @@ public interface ProfileViewRepository extends JpaRepository<ProfileView, Long> 
     @Query("SELECT v FROM ProfileView v WHERE v.viewed.id = :viewedId AND v.viewer.id = :viewerId AND v.checked = FALSE")
     List<ProfileView> findUncheckedByViewerAndViewed(@Param("viewerId") Long viewerId, @Param("viewedId") Long viewedId);
 
-    @Query("SELECT COUNT(DISTINCT v.viewer.id) FROM ProfileView v WHERE v.viewed.id = :userId")
+    @Query("SELECT COUNT(DISTINCT v.viewer.id) FROM ProfileView v WHERE v.viewed.id = :userId AND v.viewer.verified = TRUE")
     int findTotalViewsCnt(@Param("userId") Long userId);
 
-    @Query("SELECT COUNT(DISTINCT v.viewer.id) FROM ProfileView v WHERE v.viewed.id = :userId AND v.checked = FALSE")
+    @Query("SELECT COUNT(DISTINCT v.viewer.id) FROM ProfileView v " +
+            "WHERE v.viewed.id = :userId AND v.checked = FALSE  AND v.viewer.verified = TRUE")
     int findNewViewsCnt(@Param("userId") Long userId);
 
     @Modifying
@@ -30,13 +31,13 @@ public interface ProfileViewRepository extends JpaRepository<ProfileView, Long> 
     int setAllCheckedByUser(@Param("userId") Long userId);
 
     @Query("SELECT pv FROM ProfileView pv JOIN FETCH pv.viewer WHERE pv.viewed.id = :userId AND pv.id IN (" +
-            "    SELECT MAX(pv2.id) FROM ProfileView pv2 WHERE pv2.viewed.id = :userId GROUP BY pv2.viewer.id) " +
-            "ORDER BY pv.id DESC")
+            "SELECT MAX(pv2.id) FROM ProfileView pv2 WHERE pv.viewer.verified = TRUE AND pv2.viewed.id = :userId " +
+            "GROUP BY pv2.viewer.id) ORDER BY pv.id DESC")
     List<ProfileView> findFirstPage(@Param("userId") Long userId, Pageable pageable);
 
     @Query("SELECT pv FROM ProfileView pv JOIN FETCH pv.viewer WHERE pv.viewed.id = :userId AND pv.id < :cursor AND pv.id IN (" +
-            "    SELECT MAX(pv2.id) FROM ProfileView pv2 WHERE pv2.viewed.id = :userId GROUP BY pv2.viewer.id) " +
-            "ORDER BY pv.id DESC")
+            "    SELECT MAX(pv2.id) FROM ProfileView pv2 WHERE pv.viewer.verified = TRUE AND pv2.viewed.id = :userId " +
+            "GROUP BY pv2.viewer.id) ORDER BY pv.id DESC")
     List<ProfileView> findNextPage(@Param("userId") Long userId, @Param("cursor") Long cursor, Pageable pageable);
 
 }

@@ -12,8 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.Collections;
 
-import static com.spandev.dating.constant.Constants.MAX_AGE;
-import static com.spandev.dating.constant.Constants.MIN_AGE;
+import static com.spandev.dating.constant.Constants.*;
 
 @Service
 @Slf4j
@@ -50,7 +49,7 @@ public class UserUtilService {
                 .setNotifyGuests(false)
                 .setNotifyLikes(false)
                 .setNotifyGifts(true)
-                .setAvatar("default")
+                .setAvatar(DEFAULT_AVATAR)
                 .setBalance(0)
                 .setReadinessStatuses(Collections.singletonList(ReadinessStatuses.fromId(9999)))
                 .setAlcohol(Alcohol.fromId(9999))
