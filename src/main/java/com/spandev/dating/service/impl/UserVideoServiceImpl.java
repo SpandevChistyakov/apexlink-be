@@ -2,6 +2,7 @@ package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.VideoAnswerDto;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.service.iface.UserCacheService;
@@ -10,7 +11,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,26 +26,36 @@ public class UserVideoServiceImpl implements UserVideoService {
     private final RecoveryStatusCache recoveryStatusCache;
 
     @Override
-    public List<VideoAnswerDto> getUserVideo(UUID userUuid) {
+    public List<VideoAnswerDto> getUserVideo(User currentUser, UUID userUuid) {
+
+        List<VideoAnswerDto> resList;
 
         boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (recoveryInProgress) {
 
             log.warn("Флаг восстановления активен. Использую базу для генерации ссылок на видео");
-            return userCacheService.generateUserVideoUrls(userUuid);
+            resList = userCacheService.generateUserVideoUrls(userUuid);
         } else {
 
             try {
 
-                return userCacheService.getUserVideoUrlsFromCache(userUuid);
+                resList = userCacheService.getUserVideoUrlsFromCache(userUuid);
             } catch (Exception e) {
 
                 log.warn("Redis недоступен. Устанавливаю флаг восстановления в TRUE");
                 recoveryRepository.setRecoveryStatus(true);
 
                 log.warn("Redis недоступен. Использую базу для генерации ссылок на видео");
-                return userCacheService.generateUserVideoUrls(userUuid);
+                resList = userCacheService.generateUserVideoUrls(userUuid);
             }
         }
+
+        // Чужаку не показываем неодобренные видео
+        if (!currentUser.getUuidId().equals(userUuid)) {
+
+            resList = resList.stream().filter(e -> FinalModerationStatus.APPROVED.equals(e.getFinalStatus())).toList();
+        }
+
+        return resList;
     }
 }

@@ -1,5 +1,6 @@
 package com.spandev.dating.dto;
 
+import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,6 +29,8 @@ public class VideoAnswerDto implements Serializable {
     private long fileSize;
 
     private long duration;
+
+    private FinalModerationStatus finalStatus;
 
     private String url;
 }

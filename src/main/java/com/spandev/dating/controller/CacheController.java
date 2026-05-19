@@ -1,5 +1,6 @@
 package com.spandev.dating.controller;
 
+import com.spandev.dating.annotation.RequireSuperAdmin;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.VideoAnswerDto;
 import com.spandev.dating.entity.User;
@@ -50,7 +51,7 @@ public class CacheController {
             response.setStatus(Status.NOT_VERIFIED).setPayload(null);
         } else {
 
-            List<VideoAnswerDto> res = userVideoService.getUserVideo(userUuid);
+            List<VideoAnswerDto> res = userVideoService.getUserVideo(currentUser, userUuid);
             response.setStatus(Status.SUCCESS).setPayload(res);
         }
 
@@ -72,20 +73,25 @@ public class CacheController {
         userCacheService.evictVideoCache(userUuid);
     }
 
+    @RequireSuperAdmin
     @DeleteMapping
     @Operation(description = "Удалить данные из Redis")
-    public void deleteLikeStatsCache() {
+    public ResponseEntity<Void> deleteLikeStatsCache(@AuthenticationPrincipal User currentUser) {
 
         assert redisTemplate.getConnectionFactory() != null;
         redisTemplate.getConnectionFactory().getConnection().flushDb();
+
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/cities")
     @Operation(description = "Удалить данные городов из кэша")
-    public void deleteAllCitiesCache() {
+    public ResponseEntity<Void> deleteAllCitiesCache() {
 
         cacheUtil.evictAllCitySearchCache();
         cacheUtil.evictAllCityValidationCache();
+
+        return ResponseEntity.noContent().build();
     }
 
 }

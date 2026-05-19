@@ -21,7 +21,7 @@ public class AuthorizationAspect {
 
         User currentUser = extractUser(joinPoint);
 
-        if (currentUser.getAccessType().isSuperAdmin()) {
+        if (!currentUser.getAccessType().isSuperAdmin()) {
             log.warn("У пользователя {} нет AccessType SUPER_ADMIN. Текущий тип: {}",
                     currentUser.getUuidId(),
                     currentUser.getAccessType().name());
