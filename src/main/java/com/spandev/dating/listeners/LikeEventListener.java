@@ -16,7 +16,7 @@ public class LikeEventListener {
 
     private final WebSocketNotificationService notificationService;
 
-    @Async
+    @Async("notificationExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleLikeProcessed(LikeProcessedEvent event) {
 

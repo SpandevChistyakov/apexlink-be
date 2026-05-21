@@ -20,7 +20,7 @@ public class TextModeratedListener {
 
     private final FieldModerationStatsUtil statsUtil;
 
-    @Async
+    @Async("notificationExecutor")
     @TransactionalEventListener(TextModeratedEvent.class)
     public void handleTextModeratedEvent(TextModeratedEvent event) {
 

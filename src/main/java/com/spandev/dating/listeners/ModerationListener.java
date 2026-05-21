@@ -18,28 +18,28 @@ public class ModerationListener {
 
     private final StaffNotificationService staffNotificationService;
 
-    @Async
+    @Async("notificationExecutor")
     @TransactionalEventListener(PendingTextsCountChangedEvent.class)
     public void handlePendingTextsCountChangedEvent() {
 
         staffNotificationService.sendNewPendingTextsCnt();
     }
 
-    @Async
+    @Async("notificationExecutor")
     @TransactionalEventListener(PendingDescriptionCountChangedEvent.class)
     public void handlePendingDescriptionCountChangedEvent() {
 
         staffNotificationService.sendNewPendingDescriptionCnt();
     }
 
-    @Async
+    @Async("notificationExecutor")
     @TransactionalEventListener(PendingPhotosCountChangedEvent.class)
     public void handlePendingPhotosCountChangedEvent() {
 
         staffNotificationService.sendNewPendingPhotosCnt();
     }
 
-    @Async
+    @Async("notificationExecutor")
     @TransactionalEventListener(PendingVideosCountChangedEvent.class)
     public void handlePendingVideosCountChangedEvent() {
 

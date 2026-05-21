@@ -35,7 +35,7 @@ public class UserSyncEventListener {
 
     private final UserPhotoRepository photoRepository;
 
-    @Async
+    @Async("notificationExecutor")
     @TransactionalEventListener
     public void handleUserCreated(UserEvents.UserCreatedEvent event) {
 
@@ -49,7 +49,7 @@ public class UserSyncEventListener {
         elasticsearchOperations.save(esUser);
     }
 
-    @Async
+    @Async("notificationExecutor")
     @TransactionalEventListener
     public void handleUserUpdated(UserEvents.UserUpdatedEvent event) {
 
@@ -63,7 +63,7 @@ public class UserSyncEventListener {
         elasticsearchOperations.save(esUser);
     }
 
-    @Async
+    @Async("notificationExecutor")
     @TransactionalEventListener
     public void handleUserDeleted(UserEvents.UserDeletedEvent event) {
 

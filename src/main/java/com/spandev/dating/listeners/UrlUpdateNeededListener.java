@@ -24,7 +24,7 @@ public class UrlUpdateNeededListener {
 
     private final UrlUpdateNeededNotificationService notificationService;
 
-    @Async
+    @Async("notificationExecutor")
     @TransactionalEventListener(UrlUpdateNeededEvent.class)
     public void handleUrlUpdateNeededEvent(UrlUpdateNeededEvent event) {
 

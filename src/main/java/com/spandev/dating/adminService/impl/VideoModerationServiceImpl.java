@@ -10,6 +10,7 @@ import com.spandev.dating.enums.moderation.AppealStatus;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.enums.moderation.HumanModerationVerdict;
 import com.spandev.dating.events.PendingVideosCountChangedEvent;
+import com.spandev.dating.events.VideoModeratedEvent;
 import com.spandev.dating.repository.VideoAnswerRepository;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.util.CacheUtil;
@@ -116,6 +117,12 @@ public class VideoModerationServiceImpl implements VideoModerationService {
 
         User user = video.getUser();
         cacheUtil.evictVideoCache(user.getUuidId());
+        eventPublisher.publishEvent(
+                new VideoModeratedEvent()
+                        .setUserUuid(user.getUuidId())
+                        .setVideoId(video.getId())
+                        .setFinalStatus(finalStatus)
+        );
     }
 
     private FinalModerationStatus setFinalStatus(String decision) {
@@ -186,5 +193,12 @@ public class VideoModerationServiceImpl implements VideoModerationService {
 
         User user = video.getUser();
         cacheUtil.evictVideoCache(user.getUuidId());
+        eventPublisher.publishEvent(new PendingVideosCountChangedEvent());
+        eventPublisher.publishEvent(
+                new VideoModeratedEvent()
+                        .setUserUuid(user.getUuidId())
+                        .setVideoId(video.getId())
+                        .setFinalStatus(FinalModerationStatus.PENDING)
+        );
     }
 }

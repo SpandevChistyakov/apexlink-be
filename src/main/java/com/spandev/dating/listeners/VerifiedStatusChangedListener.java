@@ -18,7 +18,7 @@ public class VerifiedStatusChangedListener {
 
     private final UserRepository userRepository;
 
-    @Async
+    @Async("notificationExecutor")
     @TransactionalEventListener(VerifiedStatusChangedEvent.class)
     public void handlePendingTextsCountChangedEvent(VerifiedStatusChangedEvent event) {
 
