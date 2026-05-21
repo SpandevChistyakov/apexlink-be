@@ -1,10 +1,7 @@
 package com.spandev.dating.adminService.impl;
 
 import com.spandev.dating.adminService.iface.UserAppealRequestService;
-import com.spandev.dating.entity.Moderation;
-import com.spandev.dating.entity.PhotoDescriptionModeration;
-import com.spandev.dating.entity.User;
-import com.spandev.dating.entity.UserPhoto;
+import com.spandev.dating.entity.*;
 import com.spandev.dating.enums.UserField;
 import com.spandev.dating.enums.moderation.AiModerationVerdict;
 import com.spandev.dating.enums.moderation.AppealStatus;
@@ -12,9 +9,11 @@ import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.events.PendingDescriptionCountChangedEvent;
 import com.spandev.dating.events.PendingPhotosCountChangedEvent;
 import com.spandev.dating.events.PendingTextsCountChangedEvent;
+import com.spandev.dating.events.PendingVideosCountChangedEvent;
 import com.spandev.dating.repository.ModerationRepository;
 import com.spandev.dating.repository.PhotoDescriptionModerationRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
+import com.spandev.dating.repository.VideoAnswerRepository;
 import com.spandev.dating.service.iface.UserCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,6 +36,8 @@ public class UserAppealRequestServiceImpl implements UserAppealRequestService {
     private final PhotoDescriptionModerationRepository photoDescriptionModerationRepository;
 
     private final UserPhotoRepository photoRepository;
+
+    private final VideoAnswerRepository videoRepository;
 
     private final UserCacheService userCacheService;
 
@@ -119,6 +120,33 @@ public class UserAppealRequestServiceImpl implements UserAppealRequestService {
                 String cacheKey = USER_PHOTO_URL_KEY + currentUser.getUuidId();
                 userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
                 eventPublisher.publishEvent(new PendingPhotosCountChangedEvent());
+            }
+        }
+    }
+
+    /**
+     * С фронта не вызывается пока не будет автомодерации
+     */
+    @Override
+    @Transactional
+    public void videoGreetingAppealRequest(User currentUser, Long videoId) {
+
+        Optional<VideoAnswer> optVideo = videoRepository.findById(videoId);
+        if (optVideo.isPresent()) {
+
+            VideoAnswer video = optVideo.get();
+            if (
+                    !video.getAiVerdict().equals(AiModerationVerdict.CLEAN) &&
+                            video.getHumanVerdict() == null &&
+                            !AppealStatus.PENDING.equals(video.getAppealStatus())
+            ) {
+
+                video
+                        .setAppealStatus(AppealStatus.PENDING)
+                        .setFinalStatus(FinalModerationStatus.PENDING);
+
+                userCacheService.evictVideoCache(currentUser.getUuidId());
+                eventPublisher.publishEvent(new PendingVideosCountChangedEvent());
             }
         }
     }

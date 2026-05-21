@@ -41,14 +41,14 @@ public class UserCleaner {
 
     /**
      * Метод анонимизирует пользователей, которые были переведены в статус softDeleted
-     * более 30 дней назад. Так же удаляются фото и видео из MinIO и данные из ES
+     * более 30 минут назад. Так же удаляются фото и видео из MinIO и данные из ES
      */
     @Scheduled(cron = "${app.user-cleaner-cron}")
     @Transactional
     public void cleanUsers() {
 
-        log.info("Анонимизирую пользователей, переведённых в статус softDeleted более 30 дней назад");
-        Instant delPoint = Instant.now().minus(30, ChronoUnit.DAYS);
+        log.info("Анонимизирую пользователей, переведённых в статус softDeleted более 30 минут назад");
+        Instant delPoint = Instant.now().minus(30, ChronoUnit.MINUTES);
 
         List<User> usersToDel = userRepository.findAllToAnonymize(delPoint);
 

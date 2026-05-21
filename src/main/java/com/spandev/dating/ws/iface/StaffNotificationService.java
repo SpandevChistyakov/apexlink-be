@@ -7,4 +7,6 @@ public interface StaffNotificationService {
     void sendNewPendingDescriptionCnt();
 
     void sendNewPendingPhotosCnt();
+
+    void sendNewPendingVideosCnt();
 }

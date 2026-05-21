@@ -50,10 +50,12 @@ public class UserVideoServiceImpl implements UserVideoService {
             }
         }
 
-        // Чужаку не показываем неодобренные видео
+        // Если видео не принадлежит текущему пользователю
         if (!currentUser.getUuidId().equals(userUuid)) {
-
-            resList = resList.stream().filter(e -> FinalModerationStatus.APPROVED.equals(e.getFinalStatus())).toList();
+            resList = resList.stream()
+                    .filter(e -> FinalModerationStatus.APPROVED.equals(e.getFinalStatus()))
+                    .peek(e -> e.setFinalStatus(null))
+                    .toList();
         }
 
         return resList;

@@ -77,4 +77,19 @@ public class UserModerateController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * С фронта не вызывается пока не будет автомодерации
+     */
+    @RequireAppUser
+    @PostMapping("/appeal/video/{videoId}")
+    @Operation(description = "Оспорить решения модерации видео. По videoId")
+    public ResponseEntity<ServerResponse<Void>> videoAppealRequest(
+            @PathVariable Long videoId,
+            @AuthenticationPrincipal User currentUser) {
+
+        appealRequestService.videoGreetingAppealRequest(currentUser, videoId);
+
+        return ResponseEntity.noContent().build();
+    }
+
 }

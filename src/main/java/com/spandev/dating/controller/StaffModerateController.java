@@ -3,6 +3,7 @@ package com.spandev.dating.controller;
 import com.spandev.dating.adminService.iface.PhotoDescriptionModerationService;
 import com.spandev.dating.adminService.iface.PhotoModerationService;
 import com.spandev.dating.adminService.iface.TextModerationService;
+import com.spandev.dating.adminService.iface.VideoModerationService;
 import com.spandev.dating.annotation.RequireModerator;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.PendingItemDto;
@@ -29,6 +30,8 @@ public class StaffModerateController {
     private final PhotoDescriptionModerationService descriptionModerationService;
 
     private final PhotoModerationService photoModerationService;
+
+    private final VideoModerationService videoModerationService;
 
 
     //****************************************************************//
@@ -152,7 +155,7 @@ public class StaffModerateController {
 
     @RequireModerator
     @GetMapping("/photoCnt")
-    @Operation(description = "Получить количество описаний фото, ожидающих модерации")
+    @Operation(description = "Получить количество фото, ожидающих модерации")
     public ResponseEntity<ServerResponse<Integer>> getPhotosCntToModerate(
             @AuthenticationPrincipal User currentUser) {
 
@@ -203,4 +206,60 @@ public class StaffModerateController {
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    //****************************************************************//
+    //**************************  VIDEO  *****************************//
+    //****************************************************************//
+
+    @RequireModerator
+    @GetMapping("/videoCnt")
+    @Operation(description = "Получить количество видео, ожидающих модерации")
+    public ResponseEntity<ServerResponse<Integer>> getVideosCntToModerate(
+            @AuthenticationPrincipal User currentUser) {
+
+        ServerResponse<Integer> response = videoModerationService.getCntItemsToModerate();
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @GetMapping("/videoUrl")
+    @Operation(description = "Получить очередное видео для модерации")
+    public ResponseEntity<ServerResponse<PendingItemDto>> getVideoToModerate(
+            @AuthenticationPrincipal User currentUser) {
+
+        ServerResponse<PendingItemDto> response = videoModerationService.getVideoToModerate(currentUser);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/approveVideo")
+    @Operation(description = "Одобрить видео")
+    public ResponseEntity<ServerResponse<Void>> approveVideo(
+            @AuthenticationPrincipal User currentUser,
+            @RequestBody PendingItemDto itemDto) {
+
+        videoModerationService.handleModerateVideo(currentUser, itemDto, APPROVE);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/rejectVideo")
+    @Operation(description = "Заблокировать видео")
+    public ResponseEntity<ServerResponse<Void>> rejectVideo(
+            @AuthenticationPrincipal User currentUser,
+            @RequestBody PendingItemDto itemDto) {
+
+        videoModerationService.handleModerateVideo(currentUser, itemDto, REJECT);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/revokeLastVideoDecision")
+    @Operation(description = "Отменить последнее решение модерации видео (по полю moderationId)")
+    public ResponseEntity<ServerResponse<Void>> revokeLastVideoDecision(
+            @AuthenticationPrincipal User currentUser,
+            @RequestBody PendingItemDto itemDto) {
+
+        videoModerationService.revokeLastDecision(itemDto);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
 }

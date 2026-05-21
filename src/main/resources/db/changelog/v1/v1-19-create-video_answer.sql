@@ -18,14 +18,16 @@ CREATE TABLE v1.video_answer
     has_watermark      BOOLEAN                           DEFAULT FALSE,
     mime_type          VARCHAR(32)              NOT NULL,
     created_at         TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT (NOW() AT TIME ZONE 'UTC'),
-    ai_verdict         INTEGER,                           -- 1(clean), 2(suspicious), 3(rejected)
-    ai_score           DECIMAL(4, 3),                     -- 0.000–1.000
+    ai_verdict         INTEGER,                          -- 1(clean), 2(suspicious), 3(rejected)
+    ai_score           DECIMAL(4, 3),                    -- 0.000–1.000
     ai_checked_at      TIMESTAMP WITH TIME ZONE,
-    human_verdict      INTEGER,                           -- 1(approved), 2(rejected)
+    human_verdict      INTEGER,                          -- 1(approved), 2(rejected)
     human_checked_at   TIMESTAMP WITH TIME ZONE,
     human_moderator_id BIGINT,
-    appeal_status      INTEGER,                           -- 1(pending), 2(resolved)
-    final_status       INTEGER                  NOT NULL  -- 1(approved), 2(pending), 3(rejected)
+    locked_by          BIGINT,
+    locked_at          TIMESTAMP WITH TIME ZONE,
+    appeal_status      INTEGER,                          -- 1(pending), 2(resolved)
+    final_status       INTEGER                  NOT NULL -- 1(approved), 2(pending), 3(rejected)
 );
 
 ALTER TABLE v1.video_answer

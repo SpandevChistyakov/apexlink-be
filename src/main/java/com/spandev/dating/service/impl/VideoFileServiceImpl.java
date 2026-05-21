@@ -7,6 +7,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.VideoAnswer;
 import com.spandev.dating.enums.VideoAnswerType;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
+import com.spandev.dating.events.PendingVideosCountChangedEvent;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.common.GetBytesException;
 import com.spandev.dating.exception.video.InvalidVideoException;
@@ -173,8 +174,9 @@ public class VideoFileServiceImpl implements VideoFileService {
 
             minioService.uploadFile(transferDto);
 
-            // 12. Публикуем событие об обновлении пользователя
+            // 12. Публикуем события об обновлении пользователя и появлении нового видео
             applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+            applicationEventPublisher.publishEvent(new PendingVideosCountChangedEvent());
 
             // 13. Очищаем кэш пользователя
             userCacheService.evictProfileCache(user.getUuidId());

@@ -4,9 +4,11 @@ import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.repository.ModerationRepository;
 import com.spandev.dating.repository.PhotoDescriptionModerationRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
+import com.spandev.dating.repository.VideoAnswerRepository;
 import com.spandev.dating.ws.dto.PendingDescriptionCountPayload;
 import com.spandev.dating.ws.dto.PendingPhotosCountPayload;
 import com.spandev.dating.ws.dto.PendingTextsCountPayload;
+import com.spandev.dating.ws.dto.PendingVideosCountPayload;
 import com.spandev.dating.ws.iface.StaffNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,11 +28,15 @@ public class StaffNotificationServiceImpl implements StaffNotificationService {
 
     private final UserPhotoRepository photoRepository;
 
+    private final VideoAnswerRepository videoAnswerRepository;
+
     private static final String PENDING_TEXTS_CNT = "/notificationTopic/moderation/pendingTextsCnt";
 
     private static final String PENDING_DESCRIPTION_CNT = "/notificationTopic/moderation/pendingDescriptionCnt";
 
     private static final String PENDING_PHOTOS_CNT = "/notificationTopic/moderation/pendingPhotosCnt";
+
+    private static final String PENDING_VIDEOS_CNT = "/notificationTopic/moderation/pendingVideosCnt";
 
     @Override
     public void sendNewPendingTextsCnt() {
@@ -60,5 +66,15 @@ public class StaffNotificationServiceImpl implements StaffNotificationService {
 
         log.debug("Отправка нового количества ожидающих модерации фото: {}", count);
         messagingTemplate.convertAndSend(PENDING_PHOTOS_CNT, payload);
+    }
+
+    @Override
+    public void sendNewPendingVideosCnt() {
+
+        int count = videoAnswerRepository.countByFinalStatusAndLockedByIsNull(FinalModerationStatus.PENDING);
+        PendingVideosCountPayload payload = new PendingVideosCountPayload().setCount(count);
+
+        log.debug("Отправка нового количества ожидающих модерации видео: {}", count);
+        messagingTemplate.convertAndSend(PENDING_VIDEOS_CNT, payload);
     }
 }

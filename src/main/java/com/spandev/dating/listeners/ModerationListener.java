@@ -3,6 +3,7 @@ package com.spandev.dating.listeners;
 import com.spandev.dating.events.PendingDescriptionCountChangedEvent;
 import com.spandev.dating.events.PendingPhotosCountChangedEvent;
 import com.spandev.dating.events.PendingTextsCountChangedEvent;
+import com.spandev.dating.events.PendingVideosCountChangedEvent;
 import com.spandev.dating.ws.iface.StaffNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,5 +37,12 @@ public class ModerationListener {
     public void handlePendingPhotosCountChangedEvent() {
 
         staffNotificationService.sendNewPendingPhotosCnt();
+    }
+
+    @Async
+    @TransactionalEventListener(PendingVideosCountChangedEvent.class)
+    public void handlePendingVideosCountChangedEvent() {
+
+        staffNotificationService.sendNewPendingVideosCnt();
     }
 }

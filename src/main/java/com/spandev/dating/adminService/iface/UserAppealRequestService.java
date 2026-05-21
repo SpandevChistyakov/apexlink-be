@@ -9,4 +9,6 @@ public interface UserAppealRequestService {
     void photoDescriptionAppealRequest(User currentUser, Long photoId);
 
     void photoAppealRequest(User currentUser, Long photoId);
+
+    void videoGreetingAppealRequest(User currentUser, Long videoId);
 }

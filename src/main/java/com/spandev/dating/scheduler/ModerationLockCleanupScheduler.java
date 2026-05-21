@@ -3,9 +3,11 @@ package com.spandev.dating.scheduler;
 import com.spandev.dating.events.PendingDescriptionCountChangedEvent;
 import com.spandev.dating.events.PendingPhotosCountChangedEvent;
 import com.spandev.dating.events.PendingTextsCountChangedEvent;
+import com.spandev.dating.events.PendingVideosCountChangedEvent;
 import com.spandev.dating.repository.ModerationRepository;
 import com.spandev.dating.repository.PhotoDescriptionModerationRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
+import com.spandev.dating.repository.VideoAnswerRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -27,6 +29,8 @@ public class ModerationLockCleanupScheduler {
 
     private final UserPhotoRepository userPhotoRepository;
 
+    private final VideoAnswerRepository videoRepository;
+
     private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
@@ -39,6 +43,7 @@ public class ModerationLockCleanupScheduler {
         int textsAffected = textModerationRepository.unlockExpired(delPoint);
         int descriptionsAffected = descriptionModerationRepository.unlockExpired(delPoint);
         int photosAffected = userPhotoRepository.unlockExpired(delPoint);
+        int videosAffected = videoRepository.unlockExpired(delPoint);
 
         if (textsAffected > 0) {
 
@@ -56,6 +61,12 @@ public class ModerationLockCleanupScheduler {
 
             log.info("Разблокировано {} записей в таблице userPhotos. Обновляем счётчики", descriptionsAffected);
             eventPublisher.publishEvent(new PendingPhotosCountChangedEvent());
+        }
+
+        if (videosAffected > 0) {
+
+            log.info("Разблокировано {} записей в таблице videoAnswer. Обновляем счётчики", descriptionsAffected);
+            eventPublisher.publishEvent(new PendingVideosCountChangedEvent());
         }
     }
 }

@@ -64,6 +64,7 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
     @Override
     public PhotoResult moderate(Long photoId, byte[] content) {
 
+        // TODO Когда будет автомодерация
         return null;
     }
 
