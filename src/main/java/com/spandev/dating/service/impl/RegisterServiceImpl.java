@@ -44,8 +44,6 @@ public class RegisterServiceImpl implements RegisterService {
 
     private final ReservedUserRepository reservedUserRepository;
 
-    private final UserService userService;
-
     private final UserUtilService userUtilService;
 
     private final PasswordEncoder encoder;
@@ -62,7 +60,7 @@ public class RegisterServiceImpl implements RegisterService {
 
     private final HmacUtil hmacUtil;
 
-    private final ApplicationEventPublisher applicationEventPublisher;
+    private final UserUtil util;
 
     private final UtilService utilService;
 
@@ -202,7 +200,7 @@ public class RegisterServiceImpl implements RegisterService {
 
         log.info("Проверяю доступность email {} перед резервированием пользователя", userRegDto.getEmail());
 
-        Optional<User> user = userService.findByEmail(userRegDto.getEmail());
+        Optional<User> user = util.findByEmail(userRegDto.getEmail());
         Optional<ReservedUser> reservedUser = findByReservedEmail(userRegDto.getEmail());
 
         String msg = user.isEmpty() && reservedUser.isEmpty() ? "Email доступен для регистрации" : "Email уже используется";

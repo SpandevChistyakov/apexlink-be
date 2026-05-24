@@ -29,7 +29,7 @@ public class AsyncPhotoServiceImpl implements AsyncPhotoService {
                 log.info("Асинхронно сгенерированы URL для видео пользователя {}", userUuid);
             } catch (Exception e) {
 
-                log.error("Ошибка при асинхронной генерации фото URL для {}", userUuid, e);
+                log.error("Ошибка при асинхронной генерации видео URL для {}", userUuid, e);
             }
         });
     }

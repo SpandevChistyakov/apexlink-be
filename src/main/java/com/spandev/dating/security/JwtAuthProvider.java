@@ -6,7 +6,7 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.service.iface.UserService;
+import com.spandev.dating.service.util.UserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,7 +30,7 @@ import java.util.UUID;
 @Slf4j
 public class JwtAuthProvider implements AuthenticationProvider {
 
-    private final UserService userService;
+    private final UserUtil util;
 
     @Value("${app.security.jwt.secret}")
     private String secretKey;
@@ -48,7 +48,7 @@ public class JwtAuthProvider implements AuthenticationProvider {
             String userUuid = decoded.getSubject();
             log.debug("JWT subject (userUuid): {}", userUuid);
 
-            Optional<User> mbUser = userService.findByUuidId(UUID.fromString(userUuid));
+            Optional<User> mbUser = util.findByUuidId(UUID.fromString(userUuid));
 
             if (mbUser.isEmpty()) {
                 log.error("User not found for UUID: {}", userUuid);

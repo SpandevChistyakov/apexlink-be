@@ -94,6 +94,8 @@ app:
     recommendations-ttl: 600     # 10 минут
     statistics-ttl: 1800         # 30 минут
     fields-moderation-ttl: 7200  # 2 часа
+    black-list-ttl: 3600         # 1 час
+    favorite-list-ttl: 3600      # 1 час
 
 # =======================================================
 # DEBEZIUM CONNECTOR REGISTRATION

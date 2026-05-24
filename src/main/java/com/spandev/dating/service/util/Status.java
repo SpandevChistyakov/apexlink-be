@@ -45,6 +45,7 @@ public class Status {
     public static final Status USER_ALREADY_IN_FAVORITE_LIST = new Status(400, "USER_ALREADY_IN_FAVORITE_LIST", "Пользователь уже находится в списке избранных");
     public static final Status FAVORITE_LIMIT_REACHED = new Status(400, "FAVORITE_LIMIT_REACHED", "Лимит избранных превышен");
     public static final Status USER_ACCOUNT_DELETED = new Status(400, "USER_ACCOUNT_DELETED", "Пользователь удалён");
+    public static final Status SELF_PUNISH_EXCEPTION = new Status(400, "SELF_PUNISH_EXCEPTION", "Самого селя добавлять в ЧС запрещено");
     public static final Status VIDEO_DURATION_EXCEEDED = new Status(400, "VIDEO_DURATION_EXCEEDED", "Длительность видео превышает допустимую");
     public static final Status INVALID_VIDEO_FORMAT = new Status(400, "INVALID_VIDEO_FORMAT", "Некорректный формат видео");
     public static final Status INVALID_FILE_TYPE = new Status(400, "INVALID_FILE_TYPE", "Некорректный тип файла");

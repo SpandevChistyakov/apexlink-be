@@ -28,6 +28,7 @@ public class UserProfileDto implements Serializable {
     private Integer balance;
 
     @JsonProperty("name")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private String name;
 
     @JsonProperty("email")
@@ -38,6 +39,7 @@ public class UserProfileDto implements Serializable {
     private int gender;
 
     @JsonProperty("avatar")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private String avatar;
 
     @JsonProperty("match")
@@ -65,6 +67,7 @@ public class UserProfileDto implements Serializable {
     private int age;
 
     @JsonProperty("mainCity")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private CityDto mainCity;
 
     @JsonProperty("secondaryCities")
@@ -170,6 +173,7 @@ public class UserProfileDto implements Serializable {
     private Boolean verified;
 
     @JsonProperty("verifiedPhotosCnt")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer verifiedPhotosCnt;
 
     @JsonProperty("hideFromUnregistered")

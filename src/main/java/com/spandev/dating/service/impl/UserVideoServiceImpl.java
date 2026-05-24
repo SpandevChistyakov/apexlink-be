@@ -1,16 +1,19 @@
 package com.spandev.dating.service.impl;
 
+import com.spandev.dating.dto.BlackLIstDto;
 import com.spandev.dating.dto.VideoAnswerDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
+import com.spandev.dating.service.iface.BlackListService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserVideoService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,10 +28,16 @@ public class UserVideoServiceImpl implements UserVideoService {
 
     private final RecoveryStatusCache recoveryStatusCache;
 
+    private final BlackListService blackListService;
+
     @Override
     public List<VideoAnswerDto> getUserVideo(User currentUser, UUID userUuid) {
 
         List<VideoAnswerDto> resList;
+        if (heBlockedMe(currentUser, userUuid)) {
+
+            return Collections.emptyList();
+        }
 
         boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (recoveryInProgress) {
@@ -59,5 +68,11 @@ public class UserVideoServiceImpl implements UserVideoService {
         }
 
         return resList;
+    }
+
+    private boolean heBlockedMe(User currentUser, UUID userUuid) {
+
+        BlackLIstDto bl = blackListService.isInBlackList(currentUser, userUuid);
+        return bl.isHeBlockedMe();
     }
 }

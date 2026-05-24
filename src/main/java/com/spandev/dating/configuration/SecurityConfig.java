@@ -86,6 +86,7 @@ public class SecurityConfig {
                                 "/api/secure/changePassRequest",
                                 "/api/email/confirmationCode",
                                 "/api/likes",
+                                "/api/blackList/**",
                                 "/api/messages"
                         ).authenticated()
 

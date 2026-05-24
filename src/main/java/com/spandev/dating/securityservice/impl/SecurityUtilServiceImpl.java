@@ -11,8 +11,8 @@ import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.securityservice.iface.SecurityUtilService;
 import com.spandev.dating.service.iface.MinioService;
-import com.spandev.dating.service.iface.UserService;
 import com.spandev.dating.service.util.HmacUtil;
+import com.spandev.dating.service.util.UserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,7 +33,7 @@ import static com.spandev.dating.constant.Constants.*;
 @Slf4j
 public class SecurityUtilServiceImpl implements SecurityUtilService {
 
-    private final UserService userService;
+    private final UserUtil util;
 
     private final MinioService minioService;
 
@@ -65,7 +65,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
 
         log.info("fetchUser Хочу получить пользователя по E-mail {}", email);
 
-        return userService.findByEmail(email)
+        return util.findByEmail(email)
                 .orElseThrow(() -> new NoSuchElementException("Не могу найти пользователя с E-mail " + email));
     }
 

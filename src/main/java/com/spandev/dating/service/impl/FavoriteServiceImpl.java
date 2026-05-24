@@ -1,6 +1,7 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.favorite.FavoriteRequestDto;
+import com.spandev.dating.dto.favorite.FavoriteResponseDto;
 import com.spandev.dating.entity.Favorite;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.exception.user.FavoriteLimitReachedException;
@@ -14,6 +15,7 @@ import com.spandev.dating.service.iface.FavoriteService;
 import com.spandev.dating.service.util.CacheUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,8 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import static com.spandev.dating.constant.Constants.*;
 import static com.spandev.dating.constant.RedisKey.USER_FAVORITE_SET;
@@ -44,13 +46,17 @@ public class FavoriteServiceImpl implements FavoriteService {
 
     private final RecoveryStatusCache recoveryStatusCache;
 
+    @Value("${app.cache.favorite-list-ttl}")
+    private long favoriteTtl;
+
     @Override
     @Transactional
-    public Integer processFavorite(FavoriteRequestDto requestDto, User currentUser) {
+    public FavoriteResponseDto processFavorite(FavoriteRequestDto requestDto, User currentUser) {
 
         checkIfProcessGranted(requestDto, currentUser);
         User targetUser = userRepository.findByUuidId(requestDto.getTargetUserUuid()).orElseThrow(UserNotFoundException::new);
 
+        FavoriteResponseDto response = new FavoriteResponseDto();
         if (ADD_FAVORITE.equals(requestDto.getEventType())) {
 
             checkLimit(currentUser);
@@ -63,13 +69,18 @@ public class FavoriteServiceImpl implements FavoriteService {
             );
 
             handleFavoriteSet(requestDto, currentUser, ADD);
+            response.setInFavoriteList(true);
         } else if (REVOKE_FAVORITE.equals(requestDto.getEventType())) {
 
             favoriteRepository.deleteByUserUuidIdAndTargetUserUuidId(currentUser.getUuidId(), requestDto.getTargetUserUuid());
             handleFavoriteSet(requestDto, currentUser, REMOVE);
+            response.setInFavoriteList(false);
         }
 
-        return getFavoriteCnt(currentUser);
+        int favoriteCnt = getFavoriteCnt(currentUser);
+        response.setFavoriteCnt(favoriteCnt);
+
+        return response;
     }
 
     private Integer getFavoriteCnt(User currentUser) {
@@ -86,33 +97,40 @@ public class FavoriteServiceImpl implements FavoriteService {
             Boolean keyExists = redisTemplate.hasKey(cacheKey);
             if (keyExists) {
 
-                Set<String> cacheSet = redisTemplate.opsForSet().members(cacheKey);
-                if (cacheSet == null) {
-
-                    return getFavoriteFromDB(currentUser, cacheKey);
-                }
-                return cacheSet.size();
+                Long size = redisTemplate.opsForSet().size(cacheKey);
+                return size != null ? size.intValue() : 0;
             } else {
 
-                return getFavoriteFromDB(currentUser, cacheKey);
+                return cacheIfAbsent(currentUser, cacheKey);
             }
         } catch (Exception e) {
+
             log.error("Redis error for getFavoriteCnt", e);
             recoveryRepository.setRecoveryStatus(true);
             return favoriteRepository.countByUserUuidId(currentUser.getUuidId());
         }
     }
 
-    private int getFavoriteFromDB(User currentUser, String cacheKey) {
+    private int cacheIfAbsent(User currentUser, String cacheKey) {
 
-        List<UUID> favorites = favoriteRepository.findAllFavorites(currentUser.getUuidId());
-        List<String> uuids = favorites.stream().map(UUID::toString).toList();
+        List<String> uuids = getFavoriteFromDB(currentUser);
+        if (uuids.isEmpty()) {
 
-        if (!uuids.isEmpty()) {
+            redisTemplate.opsForSet().add(cacheKey);
+        } else {
+
             redisTemplate.opsForSet().add(cacheKey, uuids.toArray(new String[0]));
         }
 
+        redisTemplate.expire(cacheKey, favoriteTtl, TimeUnit.SECONDS);
+
         return uuids.size();
+    }
+
+    private List<String> getFavoriteFromDB(User currentUser) {
+
+        List<UUID> favorites = favoriteRepository.findAllFavorites(currentUser.getUuidId());
+        return favorites.stream().map(UUID::toString).toList();
     }
 
     private void checkIfProcessGranted(FavoriteRequestDto requestDto, User currentUser) {

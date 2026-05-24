@@ -19,4 +19,7 @@ public class RedisKey {
     public static final String USER_CHATS_PREVIEW = "apex:user:chats-preview:";
 
     public static final String FIELDS_MODERATION_STATS = "apex:user:moderation-fields:";
+
+    // Список тех, кого заблокировал пользователь
+    public static final String USER_BLACK_LIST = "apex:user:black-list-as-init:";
 }

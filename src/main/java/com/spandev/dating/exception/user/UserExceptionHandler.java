@@ -60,4 +60,13 @@ public class UserExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(SelfPunishException.class)
+    public ResponseEntity<ServerResponse<Void>> handleSelfPunish(SelfPunishException e) {
+
+        log.warn("Самого себя добавлять в ЧС запрещено. {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.SELF_PUNISH_EXCEPTION);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
 }

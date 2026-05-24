@@ -3,6 +3,7 @@ package com.spandev.dating.controller;
 import com.spandev.dating.annotation.RequireVerifiedAppUser;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.favorite.FavoriteRequestDto;
+import com.spandev.dating.dto.favorite.FavoriteResponseDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.service.iface.FavoriteService;
 import com.spandev.dating.service.util.Status;
@@ -32,12 +33,12 @@ public class FavoriteController {
             description = "Эндпоинт для обработки операций с избранным. " +
                     "Принимает UUID целевого пользователя и UUID текущего пользователя"
     )
-    public ResponseEntity<ServerResponse<Integer>> processFavorite(
+    public ResponseEntity<ServerResponse<FavoriteResponseDto>> processFavorite(
             @RequestBody FavoriteRequestDto requestDto,
             @AuthenticationPrincipal User currentUser) {
 
-        Integer res = favoriteService.processFavorite(requestDto, currentUser);
-        ServerResponse<Integer> response = new ServerResponse<Integer>()
+        FavoriteResponseDto res = favoriteService.processFavorite(requestDto, currentUser);
+        ServerResponse<FavoriteResponseDto> response = new ServerResponse<FavoriteResponseDto>()
                 .setPayload(res)
                 .setStatus(Status.SUCCESS);
 
