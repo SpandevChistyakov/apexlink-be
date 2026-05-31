@@ -56,6 +56,11 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
 
+        registration.taskExecutor()
+                .corePoolSize(100)      // начальный размер пула
+                .maxPoolSize(2000)      // максимум (должно хватить на всех)
+                .queueCapacity(5000);   // на случай всплесков
+
         registration.interceptors(new ChannelInterceptor() {
             @Override
             public Message<?> preSend(Message<?> message, MessageChannel channel) {
@@ -89,7 +94,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                     accessor.getSessionAttributes().put("userUuid", userUuid);
                     accessor.getSessionAttributes().put("authenticated", true);
 
-                    log.info("✅ User {} authenticated, session: {}", userUuid, accessor.getSessionId());
+                    log.info("User {} authenticated, session: {}", userUuid, accessor.getSessionId());
                 }
 
                 // 2. SUBSCRIBE - проверка прав
@@ -119,16 +124,25 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                     boolean allowed = isSubscriptionAllowed(userUuid, destination);
 
                     if (!allowed) {
-                        log.warn("❌ Subscription DENIED: user={}, destination={}", userUuid, destination);
+                        log.warn("Subscription DENIED: user={}, destination={}", userUuid, destination);
                         throw new MessagingException("Unauthorized subscription to: " + destination);
                     }
 
-                    log.info("✅ Subscription ALLOWED: user={}, destination={}", userUuid, destination);
+                    log.info("Subscription ALLOWED: user={}, destination={}", userUuid, destination);
                 }
 
                 return message;
             }
         });
+    }
+
+    @Override
+    public void configureClientOutboundChannel(ChannelRegistration registration) {
+
+        registration.taskExecutor()
+                .corePoolSize(100)
+                .maxPoolSize(2000)
+                .queueCapacity(5000);
     }
 
     /**

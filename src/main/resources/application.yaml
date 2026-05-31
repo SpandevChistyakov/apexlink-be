@@ -1,9 +1,30 @@
 # =======================================================
+# SERVER CONFIGURATION
+# =======================================================
+server:
+  tomcat:
+    threads:
+      max: 2000                # ← основной пул для обработки
+      min-spare: 50
+    accept-count: 5000         # очередь ожидания
+    max-connections: 10000     # лимит открытых сокетов
+    connection-timeout: 60000  # 60 секунд на рукопожатие
+
+# =======================================================
 # COMMON CONFIGURATION
 # =======================================================
 spring:
   application:
     name: apex-app
+
+  threads:
+    virtual:
+      enabled: true
+
+  web:
+    socket:
+      async-send-timeout: 60000
+      async-session-timeout: 180000
 
   # JPA / HIBERNATE (общее)
   jpa:
