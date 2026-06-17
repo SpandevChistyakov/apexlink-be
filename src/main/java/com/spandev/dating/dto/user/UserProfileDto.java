@@ -3,7 +3,6 @@ package com.spandev.dating.dto.user;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.spandev.dating.dto.CityDto;
-import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.gift.ProfileGiftDto;
 import lombok.Getter;
 import lombok.Setter;
@@ -41,12 +40,6 @@ public class UserProfileDto implements Serializable {
     @JsonProperty("avatar")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String avatar;
-
-    @JsonProperty("match")
-    private boolean match;
-
-    @JsonProperty("iLike")
-    private boolean iLike;
 
     @JsonProperty("favorite")
     private boolean favorite;
@@ -99,32 +92,6 @@ public class UserProfileDto implements Serializable {
     @JsonProperty("goal")
     private int goal;
 
-    @JsonProperty("attachmentType")
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    private Integer attachmentType;
-
-    @JsonProperty("conflictStyle")
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    private Integer conflictStyle;
-
-    @JsonProperty("communicationFormat")
-    private int communicationFormat;
-
-    @JsonProperty("travelStyle")
-    private int travelStyle;
-
-    @JsonProperty("humorStyle")
-    private int humorStyle;
-
-    @JsonProperty("socialEnergy")
-    private int socialEnergy;
-
-    @JsonProperty("planningStyle")
-    private int planningStyle;
-
-    @JsonProperty("lifePace")
-    private int lifePace;
-
     @JsonProperty("languages")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<Integer> languages;
@@ -136,10 +103,6 @@ public class UserProfileDto implements Serializable {
     @JsonProperty("professions")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<Integer> professions;
-
-    @JsonProperty("relations")
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    private Integer relations;
 
     @JsonProperty("children")
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -200,10 +163,6 @@ public class UserProfileDto implements Serializable {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean notifyGuests;
 
-    @JsonProperty("notifyLikes")
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    private Boolean notifyLikes;
-
     @JsonProperty("notifyGifts")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean notifyGifts;
@@ -219,10 +178,6 @@ public class UserProfileDto implements Serializable {
     @JsonProperty("gifts")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<ProfileGiftDto> gifts;
-
-    @JsonProperty("autoPortrait")
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    private PortraitDto autoPortrait;
 
     @JsonProperty("totalViews")
     @JsonInclude(JsonInclude.Include.NON_NULL)

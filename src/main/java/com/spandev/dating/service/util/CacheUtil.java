@@ -1,6 +1,5 @@
 package com.spandev.dating.service.util;
 
-import com.spandev.dating.dto.like.WSLikeStatsDto;
 import com.spandev.dating.dto.moderation.FieldModerationStatsDto;
 import com.spandev.dating.dto.view.ViewStatsDto;
 import com.spandev.dating.entity.User;
@@ -18,13 +17,13 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
-import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
 import static com.spandev.dating.constant.Constants.DELETE;
 import static com.spandev.dating.constant.Constants.HASH;
-import static com.spandev.dating.constant.RedisKey.*;
+import static com.spandev.dating.constant.RedisKey.FIELDS_MODERATION_STATS;
+import static com.spandev.dating.constant.RedisKey.USER_VIEWS_STATS;
 
 @Slf4j
 @Component
@@ -70,35 +69,6 @@ public class CacheUtil {
         String objectName = rootDir + "/" + photo.getDir() + "/" + fileName;
 
         return minioService.generatePresignedUrl(userPhotosBucket, objectName, expirySeconds);
-    }
-
-    public void saveUserStatsToRedis(UUID userUuid, WSLikeStatsDto stats) {
-
-        boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
-        if (recoveryInProgress) return;
-
-        try {
-            String key = USER_LIKES_STATS + userUuid;
-
-            Map<String, String> likeStatsMap = Map.of(
-                    "totalLikes", String.valueOf(stats.getTotalLikes()),
-                    "newLikes", String.valueOf(stats.getNewLikes()),
-                    "totalMutualLikes", String.valueOf(stats.getTotalMutualLikes()),
-                    "newMutualLikes", String.valueOf(stats.getNewMutualLikes()),
-                    "iLike", String.valueOf(stats.getILike()),
-                    "updatedAt", String.valueOf(Instant.now().toEpochMilli())
-            );
-
-            redisTemplate.opsForHash().putAll(key, likeStatsMap);
-            redisTemplate.expire(key, Duration.ofSeconds(statisticsTtl));
-
-            log.debug("Статистика пользователя {} сохранена в Redis", userUuid);
-
-        } catch (Exception e) {
-
-            log.warn("Не удалось сохранить статистику в Redis для {}: {}", userUuid, e.getMessage());
-            recoveryRepository.setRecoveryStatus(true);
-        }
     }
 
     public void saveViewStatsToRedis(UUID userUuid, ViewStatsDto stats) {
@@ -238,21 +208,6 @@ public class CacheUtil {
                 saveCacheRecoveryOperation(HASH, DELETE, cacheKey, "all");
                 recoveryRepository.setRecoveryStatus(true);
             }
-        }
-    }
-
-    /**
-     * Инвалидирует кэш статистики лайков пользователя.
-     */
-    public void invalidateStatsCache(UUID userUuid) {
-
-        String cacheKey = USER_LIKES_STATS + userUuid;
-        try {
-            redisTemplate.delete(cacheKey);
-            log.debug("Invalidated likes stats cache for user {}", userUuid);
-        } catch (Exception e) {
-            // Redis может быть недоступен, статистика пересчитается при следующем запросе
-            log.debug("Could not invalidate stats cache for user {}: {}", userUuid, e.getMessage());
         }
     }
 

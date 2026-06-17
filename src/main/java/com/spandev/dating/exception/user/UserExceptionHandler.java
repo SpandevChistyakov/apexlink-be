@@ -24,15 +24,6 @@ public class UserExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
     }
 
-    @ExceptionHandler(IllegalLikeException.class)
-    public ResponseEntity<ServerResponse<Boolean>> handleUserNotFound(IllegalLikeException e) {
-
-        log.warn(e.getMessage());
-        ServerResponse<Boolean> response = new ServerResponse<Boolean>()
-                .setStatus(Status.ILLEGAL_LIKE_EXCEPTION);
-        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
-    }
-
     @ExceptionHandler(UserAlreadyFavoriteException.class)
     public ResponseEntity<ServerResponse<Integer>> handleUserAlreadyFavorite(UserAlreadyFavoriteException e) {
 

@@ -29,14 +29,6 @@ public class UserUtilService {
 
         user
                 .setUuidId(dto.getUuidId())
-                .setAttachmentType(AttachmentType.NA)
-                .setConflictStyle(ConflictStyle.NA)
-                .setCommunicationFormat(CommunicationFormat.NA)
-                .setTravelStyle(TravelStyle.NA)
-                .setHumorStyle(HumorStyle.NA)
-                .setSocialEnergy(SocialEnergy.NA)
-                .setPlanningStyle(PlanningStyle.NA)
-                .setLifePace(LifePace.NA)
                 .setPartnerAgeFrom(MIN_AGE)
                 .setPartnerAgeTo(MAX_AGE)
                 .setPremium(Instant.now())
@@ -47,7 +39,6 @@ public class UserUtilService {
                 .setRespectMyAgeRange(false)
                 .setNotifyMessages(false)
                 .setNotifyGuests(false)
-                .setNotifyLikes(false)
                 .setNotifyGifts(true)
                 .setAvatar(DEFAULT_AVATAR)
                 .setBalance(0)

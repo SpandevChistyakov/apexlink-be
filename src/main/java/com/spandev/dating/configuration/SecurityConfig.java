@@ -85,7 +85,6 @@ public class SecurityConfig {
                                 "/api/email",
                                 "/api/secure/changePassRequest",
                                 "/api/email/confirmationCode",
-                                "/api/likes",
                                 "/api/blackList/**",
                                 "/api/messages"
                         ).authenticated()
@@ -124,9 +123,9 @@ public class SecurityConfig {
                         ).authenticated()
 
                         // === РОЛЕВЫЕ ПРАВА ===
-                        .requestMatchers(HttpMethod.PUT,
-                                "/users/portrait/**"
-                        ).hasRole("SIMPLE") // Любая роль выше тоже получит доступ
+//                        .requestMatchers(HttpMethod.PUT,
+//                                "/users/portrait/**"
+//                        ).hasRole("SIMPLE") // Любая роль выше тоже получит доступ
 
                         // === WebSocket ===
                         .requestMatchers("/ws/**").permitAll()

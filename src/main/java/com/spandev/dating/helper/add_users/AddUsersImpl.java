@@ -79,7 +79,6 @@ public class AddUsersImpl implements AddUsers {
                             .setRespectMyAgeRange(false)
                             .setNotifyMessages(false)
                             .setNotifyGuests(false)
-                            .setNotifyLikes(false)
                             .setNotifyGifts(true)
                             .setIncognito(false)
                             .setPremium(randomPremium >= 80 ? Instant.now().plus(730, ChronoUnit.DAYS) : Instant.now())

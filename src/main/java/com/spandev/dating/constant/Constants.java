@@ -41,10 +41,7 @@ public final class Constants {
 
     // ==================== EVENTS ====================
     public static final String PROFILE_VIEW_EVENT = "profile-view-event";
-    public static final String LIKE_EVENT = "like-event";
-    public static final String REVOKE_LIKE_EVENT = "revoke-like-event";
 
-    public static final String LIKE_RECOVERY_TYPE = "likes";
     public static final String PROFILE_RECOVERY_TYPE = "profiles";
 
     public static final long FALLBACK_OFFSET_SECONDS = 7200; // 2 hours

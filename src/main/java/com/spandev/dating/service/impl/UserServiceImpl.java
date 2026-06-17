@@ -2,7 +2,6 @@ package com.spandev.dating.service.impl;
 
 import com.spandev.dating.adminService.iface.TextModerationService;
 import com.spandev.dating.dto.BlackLIstDto;
-import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.*;
 import com.spandev.dating.entity.City;
@@ -11,7 +10,6 @@ import com.spandev.dating.enums.*;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.security.PasswordNotCorrectException;
 import com.spandev.dating.exception.user.UserNotFoundException;
-import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.CityRepository;
@@ -51,8 +49,6 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
 
     private final UserMapper userMapper;
-
-    private final PortraitMapper portraitMapper;
 
     private final PersonalDataValidator personalDataValidator;
 
@@ -210,10 +206,8 @@ public class UserServiceImpl implements UserService {
 
             applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
 
-            PortraitDto portraitDto = portraitMapper.toDto(userEntity.getAutoPortrait());
             UserProfileDto userDto = userMapper.buildUserProfileDto(userEntity, userEntity.getEmailHash());
             util.setViewsData(currentUser.getUuidId(), currentUser, userDto);
-            userDto.setAutoPortrait(portraitDto);
 
             userCacheService.evictProfileCache(userEntity.getUuidId());
 
@@ -299,14 +293,6 @@ public class UserServiceImpl implements UserService {
                 .setPartnerAgeTo(dto.getPartnerAgeTo())
                 .setChildren(Children.fromId(dto.getChildren()))
                 .setGoal(Goal.fromId(dto.getGoal()))
-                .setAttachmentType(AttachmentType.fromId(dto.getAttachmentType()))
-                .setConflictStyle(ConflictStyle.fromId(dto.getConflictStyle()))
-                .setCommunicationFormat(CommunicationFormat.fromId(dto.getCommunicationFormat()))
-                .setTravelStyle(TravelStyle.fromId(dto.getTravelStyle()))
-                .setHumorStyle(HumorStyle.fromId(dto.getHumorStyle()))
-                .setSocialEnergy(SocialEnergy.fromId(dto.getSocialEnergy()))
-                .setPlanningStyle(PlanningStyle.fromId(dto.getPlanningStyle()))
-                .setLifePace(LifePace.fromId(dto.getLifePace()))
                 .setSmoking(Smoking.fromId(dto.getSmoking()))
                 .setAlcohol(Alcohol.fromId(dto.getAlcohol()))
                 .setPets(Pets.fromId(dto.getPets()))
@@ -374,7 +360,6 @@ public class UserServiceImpl implements UserService {
         user
                 .setNotifyMessages(notificationPoliciesDto.getNotifyMessages())
                 .setNotifyGuests(notificationPoliciesDto.getNotifyGuests())
-                .setNotifyLikes(notificationPoliciesDto.getNotifyLikes())
                 .setNotifyGifts(notificationPoliciesDto.getNotifyGifts());
 
         userCacheService.evictProfileCache(user.getUuidId());

@@ -9,7 +9,5 @@ public class NotificationPoliciesDto {
 
     private Boolean notifyGuests;
 
-    private Boolean notifyLikes;
-
     private Boolean notifyGifts;
 }

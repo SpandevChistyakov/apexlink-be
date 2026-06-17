@@ -76,7 +76,7 @@ public class CacheController {
     @RequireSuperAdmin
     @DeleteMapping
     @Operation(description = "Удалить данные из Redis")
-    public ResponseEntity<Void> deleteLikeStatsCache(@AuthenticationPrincipal User currentUser) {
+    public ResponseEntity<Void> deleteCache(@AuthenticationPrincipal User currentUser) {
 
         assert redisTemplate.getConnectionFactory() != null;
         redisTemplate.getConnectionFactory().getConnection().flushDb();

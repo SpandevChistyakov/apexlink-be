@@ -4,9 +4,12 @@ import com.spandev.dating.converter.*;
 import com.spandev.dating.enums.*;
 import com.spandev.dating.enums.AccessType;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
@@ -91,9 +94,11 @@ public class User {
     private User deletedBy;
 
     @Column(name = "profile_version")
+    @ColumnDefault("1")
     private Integer profileVersion;
 
     @Column(name = "photo_access_version")
+    @ColumnDefault("0")
     private Integer photoAccessVersion;
 
     @Column(name = "balance", nullable = false)
@@ -112,47 +117,19 @@ public class User {
     @Column(name = "about_partner", length = 1000)
     private String aboutPartner;
 
-    @Column(name = "partner_age_from", nullable = false)
-    private int partnerAgeFrom;
+    @Min(18)
+    @Max(99)
+    @Column(name = "partner_age_from")
+    private Integer partnerAgeFrom;
 
-    @Column(name = "partner_age_to", nullable = false)
-    private int partnerAgeTo;
+    @Min(18)
+    @Max(99)
+    @Column(name = "partner_age_to")
+    private Integer partnerAgeTo;
 
     @Column(name = "goal")
     @Convert(converter = GoalConverter.class)
     private Goal goal;
-
-    @Column(name = "attachment_type")
-    @Convert(converter = AttachmentTypeConverter.class)
-    private AttachmentType attachmentType;
-
-    @Column(name = "conflict_style")
-    @Convert(converter = ConflictStyleConverter.class)
-    private ConflictStyle conflictStyle;
-
-    @Column(name = "communication_format")
-    @Convert(converter = CommunicationFormatConverter.class)
-    private CommunicationFormat communicationFormat;
-
-    @Column(name = "travel_style")
-    @Convert(converter = TravelStyleConverter.class)
-    private TravelStyle travelStyle;
-
-    @Column(name = "humor_style")
-    @Convert(converter = HumorStyleConverter.class)
-    private HumorStyle humorStyle;
-
-    @Column(name = "social_energy")
-    @Convert(converter = SocialEnergyConverter.class)
-    private SocialEnergy socialEnergy;
-
-    @Column(name = "planning_style")
-    @Convert(converter = PlanningStyleConverter.class)
-    private PlanningStyle planningStyle;
-
-    @Column(name = "life_pace")
-    @Convert(converter = LifePaceConverter.class)
-    private LifePace lifePace;
 
     @Column(name = "languages", length = 512)
     @Convert(converter = LanguagesListConverter.class)
@@ -182,7 +159,7 @@ public class User {
     @Convert(converter = PetsConverter.class)
     private Pets pets;
 
-    @Column(name = "premium", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    @Column(name = "premium", columnDefinition = "TIMESTAMP WITH TIME ZONE DEFAULT NOW()")
     private Instant premium;
 
     @Column(name = "last_active", nullable = false)
@@ -199,9 +176,6 @@ public class User {
 
     @Column(name = "notify_guests", nullable = false)
     private boolean notifyGuests;
-
-    @Column(name = "notify_likes", nullable = false)
-    private boolean notifyLikes;
 
     @Column(name = "notify_gifts", nullable = false)
     private boolean notifyGifts;
@@ -222,9 +196,6 @@ public class User {
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<UserPhoto> userPhotos;
-
-    @OneToOne(mappedBy = "user")
-    private AutoPortrait autoPortrait;
 
     @OneToMany(mappedBy = "toUser", fetch = FetchType.LAZY)
     private List<Gift> gifts;

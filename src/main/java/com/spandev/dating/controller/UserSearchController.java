@@ -5,7 +5,9 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.model.InteractionUserResponse;
 import com.spandev.dating.search.UserSearchRequest;
 import com.spandev.dating.search.UserSearchResponse;
-import com.spandev.dating.service.iface.*;
+import com.spandev.dating.service.iface.FetchFavoriteService;
+import com.spandev.dating.service.iface.GuestService;
+import com.spandev.dating.service.iface.UserSearchService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -20,12 +22,6 @@ public class UserSearchController {
     private final UserSearchService userSearchService;
 
     private final GuestService guestService;
-
-    private final AdmirersService admirersService;
-
-    private final ULikeService uLikeService;
-
-    private final MutualLikeService mutualLikeService;
 
     private final FetchFavoriteService favoriteService;
 
@@ -71,42 +67,6 @@ public class UserSearchController {
             @AuthenticationPrincipal User currentUser) {
 
         InteractionUserResponse response = guestService.handleViewsQuery(currentUser, cursor, size);
-
-        return ResponseEntity.ok(response);
-    }
-
-    @RequireAppUser
-    @GetMapping("/admirers")
-    public ResponseEntity<InteractionUserResponse> searchAdmirers(
-            @RequestParam(defaultValue = "0") int cursor, // Курсор для пагинации
-            @RequestParam(defaultValue = "30") int size,  // Размер страницы
-            @AuthenticationPrincipal User currentUser) {
-
-        InteractionUserResponse response = admirersService.handleAdmirersQuery(currentUser, cursor, size);
-
-        return ResponseEntity.ok(response);
-    }
-
-    @RequireAppUser
-    @GetMapping("/u-like")
-    public ResponseEntity<InteractionUserResponse> searchULike(
-            @RequestParam(defaultValue = "0") int cursor, // Курсор для пагинации
-            @RequestParam(defaultValue = "30") int size,  // Размер страницы
-            @AuthenticationPrincipal User currentUser) {
-
-        InteractionUserResponse response = uLikeService.handleULikeQuery(currentUser, cursor, size);
-
-        return ResponseEntity.ok(response);
-    }
-
-    @RequireAppUser
-    @GetMapping("/mutual-like")
-    public ResponseEntity<InteractionUserResponse> searchMutualLike(
-            @RequestParam(defaultValue = "0") int cursor, // Курсор для пагинации
-            @RequestParam(defaultValue = "30") int size,  // Размер страницы
-            @AuthenticationPrincipal User currentUser) {
-
-        InteractionUserResponse response = mutualLikeService.handleMutualLikeQuery(currentUser, cursor, size);
 
         return ResponseEntity.ok(response);
     }

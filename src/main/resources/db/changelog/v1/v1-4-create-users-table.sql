@@ -44,17 +44,9 @@ CREATE TABLE v1.users
     readiness_statuses_set_at TIMESTAMP WITH TIME ZONE,                        -- время установки статуса готовности
     about_me                  VARCHAR(1000),                                   -- о себе
     about_partner             VARCHAR(1000),                                   -- о партнере
-    partner_age_from          INTEGER                  NOT NULL,               -- искомый возраст от
-    partner_age_to            INTEGER                  NOT NULL,               -- искомый возраст до
+    partner_age_from          INTEGER,                                         -- искомый возраст от
+    partner_age_to            INTEGER,                                         -- искомый возраст до
     goal                      INTEGER,                                         -- цель знакомства
-    attachment_type           INTEGER,                                         -- тип привязанности (только для алгоритма)
-    conflict_style            INTEGER,                                         -- поведение в конфликте (только для алгоритма)
-    communication_format      INTEGER,                                         -- удобные форматы общения
-    travel_style              INTEGER,                                         -- какой тип отдыха вам ближе
-    humor_style               INTEGER,                                         -- какой юмор вам ближе
-    social_energy             INTEGER,                                         -- как вы восстанавливаете силы
-    planning_style            INTEGER,                                         -- как вы относитесь к планам
-    life_pace                 INTEGER,                                         -- жизненный ритм
     languages                 VARCHAR(512),                                    -- языки
     interests                 VARCHAR(512),                                    -- интересы
     professions               VARCHAR(256),                                    -- профессии
@@ -68,7 +60,6 @@ CREATE TABLE v1.users
     respect_my_age_range      BOOLEAN                  NOT NULL,               -- учитывать возрастной диапазон
     notify_messages           BOOLEAN                  NOT NULL,               -- уведомления о сообщениях
     notify_guests             BOOLEAN                  NOT NULL,               -- уведомления о гостях
-    notify_likes              BOOLEAN                  NOT NULL,               -- уведомления о лайках
     notify_gifts              BOOLEAN                  NOT NULL,               -- уведомления о подарках
     incognito                 BOOLEAN                  NOT NULL,               -- режим инкогнито
     verified                  BOOLEAN                                          -- статус верификации профиля

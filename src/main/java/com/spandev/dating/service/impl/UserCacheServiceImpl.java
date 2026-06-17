@@ -1,11 +1,13 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.CityDto;
-import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.VideoAnswerDto;
 import com.spandev.dating.dto.user.UserInteractionUrlsDto;
 import com.spandev.dating.dto.user.UserProfileDto;
-import com.spandev.dating.entity.*;
+import com.spandev.dating.entity.City;
+import com.spandev.dating.entity.User;
+import com.spandev.dating.entity.UserPhoto;
+import com.spandev.dating.entity.VideoAnswer;
 import com.spandev.dating.entity.cacheRecovery.CacheableRecovery;
 import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
 import com.spandev.dating.enums.PhotoSize;
@@ -14,7 +16,6 @@ import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.photo.MainPhotoNotFoundException;
 import com.spandev.dating.mapper.CityMapper;
-import com.spandev.dating.mapper.PortraitMapper;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.mapper.VideoAnswerMapper;
 import com.spandev.dating.model.RecoveryStatusCache;
@@ -48,10 +49,6 @@ public class UserCacheServiceImpl implements UserCacheService {
     private final CacheUtil cacheUtil;
 
     private final UserMapper userMapper;
-
-    private final AutoPortraitRepository autoPortraitRepository;
-
-    private final PortraitMapper portraitMapper;
 
     private final CityMapper cityMapper;
 
@@ -103,10 +100,7 @@ public class UserCacheServiceImpl implements UserCacheService {
         User user = getUser(uuid);
         correctCitiesAndStatuses(user);
 
-        AutoPortrait portrait = autoPortraitRepository.findByUser(user);
-        PortraitDto portraitDto = portraitMapper.toDto(portrait);
         UserProfileDto userProfileDto = userMapper.buildUserProfileDto(user, currentUser.getEmailHash());
-        userProfileDto.setAutoPortrait(portraitDto);
         List<CityDto> cityDtoList = buildCityDtoList(user);
         setViews(userProfileDto, user.getId());
         CityDto mainCity = cityMapper.cityToCityDto(user.getMainCity());

@@ -4,7 +4,6 @@ import com.spandev.dating.adminService.iface.TextModerationService;
 import com.spandev.dating.adminService.util.AdminServiceUtil;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.*;
-import com.spandev.dating.entity.AutoPortrait;
 import com.spandev.dating.entity.Moderation;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.UserField;
@@ -95,15 +94,6 @@ public class TextModerationServiceImpl implements TextModerationService {
         return switch (fieldName) {
             case "about_me" -> UserField.ABOUT_ME;
             case "about_partner" -> UserField.ABOUT_PARTNER;
-            case "hobbies" -> UserField.HOBBIES;
-            case "weekend_ideal" -> UserField.WEEKEND_IDEAL;
-            case "cultural_taste" -> UserField.CULTURAL_TASTE;
-            case "current_dream" -> UserField.CURRENT_DREAM;
-            case "work_passion" -> UserField.WORK_PASSION;
-            case "chosen_superpower" -> UserField.CHOSEN_SUPERPOWER;
-            case "time_travel_destination" -> UserField.TIME_TRAVEL_DESTINATION;
-            case "dream_dinner_guest" -> UserField.DREAM_DINNER_GUEST;
-            case "one_rule_as_ruler" -> UserField.ONE_RULE_AS_RULER;
             default -> null;
         };
     }
@@ -299,20 +289,9 @@ public class TextModerationServiceImpl implements TextModerationService {
 
     private String findContentField(Moderation moderation, User user) {
 
-        AutoPortrait portrait = user.getAutoPortrait();
-
         return switch (moderation.getFieldName()) {
             case UserField.ABOUT_ME -> user.getAboutMe();
             case UserField.ABOUT_PARTNER -> user.getAboutPartner();
-            case UserField.HOBBIES -> portrait.getHobbies();
-            case UserField.WEEKEND_IDEAL -> portrait.getWeekendIdeal();
-            case UserField.CULTURAL_TASTE -> portrait.getCulturalTaste();
-            case UserField.CURRENT_DREAM -> portrait.getCurrentDream();
-            case UserField.WORK_PASSION -> portrait.getWorkPassion();
-            case UserField.CHOSEN_SUPERPOWER -> portrait.getChosenSuperpower();
-            case UserField.TIME_TRAVEL_DESTINATION -> portrait.getTimeTravelDestination();
-            case UserField.DREAM_DINNER_GUEST -> portrait.getDreamDinnerGuest();
-            default -> portrait.getOneRuleAsRuler();
         };
     }
 

@@ -20,7 +20,6 @@ public class Status {
     // ======================
     public static final Status SUCCESS = new Status(200, "SUCCESS", "Операция выполнена успешно");
     public static final Status CHANGE_PASSWORD_TOKEN_VALID = new Status(200, "CHANGE_PASSWORD_TOKEN_VALID", "Токен валиден");
-    public static final Status PORTRAIT_UPDATED = new Status(200, "PORTRAIT_UPDATED", "Портрет пользователя обновлён");
     public static final Status VIDEO_UPLOADED = new Status(200, "VIDEO_UPLOADED", "Видео успешно загружено");
     public static final Status PHOTO_UPLOADED = new Status(200, "PHOTO_UPLOADED", "Фото успешно загружено");
     public static final Status EMAIL_CHANGED = new Status(200, "EMAIL_CHANGED", "Email успешно изменён");
@@ -40,7 +39,6 @@ public class Status {
     public static final Status BAD_REQUEST = new Status(400, "BAD_REQUEST", "Некорректный запрос");
     public static final Status NOT_VERIFIED = new Status(400, "NOT_VERIFIED", "Пользователь не верифицирован");
     public static final Status UNKNOWN_EVENT_TYPE = new Status(400, "UNKNOWN_EVENT_TYPE", "Unknown event type");
-    public static final Status ILLEGAL_LIKE_EXCEPTION = new Status(400, "ILLEGAL_LIKE_EXCEPTION", "Некорректное использование Like/RevokeLike");
     public static final Status INVALID_VIDEO = new Status(400, "INVALID_VIDEO", "Некорректное видео");
     public static final Status USER_ALREADY_IN_FAVORITE_LIST = new Status(400, "USER_ALREADY_IN_FAVORITE_LIST", "Пользователь уже находится в списке избранных");
     public static final Status FAVORITE_LIMIT_REACHED = new Status(400, "FAVORITE_LIMIT_REACHED", "Лимит избранных превышен");

@@ -1,6 +1,5 @@
 package com.spandev.dating.service.util;
 
-import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.FieldModerationStatsDto;
 import com.spandev.dating.dto.user.UserProfileDto;
@@ -9,7 +8,10 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.model.RecoveryStatusCache;
-import com.spandev.dating.repository.*;
+import com.spandev.dating.repository.FavoriteRepository;
+import com.spandev.dating.repository.ProfileViewRepository;
+import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
+import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.AsyncPhotoService;
 import com.spandev.dating.service.iface.UserCacheService;
 import lombok.RequiredArgsConstructor;
@@ -52,8 +54,6 @@ public class UserUtil {
     private final ProfileViewRepository viewRepository;
 
     private final FieldModerationStatsUtil fieldModerationStatsUtil;
-
-    private final LikeRepository likeRepository;
 
     private final AsyncPhotoService asyncPhotoService;
 
@@ -101,14 +101,6 @@ public class UserUtil {
 
         if (!ownerUuid.equals(currentUser.getUuidId())) {
             hideFieldsIfNotMyProfile(profileDto);
-            setILike(ownerUuid, currentUser, profileDto);
-            if (profileDto.isILike()) {
-
-                setMatch(ownerUuid, currentUser.getUuidId(), profileDto);
-            } else {
-
-                profileDto.setMatch(false);
-            }
         }
 
         resultDto.setPayload(profileDto);
@@ -240,21 +232,6 @@ public class UserUtil {
 
             Map<String, FieldModerationStatsDto.FieldModerationData> statsMap = statsDto.getModerationStatsMap();
 
-//            if (profileDto.getAutoPortrait() != null) {
-//                PortraitDto portrait = profileDto.getAutoPortrait();
-//                portrait.setUserId(null);
-//
-//                hideIfNotApproved(portrait.getHobbies(), statsMap, "hobbies", portrait::setHobbies);
-//                hideIfNotApproved(portrait.getWeekendIdeal(), statsMap, "weekendIdeal", portrait::setWeekendIdeal);
-//                hideIfNotApproved(portrait.getCulturalTaste(), statsMap, "culturalTaste", portrait::setCulturalTaste);
-//                hideIfNotApproved(portrait.getCurrentDream(), statsMap, "currentDream", portrait::setCurrentDream);
-//                hideIfNotApproved(portrait.getWorkPassion(), statsMap, "workPassion", portrait::setWorkPassion);
-//                hideIfNotApproved(portrait.getChosenSuperpower(), statsMap, "chosenSuperpower", portrait::setChosenSuperpower);
-//                hideIfNotApproved(portrait.getTimeTravelDestination(), statsMap, "timeTravelDestination", portrait::setTimeTravelDestination);
-//                hideIfNotApproved(portrait.getDreamDinnerGuest(), statsMap, "dreamDinnerGuest", portrait::setDreamDinnerGuest);
-//                hideIfNotApproved(portrait.getOneRuleAsRuler(), statsMap, "oneRuleAsRuler", portrait::setOneRuleAsRuler);
-//            }
-
             hideIfNotApproved(profileDto.getAboutMe(), statsMap, "aboutMe", profileDto::setAboutMe);
             hideIfNotApproved(profileDto.getAboutPartner(), statsMap, "aboutPartner", profileDto::setAboutPartner);
         }
@@ -278,8 +255,6 @@ public class UserUtil {
                 .setBalance(null)
                 .setEmail(null)
                 .setBirthDate(null)
-                .setAttachmentType(null)
-                .setConflictStyle(null)
                 .setActive(null)
                 .setIncognito(null)
                 .setHideFromNoPhoto(null)
@@ -288,99 +263,9 @@ public class UserUtil {
                 .setRespectMyAgeRange(null)
                 .setNotifyMessages(null)
                 .setNotifyGuests(null)
-                .setNotifyLikes(null)
                 .setNotifyGifts(null)
                 .setProfileVersion(null)
                 .setNewViews(null);
-    }
-
-    public void setMatch(UUID profileOwnerUuid, UUID currentUserUuid, UserProfileDto profileDto) {
-
-        profileDto.setMatch(false);
-
-        String currentUserKey = USER_LIKES_SET + currentUserUuid;
-        String targetUserKey = USER_LIKES_SET + profileOwnerUuid;
-
-        boolean profileOwnerLikesMe;
-        boolean iLikeProfileOwner;
-
-        boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
-        if (!recoveryInProgress) {
-
-            try {
-
-                Boolean currentUserKeyExists = redisTemplate.hasKey(currentUserKey);
-                Boolean targetUserKeyExists = redisTemplate.hasKey(targetUserKey);
-                if (currentUserKeyExists && targetUserKeyExists) {
-
-                    profileOwnerLikesMe = Boolean.TRUE.equals(redisTemplate.opsForSet().isMember(targetUserKey, currentUserUuid.toString()));
-                    iLikeProfileOwner = Boolean.TRUE.equals(redisTemplate.opsForSet().isMember(currentUserKey, profileOwnerUuid.toString()));
-
-                    if (profileOwnerLikesMe && iLikeProfileOwner) {
-
-                        profileDto.setMatch(true);
-                    }
-                } else {
-
-                    setMatchFromPG(profileOwnerUuid, currentUserUuid, profileDto);
-                }
-            } catch (Exception e) {
-
-                logAndSetRecoveryStatus(e);
-                setMatchFromPG(profileOwnerUuid, currentUserUuid, profileDto);
-            }
-
-        } else {
-
-            setMatchFromPG(profileOwnerUuid, currentUserUuid, profileDto);
-        }
-    }
-
-    private void setMatchFromPG(UUID profileOwnerUuid, UUID currentUserUuid, UserProfileDto profileDto) {
-
-        boolean isMutual = likeRepository.existsMutualLikeByUuids(List.of(currentUserUuid, profileOwnerUuid));
-        profileDto.setMatch(isMutual);
-    }
-
-    public void setILike(UUID profileOwnerUuid, User currentUser, UserProfileDto userProfileDto) {
-
-        String cacheKey = USER_LIKES_SET + currentUser.getUuidId();
-        try {
-
-            boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
-            if (!recoveryInProgress) {
-
-                Boolean keyExists = redisTemplate.hasKey(cacheKey);
-                if (keyExists) {
-
-                    boolean iLike = Boolean.TRUE.equals(redisTemplate.opsForSet().isMember(cacheKey, profileOwnerUuid.toString()));
-                    userProfileDto.setILike(iLike);
-                } else {
-
-                    List<UUID> uuidLikeList = likeRepository.findAllUserUuids(currentUser.getUuidId());
-                    List<String> strLikeList = uuidLikeList.stream().map(String::valueOf).toList();
-                    if (!strLikeList.isEmpty()) {
-
-                        redisTemplate.opsForSet().add(cacheKey, strLikeList.toArray(new String[0]));
-                    }
-                    userProfileDto.setILike(strLikeList.contains(String.valueOf(profileOwnerUuid)));
-                }
-            } else {
-
-                setILikeFromDB(currentUser.getUuidId(), profileOwnerUuid, userProfileDto);
-            }
-
-        } catch (Exception e) {
-
-            logAndSetRecoveryStatus(e);
-            setILikeFromDB(currentUser.getUuidId(), profileOwnerUuid, userProfileDto);
-        }
-    }
-
-    private void setILikeFromDB(UUID fromUserUuid, UUID toUserUuid, UserProfileDto userProfileDto) {
-
-        boolean iLike = likeRepository.existsIfILike(fromUserUuid, toUserUuid);
-        userProfileDto.setILike(iLike);
     }
 
     public Map<UUID, Long> getLastSeenTimestampsBatch(List<UUID> userUuids) {

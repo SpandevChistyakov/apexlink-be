@@ -1,21 +1,16 @@
 package com.spandev.dating.controller;
 
 import com.spandev.dating.annotation.RequireAppUser;
-import com.spandev.dating.dto.PortraitDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.*;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.enums.AccessType;
-import com.spandev.dating.exception.security.IllegalAccessTypeException;
 import com.spandev.dating.helper.add_users.AddUsers;
-import com.spandev.dating.service.iface.PortraitService;
 import com.spandev.dating.service.iface.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,8 +24,6 @@ import java.util.UUID;
 public class UserController {
 
     private final UserService userService;
-
-    private final PortraitService portraitService;
 
     private final AddUsers addUsersService;
 
@@ -99,19 +92,6 @@ public class UserController {
         userService.updateUserProfileStatus(statuses, currentUser);
 
         return ResponseEntity.noContent().build();
-    }
-
-    @RequireAppUser
-    @PutMapping("/portrait/{userUuid}")
-    @Operation(description = "")
-    public ResponseEntity<ServerResponse<PortraitDto>> updPortrait(
-            @PathVariable UUID userUuid,
-            @RequestBody PortraitDto portraitDto,
-            @AuthenticationPrincipal User currentUser) {
-
-        ServerResponse<PortraitDto> res = portraitService.updPortrait(userUuid, portraitDto, currentUser);
-
-        return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
     @RequireAppUser

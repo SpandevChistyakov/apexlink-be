@@ -11,18 +11,7 @@ import java.util.Map;
 public enum UserField {
 
     ABOUT_ME(1, "about_me", "aboutMe", "О себе"),
-    ABOUT_PARTNER(2, "about_partner", "aboutPartner", "Кого хочу найти"),
-
-    // Поля автопортрета
-    HOBBIES(3, "hobbies", "hobbies", "Любимые занятия"),
-    WEEKEND_IDEAL(4, "weekend_ideal", "weekendIdeal", "Идеальные выходные"),
-    CULTURAL_TASTE(5, "cultural_taste", "culturalTaste", "Что вас вдохновляет (кино, музыка, книги)"),
-    CURRENT_DREAM(6, "current_dream", "currentDream", "О чем мечтаете"),
-    WORK_PASSION(7, "work_passion", "workPassion", "Что вас вдохновляет в работе (главном занятии)"),
-    CHOSEN_SUPERPOWER(8, "chosen_superpower", "chosenSuperpower", "Сверхспособность"),
-    TIME_TRAVEL_DESTINATION(9, "time_travel_destination", "timeTravelDestination", "Машина времени: пункт назначения"),
-    DREAM_DINNER_GUEST(10, "dream_dinner_guest", "dreamDinnerGuest", "Разговор с любым человеком, когда-либо жившим на земле"),
-    ONE_RULE_AS_RULER(11, "one_rule_as_ruler", "oneRuleAsRuler", "Если бы вы были правителем...");
+    ABOUT_PARTNER(2, "about_partner", "aboutPartner", "Кого хочу найти");
 
     private static final Map<Integer, UserField> BY_ID = new HashMap<>();
 

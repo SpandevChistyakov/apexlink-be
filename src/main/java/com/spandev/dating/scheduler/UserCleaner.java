@@ -2,7 +2,6 @@ package com.spandev.dating.scheduler;
 
 import com.spandev.dating.entity.User;
 import com.spandev.dating.events.UserEvents;
-import com.spandev.dating.repository.AutoPortraitRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.VideoAnswerRepository;
@@ -28,8 +27,6 @@ public class UserCleaner {
     private final UserRepository userRepository;
 
     private final UserPhotoRepository userPhotoRepository;
-
-    private final AutoPortraitRepository portraitRepository;
 
     private final VideoAnswerRepository videoAnswerRepository;
 
@@ -64,7 +61,6 @@ public class UserCleaner {
         }
 
         userPhotoRepository.deleteAllByUserIn(userIds);
-        portraitRepository.deleteAllByUserIn(userIds);
         videoAnswerRepository.deleteAllByUserIn(userIds);
 
         for (int i = 0; i < minioDirs.size(); i++) {
@@ -114,11 +110,9 @@ public class UserCleaner {
                 .setRespectMyAgeRange(false)
                 .setNotifyMessages(false)
                 .setNotifyGuests(false)
-                .setNotifyLikes(false)
                 .setNotifyGifts(false)
                 .setIncognito(false)
                 .setUserPhotos(null)
-                .setAutoPortrait(null)
                 .setGifts(null)
                 .setVideoAnswers(null);
     }
