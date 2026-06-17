@@ -3,6 +3,7 @@ package com.spandev.dating.controller;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.security.ChangePassDto;
 import com.spandev.dating.dto.security.RestorePassDto;
+import com.spandev.dating.dto.security.RestorePasswordToken;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.securityservice.iface.ChangePasswordService;
 import com.spandev.dating.securityservice.iface.PasswordService;
@@ -55,9 +56,9 @@ public class SecurityController {
     }
 
     @PostMapping(value = "/validateRestorePasswordToken")
-    public ResponseEntity<ServerResponse<Void>> validateRestorePasswordToken(@RequestBody String token) {
+    public ResponseEntity<ServerResponse<Void>> validateRestorePasswordToken(@RequestBody RestorePasswordToken dto) {
 
-        ServerResponse<Void> response = passwordService.validateRestorePasswordToken(token);
+        ServerResponse<Void> response = passwordService.validateRestorePasswordToken(dto.getToken());
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }

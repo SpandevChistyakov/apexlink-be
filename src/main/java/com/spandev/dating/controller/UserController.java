@@ -35,7 +35,7 @@ public class UserController {
     private final AddUsers addUsersService;
 
     @RequireAppUser
-    @GetMapping("/profileData/{uuid}")
+    @GetMapping("/a-profileData/{uuid}")
     @Operation(description = "Получить данные пользователя")
     public ResponseEntity<ServerResponse<UserProfileDto>> getUser(
             @PathVariable UUID uuid,
@@ -44,7 +44,13 @@ public class UserController {
         log.info("Иду за пользователем {}", currentUser.getUuidId());
 
         return userService.buildUserProfileDto(uuid, currentUser);
+    }
 
+    @GetMapping("/profileData/{uuid}")
+    @Operation(description = "Получить данные пользователя")
+    public ResponseEntity<ServerResponse<UserProfileDto>> getUser(@PathVariable UUID uuid) {
+
+        return userService.buildUserProfileDto(uuid);
     }
 
     @RequireAppUser

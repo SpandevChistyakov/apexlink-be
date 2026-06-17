@@ -13,6 +13,8 @@ public interface UserService {
 
     ResponseEntity<ServerResponse<UserProfileDto>> buildUserProfileDto(UUID uuid, User currentUser);
 
+    ResponseEntity<ServerResponse<UserProfileDto>> buildUserProfileDto(UUID uuid);
+
     ServerResponse<UserProfileDto> updatePersonalData(PersonalDataDto dto, User currentUser);
 
     void updateUserProfileStatus(List<Integer> statuses, User currentUser);

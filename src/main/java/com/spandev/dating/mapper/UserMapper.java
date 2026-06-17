@@ -220,7 +220,14 @@ public abstract class UserMapper {
         }
 
         List<ProfileGiftDto> giftsList = new ArrayList<>();
-        User currentUser = userRepository.findByEmailHash(currentUserEmailHash).orElse(new User().setId(-1L));
+
+        Long id = -1L;
+        // currentUserEmailHash == null если пользователь не аутентифицирован
+        if (currentUserEmailHash != null) {
+
+            User currentUser = userRepository.findByEmailHash(currentUserEmailHash).orElse(new User().setId(-1L));
+            id = currentUser.getId();
+        }
 
         for (Gift gift : user.getGifts()) {
             User fromUser = gift.getFromUser();
@@ -230,7 +237,7 @@ public abstract class UserMapper {
             boolean msgSeen = gift.isMsgSeen();
 
             // Если подарок приватный и текущий пользователь не является владельцем профиля
-            if (privateGift && !Objects.equals(currentUser.getId(), user.getId())) {
+            if (privateGift && !Objects.equals(id, user.getId())) {
                 continue;
             }
 
@@ -241,7 +248,7 @@ public abstract class UserMapper {
                     .setAnonymToAll(anonymToAll);
 
             // Если пользователь на своей странице
-            if (Objects.equals(currentUser.getId(), user.getId())) {
+            if (Objects.equals(id, user.getId())) {
                 dto.setFromUser(anonymGift ? -1L : fromUser.getId())
                         .setUserAvatarDir(anonymGift ? "anonym" : fromUser.getAvatar())
                         .setUserName(anonymGift ? "anonym" : fromUser.getName())

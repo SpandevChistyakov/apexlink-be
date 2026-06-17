@@ -18,7 +18,6 @@ public class DataValidatorImpl implements DataValidator {
 
     @Override
     public boolean validateEmail(String email) {
-
         if (email == null || email.isBlank()) {
             log.warn("Email не может быть null или пустым");
             return false;
@@ -26,24 +25,14 @@ public class DataValidatorImpl implements DataValidator {
 
         String mail = email.trim().toLowerCase();
 
-        // Быстрая проверка длины
         if (mail.length() > 100 || mail.length() < 6) {
             log.warn("Некорректная длина email: {}", mail);
             return false;
         }
 
         // Основная проверка паттерна
-        if (!mail.matches("^[a-z0-9._-]+@[a-z0-9.-]+\\.[a-z]{2,}$")) {
+        if (!mail.matches("^[a-z0-9][a-z0-9._-]*[a-z0-9]@([a-z0-9-]+\\.)+[a-z]{2,}$")) {
             log.warn("Неверный формат email: {}", mail);
-            return false;
-        }
-
-        // Критически важные проверки структуры
-        int atIndex = mail.indexOf('@');
-        int dotIndex = mail.lastIndexOf('.');
-
-        if (atIndex <= 0 || dotIndex <= atIndex + 1 || dotIndex == mail.length() - 1) {
-            log.warn("Некорректная структура email: {}", mail);
             return false;
         }
 

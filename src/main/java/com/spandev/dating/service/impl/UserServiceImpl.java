@@ -125,6 +125,22 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public ResponseEntity<ServerResponse<UserProfileDto>> buildUserProfileDto(UUID profileOwnerUuid) {
+
+        HttpStatus status = HttpStatus.OK;
+        ServerResponse<UserProfileDto> resultDto = new ServerResponse<UserProfileDto>().setStatus(Status.SUCCESS);
+
+        UserProfileDto userProfileDto = util.getUserProfileDto(profileOwnerUuid, null);
+        util.hideFieldsIfNotMyProfile(userProfileDto);
+        Long lastSeenTimestamp = util.getLastSeenTimestamp(profileOwnerUuid);
+        String lastActive = util.calculateOnlineStatus(lastSeenTimestamp);
+        userProfileDto.setLastActive(lastActive);
+        resultDto.setPayload(userProfileDto);
+
+        return new ResponseEntity<>(resultDto, status);
+    }
+
+    @Override
     public String getLastActive(UUID userUuid) {
 
         Long lastSeenTimestamp = util.getLastSeenTimestamp(userUuid);

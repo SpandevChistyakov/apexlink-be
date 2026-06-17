@@ -240,20 +240,20 @@ public class UserUtil {
 
             Map<String, FieldModerationStatsDto.FieldModerationData> statsMap = statsDto.getModerationStatsMap();
 
-            if (profileDto.getAutoPortrait() != null) {
-                PortraitDto portrait = profileDto.getAutoPortrait();
-                portrait.setUserId(null);
-
-                hideIfNotApproved(portrait.getHobbies(), statsMap, "hobbies", portrait::setHobbies);
-                hideIfNotApproved(portrait.getWeekendIdeal(), statsMap, "weekendIdeal", portrait::setWeekendIdeal);
-                hideIfNotApproved(portrait.getCulturalTaste(), statsMap, "culturalTaste", portrait::setCulturalTaste);
-                hideIfNotApproved(portrait.getCurrentDream(), statsMap, "currentDream", portrait::setCurrentDream);
-                hideIfNotApproved(portrait.getWorkPassion(), statsMap, "workPassion", portrait::setWorkPassion);
-                hideIfNotApproved(portrait.getChosenSuperpower(), statsMap, "chosenSuperpower", portrait::setChosenSuperpower);
-                hideIfNotApproved(portrait.getTimeTravelDestination(), statsMap, "timeTravelDestination", portrait::setTimeTravelDestination);
-                hideIfNotApproved(portrait.getDreamDinnerGuest(), statsMap, "dreamDinnerGuest", portrait::setDreamDinnerGuest);
-                hideIfNotApproved(portrait.getOneRuleAsRuler(), statsMap, "oneRuleAsRuler", portrait::setOneRuleAsRuler);
-            }
+//            if (profileDto.getAutoPortrait() != null) {
+//                PortraitDto portrait = profileDto.getAutoPortrait();
+//                portrait.setUserId(null);
+//
+//                hideIfNotApproved(portrait.getHobbies(), statsMap, "hobbies", portrait::setHobbies);
+//                hideIfNotApproved(portrait.getWeekendIdeal(), statsMap, "weekendIdeal", portrait::setWeekendIdeal);
+//                hideIfNotApproved(portrait.getCulturalTaste(), statsMap, "culturalTaste", portrait::setCulturalTaste);
+//                hideIfNotApproved(portrait.getCurrentDream(), statsMap, "currentDream", portrait::setCurrentDream);
+//                hideIfNotApproved(portrait.getWorkPassion(), statsMap, "workPassion", portrait::setWorkPassion);
+//                hideIfNotApproved(portrait.getChosenSuperpower(), statsMap, "chosenSuperpower", portrait::setChosenSuperpower);
+//                hideIfNotApproved(portrait.getTimeTravelDestination(), statsMap, "timeTravelDestination", portrait::setTimeTravelDestination);
+//                hideIfNotApproved(portrait.getDreamDinnerGuest(), statsMap, "dreamDinnerGuest", portrait::setDreamDinnerGuest);
+//                hideIfNotApproved(portrait.getOneRuleAsRuler(), statsMap, "oneRuleAsRuler", portrait::setOneRuleAsRuler);
+//            }
 
             hideIfNotApproved(profileDto.getAboutMe(), statsMap, "aboutMe", profileDto::setAboutMe);
             hideIfNotApproved(profileDto.getAboutPartner(), statsMap, "aboutPartner", profileDto::setAboutPartner);

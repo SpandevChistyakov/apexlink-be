@@ -68,8 +68,7 @@ public class SecurityConfig {
                                 "/register/**",
                                 "/allocation/**",
                                 "/users/offer/**",
-                                "/files/url/**",
-                                "/api/discovery/search"
+                                "/files/url/**"
                         ).permitAll()
 
                         .requestMatchers(HttpMethod.DELETE,
@@ -77,7 +76,8 @@ public class SecurityConfig {
                         ).permitAll()
 
                         .requestMatchers(HttpMethod.POST,
-                                "/auth/refresh"
+                                "/auth/refresh",
+                                "/api/discovery/search"
                         ).permitAll()
 
                         // === АУТЕНТИФИЦИРОВАННЫЕ (любой авторизованный) ===
@@ -92,7 +92,7 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.GET,
                                 "/users/a-offer/**",
-                                "/users/profileData/**",
+                                "/api/users/a-profileData/**",
                                 "/api/sessions",
                                 "/api/discovery/guests/**",
                                 "/api/discovery/a-search/**",
@@ -137,6 +137,7 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
                                 "/swagger-resources/**",
+                                "/api/users/profileData/**",
                                 "/webjars/**"
                         ).permitAll()
 
