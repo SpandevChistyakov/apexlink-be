@@ -80,3 +80,6 @@ databaseChangeLog:
   - include:
       file: v1-27-create-black_list-table.sql
       relativeToChangelogFile: true
+  - include:
+      file: v1-28-create-ticket-table.sql
+      relativeToChangelogFile: true

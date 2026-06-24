@@ -8,6 +8,7 @@ import com.spandev.dating.annotation.RequireModerator;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.PendingItemDto;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.service.iface.ComplaintService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +33,8 @@ public class StaffModerateController {
     private final PhotoModerationService photoModerationService;
 
     private final VideoModerationService videoModerationService;
+
+    private final ComplaintService complaintService;
 
 
     //****************************************************************//
@@ -261,5 +264,19 @@ public class StaffModerateController {
 
         videoModerationService.revokeLastDecision(itemDto);
         return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    //****************************************************************//
+    //***********************  COMPLAINTS  ***************************//
+    //****************************************************************//
+
+    @RequireModerator
+    @GetMapping("/complaintsCnt")
+    @Operation(description = "Получить количество жалоб, ожидающих реакции")
+    public ResponseEntity<ServerResponse<Integer>> getCntComplaintsToModerate(
+            @AuthenticationPrincipal User currentUser) {
+
+        ServerResponse<Integer> response = complaintService.getComplaintsCnt();
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }

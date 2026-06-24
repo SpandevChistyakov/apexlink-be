@@ -92,6 +92,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/users/a-offer/**",
                                 "/api/users/a-profileData/**",
+                                "/api/complaint/profileComplaintCategories",
                                 "/api/sessions",
                                 "/api/discovery/guests/**",
                                 "/api/discovery/a-search/**",
@@ -121,11 +122,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST,
                                 "/files/**"
                         ).authenticated()
-
-                        // === РОЛЕВЫЕ ПРАВА ===
-//                        .requestMatchers(HttpMethod.PUT,
-//                                "/users/portrait/**"
-//                        ).hasRole("SIMPLE") // Любая роль выше тоже получит доступ
 
                         // === WebSocket ===
                         .requestMatchers("/ws/**").permitAll()
