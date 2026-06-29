@@ -1,12 +1,14 @@
 package com.spandev.dating.repository;
 
 import com.spandev.dating.entity.ticket.Ticket;
+import com.spandev.dating.enums.ticket.TicketStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
@@ -26,4 +28,11 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             FOR UPDATE SKIP LOCKED
             """, nativeQuery = true)
     Optional<Ticket> findNextToProcess(@Param("timePoint") Instant timePoint);
+
+    @Query("SELECT EXISTS(" +
+            "SELECT 1 FROM Ticket t " +
+            "WHERE t.reportedUser.uuidId = :userUuid " +
+            "AND t.closedAt IS NULL " +
+            ")")
+    boolean hasActiveComplaint(@Param("userUuid") UUID userUuid);
 }

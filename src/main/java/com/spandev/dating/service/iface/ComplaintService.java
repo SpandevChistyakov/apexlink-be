@@ -3,8 +3,9 @@ package com.spandev.dating.service.iface;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.ticket.GuiltyUserData;
 import com.spandev.dating.dto.ticket.TicketDto;
-import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.User;
+
+import java.util.UUID;
 
 public interface ComplaintService {
 
@@ -13,4 +14,6 @@ public interface ComplaintService {
     ServerResponse<Integer> getComplaintsCnt();
 
     ServerResponse<GuiltyUserData> getComplaintToProcess(User currentUser);
+
+    boolean hasActiveComplaint(UUID userUuid);
 }

@@ -26,7 +26,6 @@ CREATE TABLE v1.tickets
     CONSTRAINT ticket_reported_user_fk FOREIGN KEY (reported_user) REFERENCES v1.users (id)
 );
 
-CREATE INDEX idx_ticket_status ON v1.tickets (ticket_status);
 CREATE INDEX idx_ticket_type ON v1.tickets (ticket_type);
 CREATE INDEX idx_ticket_created_by ON v1.tickets (created_by);
 CREATE INDEX idx_ticket_created_at ON v1.tickets (created_at DESC);
@@ -41,6 +40,11 @@ ALTER TABLE v1.tickets
                 OR
             (ticket_type = 2 AND reported_user IS NULL AND reported_content_type IS NULL)
             );
+
+-- Ограничение для жалобы vs поддержки
+ALTER TABLE v1.tickets
+    ADD CONSTRAINT closed_at_required
+        CHECK (ticket_status <> 4 OR closed_at IS NOT NULL);
 
 COMMENT
 ON COLUMN v1.tickets.ticket_type IS '1=complaint, 2=support';

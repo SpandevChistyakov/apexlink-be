@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.spandev.dating.constant.Constants.PROFILE;
 
@@ -128,6 +129,18 @@ public class ComplaintServiceImpl implements ComplaintService {
         }
 
         return new ServerResponse<GuiltyUserData>().setPayload(null).setStatus(Status.SUCCESS);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean hasActiveComplaint(UUID userUuid) {
+
+        if (userUuid == null) {
+
+            throw new IllegalArgumentException("User UUID cannot be null");
+        }
+
+        return ticketRepository.hasActiveComplaint(userUuid);
     }
 
     private String getCategory(ComplaintTicket ticket) {

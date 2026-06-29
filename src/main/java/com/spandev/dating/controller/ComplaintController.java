@@ -16,6 +16,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @RestController
@@ -26,16 +27,22 @@ public class ComplaintController {
     private final ComplaintService complaintService;
 
     @RequireAppUser
-    @GetMapping("/profileComplaintCategories")
+    @GetMapping("/profileComplaintCategories/{userUuid}")
     @Operation(description = "Получить список категорий жалоб по профилю")
     public ResponseEntity<ServerResponse<List<ProfileComplaintType.ComplaintCategoryDto>>> getProfileComplaintCategories(
+            @PathVariable UUID userUuid,
             @AuthenticationPrincipal User currentUser
     ) {
 
+        boolean exists = complaintService.hasActiveComplaint(userUuid);
+        Status status = exists ? Status.COMPLAINT_EXISTS : Status.SUCCESS;
+
+        List<ProfileComplaintType.ComplaintCategoryDto> payload = exists ? null : ProfileComplaintType.CATEGORIES;
+
         ServerResponse<List<ProfileComplaintType.ComplaintCategoryDto>> response =
                 new ServerResponse<List<ProfileComplaintType.ComplaintCategoryDto>>()
-                        .setStatus(Status.SUCCESS)
-                        .setPayload(ProfileComplaintType.CATEGORIES);
+                        .setStatus(status)
+                        .setPayload(payload);
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
