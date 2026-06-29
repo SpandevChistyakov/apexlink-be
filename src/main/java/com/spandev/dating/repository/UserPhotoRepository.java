@@ -29,6 +29,18 @@ public interface UserPhotoRepository extends JpaRepository<UserPhoto, Long> {
             @Param("avatar") String avatar,
             @Param("status") FinalModerationStatus status);
 
+    @Query("SELECT EXISTS(" +
+            "SELECT 1 FROM UserPhoto u " +
+            "WHERE u.user.id = :userId " +
+            "AND u.id <> :photoId " +
+            "AND u.verified = TRUE " +
+            "AND u.finalStatus = :status " +
+            ")")
+    boolean hasOtherVerifiedApprovedPhotos(
+            @Param("userId") Long userId,
+            @Param("photoId") Long photoId,
+            @Param("status") FinalModerationStatus status);
+
     @Query("SELECT u FROM UserPhoto u " +
             "WHERE u.user.id = :userId " +
             "AND u.id <> :excludedId " +

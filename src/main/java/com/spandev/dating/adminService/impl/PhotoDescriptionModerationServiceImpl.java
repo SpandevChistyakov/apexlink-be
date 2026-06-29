@@ -7,13 +7,11 @@ import com.spandev.dating.dto.moderation.PendingItemDto;
 import com.spandev.dating.dto.moderation.photoDescription.DescriptionRequest;
 import com.spandev.dating.dto.moderation.photoDescription.DescriptionResponse;
 import com.spandev.dating.dto.moderation.photoDescription.DescriptionResult;
+import com.spandev.dating.dto.moderation.photoDescription.ProcessDescriptionDto;
 import com.spandev.dating.entity.PhotoDescriptionModeration;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
-import com.spandev.dating.enums.moderation.AiModerationVerdict;
-import com.spandev.dating.enums.moderation.AppealStatus;
-import com.spandev.dating.enums.moderation.FinalModerationStatus;
-import com.spandev.dating.enums.moderation.HumanModerationVerdict;
+import com.spandev.dating.enums.moderation.*;
 import com.spandev.dating.events.PendingDescriptionCountChangedEvent;
 import com.spandev.dating.events.UrlUpdateNeededEvent;
 import com.spandev.dating.exception.moderation.ModerationNotFoundException;
@@ -213,6 +211,55 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
                 new UrlUpdateNeededEvent()
                         .setDescriptionModerationId(text.getModerationId())
         );
+    }
+
+    @Override
+    @Transactional
+    public ServerResponse<Void> processDescription(ProcessDescriptionDto request, User currentUser) {
+
+        Optional<PhotoDescriptionModeration> optModeration = moderationRepository.findByPhotoIdWithUserPhotoAndUser(request.getPhotoId());
+        if (optModeration.isEmpty()) {
+
+            return new ServerResponse<Void>().setStatus(Status.PHOTO_DESCRIPTION_NOT_FOUND);
+        }
+
+        PhotoDescriptionModeration moderation = optModeration.get();
+        String descriptionHash = hmacUtil.sha256(request.getContent());
+        if (!moderation.getContentHash().equals(descriptionHash)) {
+
+            return new ServerResponse<Void>().setStatus(Status.PHOTO_DESCRIPTION_WAS_CHANGED);
+        }
+
+        FinalModerationStatus finalStatus = getStatus(request);
+        moderation
+                .setHumanModerator(currentUser)
+                .setFinalStatus(finalStatus)
+                .setHumanCheckedAt(Instant.now());
+
+        User user = moderation.getUserPhoto().getUser();
+        String cacheKey = USER_PHOTO_URL_KEY + user.getUuidId();
+        userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
+
+        int photoAccessVersion = user.getPhotoAccessVersion();
+        user.setPhotoAccessVersion(photoAccessVersion + 1);
+        userCacheService.evictProfileCache(user.getUuidId());
+
+        return new ServerResponse<Void>().setStatus(Status.SUCCESS);
+    }
+
+    private FinalModerationStatus getStatus(ProcessDescriptionDto request) {
+
+        if (ContentOperation.BLOCK.toString().equals(request.getOperation())) {
+
+            return FinalModerationStatus.REJECTED;
+        } else if (ContentOperation.UNBLOCK.toString().equals(request.getOperation())) {
+
+            return FinalModerationStatus.APPROVED;
+        } else {
+
+            log.error("Ошибка! Неизвестная операция: {}", request.getOperation());
+            throw new IllegalArgumentException("Неизвестная операция");
+        }
     }
 
     private void saveModerationRecord(DescriptionResult result, String content) {

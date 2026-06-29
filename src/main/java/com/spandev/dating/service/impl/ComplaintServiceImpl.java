@@ -1,18 +1,27 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.dto.TicketDto;
+import com.spandev.dating.dto.ticket.GuiltyUserData;
+import com.spandev.dating.dto.ticket.TicketDto;
+import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.ticket.ComplaintTicket;
 import com.spandev.dating.entity.ticket.Ticket;
 import com.spandev.dating.entity.ticket.TicketMessage;
+import com.spandev.dating.enums.ticket.PhotoComplaintType;
+import com.spandev.dating.enums.ticket.ProfileComplaintType;
+import com.spandev.dating.enums.ticket.TicketStatus;
 import com.spandev.dating.enums.ticket.TicketType;
 import com.spandev.dating.events.ticket.TicketEvent;
 import com.spandev.dating.exception.user.UserNotFoundException;
+import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.TicketMessageRepository;
 import com.spandev.dating.repository.TicketRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.ComplaintService;
+import com.spandev.dating.service.iface.UrlProviderService;
+import com.spandev.dating.service.util.Status;
+import com.spandev.dating.service.util.UserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -21,6 +30,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Optional;
+
+import static com.spandev.dating.constant.Constants.PROFILE;
 
 @Service
 @Slf4j
@@ -32,6 +44,10 @@ public class ComplaintServiceImpl implements ComplaintService {
     private final TicketRepository ticketRepository;
 
     private final TicketMessageRepository messageRepository;
+
+    private final UserUtil userUtil;
+
+    private final UrlProviderService urlProviderService;
 
     private final ApplicationEventPublisher eventPublisher;
 
@@ -50,7 +66,7 @@ public class ComplaintServiceImpl implements ComplaintService {
             messageRepository.save(message);
         }
 
-        eventPublisher.publishEvent(new TicketEvent(ticketDto));
+        eventPublisher.publishEvent(new TicketEvent());
     }
 
     @Override
@@ -58,9 +74,70 @@ public class ComplaintServiceImpl implements ComplaintService {
     public ServerResponse<Integer> getComplaintsCnt() {
 
         int complaintsCnt = ticketRepository.findComplaintsCnt(Instant.now().minus(30, ChronoUnit.MINUTES));
-        log.info("Нашёл {} жалоб", complaintsCnt);
+        log.info("{} complaints found", complaintsCnt);
 
         return new ServerResponse<Integer>().setPayload(complaintsCnt);
+    }
+
+    @Override
+    @Transactional
+    public ServerResponse<GuiltyUserData> getComplaintToProcess(User currentUser) {
+
+        Optional<Ticket> optTicket = ticketRepository.findNextToProcess(Instant.now().minus(30, ChronoUnit.MINUTES));
+        if (optTicket.isPresent()) {
+
+            Ticket ticket = optTicket.get();
+
+            if (!(ticket instanceof ComplaintTicket complaintTicket)) {
+
+                log.error("Unexpected ticket type: {}", ticket.getClass().getSimpleName());
+                return new ServerResponse<GuiltyUserData>()
+                        .setPayload(null)
+                        .setStatus(Status.UNEXPECTED_TICKET_TYPE);
+            }
+
+            User reportedUser = complaintTicket.getReportedUser();
+            UserProfileDto profileDto = userUtil.getUserProfileDto(reportedUser.getUuidId(), currentUser);
+
+            if (profileDto == null) {
+
+                log.error("Failed to get profile for user {}", reportedUser.getUuidId());
+                return new ServerResponse<GuiltyUserData>().setPayload(null).setStatus(Status.USER_NOT_FOUND);
+            }
+
+            sanitizeData(profileDto);
+            ServerResponse<UserPhotoUrl> res =
+                    urlProviderService.getUserPhotoUrls(reportedUser.getUuidId(), currentUser, "desktop").getBody();
+            UserPhotoUrl urls = res != null ? res.getPayload() : null;
+
+            Instant lockedAt = Instant.now();
+            updateTicket(complaintTicket, currentUser, lockedAt);
+            String category = getCategory(complaintTicket);
+            eventPublisher.publishEvent(new TicketEvent());
+
+            return new ServerResponse<GuiltyUserData>()
+                    .setPayload(
+                            new GuiltyUserData()
+                                    .setUser(profileDto)
+                                    .setPhotos(urls)
+                                    .setComplaintType(complaintTicket.getReportedContentType().getName())
+                                    .setCategory(category)
+                                    .setLockedAt(lockedAt.getEpochSecond())
+                    )
+                    .setStatus(Status.SUCCESS);
+        }
+
+        return new ServerResponse<GuiltyUserData>().setPayload(null).setStatus(Status.SUCCESS);
+    }
+
+    private String getCategory(ComplaintTicket ticket) {
+
+        if (PROFILE.equals(ticket.getReportedContentType().getName())) {
+
+            return ProfileComplaintType.fromId(ticket.getCategory()).getName();
+        }
+
+        return PhotoComplaintType.fromId(ticket.getCategory()).getName();
     }
 
     private Ticket createTicket(TicketDto ticketDto, User currentUser) {
@@ -90,9 +167,30 @@ public class ComplaintServiceImpl implements ComplaintService {
         // 9999 -> другое
         if (ticketDto.getCategory() == 9999 && (ticketDto.getMessage() == null || ticketDto.getMessage().isBlank())) {
 
-            log.error("Сообщение не может быть пустым");
+            log.error("Message cannot be empty for category OTHER");
             throw new IllegalStateException();
         }
+    }
+
+    private void sanitizeData(UserProfileDto dto) {
+
+        if (dto == null) {
+
+            return;
+        }
+
+        dto
+                .setBirthDate(null)
+                .setEmail(null);
+    }
+
+    private void updateTicket(Ticket ticket, User currentUser, Instant lockedAt) {
+
+        ticket
+                .setTicketStatus(TicketStatus.IN_PROGRESS)
+                .setAssignedTo(currentUser)
+                .setLockedAt(lockedAt)
+                .setLockedBy(currentUser);
     }
 
     private void checkUser(TicketDto ticketDto, User currentUser) {
@@ -102,7 +200,7 @@ public class ComplaintServiceImpl implements ComplaintService {
 
         if (createdByConflict || selfReport) {
 
-            log.error("Ошибка! Попытка регистрации жалобы от имени другого пользователя или жалоба на себя");
+            log.error("Attempt to register complaint on behalf of another user or self-report");
             log.error("ticketDto.getCreatedBy() -> {}, currentUser.getUuidId() -> {}",
                     ticketDto.getCreatedBy(), currentUser.getUuidId());
             throw new IllegalStateException();

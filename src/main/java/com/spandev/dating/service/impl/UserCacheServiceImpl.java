@@ -100,7 +100,7 @@ public class UserCacheServiceImpl implements UserCacheService {
         User user = getUser(uuid);
         correctCitiesAndStatuses(user);
 
-        UserProfileDto userProfileDto = userMapper.buildUserProfileDto(user, currentUser.getEmailHash());
+        UserProfileDto userProfileDto = userMapper.buildUserProfileDto(user);
         List<CityDto> cityDtoList = buildCityDtoList(user);
         setViews(userProfileDto, user.getId());
         CityDto mainCity = cityMapper.cityToCityDto(user.getMainCity());

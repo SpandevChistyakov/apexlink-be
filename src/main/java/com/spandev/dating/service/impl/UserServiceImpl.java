@@ -206,7 +206,7 @@ public class UserServiceImpl implements UserService {
 
             applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
 
-            UserProfileDto userDto = userMapper.buildUserProfileDto(userEntity, userEntity.getEmailHash());
+            UserProfileDto userDto = userMapper.buildUserProfileDto(userEntity);
             util.setViewsData(currentUser.getUuidId(), currentUser, userDto);
 
             userCacheService.evictProfileCache(userEntity.getUuidId());
@@ -300,7 +300,7 @@ public class UserServiceImpl implements UserService {
                 .setInterests(userInterests)
                 .setLanguages(userLanguages);
 
-        UserProfileDto newUser = userMapper.buildUserProfileDto(userEntity, userEntity.getEmailHash());
+        UserProfileDto newUser = userMapper.buildUserProfileDto(userEntity);
         util.setViewsData(currentUser.getUuidId(), currentUser, newUser);
         userCacheService.evictProfileCache(userEntity.getUuidId());
         applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
@@ -332,7 +332,7 @@ public class UserServiceImpl implements UserService {
             util.updField(dto.getField(), data, user);
 
             log.debug("Хочу смапить пользователя на UserProfileDto");
-            UserProfileDto newUser = userMapper.buildUserProfileDto(user, user.getEmailHash());
+            UserProfileDto newUser = userMapper.buildUserProfileDto(user);
             util.setViewsData(currentUser.getUuidId(), currentUser, newUser);
             log.debug("УСПЕШНО! UserProfileDto создал. Возвращаю");
 

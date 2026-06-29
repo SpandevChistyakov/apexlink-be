@@ -75,7 +75,7 @@ public abstract class UserMapper {
     @Mapping(target = "professions", source = "user", qualifiedByName = "mapToProfessions")
     @Mapping(target = "smoking", source = "user", qualifiedByName = "mapToSmoking")
     @Mapping(target = "email", source = "user", qualifiedByName = "mapToEmail")
-    public abstract UserProfileDto buildUserProfileDto(User user, @Context String currentUserEmailHash);
+    public abstract UserProfileDto buildUserProfileDto(User user);
 
     @Mapping(target = "birthDate", source = "birthDate", qualifiedByName = "strToLocalDate")
     @Mapping(target = "mainCity", source = "cityId", qualifiedByName = "idToCity")
@@ -204,63 +204,63 @@ public abstract class UserMapper {
     }
 
     @Named("mapToGifts")
-    List<ProfileGiftDto> mapToGifts(User user, @Context String currentUserEmailHash) {
+    List<ProfileGiftDto> mapToGifts(User user) {
 
-        if (user.getGifts() == null) {
+//        if (user.getGifts() == null) {
             return new ArrayList<>();
-        }
+//        }
 
-        List<ProfileGiftDto> giftsList = new ArrayList<>();
-
-        Long id = -1L;
-        // currentUserEmailHash == null если пользователь не аутентифицирован
-        if (currentUserEmailHash != null) {
-
-            User currentUser = userRepository.findByEmailHash(currentUserEmailHash).orElse(new User().setId(-1L));
-            id = currentUser.getId();
-        }
-
-        for (Gift gift : user.getGifts()) {
-            User fromUser = gift.getFromUser();
-            boolean privateGift = gift.isPrivateGift();
-            boolean anonymGift = gift.isAnonym();
-            boolean anonymToAll = gift.isAnonymToAll();
-            boolean msgSeen = gift.isMsgSeen();
-
-            // Если подарок приватный и текущий пользователь не является владельцем профиля
-            if (privateGift && !Objects.equals(id, user.getId())) {
-                continue;
-            }
-
-            ProfileGiftDto dto = new ProfileGiftDto()
-                    .setPrivateGift(privateGift)
-                    .setAnonym(anonymGift)
-                    .setMsgSeen(msgSeen)
-                    .setAnonymToAll(anonymToAll);
-
-            // Если пользователь на своей странице
-            if (Objects.equals(id, user.getId())) {
-                dto.setFromUser(anonymGift ? -1L : fromUser.getId())
-                        .setUserAvatarDir(anonymGift ? "anonym" : fromUser.getAvatar())
-                        .setUserName(anonymGift ? "anonym" : fromUser.getName())
-                        .setUserAge(anonymGift ? -1 : mapAge(fromUser))
-                        .setMessage(gift.getMessage())
-                        .setGiftId(gift.getGiftId())
-                        .setGiftedAt(gift.getGiftedAt().toString());
-            } else {
-                dto.setFromUser(anonymGift || anonymToAll ? -1L : fromUser.getId())
-                        .setUserAvatarDir(anonymGift || anonymToAll ? "anonym" : fromUser.getAvatar())
-                        .setUserName(anonymGift || anonymToAll ? "anonym" : fromUser.getName())
-                        .setUserAge(anonymGift || anonymToAll ? -1 : mapAge(fromUser))
-                        .setMessage(msgSeen ? gift.getMessage() : null)
-                        .setGiftId(gift.getGiftId())
-                        .setGiftedAt(gift.getGiftedAt().toString());
-            }
-
-            giftsList.add(dto);
-        }
-
-        return giftsList;
+//        List<ProfileGiftDto> giftsList = new ArrayList<>();
+//
+//        Long id = -1L;
+//        // currentUserEmailHash == null если пользователь не аутентифицирован
+//        if (currentUserEmailHash != null) {
+//
+//            User currentUser = userRepository.findByEmailHash(currentUserEmailHash).orElse(new User().setId(-1L));
+//            id = currentUser.getId();
+//        }
+//
+//        for (Gift gift : user.getGifts()) {
+//            User fromUser = gift.getFromUser();
+//            boolean privateGift = gift.isPrivateGift();
+//            boolean anonymGift = gift.isAnonym();
+//            boolean anonymToAll = gift.isAnonymToAll();
+//            boolean msgSeen = gift.isMsgSeen();
+//
+//            // Если подарок приватный и текущий пользователь не является владельцем профиля
+//            if (privateGift && !Objects.equals(id, user.getId())) {
+//                continue;
+//            }
+//
+//            ProfileGiftDto dto = new ProfileGiftDto()
+//                    .setPrivateGift(privateGift)
+//                    .setAnonym(anonymGift)
+//                    .setMsgSeen(msgSeen)
+//                    .setAnonymToAll(anonymToAll);
+//
+//            // Если пользователь на своей странице
+//            if (Objects.equals(id, user.getId())) {
+//                dto.setFromUser(anonymGift ? -1L : fromUser.getId())
+//                        .setUserAvatarDir(anonymGift ? "anonym" : fromUser.getAvatar())
+//                        .setUserName(anonymGift ? "anonym" : fromUser.getName())
+//                        .setUserAge(anonymGift ? -1 : mapAge(fromUser))
+//                        .setMessage(gift.getMessage())
+//                        .setGiftId(gift.getGiftId())
+//                        .setGiftedAt(gift.getGiftedAt().toString());
+//            } else {
+//                dto.setFromUser(anonymGift || anonymToAll ? -1L : fromUser.getId())
+//                        .setUserAvatarDir(anonymGift || anonymToAll ? "anonym" : fromUser.getAvatar())
+//                        .setUserName(anonymGift || anonymToAll ? "anonym" : fromUser.getName())
+//                        .setUserAge(anonymGift || anonymToAll ? -1 : mapAge(fromUser))
+//                        .setMessage(msgSeen ? gift.getMessage() : null)
+//                        .setGiftId(gift.getGiftId())
+//                        .setGiftedAt(gift.getGiftedAt().toString());
+//            }
+//
+//            giftsList.add(dto);
+//        }
+//
+//        return giftsList;
     }
 
     @Named("idToCity")

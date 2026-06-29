@@ -86,7 +86,11 @@ public class SecurityConfig {
                                 "/api/secure/changePassRequest",
                                 "/api/email/confirmationCode",
                                 "/api/blackList/**",
-                                "/api/messages"
+                                "/api/moderator/changeFieldStatus",
+                                "/api/moderator/blockPhoto/**",
+                                "/api/moderator/unblockPhoto/**",
+                                "/api/messages",
+                                "/files/**"
                         ).authenticated()
 
                         .requestMatchers(HttpMethod.GET,
@@ -99,8 +103,9 @@ public class SecurityConfig {
                                 "/api/discovery/admirers/**",
                                 "/api/profiles",
                                 "/api/messages/chatPreview",
-                                "/moderate/**",
+                                "/api/moderate/**",
                                 "/api/moderation/**",
+                                "/api/moderator/userData/**",
                                 "/api/cache/videoUrls/**"
                         ).authenticated()
 
@@ -117,10 +122,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE,
                                 "/api/photo/**",
                                 "/api/video/**"
-                        ).authenticated()
-
-                        .requestMatchers(HttpMethod.POST,
-                                "/files/**"
                         ).authenticated()
 
                         // === WebSocket ===

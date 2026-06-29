@@ -40,6 +40,10 @@ public interface PhotoDescriptionModerationRepository extends JpaRepository<Phot
     @Query("SELECT m FROM PhotoDescriptionModeration m WHERE m.id = :id")
     Optional<PhotoDescriptionModeration> findByIdWithUserPhotoAndUser(@Param("id") Long id);
 
+    @EntityGraph(attributePaths = {"userPhoto", "userPhoto.user"})
+    @Query("SELECT m FROM PhotoDescriptionModeration m WHERE m.userPhoto.id = :photoId")
+    Optional<PhotoDescriptionModeration> findByPhotoIdWithUserPhotoAndUser(@Param("photoId") Long photoId);
+
     @EntityGraph(attributePaths = "userPhoto")
     List<PhotoDescriptionModeration> findByUserPhotoIdIn(List<Long> photoIds);
 

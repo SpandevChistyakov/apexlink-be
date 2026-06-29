@@ -27,7 +27,7 @@ public class UserModerateController {
 
     @RequireAppUser
     @GetMapping("/fieldStats")
-    @Operation(description = "Получить статус модерации полей профиля, включая поля автопортрета")
+    @Operation(description = "Получить статус модерации полей профиля")
     public ResponseEntity<ServerResponse<FieldModerationStatsDto>> getStats(@AuthenticationPrincipal User currentUser) {
 
         ServerResponse<FieldModerationStatsDto> res = new ServerResponse<FieldModerationStatsDto>().setStatus(Status.SUCCESS);

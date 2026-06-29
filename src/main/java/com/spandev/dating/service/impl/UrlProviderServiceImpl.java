@@ -69,13 +69,17 @@ public class UrlProviderServiceImpl implements UrlProviderService {
     @Transactional(readOnly = true)
     public ResponseEntity<ServerResponse<UserPhotoUrl>> getUserPhotoUrls(UUID userUuid, User currentUser, String breakPoint) {
 
-        boolean notVerified = !currentUser.getVerified();
-        boolean notOwner = !currentUser.getUuidId().equals(userUuid);
-        if (notVerified && notOwner) {
-            ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>()
-                    .setPayload(null)
-                    .setStatus(Status.NOT_VERIFIED);
-            return new ResponseEntity<>(response, HttpStatus.OK);
+        boolean notOwner = true;
+        if (currentUser.getAccessType().isAppUser()) {
+
+            boolean notVerified = !currentUser.getVerified();
+            notOwner = !currentUser.getUuidId().equals(userUuid);
+            if (notVerified && notOwner) {
+                ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>()
+                        .setPayload(null)
+                        .setStatus(Status.NOT_VERIFIED);
+                return new ResponseEntity<>(response, HttpStatus.OK);
+            }
         }
 
         String cacheKey = USER_PHOTO_URL_KEY + userUuid;
@@ -84,7 +88,12 @@ public class UrlProviderServiceImpl implements UrlProviderService {
         if (cachedUrl != null && cachedUrl.getExpiresAt() > System.currentTimeMillis()) {
 
             log.info("Cache hit для PhotoUrls пользователя {}", userUuid);
-            cutoutDataIfNotOwner(notOwner, cachedUrl);
+
+            // Для админов, модераторов данные оставляем
+            if (currentUser.getAccessType().isAppUser()) {
+
+                cutoutDataIfNotOwner(notOwner, cachedUrl);
+            }
 
             ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>()
                     .setPayload(cachedUrl)
@@ -116,7 +125,12 @@ public class UrlProviderServiceImpl implements UrlProviderService {
                     .setExpiresAt(System.currentTimeMillis() + (urlTtl * 1000L));
 
             saveToCache(user.getUuidId(), photoUrl, cacheKey);
-            cutoutDataIfNotOwner(notOwner, photoUrl);
+
+            // Для админов, модераторов данные оставляем
+            if (currentUser.getAccessType().isAppUser()) {
+
+                cutoutDataIfNotOwner(notOwner, photoUrl);
+            }
 
             ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>().setPayload(photoUrl).setStatus(Status.SUCCESS);
             return new ResponseEntity<>(response, HttpStatus.OK);
@@ -176,7 +190,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
     @Transactional(readOnly = true)
     public ResponseEntity<ServerResponse<String>> getHeaderAvatarUrl(User currentUser) {
 
-        if(DEFAULT_AVATAR.equals(currentUser.getAvatar())){
+        if (DEFAULT_AVATAR.equals(currentUser.getAvatar())) {
 
             ServerResponse<String> response = new ServerResponse<String>().setPayload(null).setStatus(Status.SUCCESS);
             return new ResponseEntity<>(response, HttpStatus.OK);

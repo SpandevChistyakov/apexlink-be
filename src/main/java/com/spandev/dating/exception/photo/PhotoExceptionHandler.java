@@ -82,6 +82,15 @@ public class PhotoExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(ModerationNeededException.class)
+    public ResponseEntity<ServerResponse<Void>> handleModerationNeeded(ModerationNeededException e) {
+
+        log.warn("Фото не может быть главным: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.MODERATION_NEEDED);
+        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+    }
+
     private Status determineValidationStatus(Exception e) {
 
         if (e instanceof PhotoDescriptionEmptyException) {

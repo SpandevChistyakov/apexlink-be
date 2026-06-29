@@ -1,7 +1,6 @@
 package com.spandev.dating.events.ticket;
 
-import com.spandev.dating.dto.TicketDto;
-import com.spandev.dating.service.kafka.dto.KafkaChatMessage;
+import com.spandev.dating.dto.ticket.TicketDto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

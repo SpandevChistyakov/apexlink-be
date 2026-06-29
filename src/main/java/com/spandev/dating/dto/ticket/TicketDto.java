@@ -1,4 +1,4 @@
-package com.spandev.dating.dto;
+package com.spandev.dating.dto.ticket;
 
 import com.spandev.dating.enums.ticket.ReportedContentType;
 import com.spandev.dating.enums.ticket.TicketType;

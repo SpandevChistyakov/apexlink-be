@@ -2,7 +2,7 @@ package com.spandev.dating.controller;
 
 import com.spandev.dating.annotation.RequireAppUser;
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.dto.TicketDto;
+import com.spandev.dating.dto.ticket.TicketDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.ticket.ProfileComplaintType;
 import com.spandev.dating.service.iface.ComplaintService;

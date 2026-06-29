@@ -37,6 +37,7 @@ public class Status {
 
     // --- 400 Bad Request ---
     public static final Status BAD_REQUEST = new Status(400, "BAD_REQUEST", "Некорректный запрос");
+    public static final Status UNEXPECTED_TICKET_TYPE = new Status(400, "UNEXPECTED_TICKET_TYPE", "Невалидный тип тикета");
     public static final Status NOT_VERIFIED = new Status(400, "NOT_VERIFIED", "Пользователь не верифицирован");
     public static final Status UNKNOWN_EVENT_TYPE = new Status(400, "UNKNOWN_EVENT_TYPE", "Unknown event type");
     public static final Status INVALID_VIDEO = new Status(400, "INVALID_VIDEO", "Некорректное видео");
@@ -92,6 +93,7 @@ public class Status {
     // --- 404 Not Found ---
     public static final Status NOT_FOUND = new Status(404, "NOT_FOUND", "Ресурс не найден");
     public static final Status MODERATION_NOT_FOUND = new Status(404, "MODERATION_NOT_FOUND", "Запись не найдена");
+    public static final Status PHOTO_DESCRIPTION_NOT_FOUND = new Status(404, "PHOTO_DESCRIPTION_NOT_FOUND", "Описание не найдено. Возможно оно было удалено");
     public static final Status SESSION_NOT_FOUND = new Status(404, "SESSION_NOT_FOUND", "Сессия не найдена");
     public static final Status USER_NOT_FOUND = new Status(404, "USER_NOT_FOUND", "Пользователь не найден");
     public static final Status USER_HAS_NO_PHOTO = new Status(404, "USER_HAS_NO_PHOTO", "У пользователя нет фото");
@@ -105,6 +107,7 @@ public class Status {
 
     // --- 409 Conflict ---
     public static final Status CONFLICT = new Status(409, "CONFLICT", "Конфликт данных");
+    public static final Status PHOTO_DESCRIPTION_WAS_CHANGED = new Status(409, "PHOTO_DESCRIPTION_WAS_CHANGED", "Ошибка! Возможно описание было изменено пользователем");
     public static final Status TEXT_CHANGED = new Status(409, "TEXT_CHANGED", "Содержимое было изменено");
     public static final Status NOT_COMPLETED_REQUEST_EXCEPTION = new Status(409, "NOT_COMPLETED_REQUEST_EXCEPTION", "У пользователя уже есть незавершённый запрос на смену email");
     public static final Status PASSWORD_CHANGE_TOKEN_ALREADY_USED = new Status(409, "PASSWORD_CHANGE_TOKEN_ALREADY_USED", "Токен уже использован. Запросите новый");
@@ -112,6 +115,7 @@ public class Status {
     public static final Status VIDEO_ALREADY_EXISTS = new Status(409, "VIDEO_ALREADY_EXISTS", "Видео уже есть у пользователя");
     public static final Status ONLY_ONE_PHOTO_EXCEPTION = new Status(409, "ONLY_ONE_PHOTO_EXCEPTION", "Только одно фото");
     public static final Status PHOTO_ALREADY_MAIN_EXCEPTION = new Status(409, "PHOTO_ALREADY_MAIN_EXCEPTION", "Фото уже является главным");
+    public static final Status MODERATION_NEEDED = new Status(409, "MODERATION_NEEDED", "Фото не может быть главным. Необходима модерация");
     public static final Status DUPLICATE_FILE = new Status(409, "DUPLICATE_FILE", "Файл уже существует");
 
     // --- 410 Gone ---

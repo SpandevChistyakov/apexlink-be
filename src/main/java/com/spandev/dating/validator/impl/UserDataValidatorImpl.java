@@ -3,7 +3,9 @@ package com.spandev.dating.validator.impl;
 import com.spandev.dating.dto.ProcessPhotoDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
+import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.exception.common.ActionNotAllowedException;
+import com.spandev.dating.exception.photo.ModerationNeededException;
 import com.spandev.dating.exception.photo.PhotoAlreadyMainException;
 import com.spandev.dating.exception.photo.PhotoNotFoundException;
 import com.spandev.dating.repository.UserPhotoRepository;
@@ -43,6 +45,12 @@ public class UserDataValidatorImpl implements UserDataValidator {
         if (main.isEmpty() || candidate.isEmpty()) {
 
             throw new PhotoNotFoundException("Не могу найти фото");
+        }
+
+        UserPhoto candidatePhoto = candidate.get();
+        if(!FinalModerationStatus.APPROVED.equals(candidatePhoto.getFinalStatus())){
+
+            throw new ModerationNeededException("Фото не может быть назначено главным. Необходима модерация");
         }
 
         if (Objects.equals(main.get().getId(), candidate.get().getId())) {

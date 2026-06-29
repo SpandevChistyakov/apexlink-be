@@ -16,4 +16,8 @@ public interface PhotoModerationService {
     void handleModeratePhoto(User currentUser, PendingItemDto itemDto, String decision);
 
     void revokeLastDecision(PendingItemDto itemDto);
+
+    void blockPhoto(Long id, User currentUser);
+
+    void unblockPhoto(Long id, User currentUser);
 }

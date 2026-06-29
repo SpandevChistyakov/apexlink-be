@@ -18,7 +18,7 @@ import java.time.Instant;
 @Accessors(chain = true)
 @Table(name = "tickets", schema = "v1")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "ticket_type")
+@DiscriminatorColumn(name = "ticket_type", discriminatorType = DiscriminatorType.INTEGER)
 public abstract class Ticket {
 
     @Id

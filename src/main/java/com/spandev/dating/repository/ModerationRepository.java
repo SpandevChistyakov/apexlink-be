@@ -18,6 +18,8 @@ public interface ModerationRepository extends JpaRepository<Moderation, Long> {
 
     Optional<Moderation> findByUserIdAndFieldName(Long userId, UserField fieldName);
 
+    Optional<Moderation> findByUserUuidIdAndFieldName(UUID uuid, UserField fieldName);
+
     List<Moderation> findAllByUserUuidId(UUID uuidId);
 
     int countByFinalStatusAndLockedByIsNull(FinalModerationStatus status);

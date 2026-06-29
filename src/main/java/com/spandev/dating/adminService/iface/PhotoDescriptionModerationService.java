@@ -3,6 +3,7 @@ package com.spandev.dating.adminService.iface;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.PendingItemDto;
 import com.spandev.dating.dto.moderation.photoDescription.DescriptionResult;
+import com.spandev.dating.dto.moderation.photoDescription.ProcessDescriptionDto;
 import com.spandev.dating.entity.User;
 
 public interface PhotoDescriptionModerationService {
@@ -16,4 +17,6 @@ public interface PhotoDescriptionModerationService {
     void handleModerateDescription(User currentUser, PendingItemDto text, String decision);
 
     void revokeLastDecision(PendingItemDto text);
+
+    ServerResponse<Void> processDescription(ProcessDescriptionDto request, User currentUser);
 }
