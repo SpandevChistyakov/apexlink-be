@@ -1,5 +1,7 @@
 package com.spandev.dating.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -21,6 +23,9 @@ public class VideoAnswerDto implements Serializable {
     private String userUuid;
 
     private String fileName;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String videoHash;
 
     private Long expiresAt;
 

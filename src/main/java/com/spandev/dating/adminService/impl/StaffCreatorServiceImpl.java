@@ -123,6 +123,7 @@ public class StaffCreatorServiceImpl implements StaffCreatorService {
                 .setProfessions(null)
                 .setLanguages(null)
                 .setInterests(null)
+                .setVerified(true)
                 .setCreatedAt(Instant.now());
 
         userRepository.save(staffUser);

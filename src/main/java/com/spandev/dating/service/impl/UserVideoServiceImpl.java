@@ -59,11 +59,18 @@ public class UserVideoServiceImpl implements UserVideoService {
             }
         }
 
-        // Если видео не принадлежит текущему пользователю
-        if (!currentUser.getUuidId().equals(userUuid)) {
+        boolean notOwner = !currentUser.getUuidId().equals(userUuid); // не владелец видео
+        boolean notStaffUser = currentUser.getAccessType().isAppUser(); // не сотрудник
+
+        if (notStaffUser) {
             resList = resList.stream()
-                    .filter(e -> FinalModerationStatus.APPROVED.equals(e.getFinalStatus()))
-                    .peek(e -> e.setFinalStatus(null))
+                    .peek(e -> e.setVideoHash(null))
+                    .filter(e -> !notOwner || FinalModerationStatus.APPROVED.equals(e.getFinalStatus()))
+                    .peek(e -> {
+                        if (notOwner) {
+                            e.setFinalStatus(null);
+                        }
+                    })
                     .toList();
         }
 

@@ -105,6 +105,7 @@ public class SuperAdminInitializer implements CommandLineRunner {
                 .setProfessions(null)
                 .setLanguages(null)
                 .setInterests(null)
+                .setVerified(true)
                 .setCreatedAt(Instant.now());
 
         userRepository.save(superAdmin);
