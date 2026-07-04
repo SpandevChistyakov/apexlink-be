@@ -38,14 +38,15 @@ public class UserCleaner {
 
     /**
      * Метод анонимизирует пользователей, которые были переведены в статус softDeleted
-     * более 30 минут назад. Так же удаляются фото и видео из MinIO и данные из ES
+     * 30 дней назад. Так же удаляются фото и видео из MinIO и данные из ES
      */
     @Scheduled(cron = "${app.user-cleaner-cron}")
     @Transactional
     public void cleanUsers() {
 
-        log.info("Анонимизирую пользователей, переведённых в статус softDeleted более 30 минут назад");
-        Instant delPoint = Instant.now().minus(30, ChronoUnit.MINUTES);
+        log.info("Анонимизирую пользователей, переведённых в статус softDeleted 30 дней назад");
+        int hours = (29 * 24) + 12; // 29.5 суток
+        Instant delPoint = Instant.now().minus(hours, ChronoUnit.HOURS);
 
         List<User> usersToDel = userRepository.findAllToAnonymize(delPoint);
 
@@ -54,7 +55,7 @@ public class UserCleaner {
 
         for (User user : usersToDel) {
 
-            minioDirs.add(hmacUtil.hmacForDefault(user.getUuidId().toString()));
+            minioDirs.add(hmacUtil.sha256(user.getUuidId().toString()));
             userIds.add(user.getId());
 
             setAnonymizedUser(user);
@@ -94,8 +95,8 @@ public class UserCleaner {
                 .setReadinessStatusesSetAt(null)
                 .setAboutMe(null)
                 .setAboutPartner(null)
-                .setPartnerAgeFrom(0)
-                .setPartnerAgeTo(0)
+                .setPartnerAgeFrom(18)
+                .setPartnerAgeTo(99)
                 .setGoal(null)
                 .setLanguages(null)
                 .setInterests(null)
@@ -114,6 +115,7 @@ public class UserCleaner {
                 .setIncognito(false)
                 .setUserPhotos(null)
                 .setGifts(null)
+                .setVerified(false)
                 .setVideoAnswers(null);
     }
 

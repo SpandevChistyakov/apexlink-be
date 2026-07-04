@@ -69,18 +69,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
     @Transactional(readOnly = true)
     public ResponseEntity<ServerResponse<UserPhotoUrl>> getUserPhotoUrls(UUID userUuid, User currentUser, String breakPoint) {
 
-        boolean notOwner = true;
-        if (currentUser.getAccessType().isAppUser()) {
-
-            boolean notVerified = !currentUser.getVerified();
-            notOwner = !currentUser.getUuidId().equals(userUuid);
-            if (notVerified && notOwner) {
-                ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>()
-                        .setPayload(null)
-                        .setStatus(Status.NOT_VERIFIED);
-                return new ResponseEntity<>(response, HttpStatus.OK);
-            }
-        }
+        boolean notOwner = !currentUser.getUuidId().equals(userUuid);
 
         String cacheKey = USER_PHOTO_URL_KEY + userUuid;
         UserPhotoUrl cachedUrl = getPhotoUrl(cacheKey);

@@ -188,6 +188,7 @@ public class FavoriteServiceImpl implements FavoriteService {
                 redisTemplate.opsForSet().remove(cacheKey, value);
             }
 
+            redisTemplate.expire(cacheKey, favoriteTtl, TimeUnit.SECONDS);
         } catch (Exception e) {
 
             cacheUtil.setRecoveryFlagAndSave(SET, operation, cacheKey, value);

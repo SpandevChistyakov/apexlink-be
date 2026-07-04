@@ -3,15 +3,18 @@ package com.spandev.dating.controller;
 import com.spandev.dating.adminService.iface.ComplaintProcessService;
 import com.spandev.dating.adminService.iface.PhotoDescriptionModerationService;
 import com.spandev.dating.adminService.iface.PhotoModerationService;
+import com.spandev.dating.adminService.iface.VideoModerationService;
 import com.spandev.dating.annotation.RequireModerator;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.photoDescription.ProcessDescriptionDto;
+import com.spandev.dating.dto.moderation.video.ProcessVideoDto;
 import com.spandev.dating.dto.ticket.ChangeFieldStatusDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.util.UserUtil;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -34,6 +37,8 @@ public class ModeratorController {
     private final PhotoModerationService photoModerationService;
 
     private final PhotoDescriptionModerationService descriptionModerationService;
+
+    private final VideoModerationService videoModerationService;
 
     @RequireModerator
     @PostMapping("/changeFieldStatus")
@@ -96,6 +101,17 @@ public class ModeratorController {
             @AuthenticationPrincipal User currentUser) {
 
         ServerResponse<Void> res = descriptionModerationService.processDescription(request, currentUser);
+        return new ResponseEntity<>(res, HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/processVideo")
+    @Operation(description = "Заблокировать/разблокировать видео пользователя")
+    public ResponseEntity<ServerResponse<Void>> processVideo(
+            @RequestBody @Valid ProcessVideoDto request,
+            @AuthenticationPrincipal User currentUser) {
+
+        ServerResponse<Void> res = videoModerationService.processVideo(request, currentUser);
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 }

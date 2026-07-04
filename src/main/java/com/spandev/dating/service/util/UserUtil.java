@@ -16,6 +16,7 @@ import com.spandev.dating.service.iface.AsyncPhotoService;
 import com.spandev.dating.service.iface.UserCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -56,6 +58,9 @@ public class UserUtil {
     private final FieldModerationStatsUtil fieldModerationStatsUtil;
 
     private final AsyncPhotoService asyncPhotoService;
+
+    @Value("${app.cache.favorite-list-ttl}")
+    private long favoriteTtl;
 
     @Transactional(readOnly = true)
     public Optional<User> findByUuidId(UUID uuidId) {
@@ -130,6 +135,7 @@ public class UserUtil {
                     if (!toCache.isEmpty()) {
 
                         redisTemplate.opsForSet().add(cacheKey, toCache.toArray(new String[0]));
+                        redisTemplate.expire(cacheKey, favoriteTtl, TimeUnit.SECONDS);
                     }
                     return favorites.size();
                 }

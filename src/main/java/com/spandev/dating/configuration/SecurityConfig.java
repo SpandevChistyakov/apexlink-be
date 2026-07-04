@@ -55,7 +55,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST,
                                 "/register/**",
                                 "/auth/login",
-                                "/auth/logout",
                                 "/api/secure/restorePasswordQuery",
                                 "/api/secure/restorePassword",
                                 "/api/secure/confirmRestore",
@@ -90,11 +89,11 @@ public class SecurityConfig {
                                 "/api/moderator/blockPhoto/**",
                                 "/api/moderator/unblockPhoto/**",
                                 "/api/messages",
-                                "/files/**"
+                                "/files/**",
+                                "/auth/logout"
                         ).authenticated()
 
                         .requestMatchers(HttpMethod.GET,
-                                "/users/a-offer/**",
                                 "/api/users/a-profileData/**",
                                 "/api/complaint/profileComplaintCategories",
                                 "/api/sessions",
@@ -121,7 +120,8 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.DELETE,
                                 "/api/photo/**",
-                                "/api/video/**"
+                                "/api/video/**",
+                                "/api/restriction/**"
                         ).authenticated()
 
                         // === WebSocket ===

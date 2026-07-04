@@ -15,6 +15,7 @@ import com.spandev.dating.enums.ReadinessStatuses;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.photo.MainPhotoNotFoundException;
+import com.spandev.dating.exception.user.UserDeletedException;
 import com.spandev.dating.mapper.CityMapper;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.mapper.VideoAnswerMapper;
@@ -98,6 +99,12 @@ public class UserCacheServiceImpl implements UserCacheService {
 
         log.info("Пошел в базу за пользователем");
         User user = getUser(uuid);
+
+        if (user.getDeletedAt() != null) {
+
+            throw new UserDeletedException(String.valueOf(uuid));
+        }
+
         correctCitiesAndStatuses(user);
 
         UserProfileDto userProfileDto = userMapper.buildUserProfileDto(user);

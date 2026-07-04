@@ -45,8 +45,8 @@ public class CacheUtil {
     @Value("${app.minio.user.photos.bucket}")
     private String userPhotosBucket;
 
-    @Value("${app.cache.statistics-ttl}")
-    private int statisticsTtl;
+    @Value("${app.cache.guest-stats-ttl}")
+    private int guestStatsTtl;
 
     @Value("${app.cache.fields-moderation-ttl}")
     private int fieldsModerationTtl;
@@ -86,7 +86,7 @@ public class CacheUtil {
             );
 
             redisTemplate.opsForHash().putAll(key, viewStatsMap);
-            redisTemplate.expire(key, Duration.ofSeconds(statisticsTtl));
+            redisTemplate.expire(key, Duration.ofSeconds(guestStatsTtl));
 
             log.debug("View stats cached in redis. UserUuid {}", userUuid);
 

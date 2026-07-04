@@ -19,6 +19,8 @@ public class Status {
     // УСПЕХ (2xx)
     // ======================
     public static final Status SUCCESS = new Status(200, "SUCCESS", "Операция выполнена успешно");
+    public static final Status VIDEO_BLOCKED = new Status(200, "VIDEO_BLOCKED", "Видео заблокировано");
+    public static final Status VIDEO_UNBLOCKED = new Status(200, "VIDEO_BLOCKED", "Видео разблокировано");
     public static final Status CHANGE_PASSWORD_TOKEN_VALID = new Status(200, "CHANGE_PASSWORD_TOKEN_VALID", "Токен валиден");
     public static final Status VIDEO_UPLOADED = new Status(200, "VIDEO_UPLOADED", "Видео успешно загружено");
     public static final Status PHOTO_UPLOADED = new Status(200, "PHOTO_UPLOADED", "Фото успешно загружено");
@@ -38,13 +40,15 @@ public class Status {
     // --- 400 Bad Request ---
     public static final Status BAD_REQUEST = new Status(400, "BAD_REQUEST", "Некорректный запрос");
     public static final Status UNEXPECTED_TICKET_TYPE = new Status(400, "UNEXPECTED_TICKET_TYPE", "Невалидный тип тикета");
+    public static final Status USER_DELETED = new Status(400, "USER_DELETED", "Профиль недоступен");
     public static final Status NOT_VERIFIED = new Status(400, "NOT_VERIFIED", "Пользователь не верифицирован");
     public static final Status UNKNOWN_EVENT_TYPE = new Status(400, "UNKNOWN_EVENT_TYPE", "Unknown event type");
+    public static final Status UNKNOWN_OPERATION = new Status(400, "UNKNOWN_OPERATION", "Неизвестная операция");
     public static final Status INVALID_VIDEO = new Status(400, "INVALID_VIDEO", "Некорректное видео");
     public static final Status USER_ALREADY_IN_FAVORITE_LIST = new Status(400, "USER_ALREADY_IN_FAVORITE_LIST", "Пользователь уже находится в списке избранных");
     public static final Status FAVORITE_LIMIT_REACHED = new Status(400, "FAVORITE_LIMIT_REACHED", "Лимит избранных превышен");
     public static final Status USER_ACCOUNT_DELETED = new Status(400, "USER_ACCOUNT_DELETED", "Пользователь удалён");
-    public static final Status SELF_PUNISH_EXCEPTION = new Status(400, "SELF_PUNISH_EXCEPTION", "Самого селя добавлять в ЧС запрещено");
+    public static final Status SELF_PUNISH_EXCEPTION = new Status(400, "SELF_PUNISH_EXCEPTION", "Самого себя добавлять в ЧС запрещено");
     public static final Status VIDEO_DURATION_EXCEEDED = new Status(400, "VIDEO_DURATION_EXCEEDED", "Длительность видео превышает допустимую");
     public static final Status INVALID_VIDEO_FORMAT = new Status(400, "INVALID_VIDEO_FORMAT", "Некорректный формат видео");
     public static final Status INVALID_FILE_TYPE = new Status(400, "INVALID_FILE_TYPE", "Некорректный тип файла");
@@ -99,6 +103,7 @@ public class Status {
     public static final Status USER_HAS_NO_PHOTO = new Status(404, "USER_HAS_NO_PHOTO", "У пользователя нет фото");
     public static final Status PHOTO_NOT_FOUND_EXCEPTION = new Status(404, "PHOTO_NOT_FOUND_EXCEPTION", "Фото не найдено");
     public static final Status VIDEO_NOT_FOUND = new Status(404, "VIDEO_NOT_FOUND", "Видео не найдено");
+    public static final Status VIDEO_NOT_FOUND_MUST_BE_DELETED = new Status(404, "VIDEO_NOT_FOUND_MUST_BE_DELETED", "Видео не найдено. Возможно оно удалено. Обновите данные");
     public static final Status CHANGE_EMAIL_REQUEST_NOT_FOUND = new Status(404, "CHANGE_EMAIL_REQUEST_NOT_FOUND", "Запрос на смену Email не найден");
     public static final Status PASSWORD_CHANGE_REQUEST_NOT_FOUND = new Status(404, "PASSWORD_CHANGE_REQUEST_NOT_FOUND", "Запрос на смену пароля не найден");
 
@@ -107,6 +112,8 @@ public class Status {
 
     // --- 409 Conflict ---
     public static final Status CONFLICT = new Status(409, "CONFLICT", "Конфликт данных");
+    public static final Status DUPLICATE_SELF_DELETE_EXCEPTION = new Status(409, "DUPLICATE_SELF_DELETE_EXCEPTION", "Повторная попытка удалиться");
+    public static final Status VIDEO_USER_MISMATCH = new Status(409, "VIDEO_USER_MISMATCH", "Видео не принадлежит указанному пользователю");
     public static final Status COMPLAINT_EXISTS = new Status(409, "COMPLAINT_EXISTS", "Жалоба на профиль уже зарегистрирована. Проверяется");
     public static final Status PHOTO_DESCRIPTION_WAS_CHANGED = new Status(409, "PHOTO_DESCRIPTION_WAS_CHANGED", "Ошибка! Возможно описание было изменено пользователем");
     public static final Status TEXT_CHANGED = new Status(409, "TEXT_CHANGED", "Содержимое было изменено");
@@ -114,6 +121,9 @@ public class Status {
     public static final Status PASSWORD_CHANGE_TOKEN_ALREADY_USED = new Status(409, "PASSWORD_CHANGE_TOKEN_ALREADY_USED", "Токен уже использован. Запросите новый");
     public static final Status PASSWORD_CHANGE_REQUEST_ALREADY_COMPLETED = new Status(409, "PASSWORD_CHANGE_REQUEST_ALREADY_COMPLETED", "Запрос на смену пароля уже был выполнен");
     public static final Status VIDEO_ALREADY_EXISTS = new Status(409, "VIDEO_ALREADY_EXISTS", "Видео уже есть у пользователя");
+    public static final Status VIDEO_ALREADY_BLOCKED = new Status(409, "VIDEO_ALREADY_BLOCKED", "Видео уже заблокировано");
+    public static final Status VIDEO_ALREADY_UNBLOCKED = new Status(409, "VIDEO_ALREADY_UNBLOCKED", "Видео уже активно");
+    public static final Status VIDEO_IS_PENDING = new Status(409, "VIDEO_IS_PENDING", "Видео ожидает модерации");
     public static final Status ONLY_ONE_PHOTO_EXCEPTION = new Status(409, "ONLY_ONE_PHOTO_EXCEPTION", "Только одно фото");
     public static final Status PHOTO_ALREADY_MAIN_EXCEPTION = new Status(409, "PHOTO_ALREADY_MAIN_EXCEPTION", "Фото уже является главным");
     public static final Status MODERATION_NEEDED = new Status(409, "MODERATION_NEEDED", "Фото не может быть главным. Необходима модерация");

@@ -8,7 +8,6 @@ import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
 import com.spandev.dating.events.UserEvents;
-import com.spandev.dating.exception.security.PasswordNotCorrectException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.model.RecoveryStatusCache;
@@ -28,11 +27,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -60,8 +57,6 @@ public class UserServiceImpl implements UserService {
 
     private final UserCacheService userCacheService;
 
-    private final PasswordEncoder passwordEncoder;
-
     private final ApplicationEventPublisher applicationEventPublisher;
 
     private final RedisTemplateRecoveryRepository recoveryRepository;
@@ -80,41 +75,29 @@ public class UserServiceImpl implements UserService {
         HttpStatus status = HttpStatus.OK;
         ServerResponse<UserProfileDto> resultDto = new ServerResponse<UserProfileDto>().setStatus(Status.SUCCESS);
 
-        boolean notVerified = !currentUser.getVerified();
-        boolean notMyProfile = !currentUser.getUuidId().equals(profileOwnerUuid);
-        if (notVerified && notMyProfile) {
+        log.info("Построение профиля пользователя: {}, запросил: {}", profileOwnerUuid, currentUser.getUuidId());
 
-            resultDto
-                    .setPayload(null)
-                    .setStatus(Status.NOT_VERIFIED);
-            return new ResponseEntity<>(resultDto, HttpStatus.OK);
+        UserProfileDto userProfileDto = util.getUserProfileDto(profileOwnerUuid, currentUser);
+        if (profileOwnerUuid.equals(currentUser.getUuidId())) {
+
+            int favoriteCnt = util.getFavoriteCnt(currentUser);
+            userProfileDto
+                    .setFavoriteCnt(favoriteCnt);
+        } else {
+
+            userProfileDto
+                    .setNewViews(null)
+                    .setTotalViews(null);
         }
 
-        try {
-            log.info("Построение профиля пользователя: {}, запросил: {}", profileOwnerUuid, currentUser.getUuidId());
+        BlackLIstDto bl = blackListService.isInBlackList(currentUser, profileOwnerUuid);
 
-            UserProfileDto userProfileDto = util.getUserProfileDto(profileOwnerUuid, currentUser);
-            if (profileOwnerUuid.equals(currentUser.getUuidId())) {
+        if (!bl.isHeBlockedMe()) {
 
-                int favoriteCnt = util.getFavoriteCnt(currentUser);
-                userProfileDto
-                        .setFavoriteCnt(favoriteCnt);
-            }
+            util.userNotBlockedMeFlow(currentUser, userProfileDto, profileOwnerUuid, resultDto);
+        } else {
 
-            BlackLIstDto bl = blackListService.isInBlackList(currentUser, profileOwnerUuid);
-
-            if (!bl.isHeBlockedMe()) {
-
-                util.userNotBlockedMeFlow(currentUser, userProfileDto, profileOwnerUuid, resultDto);
-            } else {
-
-                resultDto.setPayload(new UserProfileDto().setUuid(profileOwnerUuid));
-            }
-        } catch (Exception e) {
-
-            log.error("ОШИБКА! Не могу собрать юзера {}", e.getMessage());
-            status = HttpStatus.INTERNAL_SERVER_ERROR;
-            resultDto.setStatus(Status.INTERNAL_SERVER_ERROR);
+            resultDto.setPayload(new UserProfileDto().setUuid(profileOwnerUuid));
         }
 
         return new ResponseEntity<>(resultDto, status);
@@ -364,26 +347,4 @@ public class UserServiceImpl implements UserService {
 
         userCacheService.evictProfileCache(user.getUuidId());
     }
-
-    @Override
-    @Transactional
-    public ServerResponse<Void> softDelete(User currentUser, String password) {
-
-        User user = userRepository.findByUuidId(currentUser.getUuidId()).orElseThrow(UserNotFoundException::new);
-
-        boolean passwordCorrect = passwordEncoder.matches(password, user.getPasswordHash());
-        if (!passwordCorrect) {
-
-            throw new PasswordNotCorrectException();
-        }
-
-        userCacheService.evictProfileCache(user.getUuidId());
-        user
-                .setDeletedAt(Instant.now())
-                .setDeletionReason(DeletionReason.USER_REQUEST)
-                .setDeletedBy(user);
-
-        return new ServerResponse<Void>().setStatus(Status.SUCCESS);
-    }
-
 }

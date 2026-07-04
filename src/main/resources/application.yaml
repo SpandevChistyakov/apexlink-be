@@ -63,7 +63,7 @@ app:
   confirmation-code-900sec: 900
   session-cleaner-cron: 0 10 3 * * *
   views-cleaner-cron: 0 20 3 * * *
-  user-cleaner-cron: 0 0/30 * * * *
+  user-cleaner-cron: 0 0 0/4 * * *
 
   # USER PROPERTIES
   user:
@@ -112,9 +112,10 @@ app:
     last-seen-ttl: 7200          # 2 часа
     recommendations-ttl: 600     # 10 минут
     statistics-ttl: 1800         # 30 минут
+    guest-stats-ttl: 900         # 15 минут
     fields-moderation-ttl: 7200  # 2 часа
     black-list-ttl: 3600         # 1 час
-    favorite-list-ttl: 3600      # 1 час
+    favorite-list-ttl: 900       # 15 минут
 
 # =======================================================
 # DEBEZIUM CONNECTOR REGISTRATION

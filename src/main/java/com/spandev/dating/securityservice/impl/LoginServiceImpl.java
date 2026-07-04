@@ -4,11 +4,12 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.security.AuthResponse;
 import com.spandev.dating.dto.security.CredentialsDto;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.entity.UserRestrictionHistory;
 import com.spandev.dating.entity.UserSession;
-import com.spandev.dating.enums.DeletionReason;
+import com.spandev.dating.enums.moderation.RestrictionType;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.security.BadCredentialsException;
-import com.spandev.dating.exception.user.AccountDeactivatedException;
+import com.spandev.dating.repository.UserRestrictionHistoryRepository;
 import com.spandev.dating.repository.UserSessionRepository;
 import com.spandev.dating.securityservice.iface.LoginService;
 import com.spandev.dating.securityservice.iface.SecurityUtilService;
@@ -25,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -45,6 +47,8 @@ public class LoginServiceImpl implements LoginService {
 
     private final UserSessionRepository sessionRepository;
 
+    private final UserRestrictionHistoryRepository restrictionRepository;
+
     private final HmacUtil hmacUtil;
 
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -56,28 +60,60 @@ public class LoginServiceImpl implements LoginService {
         dataValid(credentialsDto);
         User user = utilService.fetchUser(credentialsDto.getEmail());
 
-        if (user.getDeletionReason() != null && !user.getDeletionReason().equals(DeletionReason.USER_REQUEST)) {
-
-            throw new AccountDeactivatedException();
-        }
-
         UserSession session = createSession(user);
         AuthResponse authResponse = utilService.buildTokenDto(session, LOGIN_ACTION);
 
         passwordValid(credentialsDto.getPass(), user);
         sessionService.updateSession(session, authResponse, httpRequest);
         session.setUser(user);
-
-        if (user.getDeletedAt() != null && user.getDeletionReason().equals(DeletionReason.USER_REQUEST)) {
-
-            user
-                    .setDeletedAt(null)
-                    .setDeletionReason(null)
-                    .setDeletedBy(null);
-            applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
-        }
+        checkRestriction(user, authResponse);
 
         return new ServerResponse<AuthResponse>().setPayload(authResponse).setStatus(Status.SUCCESS);
+    }
+
+    private void checkRestriction(User user, AuthResponse authResponse) {
+
+        List<UserRestrictionHistory> restrictionList = restrictionRepository.findAllActiveByUserId(user.getId());
+
+        // если есть записи об ограничениях пользователя
+        if (!restrictionList.isEmpty()) {
+
+            // активный бан
+            Optional<UserRestrictionHistory> optBan = restrictionList.stream()
+                    .filter(e -> !RestrictionType.SELF_DELETE.equals(e.getRestrictionType())).findFirst();
+            // активный SELF_DELETE
+            Optional<UserRestrictionHistory> optSelfDelete = restrictionList.stream()
+                    .filter(e -> RestrictionType.SELF_DELETE.equals(e.getRestrictionType())).findFirst();
+
+            // если есть активный бан
+            optBan.ifPresent(restriction -> {
+                authResponse.setProfileBlocked(true);
+                if (restriction.getRestrictedUntil() != null) {
+                    authResponse.setRestrictedUntil(restriction.getRestrictedUntil().getEpochSecond());
+                }
+            });
+
+            // если есть SELF_DELETE
+            if (optSelfDelete.isPresent()) {
+
+                Instant now = Instant.now();
+                UserRestrictionHistory selfDelete = optSelfDelete.get();
+                selfDelete
+                        .setEndedAt(now)
+                        .setUndoneBy(user)
+                        .setUndoneAt(now);
+
+                // если только SELF_DELETE
+                if (restrictionList.size() == 1) {
+
+                    user
+                            .setDeletedBy(null)
+                            .setDeletionReason(null)
+                            .setDeletedAt(null);
+                    applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+                }
+            }
+        }
     }
 
     private UserSession createSession(User user) {

@@ -30,10 +30,7 @@ public class ComplaintsScheduler {
 
         int actualComplaintsCnt = ticketRepository.findComplaintsCnt(delPoint);
 
-        if (actualComplaintsCnt > 0) {
-
-            log.info("Найдено {} записей в таблице tickets. Обновляем счётчики", actualComplaintsCnt);
-            eventPublisher.publishEvent(new TicketEvent());
-        }
+        log.info("Найдено {} записей в таблице tickets. Обновляем счётчики", actualComplaintsCnt);
+        eventPublisher.publishEvent(new TicketEvent());
     }
 }

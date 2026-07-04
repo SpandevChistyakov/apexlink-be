@@ -86,6 +86,9 @@ public class User {
     @Convert(converter = DeletionReasonConverter.class)
     private DeletionReason deletionReason;
 
+    @Column(name = "restricted_until", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant restrictedUntil;
+
     @Column(name = "anonymized_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
     private Instant anonymizedAt;
 
@@ -103,6 +106,11 @@ public class User {
 
     @Column(name = "balance", nullable = false)
     private int balance;
+
+    @Min(140)
+    @Max(220)
+    @Column(name = "height")
+    private Integer height;
 
     @Column(name = "readiness_statuses", length = 64)
     @Convert(converter = ReadinessStatusesListConverter.class)

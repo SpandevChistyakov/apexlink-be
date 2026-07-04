@@ -12,7 +12,6 @@ public class FilterUtils {
                 || path.startsWith("/swagger-resources/")
                 || path.startsWith("/webjars/")
                 || path.startsWith("/auth/login")
-                || path.startsWith("/auth/logout")
                 || path.startsWith("/register/new")
                 || path.startsWith("/register/emailAvailable/")
                 || path.startsWith("/api/secure/restorePasswordQuery")
@@ -25,11 +24,6 @@ public class FilterUtils {
                 || path.startsWith("/register/reserve")
                 || path.startsWith("/api/email/completeChange")
                 || path.startsWith("/ws")
-                // ********* тестовые
-                // ********* тестовые
-
-                // ******************
-                // ******************
                 || path.startsWith("/api/discovery/search")
                 || path.startsWith("/static/models")
                 || path.startsWith("/register/deleteReservedUser")

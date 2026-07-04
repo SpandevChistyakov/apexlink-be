@@ -37,4 +37,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT u.verified FROM User u WHERE u.uuidId = :uuidId")
     Boolean findByIdVerified(@Param("uuidId") UUID uuidId);
+
+    @Query("SELECT u FROM User u LEFT JOIN FETCH u.deletedBy WHERE u.uuidId = :uuidId")
+    Optional<User> findByUuidWithDeletedBy(@Param("uuidId") UUID uuidId);
 }

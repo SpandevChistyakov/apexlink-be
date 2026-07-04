@@ -3,16 +3,19 @@ package com.spandev.dating.adminService.impl;
 import com.spandev.dating.adminService.iface.VideoModerationService;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.PendingItemDto;
+import com.spandev.dating.dto.moderation.video.ProcessVideoDto;
 import com.spandev.dating.dto.moderation.video.VideoResult;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.VideoAnswer;
 import com.spandev.dating.enums.moderation.AppealStatus;
+import com.spandev.dating.enums.moderation.ContentOperation;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.enums.moderation.HumanModerationVerdict;
 import com.spandev.dating.events.PendingVideosCountChangedEvent;
 import com.spandev.dating.events.VideoModeratedEvent;
 import com.spandev.dating.repository.VideoAnswerRepository;
 import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
@@ -27,6 +30,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.spandev.dating.constant.Constants.APPROVE;
 import static com.spandev.dating.constant.Constants.REJECT;
@@ -41,6 +45,8 @@ public class VideoModerationServiceImpl implements VideoModerationService {
     private final MinioService minioService;
 
     private final HmacUtil hmacUtil;
+
+    private final UserCacheService userCacheService;
 
     private final ApplicationEventPublisher eventPublisher;
 
@@ -200,5 +206,92 @@ public class VideoModerationServiceImpl implements VideoModerationService {
                         .setVideoId(video.getId())
                         .setFinalStatus(FinalModerationStatus.PENDING)
         );
+    }
+
+    @Override
+    @Transactional
+    public ServerResponse<Void> processVideo(ProcessVideoDto request, User currentUser) {
+
+        Optional<VideoAnswer> optVideo = videoRepository.findByVideoHash(request.getVideoHash());
+        if (optVideo.isPresent()) {
+
+            ServerResponse<Void> response;
+            VideoAnswer answer = optVideo.get();
+            UUID userUuid = answer.getUser().getUuidId();
+
+            // Проверка, что видео принадлежит указанному пользователю
+            if (!userUuid.equals(request.getUserUuid())) {
+
+                // Кто-то балуется, возможно из Postman / Swagger
+                return new ServerResponse<Void>().setStatus(Status.VIDEO_USER_MISMATCH);
+            }
+
+            if (FinalModerationStatus.PENDING.equals(answer.getFinalStatus())) {
+
+                log.warn("Video is in pending mode. Video ID {}", answer.getId());
+                return new ServerResponse<Void>().setStatus(Status.VIDEO_IS_PENDING);
+            }
+
+            answer
+                    .setHumanCheckedAt(Instant.now())
+                    .setHumanModerator(currentUser);
+
+            if (ContentOperation.UNBLOCK.equals(request.getOperation())) {
+
+                response = processUnblockVideo(answer, userUuid);
+            } else if (ContentOperation.BLOCK.equals(request.getOperation())) {
+
+                response = processBlockVideo(answer, userUuid);
+            } else {
+
+                return new ServerResponse<Void>().setStatus(Status.UNKNOWN_OPERATION);
+            }
+
+            return response;
+        }
+
+        // Пока модератор изучал данные, пользователь успел удалить / перезалить видео
+        return new ServerResponse<Void>().setStatus(Status.VIDEO_NOT_FOUND_MUST_BE_DELETED);
+    }
+
+    private ServerResponse<Void> processBlockVideo(VideoAnswer answer, UUID userUuid) {
+
+        if (FinalModerationStatus.REJECTED.equals(answer.getFinalStatus())) {
+
+            log.warn("Video is already rejected. Video ID {}", answer.getId());
+            return new ServerResponse<Void>().setStatus(Status.VIDEO_ALREADY_BLOCKED);
+        }
+
+        answer
+                .setHumanVerdict(HumanModerationVerdict.REJECTED)
+                .setFinalStatus(FinalModerationStatus.REJECTED);
+
+        log.info("Video blocked. Video ID {}, User UUID {}", answer.getId(), userUuid);
+        clearUserCache(userUuid);
+        return new ServerResponse<Void>().setStatus(Status.VIDEO_BLOCKED);
+    }
+
+    private ServerResponse<Void> processUnblockVideo(VideoAnswer answer, UUID userUuid) {
+
+        if (FinalModerationStatus.APPROVED.equals(answer.getFinalStatus())) {
+
+            log.warn("Video is already approved. Video ID {}", answer.getId());
+            return new ServerResponse<Void>().setStatus(Status.VIDEO_ALREADY_UNBLOCKED);
+        }
+
+        answer
+                .setHumanVerdict(HumanModerationVerdict.APPROVED)
+                .setFinalStatus(FinalModerationStatus.APPROVED);
+
+        log.info("Video unblocked. Video ID {}, User UUID {}", answer.getId(), userUuid);
+        clearUserCache(userUuid);
+        return new ServerResponse<Void>().setStatus(Status.VIDEO_UNBLOCKED);
+    }
+
+    private void clearUserCache(UUID userUuid) {
+
+        log.debug("Deleting user profile cache and video cache after video processing. User UUID {}", userUuid);
+        userCacheService.evictProfileCache(userUuid);
+        userCacheService.evictVideoCache(userUuid);
     }
 }

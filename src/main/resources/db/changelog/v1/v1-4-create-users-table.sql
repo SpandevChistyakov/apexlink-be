@@ -31,6 +31,7 @@ CREATE TABLE v1.users
     created_at                TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
     deleted_at                TIMESTAMP WITH TIME ZONE,
     deletion_reason           INTEGER,
+    restricted_until          TIMESTAMP WITH TIME ZONE,
     anonymized_at             TIMESTAMP WITH TIME ZONE,
     deleted_by                BIGINT,                                          -- FK на users(id)
     profile_version           INTEGER                           DEFAULT 1,
@@ -40,6 +41,7 @@ CREATE TABLE v1.users
     -- 2. ПОЛЯ ТОЛЬКО ДЛЯ APP_USER (обычный пользователь знакомств)
     -- ========================================================
     balance                   INTEGER                  NOT NULL,               -- монеты (NULL для сотрудников)
+    height                    INTEGER,                                         -- рост
     readiness_statuses        VARCHAR(64),                                     -- готовность к активности
     readiness_statuses_set_at TIMESTAMP WITH TIME ZONE,                        -- время установки статуса готовности
     about_me                  VARCHAR(1000),                                   -- о себе

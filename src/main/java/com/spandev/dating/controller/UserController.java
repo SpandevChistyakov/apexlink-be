@@ -118,17 +118,6 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    @RequireAppUser
-    @DeleteMapping
-    @Operation(description = "")
-    public ResponseEntity<ServerResponse<Void>> deleteAccount(
-            @AuthenticationPrincipal User currentUser,
-            @RequestBody String password) {
-
-        ServerResponse<Void> response = userService.softDelete(currentUser, password);
-        return new ResponseEntity<>(response, HttpStatus.OK);
-    }
-
     @PostMapping("/addTest/{cnt}/{city}")
     @Operation(description = "")
     public ResponseEntity<Void> addUsers(@PathVariable Long cnt, @PathVariable Long city) {
