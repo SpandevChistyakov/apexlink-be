@@ -249,10 +249,10 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
 
     private FinalModerationStatus getStatus(ProcessDescriptionDto request) {
 
-        if (ContentOperation.BLOCK.toString().equals(request.getOperation())) {
+        if (Operation.BLOCK.toString().equals(request.getOperation())) {
 
             return FinalModerationStatus.REJECTED;
-        } else if (ContentOperation.UNBLOCK.toString().equals(request.getOperation())) {
+        } else if (Operation.UNBLOCK.toString().equals(request.getOperation())) {
 
             return FinalModerationStatus.APPROVED;
         } else {

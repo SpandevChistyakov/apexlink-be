@@ -8,9 +8,9 @@ import com.spandev.dating.dto.moderation.video.VideoResult;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.VideoAnswer;
 import com.spandev.dating.enums.moderation.AppealStatus;
-import com.spandev.dating.enums.moderation.ContentOperation;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.enums.moderation.HumanModerationVerdict;
+import com.spandev.dating.enums.moderation.Operation;
 import com.spandev.dating.events.PendingVideosCountChangedEvent;
 import com.spandev.dating.events.VideoModeratedEvent;
 import com.spandev.dating.repository.VideoAnswerRepository;
@@ -236,10 +236,10 @@ public class VideoModerationServiceImpl implements VideoModerationService {
                     .setHumanCheckedAt(Instant.now())
                     .setHumanModerator(currentUser);
 
-            if (ContentOperation.UNBLOCK.equals(request.getOperation())) {
+            if (Operation.UNBLOCK.equals(request.getOperation())) {
 
                 response = processUnblockVideo(answer, userUuid);
-            } else if (ContentOperation.BLOCK.equals(request.getOperation())) {
+            } else if (Operation.BLOCK.equals(request.getOperation())) {
 
                 response = processBlockVideo(answer, userUuid);
             } else {

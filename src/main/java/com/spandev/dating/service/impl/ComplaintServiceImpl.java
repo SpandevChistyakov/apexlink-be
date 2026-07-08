@@ -8,6 +8,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.ticket.ComplaintTicket;
 import com.spandev.dating.entity.ticket.Ticket;
 import com.spandev.dating.entity.ticket.TicketMessage;
+import com.spandev.dating.enums.DeletionReason;
 import com.spandev.dating.enums.ticket.PhotoComplaintType;
 import com.spandev.dating.enums.ticket.ProfileComplaintType;
 import com.spandev.dating.enums.ticket.TicketStatus;
@@ -74,7 +75,8 @@ public class ComplaintServiceImpl implements ComplaintService {
     @Transactional(readOnly = true)
     public ServerResponse<Integer> getComplaintsCnt() {
 
-        int complaintsCnt = ticketRepository.findComplaintsCnt(Instant.now().minus(30, ChronoUnit.MINUTES));
+        Instant timePoint = Instant.now().minus(30, ChronoUnit.MINUTES);
+        int complaintsCnt = ticketRepository.findComplaintsCnt(timePoint, DeletionReason.USER_REQUEST);
         log.info("{} complaints found", complaintsCnt);
 
         return new ServerResponse<Integer>().setPayload(complaintsCnt);
@@ -84,7 +86,8 @@ public class ComplaintServiceImpl implements ComplaintService {
     @Transactional
     public ServerResponse<GuiltyUserData> getComplaintToProcess(User currentUser) {
 
-        Optional<Ticket> optTicket = ticketRepository.findNextToProcess(Instant.now().minus(30, ChronoUnit.MINUTES));
+        Instant timePoint = Instant.now().minus(30, ChronoUnit.MINUTES);
+        Optional<Ticket> optTicket = ticketRepository.findNextToProcess(timePoint, DeletionReason.USER_REQUEST.getId());
         if (optTicket.isPresent()) {
 
             Ticket ticket = optTicket.get();

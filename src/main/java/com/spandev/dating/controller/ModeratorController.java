@@ -1,16 +1,17 @@
 package com.spandev.dating.controller;
 
-import com.spandev.dating.adminService.iface.ComplaintProcessService;
-import com.spandev.dating.adminService.iface.PhotoDescriptionModerationService;
-import com.spandev.dating.adminService.iface.PhotoModerationService;
-import com.spandev.dating.adminService.iface.VideoModerationService;
+import com.spandev.dating.adminService.iface.*;
 import com.spandev.dating.annotation.RequireModerator;
 import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.dto.moderation.RestrictionCategoriesDto;
+import com.spandev.dating.dto.moderation.UserRestrictionDto;
 import com.spandev.dating.dto.moderation.photoDescription.ProcessDescriptionDto;
 import com.spandev.dating.dto.moderation.video.ProcessVideoDto;
 import com.spandev.dating.dto.ticket.ChangeFieldStatusDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.DeletionReason;
+import com.spandev.dating.enums.moderation.RestrictionType;
 import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.util.UserUtil;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,6 +23,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -39,6 +41,8 @@ public class ModeratorController {
     private final PhotoDescriptionModerationService descriptionModerationService;
 
     private final VideoModerationService videoModerationService;
+
+    private final UserRestrictionService restrictionService;
 
     @RequireModerator
     @PostMapping("/changeFieldStatus")
@@ -112,6 +116,38 @@ public class ModeratorController {
             @AuthenticationPrincipal User currentUser) {
 
         ServerResponse<Void> res = videoModerationService.processVideo(request, currentUser);
+        return new ResponseEntity<>(res, HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @GetMapping("/restrictionCategories")
+    @Operation(description = "Получить типы RestrictionType и DeletionType")
+    public ResponseEntity<ServerResponse<RestrictionCategoriesDto>> getRestrictionCategories(
+            @AuthenticationPrincipal User currentUser) {
+
+        List<RestrictionType.RestrictionTypeDto> restrictionTypes = RestrictionType.CATEGORIES;
+        List<DeletionReason.DeletionReasonDto> deletionReasonTypes = DeletionReason.CATEGORIES;
+
+        RestrictionCategoriesDto payload = new RestrictionCategoriesDto()
+                .setRestrictionTypes(restrictionTypes)
+                .setReasonTypes(deletionReasonTypes);
+
+        ServerResponse<RestrictionCategoriesDto> res =
+                new ServerResponse<RestrictionCategoriesDto>()
+                        .setPayload(payload)
+                        .setStatus(Status.SUCCESS);
+
+        return new ResponseEntity<>(res, HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/handleRestrictUser")
+    @Operation(description = "Активировать / деактивировать пользователя")
+    public ResponseEntity<ServerResponse<Void>> handleRestrictUser(
+            @RequestBody @Valid UserRestrictionDto restrictionDto,
+            @AuthenticationPrincipal User currentUser) {
+
+        ServerResponse<Void> res = restrictionService.handleRestrictUser(restrictionDto, currentUser);
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 }

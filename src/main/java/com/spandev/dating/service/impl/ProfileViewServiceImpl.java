@@ -1,5 +1,6 @@
 package com.spandev.dating.service.impl;
 
+import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.ProfileView;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.exception.user.UserNotFoundException;
@@ -12,6 +13,7 @@ import com.spandev.dating.service.kafka.mapper.ViewProfileUserMapper;
 import com.spandev.dating.service.kafka.producer.KafkaProducerService;
 import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.MapperUtil;
+import com.spandev.dating.service.util.Status;
 import com.spandev.dating.ws.impl.WebSocketNotificationServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -111,7 +113,7 @@ public class ProfileViewServiceImpl implements ProfileViewService {
 
     @Override
     @Transactional
-    public void handleNewView(User currentUser, UUID profileOwnerUuid) {
+    public ServerResponse<Void> handleNewView(User currentUser, UUID profileOwnerUuid) {
 
         if (!currentUser.getUuidId().equals(profileOwnerUuid)) {
 
@@ -120,6 +122,8 @@ public class ProfileViewServiceImpl implements ProfileViewService {
 
         KafkaMessage notificationMessage = buildViewNotificationMessage(currentUser, profileOwnerUuid);
         producerService.sendObjectAsJson(NOTIFICATION_EVENTS_TOPIC, notificationMessage);
+
+        return new ServerResponse<Void>().setStatus(Status.SUCCESS);
     }
 
     private KafkaMessage buildViewNotificationMessage(User currentUser, UUID profileOwnerUuid) {

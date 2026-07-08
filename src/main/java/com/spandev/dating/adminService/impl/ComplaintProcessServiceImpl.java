@@ -5,9 +5,9 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.ticket.ChangeFieldStatusDto;
 import com.spandev.dating.entity.Moderation;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.enums.moderation.ContentOperation;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.enums.moderation.HumanModerationVerdict;
+import com.spandev.dating.enums.moderation.Operation;
 import com.spandev.dating.exception.moderation.ModerationNotFoundException;
 import com.spandev.dating.repository.ModerationRepository;
 import com.spandev.dating.service.iface.UserCacheService;
@@ -59,11 +59,11 @@ public class ComplaintProcessServiceImpl implements ComplaintProcessService {
         }
 
         FinalModerationStatus finalStatus =
-                changeFieldStatusDto.getOperation().equals(ContentOperation.BLOCK) ?
+                changeFieldStatusDto.getOperation().equals(Operation.BLOCK) ?
                         FinalModerationStatus.REJECTED : FinalModerationStatus.APPROVED;
 
         HumanModerationVerdict verdict =
-                changeFieldStatusDto.getOperation().equals(ContentOperation.BLOCK) ?
+                changeFieldStatusDto.getOperation().equals(Operation.BLOCK) ?
                         HumanModerationVerdict.REJECTED : HumanModerationVerdict.APPROVED;
 
         moderation

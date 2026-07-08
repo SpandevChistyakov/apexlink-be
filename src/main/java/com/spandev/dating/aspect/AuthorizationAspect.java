@@ -10,6 +10,8 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.stereotype.Component;
 
+import java.nio.file.AccessDeniedException;
+
 @Aspect
 @Slf4j
 @Component
@@ -63,7 +65,21 @@ public class AuthorizationAspect {
 
         if (!currentUser.getVerified()) {
             log.warn("Пользователь не верифицирован. UUID: {}", currentUser.getUuidId());
-            throw new IllegalAccessTypeException("Только верифицированные пользователя имеют доступ к этому ресурсу");
+            throw new IllegalAccessTypeException("Только верифицированные пользователи имеют доступ к этому ресурсу");
+        }
+
+        return joinPoint.proceed();
+    }
+
+    @Around("@annotation(com.spandev.dating.annotation.RequireActiveVerifiedAppUser)")
+    public Object checkActiveVerifiedAppUser(ProceedingJoinPoint joinPoint) throws Throwable {
+
+        User currentUser = extractUser(joinPoint);
+        checkAccessType(currentUser);
+
+        if (!currentUser.getVerified() || currentUser.getDeletedAt() != null) {
+            log.warn("Нет прав на совершение действия. UUID: {}", currentUser.getUuidId());
+            throw new AccessDeniedException("Нет прав на совершение действия");
         }
 
         return joinPoint.proceed();

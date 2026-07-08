@@ -20,6 +20,10 @@ public class Status {
     // ======================
     public static final Status SUCCESS = new Status(200, "SUCCESS", "Операция выполнена успешно");
     public static final Status VIDEO_BLOCKED = new Status(200, "VIDEO_BLOCKED", "Видео заблокировано");
+    public static final Status SELF_DELETED = new Status(200, "SELF_DELETED", "Пользователь удалён по собственной инициативе");
+    public static final Status USER_ACTIVE = new Status(200, "USER_ACTIVE", "Пользователь активен, восстановление не требуется");
+    public static final Status USER_ACTIVATED = new Status(200, "USER_ACTIVATED", "Пользователь восстановлен, бан деактивирован");
+    public static final Status BAN_DEACTIVATED_USER_SELF_DELETED = new Status(200, "BAN_DEACTIVATED_USER_SELF_DELETED", "Бан аннулирован. Пользователь удалён по собственной инициативе");
     public static final Status VIDEO_UNBLOCKED = new Status(200, "VIDEO_BLOCKED", "Видео разблокировано");
     public static final Status CHANGE_PASSWORD_TOKEN_VALID = new Status(200, "CHANGE_PASSWORD_TOKEN_VALID", "Токен валиден");
     public static final Status VIDEO_UPLOADED = new Status(200, "VIDEO_UPLOADED", "Видео успешно загружено");
@@ -41,6 +45,7 @@ public class Status {
     public static final Status BAD_REQUEST = new Status(400, "BAD_REQUEST", "Некорректный запрос");
     public static final Status UNEXPECTED_TICKET_TYPE = new Status(400, "UNEXPECTED_TICKET_TYPE", "Невалидный тип тикета");
     public static final Status USER_DELETED = new Status(400, "USER_DELETED", "Профиль недоступен");
+    public static final Status ACCESS_DENIED = new Status(400, "ACCESS_DENIED", "Действие запрещено");
     public static final Status NOT_VERIFIED = new Status(400, "NOT_VERIFIED", "Пользователь не верифицирован");
     public static final Status UNKNOWN_EVENT_TYPE = new Status(400, "UNKNOWN_EVENT_TYPE", "Unknown event type");
     public static final Status UNKNOWN_OPERATION = new Status(400, "UNKNOWN_OPERATION", "Неизвестная операция");
@@ -112,6 +117,7 @@ public class Status {
 
     // --- 409 Conflict ---
     public static final Status CONFLICT = new Status(409, "CONFLICT", "Конфликт данных");
+    public static final Status USER_ALREADY_BLOCKED = new Status(409, "USER_ALREADY_BLOCKED", "Пользователь уже заблокирован");
     public static final Status DUPLICATE_SELF_DELETE_EXCEPTION = new Status(409, "DUPLICATE_SELF_DELETE_EXCEPTION", "Повторная попытка удалиться");
     public static final Status VIDEO_USER_MISMATCH = new Status(409, "VIDEO_USER_MISMATCH", "Видео не принадлежит указанному пользователю");
     public static final Status COMPLAINT_EXISTS = new Status(409, "COMPLAINT_EXISTS", "Жалоба на профиль уже зарегистрирована. Проверяется");

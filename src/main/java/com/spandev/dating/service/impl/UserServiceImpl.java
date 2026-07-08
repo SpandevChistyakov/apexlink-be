@@ -275,6 +275,7 @@ public class UserServiceImpl implements UserService {
                 .setPartnerAgeFrom(dto.getPartnerAgeFrom())
                 .setPartnerAgeTo(dto.getPartnerAgeTo())
                 .setChildren(Children.fromId(dto.getChildren()))
+                .setHeight(dto.getHeight())
                 .setGoal(Goal.fromId(dto.getGoal()))
                 .setSmoking(Smoking.fromId(dto.getSmoking()))
                 .setAlcohol(Alcohol.fromId(dto.getAlcohol()))

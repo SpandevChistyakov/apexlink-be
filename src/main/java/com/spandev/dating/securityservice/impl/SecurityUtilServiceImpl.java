@@ -122,6 +122,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
                 .setUserName(user.getName())
                 .setThumbnailUrl(thumbNailUrl)
                 .setRefreshToken(newRefreshToken)
+                .setProfileBlocked(user.getDeletedAt() != null)
                 .setAccessToken(newAccessToken);
     }
 

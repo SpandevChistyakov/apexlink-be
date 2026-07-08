@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface UserRestrictionHistoryRepository extends JpaRepository<UserRestrictionHistory, Long> {
 
@@ -19,6 +20,13 @@ public interface UserRestrictionHistoryRepository extends JpaRepository<UserRest
 
     @Query("SELECT h " +
             "FROM UserRestrictionHistory h " +
+            "JOIN FETCH h.user u " +
+            "WHERE h.endedAt IS NULL " +
+            "AND u.uuidId = :uuid")
+    List<UserRestrictionHistory> findAllActiveByUserUuid(@Param("uuid") UUID uuid);
+
+    @Query("SELECT h " +
+            "FROM UserRestrictionHistory h " +
             "WHERE h.endedAt IS NULL " +
             "AND h.user.id = :userId " +
             "AND h.restrictionType = :type")
@@ -26,5 +34,12 @@ public interface UserRestrictionHistoryRepository extends JpaRepository<UserRest
             @Param("userId") Long userId,
             @Param("type") RestrictionType type
     );
+
+    @Query("SELECT u " +
+            "FROM UserRestrictionHistory u " +
+            "JOIN FETCH u.user " +
+            "WHERE u.restrictionType IN :temporaryTypes " +
+            "AND u.endedAt IS NULL")
+    List<UserRestrictionHistory> findAllBanedWithUsers(@Param("temporaryTypes") List<RestrictionType> temporaryTypes);
 }
 

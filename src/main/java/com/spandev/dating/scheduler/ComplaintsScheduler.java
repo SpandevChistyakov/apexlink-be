@@ -1,5 +1,7 @@
 package com.spandev.dating.scheduler;
 
+import com.spandev.dating.enums.DeletionReason;
+import com.spandev.dating.enums.moderation.RestrictionType;
 import com.spandev.dating.events.ticket.TicketEvent;
 import com.spandev.dating.repository.TicketRepository;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +30,7 @@ public class ComplaintsScheduler {
         log.debug("Запущен процесс обновления количества жалоб");
         Instant delPoint = Instant.now().minus(30, ChronoUnit.MINUTES);
 
-        int actualComplaintsCnt = ticketRepository.findComplaintsCnt(delPoint);
+        int actualComplaintsCnt = ticketRepository.findComplaintsCnt(delPoint, DeletionReason.USER_REQUEST);
 
         log.info("Найдено {} записей в таблице tickets. Обновляем счётчики", actualComplaintsCnt);
         eventPublisher.publishEvent(new TicketEvent());

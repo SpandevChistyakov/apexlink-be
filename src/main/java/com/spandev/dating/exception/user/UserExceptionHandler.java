@@ -11,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
+import java.nio.file.AccessDeniedException;
+
 @Slf4j
 @Order(400)
 @ControllerAdvice
@@ -77,6 +79,15 @@ public class UserExceptionHandler {
         ServerResponse<UserProfileDto> response = new ServerResponse<UserProfileDto>()
                 .setPayload(null)
                 .setStatus(Status.USER_DELETED);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ServerResponse<Void>> handleAccessDenied(AccessDeniedException e) {
+
+        log.error("Access denied: {}", e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>().setStatus(Status.ACCESS_DENIED);
+
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 

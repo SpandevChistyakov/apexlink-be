@@ -64,6 +64,7 @@ app:
   session-cleaner-cron: 0 10 3 * * *
   views-cleaner-cron: 0 20 3 * * *
   user-cleaner-cron: 0 0 0/4 * * *
+  user-restriction-cron: 0 0 0/4 * * *
 
   # USER PROPERTIES
   user:

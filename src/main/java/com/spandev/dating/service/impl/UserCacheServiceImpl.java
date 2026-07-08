@@ -16,6 +16,7 @@ import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.photo.MainPhotoNotFoundException;
 import com.spandev.dating.exception.user.UserDeletedException;
+import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.CityMapper;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.mapper.VideoAnswerMapper;
@@ -100,7 +101,9 @@ public class UserCacheServiceImpl implements UserCacheService {
         log.info("Пошел в базу за пользователем");
         User user = getUser(uuid);
 
-        if (user.getDeletedAt() != null) {
+        if (!currentUser.getUuidId().equals(uuid) &&
+                user.getDeletedAt() != null &&
+                currentUser.getAccessType().isAppUser()) {
 
             throw new UserDeletedException(String.valueOf(uuid));
         }
@@ -124,12 +127,7 @@ public class UserCacheServiceImpl implements UserCacheService {
     private User getUser(UUID uuid) {
 
         log.debug("Получение пользователя по UUID: {}", uuid);
-
-        return userRepository.findByUuidId(uuid)
-                .orElseThrow(() -> {
-                    log.error("Пользователь с UUID {} не найден", uuid);
-                    return new NoSuchElementException("Не могу найти пользователя с UUID " + uuid);
-                });
+        return userRepository.findByUuidId(uuid).orElseThrow(UserNotFoundException::new);
     }
 
     private void correctCitiesAndStatuses(User user) {

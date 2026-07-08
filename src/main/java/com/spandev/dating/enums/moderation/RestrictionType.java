@@ -11,11 +11,11 @@ import java.util.Map;
 
 public enum RestrictionType {
 
-    SELF_DELETE(1, "По собственной инициативе"),
-    BAN(2, "Вечный бан"),
-    FREEZE_3(3, "На 3 дня"),
-    FREEZE_7(4, "На 7 дней"),
-    FREEZE_21(5, "На 21 день");
+    SELF_DELETE(1, "По собственной инициативе", -1),
+    BAN(2, "Вечный бан", -1),
+    FREEZE_3(3, "На 3 дня", 3),
+    FREEZE_7(4, "На 7 дней", 7),
+    FREEZE_21(5, "На 21 день", 21);
 
     private static final Map<Integer, RestrictionType> BY_ID = new HashMap<>();
 
@@ -24,7 +24,7 @@ public enum RestrictionType {
     static {
         for (RestrictionType type : values()) {
             BY_ID.put(type.id, type);
-            CATEGORIES.add(new RestrictionTypeDto(type.id, type.name));
+            CATEGORIES.add(new RestrictionTypeDto(type.id, type.name, type.days));
         }
     }
 
@@ -32,10 +32,14 @@ public enum RestrictionType {
 
     private final String name;
 
-    RestrictionType(Integer id, String name) {
+    @Getter
+    private final int days;
+
+    RestrictionType(Integer id, String name, int days) {
 
         this.id = id;
         this.name = name;
+        this.days = days;
     }
 
     @JsonCreator
@@ -68,10 +72,13 @@ public enum RestrictionType {
 
         private final String name;
 
-        public RestrictionTypeDto(Integer id, String name) {
+        private final int days;
+
+        public RestrictionTypeDto(Integer id, String name, int days) {
 
             this.id = id;
             this.name = name;
+            this.days = days;
         }
     }
 }

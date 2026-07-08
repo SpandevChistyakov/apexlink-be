@@ -7,14 +7,12 @@ import com.spandev.dating.dto.user.UserInteractionDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.dto.user.UserRegDto;
 import com.spandev.dating.entity.City;
-import com.spandev.dating.entity.Gift;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
 import com.spandev.dating.exception.CityNotFoundException;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.CityService;
 import com.spandev.dating.service.util.DataEncryptionService;
-import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
@@ -27,7 +25,6 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 @Mapper(config = CentralMapperConfig.class)
@@ -66,6 +63,7 @@ public abstract class UserMapper {
     @Mapping(target = "age", source = "user.birthDate", qualifiedByName = "mapToAge")
     @Mapping(target = "goal", source = "user", qualifiedByName = "mapToIntGoal")
     @Mapping(target = "gender", source = "gender", qualifiedByName = "mapToIntGender")
+    @Mapping(target = "deleted", source = "user", qualifiedByName = "mapToDeleted")
     @Mapping(target = "readinessStatuses", source = "user", qualifiedByName = "mapToIntReadinessStatusesList")
     @Mapping(target = "alcohol", source = "user", qualifiedByName = "mapToAlcohol")
     @Mapping(target = "children", source = "user", qualifiedByName = "mapToChildren")
@@ -132,6 +130,12 @@ public abstract class UserMapper {
         City city = cityService.findCityById(user.getMainCity().getId());
 
         return new CityDto().setId(city.getId()).setName(city.getName()).setAreaName(city.getArea().getName());
+    }
+
+    @Named("mapToDeleted")
+    Boolean mapToDeleted(User user) {
+
+        return user.getDeletedAt() != null && !DeletionReason.USER_REQUEST.equals(user.getDeletionReason());
     }
 
     @Named("mapToSecondaryCities")
@@ -207,7 +211,7 @@ public abstract class UserMapper {
     List<ProfileGiftDto> mapToGifts(User user) {
 
 //        if (user.getGifts() == null) {
-            return new ArrayList<>();
+        return new ArrayList<>();
 //        }
 
 //        List<ProfileGiftDto> giftsList = new ArrayList<>();

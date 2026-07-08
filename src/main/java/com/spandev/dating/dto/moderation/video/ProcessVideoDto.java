@@ -1,6 +1,6 @@
 package com.spandev.dating.dto.moderation.video;
 
-import com.spandev.dating.enums.moderation.ContentOperation;
+import com.spandev.dating.enums.moderation.Operation;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -22,5 +22,5 @@ public class ProcessVideoDto {
     private String videoHash;
 
     @NotNull
-    private ContentOperation operation;
+    private Operation operation;
 }

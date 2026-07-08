@@ -1,7 +1,7 @@
 package com.spandev.dating.dto.ticket;
 
 import com.spandev.dating.enums.UserField;
-import com.spandev.dating.enums.moderation.ContentOperation;
+import com.spandev.dating.enums.moderation.Operation;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,7 +19,7 @@ public class ChangeFieldStatusDto {
 
     private UUID userUuid;
 
-    private ContentOperation operation;
+    private Operation operation;
 
     private UserField field;
 

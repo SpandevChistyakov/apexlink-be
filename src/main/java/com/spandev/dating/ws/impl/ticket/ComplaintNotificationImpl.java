@@ -1,5 +1,7 @@
 package com.spandev.dating.ws.impl.ticket;
 
+import com.spandev.dating.enums.DeletionReason;
+import com.spandev.dating.enums.moderation.RestrictionType;
 import com.spandev.dating.events.ticket.TicketEvent;
 import com.spandev.dating.repository.TicketRepository;
 import com.spandev.dating.ws.dto.PendingComplaintsCountPayload;
@@ -26,7 +28,8 @@ public class ComplaintNotificationImpl implements ComplaintNotification {
     @Override
     public void sendNewComplaintNotificationCnt(TicketEvent event) {
 
-        int count = ticketRepository.findComplaintsCnt(Instant.now().minus(30, ChronoUnit.MINUTES));
+        Instant timePoint = Instant.now().minus(30, ChronoUnit.MINUTES);
+        int count = ticketRepository.findComplaintsCnt(timePoint, DeletionReason.USER_REQUEST);
         PendingComplaintsCountPayload payload = new PendingComplaintsCountPayload().setCount(count);
 
         log.debug("Отправка нового количества ожидающих жалоб: {}", count);

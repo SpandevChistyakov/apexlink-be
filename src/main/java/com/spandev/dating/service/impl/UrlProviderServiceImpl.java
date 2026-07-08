@@ -82,6 +82,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
             if (currentUser.getAccessType().isAppUser()) {
 
                 cutoutDataIfNotOwner(notOwner, cachedUrl);
+                removeLargePhotosIfUserBlocked(notOwner, currentUser, cachedUrl);
             }
 
             ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>()
@@ -119,6 +120,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
             if (currentUser.getAccessType().isAppUser()) {
 
                 cutoutDataIfNotOwner(notOwner, photoUrl);
+                removeLargePhotosIfUserBlocked(notOwner, currentUser, cachedUrl);
             }
 
             ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>().setPayload(photoUrl).setStatus(Status.SUCCESS);
@@ -304,5 +306,20 @@ public class UrlProviderServiceImpl implements UrlProviderService {
         boolean allowed = FinalModerationStatus.REJECTED.equals(finalStatus) && appealStatus == null;
 
         return allowed ? "1" : "0";
+    }
+
+    private void removeLargePhotosIfUserBlocked(boolean notOwner, User currentUser, UserPhotoUrl urls) {
+
+        if (currentUser.getDeletedAt() == null || !notOwner) return;
+
+        for (Map.Entry<String, Map<String, String>> entry : urls.getPhotoUrls().entrySet()) {
+
+            Map<String, String> value = entry.getValue();
+            if (value != null) {
+
+                value.remove("v2x");
+                value.remove("v3x");
+            }
+        }
     }
 }

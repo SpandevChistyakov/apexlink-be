@@ -4,9 +4,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.spandev.dating.dto.CityDto;
 import com.spandev.dating.dto.gift.ProfileGiftDto;
-import jakarta.persistence.Column;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -58,6 +55,10 @@ public class UserProfileDto implements Serializable {
     @JsonProperty("lastActive")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String lastActive;
+
+    @JsonProperty("deleted")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean deleted;
 
     @JsonProperty("birthDate")
     @JsonInclude(JsonInclude.Include.NON_NULL)
