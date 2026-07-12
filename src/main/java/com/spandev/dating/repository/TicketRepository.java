@@ -44,7 +44,8 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             ")")
     boolean hasActiveComplaint(@Param("userUuid") UUID userUuid);
 
-    List<Ticket> findAllByCreatedByUuidId(UUID createdBy);
+    @Query("SELECT t FROM Ticket t JOIN FETCH t.reportedUser WHERE t.createdBy.uuidId = :createdByUuid")
+    List<Ticket> findAllByCreatedByUuidId(@Param("createdByUuid") UUID createdByUuid);
 
     @Query("SELECT t FROM Ticket t JOIN FETCH t.createdBy WHERE t.uuidId = :uuidId")
     Optional<Ticket> findByUuidId(@Param("uuidId") UUID uuidId);

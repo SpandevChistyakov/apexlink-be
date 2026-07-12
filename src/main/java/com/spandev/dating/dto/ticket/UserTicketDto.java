@@ -20,7 +20,7 @@ import java.util.UUID;
 @NoArgsConstructor
 public class UserTicketDto {
 
-    private UUID uuidId;
+    private UUID uuidId; // ticketUuid
 
     private String ticketType; // complaint/support
 
@@ -31,6 +31,8 @@ public class UserTicketDto {
     private Instant createdAt;
 
     private String category;
+
+    private UUID reportedUserUuid;
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String reportedContentType; // profile/photo

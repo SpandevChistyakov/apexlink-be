@@ -18,6 +18,7 @@ public interface UserTicketMapper {
     @Mapping(target = "createdBy", source = ".", qualifiedByName = "mapToCreatedBy")
     @Mapping(target = "ticketStatus", source = ".", qualifiedByName = "mapToTicketStatus")
     @Mapping(target = "category", source = ".", qualifiedByName = "mapToCategory")
+    @Mapping(target = "reportedUserUuid", source = ".", qualifiedByName = "mapToReportedUserUuid")
     @Mapping(target = "reportedContentType", source = ".", qualifiedByName = "mapToReportedContentType")
     UserTicketDto toDto(Ticket ticket);
 
@@ -56,6 +57,15 @@ public interface UserTicketMapper {
         }
 
         return category;
+    }
+
+    @Named("mapToReportedUserUuid")
+    default UUID mapToReportedUserUuid(Ticket ticket) {
+
+        if (ticket instanceof ComplaintTicket) {
+            return ((ComplaintTicket) ticket).getReportedUser().getUuidId();
+        }
+        return null;
     }
 
     @Named("mapToReportedContentType")
