@@ -96,6 +96,7 @@ public class Status {
 
     // --- 403 Forbidden ---
     public static final Status FORBIDDEN = new Status(403, "FORBIDDEN", "Доступ запрещён");
+    public static final Status MESSAGES_ACCESS_DENIED = new Status(403, "MESSAGES_ACCESS_DENIED", "Доступ к переписке запрещён");
     public static final Status ILLEGAL_ACCESS_TYPE = new Status(403, "ILLEGAL_ACCESS_TYPE", "Доступ запрещен");
     public static final Status ACTION_NOT_ALLOWED_EXCEPTION = new Status(403, "ACTION_NOT_ALLOWED_EXCEPTION", "Данное действие недоступно для пользователя");
 

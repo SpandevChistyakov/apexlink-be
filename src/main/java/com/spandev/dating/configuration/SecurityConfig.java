@@ -90,6 +90,8 @@ public class SecurityConfig {
                                 "/api/moderator/unblockPhoto/**",
                                 "/api/messages",
                                 "/files/**",
+                                "/api/staffChat",
+                                "/api/tickets",
                                 "/auth/logout"
                         ).authenticated()
 
@@ -104,6 +106,7 @@ public class SecurityConfig {
                                 "/api/messages/chatPreview",
                                 "/api/moderate/**",
                                 "/api/moderation/**",
+                                "/api/tickets/**",
                                 "/api/moderator/userData/**",
                                 "/api/cache/videoUrls/**"
                         ).authenticated()

@@ -2,7 +2,9 @@ package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.ticket.GuiltyUserData;
+import com.spandev.dating.dto.ticket.ProcessComplaintDto;
 import com.spandev.dating.dto.ticket.TicketDto;
+import com.spandev.dating.dto.ticket.TicketMessageDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.ticket.ComplaintTicket;
@@ -15,6 +17,7 @@ import com.spandev.dating.enums.ticket.TicketStatus;
 import com.spandev.dating.enums.ticket.TicketType;
 import com.spandev.dating.events.ticket.TicketEvent;
 import com.spandev.dating.exception.user.UserNotFoundException;
+import com.spandev.dating.mapper.TicketMessagesMapper;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.TicketMessageRepository;
 import com.spandev.dating.repository.TicketRepository;
@@ -31,6 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -50,6 +55,8 @@ public class ComplaintServiceImpl implements ComplaintService {
     private final UserUtil userUtil;
 
     private final UrlProviderService urlProviderService;
+
+    private final TicketMessagesMapper messagesMapper;
 
     private final ApplicationEventPublisher eventPublisher;
 
@@ -84,7 +91,7 @@ public class ComplaintServiceImpl implements ComplaintService {
 
     @Override
     @Transactional
-    public ServerResponse<GuiltyUserData> getComplaintToProcess(User currentUser) {
+    public ServerResponse<ProcessComplaintDto> getComplaintToProcess(User currentUser) {
 
         Instant timePoint = Instant.now().minus(30, ChronoUnit.MINUTES);
         Optional<Ticket> optTicket = ticketRepository.findNextToProcess(timePoint, DeletionReason.USER_REQUEST.getId());
@@ -95,7 +102,7 @@ public class ComplaintServiceImpl implements ComplaintService {
             if (!(ticket instanceof ComplaintTicket complaintTicket)) {
 
                 log.error("Unexpected ticket type: {}", ticket.getClass().getSimpleName());
-                return new ServerResponse<GuiltyUserData>()
+                return new ServerResponse<ProcessComplaintDto>()
                         .setPayload(null)
                         .setStatus(Status.UNEXPECTED_TICKET_TYPE);
             }
@@ -106,32 +113,50 @@ public class ComplaintServiceImpl implements ComplaintService {
             if (profileDto == null) {
 
                 log.error("Failed to get profile for user {}", reportedUser.getUuidId());
-                return new ServerResponse<GuiltyUserData>().setPayload(null).setStatus(Status.USER_NOT_FOUND);
+                return new ServerResponse<ProcessComplaintDto>().setPayload(null).setStatus(Status.USER_NOT_FOUND);
             }
 
             sanitizeData(profileDto);
-            ServerResponse<UserPhotoUrl> res =
-                    urlProviderService.getUserPhotoUrls(reportedUser.getUuidId(), currentUser, "desktop").getBody();
-            UserPhotoUrl urls = res != null ? res.getPayload() : null;
-
             Instant lockedAt = Instant.now();
             updateTicket(complaintTicket, currentUser, lockedAt);
-            String category = getCategory(complaintTicket);
+
+            GuiltyUserData userData = buildUserData(profileDto, reportedUser, currentUser, complaintTicket, lockedAt);
+            List<TicketMessageDto> messageList = fetchMessages(complaintTicket);
+
             eventPublisher.publishEvent(new TicketEvent());
 
-            return new ServerResponse<GuiltyUserData>()
+
+            return new ServerResponse<ProcessComplaintDto>()
                     .setPayload(
-                            new GuiltyUserData()
-                                    .setUser(profileDto)
-                                    .setPhotos(urls)
-                                    .setComplaintType(complaintTicket.getReportedContentType().getName())
-                                    .setCategory(category)
-                                    .setLockedAt(lockedAt.getEpochSecond())
+                            new ProcessComplaintDto()
+                                    .setUserData(userData)
+                                    .setTicketUuid(complaintTicket.getUuidId())
+                                    .setMessageList(messageList)
                     )
                     .setStatus(Status.SUCCESS);
         }
 
-        return new ServerResponse<GuiltyUserData>().setPayload(null).setStatus(Status.SUCCESS);
+        return new ServerResponse<ProcessComplaintDto>().setPayload(null).setStatus(Status.SUCCESS);
+    }
+
+    private GuiltyUserData buildUserData(
+            UserProfileDto profileDto,
+            User reportedUser,
+            User currentUser,
+            ComplaintTicket complaintTicket,
+            Instant lockedAt) {
+
+        ServerResponse<UserPhotoUrl> res =
+                urlProviderService.getUserPhotoUrls(reportedUser.getUuidId(), currentUser, "desktop").getBody();
+        UserPhotoUrl urls = res != null ? res.getPayload() : null;
+        String category = getCategory(complaintTicket);
+
+        return new GuiltyUserData()
+                .setUser(profileDto)
+                .setPhotos(urls)
+                .setComplaintType(complaintTicket.getReportedContentType().getName())
+                .setCategory(category)
+                .setLockedAt(lockedAt.getEpochSecond());
     }
 
     @Override
@@ -156,6 +181,20 @@ public class ComplaintServiceImpl implements ComplaintService {
         return PhotoComplaintType.fromId(ticket.getCategory()).getName();
     }
 
+    private List<TicketMessageDto> fetchMessages(ComplaintTicket complaintTicket) {
+
+        List<TicketMessageDto> dtoList = new ArrayList<>();
+        List<TicketMessage> messageList = messageRepository.findByTicketOrderByCreatedAtAsc(complaintTicket.getId());
+        for (TicketMessage msg : messageList) {
+
+            TicketMessageDto dto = messagesMapper.toDto(msg);
+            dto.setFromUser(msg.getSender().getUuidId().equals(complaintTicket.getCreatedBy().getUuidId()));
+            dtoList.add(dto);
+        }
+
+        return dtoList;
+    }
+
     private Ticket createTicket(TicketDto ticketDto, User currentUser) {
 
         User reportedUser = userRepository.findByUuidId(ticketDto.getReportedUser()).orElseThrow(UserNotFoundException::new);
@@ -166,6 +205,7 @@ public class ComplaintServiceImpl implements ComplaintService {
                 .setReportedContentId(ticketDto.getReportedContentId())
                 .setTicketType(TicketType.COMPLAINT)
                 .setCreatedBy(currentUser)
+                .setUuidId(UUID.randomUUID())
                 .setCategory(ticketDto.getCategory());
     }
 

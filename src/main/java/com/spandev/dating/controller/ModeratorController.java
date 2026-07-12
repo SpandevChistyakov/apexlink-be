@@ -8,10 +8,16 @@ import com.spandev.dating.dto.moderation.UserRestrictionDto;
 import com.spandev.dating.dto.moderation.photoDescription.ProcessDescriptionDto;
 import com.spandev.dating.dto.moderation.video.ProcessVideoDto;
 import com.spandev.dating.dto.ticket.ChangeFieldStatusDto;
+import com.spandev.dating.dto.ticket.FullTicketDataForModerator;
+import com.spandev.dating.dto.ticket.TicketMessageDto;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.entity.ticket.Ticket;
 import com.spandev.dating.enums.DeletionReason;
 import com.spandev.dating.enums.moderation.RestrictionType;
+import com.spandev.dating.exception.ticket.AccessDeniedException;
+import com.spandev.dating.repository.TicketRepository;
+import com.spandev.dating.service.iface.TicketMessageService;
 import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.util.UserUtil;
 import io.swagger.v3.oas.annotations.Operation;
@@ -44,6 +50,10 @@ public class ModeratorController {
 
     private final UserRestrictionService restrictionService;
 
+    private final TicketMessageService messageService;
+
+    private final TicketRepository ticketRepository;
+
     @RequireModerator
     @PostMapping("/changeFieldStatus")
     @Operation(description = "Изменить статус поля")
@@ -56,16 +66,24 @@ public class ModeratorController {
     }
 
     @RequireModerator
-    @GetMapping("/userData/{userUuid}")
-    @Operation(description = "Получить данные пользователя")
-    public ResponseEntity<ServerResponse<UserProfileDto>> getUserData(
+    @GetMapping("/complaintData/{userUuid}/{ticketUuid}")
+    @Operation(description = "Получить данные по жалобе (обновить)")
+    public ResponseEntity<ServerResponse<FullTicketDataForModerator>> getUserData(
             @PathVariable UUID userUuid,
+            @PathVariable UUID ticketUuid,
             @AuthenticationPrincipal User currentUser) {
 
-        UserProfileDto response = userUtil.getUserProfileDto(userUuid, currentUser);
-        ServerResponse<UserProfileDto> res =
-                new ServerResponse<UserProfileDto>()
-                        .setPayload(response)
+        Ticket ticket = ticketRepository.findByUuidId(ticketUuid).orElseThrow();
+
+        UserProfileDto userDto = userUtil.getUserProfileDto(userUuid, currentUser);
+        List<TicketMessageDto> messageList = messageService.buildDtoList(ticketUuid, ticket.getCreatedBy());
+        FullTicketDataForModerator ticketData = new FullTicketDataForModerator()
+                .setMessageList(messageList)
+                .setProfileDto(userDto);
+
+        ServerResponse<FullTicketDataForModerator> res =
+                new ServerResponse<FullTicketDataForModerator>()
+                        .setPayload(ticketData)
                         .setStatus(Status.SUCCESS);
 
         return new ResponseEntity<>(res, HttpStatus.OK);

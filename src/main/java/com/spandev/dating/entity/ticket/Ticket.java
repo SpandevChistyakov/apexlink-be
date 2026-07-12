@@ -11,6 +11,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Getter
@@ -26,6 +27,9 @@ public abstract class Ticket {
     @SequenceGenerator(name = "ticket_seq", sequenceName = "v1.ticket_seq", allocationSize = 1)
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
+
+    @Column(name = "uuid_id", nullable = false)
+    private UUID uuidId;
 
     @Column(name = "ticket_type", insertable = false, updatable = false)
     @Convert(converter = TicketTypeConverter.class)

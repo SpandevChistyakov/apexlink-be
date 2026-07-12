@@ -19,7 +19,7 @@ import java.util.Map;
 
 
 @Slf4j
-@Order(1000)
+@Order(10000)
 @ControllerAdvice
 public class GlobalExceptionHandler {
 

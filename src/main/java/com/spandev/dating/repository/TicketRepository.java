@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -42,4 +43,9 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             "AND t.closedAt IS NULL " +
             ")")
     boolean hasActiveComplaint(@Param("userUuid") UUID userUuid);
+
+    List<Ticket> findAllByCreatedByUuidId(UUID createdBy);
+
+    @Query("SELECT t FROM Ticket t JOIN FETCH t.createdBy WHERE t.uuidId = :uuidId")
+    Optional<Ticket> findByUuidId(@Param("uuidId") UUID uuidId);
 }

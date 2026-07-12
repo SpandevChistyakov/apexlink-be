@@ -1,7 +1,7 @@
 package com.spandev.dating.service.iface;
 
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.dto.ticket.GuiltyUserData;
+import com.spandev.dating.dto.ticket.ProcessComplaintDto;
 import com.spandev.dating.dto.ticket.TicketDto;
 import com.spandev.dating.entity.User;
 
@@ -13,7 +13,7 @@ public interface ComplaintService {
 
     ServerResponse<Integer> getComplaintsCnt();
 
-    ServerResponse<GuiltyUserData> getComplaintToProcess(User currentUser);
+    ServerResponse<ProcessComplaintDto> getComplaintToProcess(User currentUser);
 
     boolean hasActiveComplaint(UUID userUuid);
 }

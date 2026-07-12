@@ -5,10 +5,11 @@ CREATE SEQUENCE v1.ticket_seq AS BIGINT START WITH 1 INCREMENT BY 1;
 
 CREATE TABLE v1.tickets
 (
-    id                    BIGINT PRIMARY KEY                DEFAULT nextval('v1.ticket_seq'),
+    id                    BIGINT PRIMARY KEY                       DEFAULT nextval('v1.ticket_seq'),
+    uuid_id               UUID                     NOT NULL UNIQUE DEFAULT gen_random_uuid(),
     ticket_type           INTEGER                  NOT NULL, -- 1(COMPLAINT), 2(SUPPORT)
     created_by            BIGINT                   NOT NULL,
-    created_at            TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    created_at            TIMESTAMP WITH TIME ZONE NOT NULL        DEFAULT NOW(),
     ticket_status         INTEGER                  NOT NULL, -- 1(OPEN), 2(IN_PROGRESS), 3(WAITING_FOR_USER), 4(CLOSED)
     category              INTEGER                  NOT NULL,
     assigned_to           BIGINT,
@@ -18,7 +19,7 @@ CREATE TABLE v1.tickets
     reported_content_type INTEGER,                           -- '1 - PHOTO' или '2 - PROFILE'
     reported_content_id   BIGINT,
     closed_at             TIMESTAMP WITH TIME ZONE,
-    updated_at            TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    updated_at            TIMESTAMP WITH TIME ZONE NOT NULL        DEFAULT NOW(),
 
     CONSTRAINT ticket_created_by_fk FOREIGN KEY (created_by) REFERENCES v1.users (id),
     CONSTRAINT ticket_assigned_to_fk FOREIGN KEY (assigned_to) REFERENCES v1.users (id),
@@ -31,6 +32,7 @@ CREATE INDEX idx_ticket_created_by ON v1.tickets (created_by);
 CREATE INDEX idx_ticket_created_at ON v1.tickets (created_at DESC);
 CREATE INDEX idx_ticket_reported_user ON v1.tickets (reported_user);
 CREATE INDEX idx_ticket_status_type ON v1.tickets (ticket_status, ticket_type);
+CREATE INDEX idx_ticket_uuid_id ON v1.tickets (uuid_id);
 
 -- Ограничение для жалобы vs поддержки
 ALTER TABLE v1.tickets

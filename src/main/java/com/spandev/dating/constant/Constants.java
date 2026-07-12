@@ -66,6 +66,11 @@ public final class Constants {
     // ==================== MESSAGES ====================
     public static final int MSG_MAX_LENGTH = 2000;
 
+    // ==================== TICKETS ====================
+    public static final String OPEN = "open";
+    public static final String CLOSED = "closed";
+    public static final String ALL = "all";
+
     public static final String APPROVE = "approve";
     public static final String REJECT = "reject";
     public static final String REJECTED = "rejected";

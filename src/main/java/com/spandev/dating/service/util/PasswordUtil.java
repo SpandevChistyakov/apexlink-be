@@ -1,9 +1,5 @@
 package com.spandev.dating.service.util;
 
-import com.spandev.dating.exception.email.EmailAlreadyInUseException;
-import com.spandev.dating.exception.email.InvalidEmailException;
-import com.spandev.dating.repository.EmailAvailabilityRepository;
-import com.spandev.dating.validator.iface.DataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

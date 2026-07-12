@@ -49,7 +49,7 @@ public class ComplaintController {
 
     @RequireAppUser
     @PostMapping
-    @Operation(description = "Получение жалобы на профиль")
+    @Operation(description = "Регистрация жалобы на профиль")
     public ResponseEntity<Void> submitComplaint(
             @RequestBody TicketDto ticketDto,
             @AuthenticationPrincipal User currentUser
