@@ -64,6 +64,12 @@ public class UserRestrictionServiceImpl implements UserRestrictionService {
 
     private Status blockUser(UserRestrictionDto restrictionDto, User staffUser) {
 
+        if (restrictionDto.getRestrictionType() == null || restrictionDto.getReason() == null) {
+
+            log.error("Restriction type and deletion reason must be not null");
+            throw new IllegalArgumentException("Restriction type and deletion reason must be not null");
+        }
+
         Status status;
 
         UUID guiltyUserUuid = restrictionDto.getUserUuid();
