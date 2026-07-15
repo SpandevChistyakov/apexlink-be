@@ -59,6 +59,7 @@ app:
   pg-sync-interval: 6600000
   redis-last-seen-cleanup-interval: 300000
   change-email-ttl: 259200
+  personal-queue-ttl: 600
   confirmation-code-ttl: 600
   confirmation-code-900sec: 900
   session-cleaner-cron: 0 10 3 * * *
@@ -103,20 +104,22 @@ app:
 
   # Кэши
   cache:
-    default-ttl: 1800            # 30 минут
-    profiles-ttl: 900            # 15 минут
-    cities-ttl: 86400            # 24 часа
-    photo-url-ttl: 900           # 15 минут
-    video-url-ttl: 3600          # 60 минут
-    interaction-url-ttl: 7200    # 2 часа
-    sessions-ttl: 1800           # 30 минут
-    last-seen-ttl: 7200          # 2 часа
-    recommendations-ttl: 600     # 10 минут
-    statistics-ttl: 1800         # 30 минут
-    guest-stats-ttl: 900         # 15 минут
-    fields-moderation-ttl: 7200  # 2 часа
-    black-list-ttl: 3600         # 1 час
-    favorite-list-ttl: 900       # 15 минут
+    default-ttl: 1800               # 30 минут
+    profiles-ttl: 900               # 15 минут
+    cities-ttl: 86400               # 24 часа
+    photo-url-ttl: 900              # 15 минут
+    video-url-ttl: 3600             # 60 минут
+    interaction-url-ttl: 7200       # 2 часа
+    sessions-ttl: 1800              # 30 минут
+    last-seen-ttl: 7200             # 2 часа
+    recommendations-ttl: 600        # 10 минут
+    statistics-ttl: 1800            # 30 минут
+    guest-stats-ttl: 900            # 15 минут
+    fields-moderation-ttl: 7200     # 2 часа
+    black-list-ttl: 3600            # 1 час
+    ticket-messages-cnt-ttl: 86400  # 24 часа
+    notifications-cnt-ttl: 86400    # 24 часа
+    favorite-list-ttl: 900          # 15 минут
 
 # =======================================================
 # DEBEZIUM CONNECTOR REGISTRATION

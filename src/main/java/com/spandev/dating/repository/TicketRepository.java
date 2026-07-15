@@ -2,7 +2,9 @@ package com.spandev.dating.repository;
 
 import com.spandev.dating.entity.ticket.Ticket;
 import com.spandev.dating.enums.DeletionReason;
+import com.spandev.dating.enums.ticket.TicketStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -15,9 +17,18 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     @Query("SELECT COUNT(t.id) " +
             "FROM ComplaintTicket t " +
-            "WHERE (t.ticketStatus = 1 OR (t.ticketStatus = 2 AND t.updatedAt < :timePoint)) " +
+            "WHERE (t.ticketStatus = 1 OR (t.ticketStatus = 2 AND t.assignedTo IS NULL)) " +
             "AND (t.reportedUser.deletionReason IS NULL OR t.reportedUser.deletionReason = :reason)")
-    int findComplaintsCnt(@Param("timePoint") Instant timePoint, @Param("reason") DeletionReason reason);
+    int findComplaintsCnt(@Param("reason") DeletionReason reason);
+
+    @Query("SELECT t " +
+            "FROM Ticket t " +
+            "JOIN FETCH t.assignedTo assigned " +
+            "WHERE (t.ticketStatus = 2 OR t.ticketStatus = 3) " +
+            "AND t.updatedAt < :timePoint " +
+            "AND assigned IS NOT NULL")
+    List<Ticket> findAllExpiredInPersonalQueue(
+            @Param("timePoint") Instant timePoint);
 
     @Query(value = """
             -- ticket_type = 1 = COMPLAINT (см. enums.ticket.TicketType.java)
@@ -27,13 +38,13 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
                                   JOIN v1.users u ON u.id = t.reported_user
                                   WHERE t.ticket_type = 1
                                     AND (u.deletion_reason IS NULL OR u.deletion_reason = :reason)
-                                    AND (t.ticket_status = 1 OR (t.ticket_status = 2 AND t.updated_at < :timePoint))
+                                    --AND (t.ticket_status = 1 OR (t.ticket_status = 2 AND t.updated_at < :timePoint))
+                                    AND (t.ticket_status = 1 OR (t.ticket_status = 2 AND t.locked_by IS NULL))
                                   ORDER BY t.updated_at ASC
                                   LIMIT 1
                                   FOR UPDATE SKIP LOCKED
             """, nativeQuery = true)
     Optional<Ticket> findNextToProcess(
-            @Param("timePoint") Instant timePoint,
             @Param("reason") int reason
     );
 
@@ -44,9 +55,31 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             ")")
     boolean hasActiveComplaint(@Param("userUuid") UUID userUuid);
 
-    @Query("SELECT t FROM Ticket t JOIN FETCH t.reportedUser WHERE t.createdBy.uuidId = :createdByUuid")
+    @Query("SELECT t " +
+            "FROM Ticket t " +
+            "JOIN FETCH t.reportedUser " +
+            "WHERE t.createdBy.uuidId = :createdByUuid " +
+            "ORDER BY t.updatedAt DESC")
     List<Ticket> findAllByCreatedByUuidId(@Param("createdByUuid") UUID createdByUuid);
 
-    @Query("SELECT t FROM Ticket t JOIN FETCH t.createdBy WHERE t.uuidId = :uuidId")
+    @Query("SELECT t " +
+            "FROM Ticket t " +
+            "JOIN FETCH t.createdBy " +
+            "LEFT JOIN FETCH t.assignedTo " +
+            "WHERE t.uuidId = :uuidId")
     Optional<Ticket> findByUuidId(@Param("uuidId") UUID uuidId);
+
+    @Query("SELECT COUNT(t.id) " +
+            "FROM Ticket t " +
+            "WHERE t.lockedBy.uuidId = :userUuid " +
+            "AND t.ticketStatus = :status")
+    int countPersonalQueueTickets(
+            @Param("userUuid") UUID userUuid,
+            @Param("status") TicketStatus status);
+
+    @Modifying
+    @Query("UPDATE Ticket t " +
+            "SET t.assignedTo = NULL, t.lockedAt = NULL, t.lockedBy = NULL, t.ticketStatus = 2 " +
+            "WHERE t.id IN :ticketIds")
+    void resetAssignment(@Param("ticketIds") List<Long> ticketIds);
 }

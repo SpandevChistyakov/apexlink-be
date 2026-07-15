@@ -2,6 +2,7 @@ package com.spandev.dating.repository;
 
 import com.spandev.dating.entity.ticket.TicketMessage;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -26,4 +27,30 @@ public interface TicketMessageRepository extends JpaRepository<TicketMessage, Lo
     List<TicketMessage> findByTicketIdCheckingAuthor(
             @Param("uuid") UUID uuid,
             @Param("userUuid") UUID userUuid);
+
+    @Query("SELECT COUNT(m.id) " +
+            "FROM TicketMessage m " +
+            "WHERE m.ticket.createdBy.uuidId = :userUuid " +
+            "AND m.sender.uuidId <> :userUuid " +
+            "AND m.checked = FALSE")
+    int findUnreadMessagesCntByTicketAuthor(@Param("userUuid") UUID userUuid);
+
+    @Query("SELECT tm.ticket.id AS ticketId, COUNT(tm) AS unreadCount " +
+            "FROM TicketMessage tm " +
+            "WHERE tm.ticket.id IN :ticketIds " +
+            "AND tm.sender.uuidId <> :userUuid " +
+            "AND tm.checked = FALSE " +
+            "GROUP BY tm.ticket.id")
+    List<Object[]> countUnreadMessagesByTicketIds(
+            @Param("ticketIds") List<Long> ticketIds,
+            @Param("userUuid") UUID userUuid);
+
+    @Modifying
+    @Query("UPDATE TicketMessage tm " +
+            "SET tm.checked = TRUE " +
+            "WHERE tm.ticket.createdBy.uuidId = :userUuid " +
+            "AND tm.ticket.uuidId = :ticketUuid")
+    void resetTicketMessagesCnt(
+            @Param("ticketUuid") UUID ticketUuid,
+            @Param("userUuid") UUID ticketCreatorUuid);
 }

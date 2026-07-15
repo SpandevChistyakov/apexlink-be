@@ -51,6 +51,12 @@ public class RedisConfig {
     @Value("${app.cache.interaction-url-ttl}")
     private int interactionUrls;
 
+    @Value("${app.cache.ticket-messages-cnt-ttl}")
+    private int ticketMessagesCntTtl;
+
+    @Value("${app.cache.notifications-cnt-ttl}")
+    private int notificationsCntTtl;
+
     @Bean
     public JedisConnectionFactory jedisConnectionFactory() {
 
@@ -112,6 +118,8 @@ public class RedisConfig {
         cacheConfigs.put("profiles", defaultConfig.entryTtl(Duration.ofSeconds(profilesTtl)));
         cacheConfigs.put("cityValidation", defaultConfig.entryTtl(Duration.ofSeconds(citiesTtl)));
         cacheConfigs.put("citySearch", defaultConfig.entryTtl(Duration.ofSeconds(citiesTtl)));
+        cacheConfigs.put("ticketMessagesCnt", defaultConfig.entryTtl(Duration.ofSeconds(ticketMessagesCntTtl)));
+        cacheConfigs.put("notificationsCnt", defaultConfig.entryTtl(Duration.ofSeconds(notificationsCntTtl)));
         cacheConfigs.put("videos", defaultConfig.entryTtl(Duration.ofSeconds(videoUrlTtl)));
         cacheConfigs.put("interactionUrls", defaultConfig.entryTtl(Duration.ofSeconds(interactionUrls)));
         cacheConfigs.put("interactionBlurredUrls", defaultConfig.entryTtl(Duration.ofSeconds(interactionUrls)));

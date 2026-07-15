@@ -1,0 +1,30 @@
+package com.spandev.dating.listeners;
+
+import com.spandev.dating.events.ticket.StaffMessageEvent;
+import com.spandev.dating.ws.iface.ticket.StaffMessageNotification;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionalEventListener;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class StaffMessageEventListener {
+
+    private final StaffMessageNotification messageNotification;
+
+    @Async("notificationExecutor")
+    @TransactionalEventListener(StaffMessageEvent.class)
+    public void handleMessageEvent(StaffMessageEvent event) {
+
+        try {
+
+            messageNotification.sendNewTicketMessagesCnt(event);
+        } catch (Exception e) {
+
+            log.error("Ошибка при отправке уведомления", e);
+        }
+    }
+}

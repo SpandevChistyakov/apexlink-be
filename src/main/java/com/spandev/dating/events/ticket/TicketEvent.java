@@ -13,4 +13,6 @@ import lombok.experimental.Accessors;
 public class TicketEvent {
 
     private TicketDto messageData;
+
+    private int count;
 }

@@ -1,18 +1,16 @@
 package com.spandev.dating.scheduler;
 
 import com.spandev.dating.enums.DeletionReason;
-import com.spandev.dating.enums.moderation.RestrictionType;
 import com.spandev.dating.events.ticket.TicketEvent;
 import com.spandev.dating.repository.TicketRepository;
+import com.spandev.dating.scheduler.util.PersonalTicketsPersistence;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 
 @Service
 @Slf4j
@@ -21,18 +19,23 @@ public class ComplaintsScheduler {
 
     private final TicketRepository ticketRepository;
 
+    private final PersonalTicketsPersistence persistenceHelper;
+
     private final ApplicationEventPublisher eventPublisher;
+
+    @Value("${app.personal-queue-ttl}")
+    private int personalQueueTtl;
 
     @Transactional
     @Scheduled(fixedDelay = 30_000)
     public void updateComplaintsCntForModerators() {
 
         log.debug("Запущен процесс обновления количества жалоб");
-        Instant delPoint = Instant.now().minus(30, ChronoUnit.MINUTES);
 
-        int actualComplaintsCnt = ticketRepository.findComplaintsCnt(delPoint, DeletionReason.USER_REQUEST);
+        persistenceHelper.updatePersonalQueue(personalQueueTtl);
+        int actualComplaintsCnt = ticketRepository.findComplaintsCnt(DeletionReason.USER_REQUEST);
 
         log.info("Найдено {} записей в таблице tickets. Обновляем счётчики", actualComplaintsCnt);
-        eventPublisher.publishEvent(new TicketEvent());
+        eventPublisher.publishEvent(new TicketEvent().setCount(actualComplaintsCnt));
     }
 }

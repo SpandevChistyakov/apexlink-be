@@ -82,8 +82,7 @@ public class ComplaintServiceImpl implements ComplaintService {
     @Transactional(readOnly = true)
     public ServerResponse<Integer> getComplaintsCnt() {
 
-        Instant timePoint = Instant.now().minus(30, ChronoUnit.MINUTES);
-        int complaintsCnt = ticketRepository.findComplaintsCnt(timePoint, DeletionReason.USER_REQUEST);
+        int complaintsCnt = ticketRepository.findComplaintsCnt(DeletionReason.USER_REQUEST);
         log.info("{} complaints found", complaintsCnt);
 
         return new ServerResponse<Integer>().setPayload(complaintsCnt);
@@ -93,8 +92,7 @@ public class ComplaintServiceImpl implements ComplaintService {
     @Transactional
     public ServerResponse<ProcessComplaintDto> getComplaintToProcess(User currentUser) {
 
-        Instant timePoint = Instant.now().minus(30, ChronoUnit.MINUTES);
-        Optional<Ticket> optTicket = ticketRepository.findNextToProcess(timePoint, DeletionReason.USER_REQUEST.getId());
+        Optional<Ticket> optTicket = ticketRepository.findNextToProcess(DeletionReason.USER_REQUEST.getId());
         if (optTicket.isPresent()) {
 
             Ticket ticket = optTicket.get();
@@ -243,7 +241,7 @@ public class ComplaintServiceImpl implements ComplaintService {
     private void updateTicket(Ticket ticket, User currentUser, Instant lockedAt) {
 
         ticket
-                .setTicketStatus(TicketStatus.IN_PROGRESS)
+                .setTicketStatus(TicketStatus.PROCESSING)
                 .setAssignedTo(currentUser)
                 .setLockedAt(lockedAt)
                 .setLockedBy(currentUser);

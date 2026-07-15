@@ -125,6 +125,18 @@ public class CacheUtil {
         log.debug("Кэш видео инвалидирован для UUID: {}", userUuid);
     }
 
+    @CacheEvict(value = "ticketMessagesCnt", key = "{#userUuid}")
+    public void evictTicketMessagesCntCache(UUID userUuid) {
+
+        log.debug("Кэш ticketMessagesCnt инвалидирован для UUID: {}", userUuid);
+    }
+
+    @CacheEvict(value = "notificationsCnt", key = "{#userUuid}")
+    public void evictNotificationsCntCache(UUID userUuid) {
+
+        log.debug("Кэш notificationsCnt инвалидирован для UUID: {}", userUuid);
+    }
+
 
     @CacheEvict(value = "profiles", key = "#uuid")
     public void evictProfileCache(UUID uuid) {

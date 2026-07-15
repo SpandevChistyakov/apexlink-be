@@ -13,4 +13,6 @@ public interface UserTicketService {
     ServerResponse<List<UserTicketDto>> fetchTickets(User currentUser, UserTicketDto ticketDto);
 
     ServerResponse<FullTicketDataForUser> fetchTicketMessages(User currentUser, UUID ticketUuidId);
+
+    ServerResponse<Void> resetTicketAssignment(UUID ticketUuid, User currentUser);
 }

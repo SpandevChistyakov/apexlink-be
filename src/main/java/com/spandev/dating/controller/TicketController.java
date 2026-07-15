@@ -1,7 +1,9 @@
 package com.spandev.dating.controller;
 
 import com.spandev.dating.annotation.RequireAppUser;
+import com.spandev.dating.annotation.RequireModerator;
 import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.dto.notifications.StaffMessagesDto;
 import com.spandev.dating.dto.ticket.FullTicketDataForUser;
 import com.spandev.dating.dto.ticket.TicketMessageDto;
 import com.spandev.dating.dto.ticket.UserTicketDto;
@@ -63,6 +65,41 @@ public class TicketController {
     ) {
 
         ServerResponse<List<TicketMessageDto>> res = messageService.registerMessage(msgDto, currentUser);
+        return new ResponseEntity<>(res, HttpStatus.OK);
+    }
+
+    @RequireAppUser
+    @GetMapping("/notificationsCnt")
+    @Operation(description = "Получить количество новых уведомлений и сообщений по жалобам / обращениям в поддержку")
+    public ResponseEntity<ServerResponse<StaffMessagesDto>> getNotificationsCnt(
+            @AuthenticationPrincipal User currentUser
+    ) {
+
+        ServerResponse<StaffMessagesDto> res = messageService.getStaffMessagesDto(currentUser);
+        return new ResponseEntity<>(res, HttpStatus.OK);
+    }
+
+    @RequireAppUser
+    @PostMapping("/resetTicketMessagesCnt/{ticketUuid}")
+    @Operation(description = "Отметить все сообщения тикета как прочитанные")
+    public ResponseEntity<ServerResponse<Void>> resetTicketMessagesCnt(
+            @PathVariable UUID ticketUuid,
+            @AuthenticationPrincipal User currentUser
+    ) {
+
+        ServerResponse<Void> res = messageService.resetTicketMessagesCnt(ticketUuid, currentUser);
+        return new ResponseEntity<>(res, HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/{ticketUuid}")
+    @Operation(description = "Аннулировать назначение тикета")
+    public ResponseEntity<ServerResponse<Void>> resetTicketAssignment(
+            @PathVariable UUID ticketUuid,
+            @AuthenticationPrincipal User currentUser
+    ) {
+
+        ServerResponse<Void> res = ticketService.resetTicketAssignment(ticketUuid, currentUser);
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 }

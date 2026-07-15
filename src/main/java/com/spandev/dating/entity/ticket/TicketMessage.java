@@ -34,11 +34,15 @@ public class TicketMessage {
     @Column(name = "message", nullable = false, length = 1000)
     private String message;
 
+    @Column(name = "checked", nullable = false)
+    private boolean checked;
+
     @Column(name = "created_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
     private Instant createdAt;
 
     @PrePersist
     protected void onCreate() {
+
         createdAt = Instant.now();
     }
 }

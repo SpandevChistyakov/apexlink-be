@@ -6,8 +6,10 @@ import com.spandev.dating.dto.ticket.TicketMessageDto;
 import com.spandev.dating.dto.ticket.UserTicketDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.ticket.Ticket;
+import com.spandev.dating.enums.ticket.TicketStatus;
 import com.spandev.dating.exception.ticket.AccessDeniedException;
 import com.spandev.dating.mapper.UserTicketMapper;
+import com.spandev.dating.repository.TicketMessageRepository;
 import com.spandev.dating.repository.TicketRepository;
 import com.spandev.dating.service.iface.TicketMessageService;
 import com.spandev.dating.service.iface.UserTicketService;
@@ -17,9 +19,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -31,6 +32,8 @@ public class UserTicketServiceImpl implements UserTicketService {
     private final UserTicketMapper ticketMapper;
 
     private final TicketMessageService messageService;
+
+    private final TicketMessageRepository messageRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -44,9 +47,13 @@ public class UserTicketServiceImpl implements UserTicketService {
 
         log.debug("Got all user tickets data from DB. List size: {}", ticketList.size());
 
+        List<Long> ticketIds = ticketList.stream().map(Ticket::getId).toList();
+        Map<Long, Integer> unreadCntMap = getUnreadCountsByTicketIds(ticketIds, currentUser);
         for (Ticket ticket : ticketList) {
 
             UserTicketDto dto = ticketMapper.toDto(ticket);
+            int unreadMessages = Math.toIntExact(unreadCntMap.get(ticket.getId()) != null ? unreadCntMap.get(ticket.getId()) : 0L);
+            dto.setUnreadMessagesCnt(unreadMessages);
             dtoList.add(dto);
         }
 
@@ -95,5 +102,50 @@ public class UserTicketServiceImpl implements UserTicketService {
                 .setMessageList(resList);
 
         return new ServerResponse<FullTicketDataForUser>().setPayload(ticketData).setStatus(Status.SUCCESS);
+    }
+
+    /**
+     * Если пользователь оставляет сообщение, то тикет переводится
+     * в статус IN_PROGRESS. Т.е. если пользователь пишет в то время,
+     * когда тикет открыт у сотрудника в интерфейсе (PROCESSING),
+     * то тикет будет переведён в IN_PROGRESS. В этом случае ничего
+     * не делаем - тикет переводится в персональную очередь сотрудника.
+     * IN_PROGRESS + наличие данных о назначенном сотруднике означает,
+     * что тикет в персональной очереди. Если ответ от сотрудника не
+     * последует в течение времени app.personal-queue-ttl, то тикет
+     * переводится в общую очередь
+     */
+    @Override
+    @Transactional
+    public ServerResponse<Void> resetTicketAssignment(UUID ticketUuid, User currentUser) {
+
+        Ticket ticket = ticketRepository.findByUuidId(ticketUuid).orElseThrow();
+
+        if (TicketStatus.PROCESSING.equals(ticket.getTicketStatus())) {
+
+            ticket
+                    .setTicketStatus(TicketStatus.IN_PROGRESS)
+                    .setAssignedTo(null)
+                    .setLockedBy(null)
+                    .setLockedAt(null);
+        }
+
+        return new ServerResponse<Void>().setStatus(Status.SUCCESS);
+    }
+
+    public Map<Long, Integer> getUnreadCountsByTicketIds(List<Long> ticketIds, User currentUser) {
+
+        if (ticketIds == null || ticketIds.isEmpty()) {
+            return new HashMap<>();
+        }
+
+        UUID userUuid = currentUser.getUuidId();
+        List<Object[]> results = messageRepository.countUnreadMessagesByTicketIds(ticketIds, userUuid);
+
+        return results.stream()
+                .collect(Collectors.toMap(
+                        result -> (Long) result[0],
+                        result -> Math.toIntExact((Long) result[1])
+                ));
     }
 }

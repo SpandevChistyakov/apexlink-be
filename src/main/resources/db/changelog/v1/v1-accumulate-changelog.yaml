@@ -81,8 +81,11 @@ databaseChangeLog:
       file: v1-27-create-black_list-table.sql
       relativeToChangelogFile: true
   - include:
-      file: v1-28-create-ticket-table.sql
+      file: v1-28-create-ticket-tables.sql
       relativeToChangelogFile: true
   - include:
       file: v1-29-create-user_restriction_history-table.sql
+      relativeToChangelogFile: true
+  - include:
+      file: v1-30-create-notification-table.sql
       relativeToChangelogFile: true

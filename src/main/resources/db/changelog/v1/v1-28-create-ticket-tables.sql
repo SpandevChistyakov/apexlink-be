@@ -10,7 +10,7 @@ CREATE TABLE v1.tickets
     ticket_type           INTEGER                  NOT NULL, -- 1(COMPLAINT), 2(SUPPORT)
     created_by            BIGINT                   NOT NULL,
     created_at            TIMESTAMP WITH TIME ZONE NOT NULL        DEFAULT NOW(),
-    ticket_status         INTEGER                  NOT NULL, -- 1(OPEN), 2(IN_PROGRESS), 3(WAITING_FOR_USER), 4(CLOSED)
+    ticket_status         INTEGER                  NOT NULL, -- 1(OPEN), 2(IN_PROGRESS), 3(PROCESSING), 4(WAITING_FOR_USER), 5(CLOSED)
     category              INTEGER                  NOT NULL,
     assigned_to           BIGINT,
     locked_at             TIMESTAMP WITH TIME ZONE,
@@ -46,12 +46,12 @@ ALTER TABLE v1.tickets
 -- Ограничение для жалобы vs поддержки
 ALTER TABLE v1.tickets
     ADD CONSTRAINT closed_at_required
-        CHECK (ticket_status <> 4 OR closed_at IS NOT NULL);
+        CHECK (ticket_status <> 5 OR closed_at IS NOT NULL);
 
 COMMENT
 ON COLUMN v1.tickets.ticket_type IS '1=complaint, 2=support';
 COMMENT
-ON COLUMN v1.tickets.ticket_status IS '1=open, 2=in_progress, 3=waiting_for_user, 4=closed';
+ON COLUMN v1.tickets.ticket_status IS '1=open, 2=in_progress, 3=processing, 4=waiting_for_user, 5=closed';
 COMMENT
 ON COLUMN v1.tickets.reported_content_type IS '1=PHOTO, 2=PROFILE';
 
@@ -66,6 +66,7 @@ CREATE TABLE v1.ticket_message
     ticket_id  BIGINT                   NOT NULL,
     sender_id  BIGINT                   NOT NULL,
     message    VARCHAR(1000)            NOT NULL,
+    checked    BOOLEAN                  NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
 
     CONSTRAINT ticket_message_ticket_fk FOREIGN KEY (ticket_id) REFERENCES v1.tickets (id),

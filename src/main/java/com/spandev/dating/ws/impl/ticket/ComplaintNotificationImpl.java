@@ -1,18 +1,13 @@
 package com.spandev.dating.ws.impl.ticket;
 
 import com.spandev.dating.enums.DeletionReason;
-import com.spandev.dating.enums.moderation.RestrictionType;
 import com.spandev.dating.events.ticket.TicketEvent;
 import com.spandev.dating.repository.TicketRepository;
-import com.spandev.dating.ws.dto.PendingComplaintsCountPayload;
 import com.spandev.dating.ws.iface.ticket.ComplaintNotification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
-
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 
 @Slf4j
 @Service
@@ -28,11 +23,14 @@ public class ComplaintNotificationImpl implements ComplaintNotification {
     @Override
     public void sendNewComplaintNotificationCnt(TicketEvent event) {
 
-        Instant timePoint = Instant.now().minus(30, ChronoUnit.MINUTES);
-        int count = ticketRepository.findComplaintsCnt(timePoint, DeletionReason.USER_REQUEST);
-        PendingComplaintsCountPayload payload = new PendingComplaintsCountPayload().setCount(count);
+        if(event.getCount() == 0){
 
-        log.debug("Отправка нового количества ожидающих жалоб: {}", count);
-        messagingTemplate.convertAndSend(PENDING_COMPLAINTS_CNT, payload);
+            int count = ticketRepository.findComplaintsCnt(DeletionReason.USER_REQUEST);
+            event.setCount(count);
+        }
+
+
+        log.debug("Отправка нового количества ожидающих жалоб: {}", event.getCount());
+        messagingTemplate.convertAndSend(PENDING_COMPLAINTS_CNT, event.getCount());
     }
 }
