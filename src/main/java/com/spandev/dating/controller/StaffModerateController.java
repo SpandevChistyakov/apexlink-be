@@ -4,14 +4,12 @@ import com.spandev.dating.adminService.iface.PhotoDescriptionModerationService;
 import com.spandev.dating.adminService.iface.PhotoModerationService;
 import com.spandev.dating.adminService.iface.TextModerationService;
 import com.spandev.dating.adminService.iface.VideoModerationService;
-import com.spandev.dating.annotation.RequireAppUser;
 import com.spandev.dating.annotation.RequireModerator;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.FieldModerationStatsDto;
 import com.spandev.dating.dto.moderation.PendingItemDto;
-import com.spandev.dating.dto.ticket.GuiltyUserData;
+import com.spandev.dating.dto.ticket.ComplaintsCountDto;
 import com.spandev.dating.dto.ticket.ProcessComplaintDto;
-import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.service.iface.ComplaintService;
 import com.spandev.dating.service.util.FieldModerationStatsUtil;
@@ -284,10 +282,10 @@ public class StaffModerateController {
     @RequireModerator
     @GetMapping("/complaintsCnt")
     @Operation(description = "Получить количество жалоб, ожидающих реакции")
-    public ResponseEntity<ServerResponse<Integer>> getCntComplaintsToModerate(
+    public ResponseEntity<ServerResponse<ComplaintsCountDto>> getCntComplaintsToModerate(
             @AuthenticationPrincipal User currentUser) {
 
-        ServerResponse<Integer> response = complaintService.getComplaintsCnt();
+        ServerResponse<ComplaintsCountDto> response = complaintService.getComplaintsCnt(currentUser);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
@@ -295,9 +293,10 @@ public class StaffModerateController {
     @GetMapping("/complaint")
     @Operation(description = "Получить очередную жалобу для работы")
     public ResponseEntity<ServerResponse<ProcessComplaintDto>> getComplaintToModerate(
+            @RequestParam boolean personalQueue,
             @AuthenticationPrincipal User currentUser) {
 
-        ServerResponse<ProcessComplaintDto> response = complaintService.getComplaintToProcess(currentUser);
+        ServerResponse<ProcessComplaintDto> response = complaintService.getComplaintToProcess(currentUser, personalQueue);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 

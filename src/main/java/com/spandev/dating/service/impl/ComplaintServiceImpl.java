@@ -1,10 +1,7 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.dto.ticket.GuiltyUserData;
-import com.spandev.dating.dto.ticket.ProcessComplaintDto;
-import com.spandev.dating.dto.ticket.TicketDto;
-import com.spandev.dating.dto.ticket.TicketMessageDto;
+import com.spandev.dating.dto.ticket.*;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.ticket.ComplaintTicket;
@@ -33,7 +30,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -80,19 +76,36 @@ public class ComplaintServiceImpl implements ComplaintService {
 
     @Override
     @Transactional(readOnly = true)
-    public ServerResponse<Integer> getComplaintsCnt() {
+    public ServerResponse<ComplaintsCountDto> getComplaintsCnt(User currentUser) {
 
-        int complaintsCnt = ticketRepository.findComplaintsCnt(DeletionReason.USER_REQUEST);
-        log.info("{} complaints found", complaintsCnt);
+        int commonQueueCnt = ticketRepository.findComplaintsCnt(DeletionReason.USER_REQUEST);
+        int personalQueueCnt = ticketRepository.findPersonalComplaintsQueueCnt(currentUser.getUuidId());
 
-        return new ServerResponse<Integer>().setPayload(complaintsCnt);
+        log.debug("""
+                        
+                        User UUID: {},
+                        complaints found: {},
+                        common queue: {},
+                        personal queue: {}
+                        """,
+                currentUser.getUuidId(), commonQueueCnt + personalQueueCnt, commonQueueCnt, personalQueueCnt);
+
+        ComplaintsCountDto dto = new ComplaintsCountDto()
+                .setCommonQueue(commonQueueCnt)
+                .setPersonalQueue(personalQueueCnt);
+
+        return new ServerResponse<ComplaintsCountDto>().setPayload(dto);
     }
 
     @Override
     @Transactional
-    public ServerResponse<ProcessComplaintDto> getComplaintToProcess(User currentUser) {
+    public ServerResponse<ProcessComplaintDto> getComplaintToProcess(User currentUser, boolean personalQueue) {
 
-        Optional<Ticket> optTicket = ticketRepository.findNextToProcess(DeletionReason.USER_REQUEST.getId());
+        Optional<Ticket> optTicket;
+        optTicket = personalQueue ?
+                ticketRepository.findNextToProcessInPersonalQueue(currentUser.getId()) :
+                ticketRepository.findNextToProcess(DeletionReason.USER_REQUEST.getId());
+
         if (optTicket.isPresent()) {
 
             Ticket ticket = optTicket.get();
@@ -121,7 +134,10 @@ public class ComplaintServiceImpl implements ComplaintService {
             GuiltyUserData userData = buildUserData(profileDto, reportedUser, currentUser, complaintTicket, lockedAt);
             List<TicketMessageDto> messageList = fetchMessages(complaintTicket);
 
-            eventPublisher.publishEvent(new TicketEvent());
+            if (!personalQueue) {
+
+                eventPublisher.publishEvent(new TicketEvent());
+            }
 
 
             return new ServerResponse<ProcessComplaintDto>()

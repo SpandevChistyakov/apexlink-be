@@ -21,6 +21,9 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             "AND (t.reportedUser.deletionReason IS NULL OR t.reportedUser.deletionReason = :reason)")
     int findComplaintsCnt(@Param("reason") DeletionReason reason);
 
+    @Query("SELECT COUNT(t.id) FROM Ticket t WHERE t.ticketStatus IN (2, 3) AND t.assignedTo.uuidId = :userUuid")
+    int findPersonalComplaintsQueueCnt(@Param("userUuid") UUID userUuid);
+
     @Query("SELECT t " +
             "FROM Ticket t " +
             "JOIN FETCH t.assignedTo assigned " +
@@ -47,6 +50,16 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     Optional<Ticket> findNextToProcess(
             @Param("reason") int reason
     );
+
+    @Query(value = """
+            SELECT t.*
+                        FROM v1.tickets t
+                        LEFT JOIN v1.users u ON t.reported_user = u.id
+                        WHERE t.ticket_status = 2
+                        AND t.assigned_to = :userId
+                        ORDER BY t.updated_at LIMIT 1
+            """, nativeQuery = true)
+    Optional<Ticket> findNextToProcessInPersonalQueue(@Param("userId") Long userId);
 
     @Query("SELECT EXISTS(" +
             "SELECT 1 FROM Ticket t " +
