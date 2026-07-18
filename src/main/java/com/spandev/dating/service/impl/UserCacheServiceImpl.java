@@ -15,7 +15,6 @@ import com.spandev.dating.enums.ReadinessStatuses;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.photo.MainPhotoNotFoundException;
-import com.spandev.dating.exception.user.UserDeletedException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.CityMapper;
 import com.spandev.dating.mapper.UserMapper;
@@ -105,7 +104,7 @@ public class UserCacheServiceImpl implements UserCacheService {
                 user.getDeletedAt() != null &&
                 currentUser.getAccessType().isAppUser()) {
 
-            throw new UserDeletedException(String.valueOf(uuid));
+            return new UserProfileDto().setDeleted(true);
         }
 
         correctCitiesAndStatuses(user);

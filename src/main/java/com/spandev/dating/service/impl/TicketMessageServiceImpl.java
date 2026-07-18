@@ -57,6 +57,7 @@ public class TicketMessageServiceImpl implements TicketMessageService {
     public ServerResponse<List<TicketMessageDto>> registerMessage(TicketMessageDto messageDto, User currentUser) {
 
         log.debug("""
+                        
                         About to submit message.
                         CurrentUser role: {}
                         """,
@@ -66,16 +67,29 @@ public class TicketMessageServiceImpl implements TicketMessageService {
 
         checkPermission(ticket, currentUser);
 
-        TicketMessage message = buildTicketMessage(messageDto, currentUser, ticket);
-        persistenceService.saveMessage(message);
+        if (!TicketStatus.CLOSED.equals(ticket.getTicketStatus())) {
+
+            TicketMessage message = buildTicketMessage(messageDto, currentUser, ticket);
+            persistenceService.saveMessage(message);
+        }
+
         List<TicketMessage> messageList = messageRepository.findByTicketOrderByCreatedAtAsc(ticket.getId());
+        if (TicketStatus.CLOSED.equals(ticket.getTicketStatus()) && AccessType.APP_USER.equals(currentUser.getAccessType())) {
+
+            messageList.forEach(e -> e.setChecked(true));
+        }
+
+        // не проверяю есть ли непрочитанные сообщения в случае, когда сообщение от пользователя в то время,
+        // когда тикет уже закрыт. Операция очень редкая, просто отдаю все сообщения в ответе
 
         List<TicketMessageDto> dtoList = buildDtoList(messageList, ticket);
         publishEvent(currentUser, ticket);
         clearTicketMessagesCntCache(currentUser, ticket);
         updateTicket(ticket, currentUser);
 
-        return new ServerResponse<List<TicketMessageDto>>().setPayload(dtoList).setStatus(Status.SUCCESS);
+        Status status = TicketStatus.CLOSED.equals(ticket.getTicketStatus()) ? Status.TICKET_CLOSED : Status.SUCCESS;
+
+        return new ServerResponse<List<TicketMessageDto>>().setPayload(dtoList).setStatus(status);
     }
 
     private void checkPermission(Ticket ticket, User currentUser) {
@@ -85,6 +99,7 @@ public class TicketMessageServiceImpl implements TicketMessageService {
             if (!ticket.getCreatedBy().getUuidId().equals(currentUser.getUuidId())) {
 
                 log.warn("""
+                                
                                 Attempt to submit message to ticket belonging to another user.
                                 Ticket author Uuid: {},
                                 CurrentUser role: {},
@@ -120,6 +135,7 @@ public class TicketMessageServiceImpl implements TicketMessageService {
         }
 
         log.info("""
+                        
                         Messages list mapped successfully.
                         List size: {}
                         """,
@@ -154,6 +170,8 @@ public class TicketMessageServiceImpl implements TicketMessageService {
     }
 
     private void updateTicket(Ticket ticket, User currentUser) {
+
+        if (TicketStatus.CLOSED.equals(ticket.getTicketStatus())) return;
 
         // обновляем время updatedAt
         ticket.setUpdatedAt(Instant.now());
@@ -206,6 +224,7 @@ public class TicketMessageServiceImpl implements TicketMessageService {
         }
 
         log.info("""
+                        
                         Messages dtoList mapped successfully.
                         List size: {}
                         """,

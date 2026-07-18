@@ -1,6 +1,7 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.ServerResponse;
+import com.spandev.dating.dto.ticket.CloseTicketDataDto;
 import com.spandev.dating.dto.ticket.FullTicketDataForUser;
 import com.spandev.dating.dto.ticket.TicketMessageDto;
 import com.spandev.dating.dto.ticket.UserTicketDto;
@@ -16,9 +17,11 @@ import com.spandev.dating.service.iface.UserTicketService;
 import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -131,6 +134,47 @@ public class UserTicketServiceImpl implements UserTicketService {
         }
 
         return new ServerResponse<Void>().setStatus(Status.SUCCESS);
+    }
+
+    @Override
+    @Transactional
+    public ServerResponse<List<TicketMessageDto>> closeTicket(CloseTicketDataDto closeTicketDataDto, User currentUser) {
+
+        Ticket ticket = ticketRepository.findByUuidId(closeTicketDataDto.getTicketUuid()).orElseThrow();
+
+        UUID ticketUuid = closeTicketDataDto.getTicketUuid();
+        List<Long> actualLastMessageId = messageRepository.findLastMessageIdByTicketUuid(ticketUuid, PageRequest.of(0, 1));
+
+        if (allMessagesRead(actualLastMessageId, closeTicketDataDto)) {
+
+            Instant now = Instant.now();
+
+            ticket
+                    .setUpdatedAt(now)
+                    .setClosedAt(now)
+                    .setTicketStatus(TicketStatus.CLOSED);
+
+            return new ServerResponse<List<TicketMessageDto>>().setPayload(null).setStatus(Status.SUCCESS);
+        }
+
+        // Если есть непрочитанные сообщения, то возвращаем сотруднику обновлённый список сообщений
+        List<TicketMessageDto> messageList = messageService.buildDtoList(ticketUuid, ticket.getCreatedBy());
+
+        return new ServerResponse<List<TicketMessageDto>>().setPayload(messageList).setStatus(Status.SUCCESS);
+    }
+
+    /**
+     * Есть ли у сотрудника непрочитанные сообщения от пользователя
+     * во время закрытия тикета
+     */
+    private boolean allMessagesRead(List<Long> actualLastMessageId, CloseTicketDataDto closeTicketDataDto) {
+
+        // сообщений не было и нет
+        boolean noMessages = actualLastMessageId.isEmpty() && closeTicketDataDto.getLastMessageId() == null;
+        // непрочитанных нет
+        boolean msgCntEq = Objects.equals(actualLastMessageId.getFirst(), closeTicketDataDto.getLastMessageId());
+
+        return noMessages || msgCntEq;
     }
 
     public Map<Long, Integer> getUnreadCountsByTicketIds(List<Long> ticketIds, User currentUser) {

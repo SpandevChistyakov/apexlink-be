@@ -1,8 +1,6 @@
 package com.spandev.dating.dto.ticket;
 
 import com.spandev.dating.dto.user.UserProfileDto;
-import com.spandev.dating.entity.User;
-import com.spandev.dating.enums.ticket.TicketType;
 import com.spandev.dating.model.UserPhotoUrl;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,6 +22,8 @@ public class GuiltyUserData {
     private String complaintType; // PHOTO, PROFILE
 
     private String category; // см. enums.ticket.ProfileComplaintType, enums.ticket.PhotoComplaintType
+
+    private Long reportedContentId; // если жалоба на фото
 
     private long lockedAt;
 }

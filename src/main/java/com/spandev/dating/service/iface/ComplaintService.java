@@ -16,5 +16,7 @@ public interface ComplaintService {
 
     ServerResponse<ProcessComplaintDto> getComplaintToProcess(User currentUser, boolean personalQueue);
 
-    boolean hasActiveComplaint(UUID userUuid);
+    boolean hasActiveProfileComplaint(UUID userUuid);
+
+    boolean hasActivePhotoComplaint(Long photoId);
 }

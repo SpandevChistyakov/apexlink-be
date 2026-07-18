@@ -17,11 +17,10 @@ import java.util.UUID;
 @NoArgsConstructor
 public class TicketMessageDto {
 
-    @NotNull
-    private UUID ticketUuid;
+    private Long id;
 
     @NotNull
-    private UUID senderUuid;
+    private UUID ticketUuid;
 
     @NotNull
     private String message;

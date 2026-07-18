@@ -2,7 +2,6 @@ package com.spandev.dating.exception.user;
 
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.security.AuthResponse;
-import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.service.util.Status;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
@@ -70,16 +69,6 @@ public class UserExceptionHandler {
         ServerResponse<Void> response = new ServerResponse<Void>()
                 .setStatus(Status.DUPLICATE_SELF_DELETE_EXCEPTION);
         return new ResponseEntity<>(response, HttpStatus.CONFLICT);
-    }
-
-    @ExceptionHandler(UserDeletedException.class)
-    public ResponseEntity<ServerResponse<UserProfileDto>> handleUserDeleted(UserDeletedException e) {
-
-        log.error("User deleted. User UUID: {}", e.getMessage());
-        ServerResponse<UserProfileDto> response = new ServerResponse<UserProfileDto>()
-                .setPayload(null)
-                .setStatus(Status.USER_DELETED);
-        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(AccessDeniedException.class)

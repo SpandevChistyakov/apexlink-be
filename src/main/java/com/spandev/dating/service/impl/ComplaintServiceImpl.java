@@ -8,10 +8,7 @@ import com.spandev.dating.entity.ticket.ComplaintTicket;
 import com.spandev.dating.entity.ticket.Ticket;
 import com.spandev.dating.entity.ticket.TicketMessage;
 import com.spandev.dating.enums.DeletionReason;
-import com.spandev.dating.enums.ticket.PhotoComplaintType;
-import com.spandev.dating.enums.ticket.ProfileComplaintType;
-import com.spandev.dating.enums.ticket.TicketStatus;
-import com.spandev.dating.enums.ticket.TicketType;
+import com.spandev.dating.enums.ticket.*;
 import com.spandev.dating.events.ticket.TicketEvent;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.TicketMessagesMapper;
@@ -165,24 +162,43 @@ public class ComplaintServiceImpl implements ComplaintService {
         UserPhotoUrl urls = res != null ? res.getPayload() : null;
         String category = getCategory(complaintTicket);
 
+        Long reportedContentId = null;
+        if (ReportedContentType.PHOTO.equals(complaintTicket.getReportedContentType())) {
+
+            reportedContentId = complaintTicket.getReportedContentId();
+        }
+
         return new GuiltyUserData()
                 .setUser(profileDto)
                 .setPhotos(urls)
                 .setComplaintType(complaintTicket.getReportedContentType().getName())
                 .setCategory(category)
+                .setReportedContentId(reportedContentId)
                 .setLockedAt(lockedAt.getEpochSecond());
     }
 
     @Override
     @Transactional(readOnly = true)
-    public boolean hasActiveComplaint(UUID userUuid) {
+    public boolean hasActiveProfileComplaint(UUID userUuid) {
 
         if (userUuid == null) {
 
             throw new IllegalArgumentException("User UUID cannot be null");
         }
 
-        return ticketRepository.hasActiveComplaint(userUuid);
+        return ticketRepository.hasActiveProfileComplaint(userUuid);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean hasActivePhotoComplaint(Long photoId) {
+
+        if (photoId == null) {
+
+            throw new IllegalArgumentException("Photo ID cannot be null");
+        }
+
+        return ticketRepository.hasActivePhotoComplaint(photoId);
     }
 
     private String getCategory(ComplaintTicket ticket) {
@@ -234,11 +250,38 @@ public class ComplaintServiceImpl implements ComplaintService {
     private void validateQueryData(TicketDto ticketDto, User currentUser) {
 
         checkUser(ticketDto, currentUser);
+
+        if (ReportedContentType.PHOTO.equals(ticketDto.getReportedContentType())) {
+
+            if (ticketDto.getReportedContentId() == null) {
+
+                log.error("Reported content ID cannot be NULL when reported content type is PHOTO");
+                throw new IllegalArgumentException("Reported content ID cannot be NULL when reported content type is PHOTO");
+            }
+
+            PhotoComplaintType type = PhotoComplaintType.fromId(ticketDto.getCategory());
+            if (type == null) {
+
+                log.error("Unknown photo category id: {}", ticketDto.getCategory());
+                throw new IllegalStateException("Unknown photo category");
+            }
+        }
+
+        if (ReportedContentType.PROFILE.equals(ticketDto.getReportedContentType())) {
+
+            ProfileComplaintType type = ProfileComplaintType.fromId(ticketDto.getCategory());
+            if (type == null) {
+
+                log.error("Unknown profile category id: {}", ticketDto.getCategory());
+                throw new IllegalStateException("Unknown profile category");
+            }
+        }
+
         // 9999 -> другое
         if (ticketDto.getCategory() == 9999 && (ticketDto.getMessage() == null || ticketDto.getMessage().isBlank())) {
 
             log.error("Message cannot be empty for category OTHER");
-            throw new IllegalStateException();
+            throw new IllegalStateException("Message cannot be empty for category OTHER");
         }
     }
 

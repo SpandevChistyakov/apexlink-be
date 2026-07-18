@@ -4,6 +4,7 @@ import com.spandev.dating.annotation.RequireAppUser;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.ticket.TicketDto;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.ticket.PhotoComplaintType;
 import com.spandev.dating.enums.ticket.ProfileComplaintType;
 import com.spandev.dating.service.iface.ComplaintService;
 import com.spandev.dating.service.util.Status;
@@ -34,13 +35,34 @@ public class ComplaintController {
             @AuthenticationPrincipal User currentUser
     ) {
 
-        boolean exists = complaintService.hasActiveComplaint(userUuid);
+        boolean exists = complaintService.hasActiveProfileComplaint(userUuid);
         Status status = exists ? Status.COMPLAINT_EXISTS : Status.SUCCESS;
 
         List<ProfileComplaintType.ComplaintCategoryDto> payload = exists ? null : ProfileComplaintType.CATEGORIES;
 
         ServerResponse<List<ProfileComplaintType.ComplaintCategoryDto>> response =
                 new ServerResponse<List<ProfileComplaintType.ComplaintCategoryDto>>()
+                        .setStatus(status)
+                        .setPayload(payload);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @RequireAppUser
+    @GetMapping("/photoComplaintCategories/{photoId}")
+    @Operation(description = "Получить список категорий жалоб по фото")
+    public ResponseEntity<ServerResponse<List<PhotoComplaintType.ComplaintCategoryDto>>> getPhotoComplaintCategories(
+            @PathVariable Long photoId,
+            @AuthenticationPrincipal User currentUser
+    ) {
+
+        boolean exists = complaintService.hasActivePhotoComplaint(photoId);
+        Status status = exists ? Status.COMPLAINT_EXISTS : Status.SUCCESS;
+
+        List<PhotoComplaintType.ComplaintCategoryDto> payload = exists ? null : PhotoComplaintType.CATEGORIES;
+
+        ServerResponse<List<PhotoComplaintType.ComplaintCategoryDto>> response =
+                new ServerResponse<List<PhotoComplaintType.ComplaintCategoryDto>>()
                         .setStatus(status)
                         .setPayload(payload);
 

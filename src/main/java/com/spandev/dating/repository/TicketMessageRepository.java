@@ -1,6 +1,7 @@
 package com.spandev.dating.repository;
 
 import com.spandev.dating.entity.ticket.TicketMessage;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -53,4 +54,7 @@ public interface TicketMessageRepository extends JpaRepository<TicketMessage, Lo
     void resetTicketMessagesCnt(
             @Param("ticketUuid") UUID ticketUuid,
             @Param("userUuid") UUID ticketCreatorUuid);
+
+    @Query("SELECT tm.id FROM TicketMessage tm WHERE tm.ticket.uuidId = :ticketUuid ORDER BY tm.id DESC")
+    List<Long> findLastMessageIdByTicketUuid(@Param("ticketUuid") UUID ticketUuid, Pageable pageable);
 }

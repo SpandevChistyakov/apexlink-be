@@ -97,7 +97,6 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.GET,
                                 "/api/users/a-profileData/**",
-                                "/api/complaint/profileComplaintCategories",
                                 "/api/sessions",
                                 "/api/discovery/guests/**",
                                 "/api/discovery/a-search/**",

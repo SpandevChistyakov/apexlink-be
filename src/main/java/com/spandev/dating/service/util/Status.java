@@ -29,6 +29,7 @@ public class Status {
     public static final Status VIDEO_UPLOADED = new Status(200, "VIDEO_UPLOADED", "Видео успешно загружено");
     public static final Status PHOTO_UPLOADED = new Status(200, "PHOTO_UPLOADED", "Фото успешно загружено");
     public static final Status EMAIL_CHANGED = new Status(200, "EMAIL_CHANGED", "Email успешно изменён");
+    public static final Status TICKET_CLOSED = new Status(200, "TICKET_CLOSED", "Тикет закрыт");
     public static final Status EMAIL_CHANGE_CANCELED = new Status(200, "EMAIL_CHANGE_CANCELED", "Изменение Email отменено");
     public static final Status PASSWORD_CHANGED = new Status(200, "PASSWORD_CHANGED", "Пароль успешно изменён. Используйте новый пароль для входа");
     public static final Status PASSWORD_CHANGE_CANCELED = new Status(200, "PASSWORD_CHANGE_CANCELED", "Изменение пароля отменено");

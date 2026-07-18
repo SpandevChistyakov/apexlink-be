@@ -4,6 +4,7 @@ import com.spandev.dating.annotation.RequireAppUser;
 import com.spandev.dating.annotation.RequireModerator;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.notifications.StaffMessagesDto;
+import com.spandev.dating.dto.ticket.CloseTicketDataDto;
 import com.spandev.dating.dto.ticket.FullTicketDataForUser;
 import com.spandev.dating.dto.ticket.TicketMessageDto;
 import com.spandev.dating.dto.ticket.UserTicketDto;
@@ -36,7 +37,8 @@ public class TicketController {
     @RequireAppUser
     @Operation(description = "Получить список тикетов по категории все/открытые/закрытые")
     public ResponseEntity<ServerResponse<List<UserTicketDto>>> getTicketList(
-            @RequestBody UserTicketDto ticketDto, @AuthenticationPrincipal User currentUser
+            @RequestBody UserTicketDto ticketDto,
+            @AuthenticationPrincipal User currentUser
     ) {
 
         ServerResponse<List<UserTicketDto>> res = ticketService.fetchTickets(currentUser, ticketDto);
@@ -48,7 +50,8 @@ public class TicketController {
     @GetMapping("/messages/{ticketUuidId}")
     @Operation(description = "Получить переписку по тикету")
     public ResponseEntity<ServerResponse<FullTicketDataForUser>> getTicketMessages(
-            @PathVariable UUID ticketUuidId, @AuthenticationPrincipal User currentUser
+            @PathVariable UUID ticketUuidId,
+            @AuthenticationPrincipal User currentUser
     ) {
 
         ServerResponse<FullTicketDataForUser> res = ticketService.fetchTicketMessages(currentUser, ticketUuidId);
@@ -100,6 +103,18 @@ public class TicketController {
     ) {
 
         ServerResponse<Void> res = ticketService.resetTicketAssignment(ticketUuid, currentUser);
+        return new ResponseEntity<>(res, HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/close")
+    @Operation(description = "Закрыть тикет")
+    public ResponseEntity<ServerResponse<List<TicketMessageDto>>> closeTicket(
+            @RequestBody CloseTicketDataDto closeTicketDataDto,
+            @AuthenticationPrincipal User currentUser
+    ) {
+
+        ServerResponse<List<TicketMessageDto>> res = ticketService.closeTicket(closeTicketDataDto, currentUser);
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 }
