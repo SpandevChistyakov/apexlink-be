@@ -24,4 +24,7 @@ public class UserRestrictionDto {
     private RestrictionType restrictionType;
 
     private DeletionReason reason;
+
+    // комментарий сотрудника при блокировке пользователя. Опционально
+    private String staffComment;
 }

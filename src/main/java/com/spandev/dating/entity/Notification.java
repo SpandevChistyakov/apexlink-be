@@ -30,8 +30,14 @@ public class Notification {
     @Convert(converter = NotificationTypeConverter.class)
     private NotificationType type;
 
-    @Column(name = "message", nullable = false, length = 2000)
-    private String message;
+    @Column(name = "block_reason")
+    private Integer blockReason;
+
+    @Column(name = "blocked_content", length = 500)
+    private String blockedContent;
+
+    @Column(name = "moderator_comment", length = 500)
+    private String moderatorComment;
 
     @Column(name = "read_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
     private Instant readAt;

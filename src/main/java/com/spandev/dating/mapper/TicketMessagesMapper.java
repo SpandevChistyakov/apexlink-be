@@ -13,7 +13,6 @@ import java.util.UUID;
 public interface TicketMessagesMapper {
 
     @Mapping(target = "ticketUuid", source = ".", qualifiedByName = "mapToTicketUuid")
-    @Mapping(target = "senderUuid", source = ".", qualifiedByName = "mapToSenderUuid")
     @Mapping(target = "senderName", source = ".", qualifiedByName = "mapToSenderName")
     TicketMessageDto toDto(TicketMessage msg);
 
@@ -21,12 +20,6 @@ public interface TicketMessagesMapper {
     default UUID mapToTicketUuid(TicketMessage msg) {
 
         return msg.getTicket().getUuidId();
-    }
-
-    @Named("mapToSenderUuid")
-    default UUID mapToSenderUuid(TicketMessage msg) {
-
-        return msg.getSender().getUuidId();
     }
 
     @Named("mapToSenderName")

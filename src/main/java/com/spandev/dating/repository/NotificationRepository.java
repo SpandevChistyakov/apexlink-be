@@ -2,9 +2,11 @@ package com.spandev.dating.repository;
 
 import com.spandev.dating.entity.Notification;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
@@ -14,4 +16,10 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
             "WHERE n.recipient.uuidId = :userUuid " +
             "AND n.readAt IS NULL")
     int findUnreadNotificationsCntByRecipientUuid(@Param("userUuid") UUID userUuid);
+
+    List<Notification> findAllByRecipientUuidId(UUID uuidId);
+
+    @Modifying
+    @Query("UPDATE Notification n SET n.readAt = CURRENT_TIMESTAMP WHERE n.recipient.uuidId = :userUuid")
+    void setAllReadByUser(@Param("userUuid") UUID userUuid);
 }

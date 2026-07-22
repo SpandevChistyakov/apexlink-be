@@ -11,14 +11,17 @@ import com.spandev.dating.dto.moderation.photoDescription.ProcessDescriptionDto;
 import com.spandev.dating.entity.PhotoDescriptionModeration;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
+import com.spandev.dating.enums.NotificationType;
 import com.spandev.dating.enums.moderation.*;
 import com.spandev.dating.events.PendingDescriptionCountChangedEvent;
 import com.spandev.dating.events.UrlUpdateNeededEvent;
+import com.spandev.dating.events.UserNotificationEvent;
 import com.spandev.dating.exception.moderation.ModerationNotFoundException;
 import com.spandev.dating.exception.photo.PhotoNotFoundException;
 import com.spandev.dating.feign.ModerationClient;
 import com.spandev.dating.repository.PhotoDescriptionModerationRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
+import com.spandev.dating.service.iface.NotificationService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
@@ -55,6 +58,8 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
     private final UserPhotoRepository photoRepository;
 
     private final UserCacheService userCacheService;
+
+    private final NotificationService notificationService;
 
     /**
      * Модерирует описание фото. Возвращает DescriptionResult.
@@ -243,6 +248,7 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
         int photoAccessVersion = user.getPhotoAccessVersion();
         user.setPhotoAccessVersion(photoAccessVersion + 1);
         userCacheService.evictProfileCache(user.getUuidId());
+        handleNotification(request, finalStatus, user);
 
         return new ServerResponse<Void>().setStatus(Status.SUCCESS);
     }
@@ -260,6 +266,32 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
             log.error("Ошибка! Неизвестная операция: {}", request.getOperation());
             throw new IllegalArgumentException("Неизвестная операция");
         }
+    }
+
+    private void handleNotification(ProcessDescriptionDto request, FinalModerationStatus status, User user) {
+
+        if (FinalModerationStatus.REJECTED.equals(status)) {
+
+            saveNewNotification(request, user);
+            publishDescriptionRejectedEvent(user);
+        }
+    }
+
+    private void saveNewNotification(ProcessDescriptionDto request, User user) {
+
+        notificationService.saveNewNotification(
+                user,
+                NotificationType.PHOTO_DESCRIPTION_REJECTED,
+                request.getBlockReason().getId(),
+                request.getContent(),
+                request.getStaffComment()
+        );
+    }
+
+    private void publishDescriptionRejectedEvent(User user) {
+
+        UserNotificationEvent event = new UserNotificationEvent().setRecipientUuid(user.getUuidId());
+        eventPublisher.publishEvent(event);
     }
 
     private void saveModerationRecord(DescriptionResult result, String content) {

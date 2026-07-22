@@ -12,6 +12,11 @@ import lombok.experimental.Accessors;
 import java.time.LocalDate;
 import java.util.UUID;
 
+/**
+ * Запись создаётся при регистрации пользователя
+ * При подтверждении регистрации через почту запись удаляется
+ * Доступность почты проверяется в том числе и в этой таблице
+ */
 @Entity
 @Getter
 @Setter

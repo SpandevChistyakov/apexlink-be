@@ -3,20 +3,20 @@ package com.spandev.dating.adminService.impl;
 import com.spandev.dating.adminService.iface.PhotoModerationService;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.PendingItemDto;
+import com.spandev.dating.dto.moderation.photo.BlockPhotoDto;
 import com.spandev.dating.dto.moderation.photo.PhotoResult;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
+import com.spandev.dating.enums.NotificationType;
 import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.enums.moderation.AppealStatus;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.enums.moderation.HumanModerationVerdict;
-import com.spandev.dating.events.PendingPhotosCountChangedEvent;
-import com.spandev.dating.events.UrlUpdateNeededEvent;
-import com.spandev.dating.events.UserEvents;
-import com.spandev.dating.events.VerifiedStatusChangedEvent;
+import com.spandev.dating.events.*;
 import com.spandev.dating.exception.photo.PhotoNotFoundException;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.NotificationService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserPhotoService;
 import com.spandev.dating.service.util.HmacUtil;
@@ -53,6 +53,8 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
     private final MinioService minioService;
 
     private final HmacUtil hmacUtil;
+
+    private final NotificationService notificationService;
 
     private final UserCacheService userCacheService;
 
@@ -294,11 +296,38 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
 
     @Override
     @Transactional
-    public void blockPhoto(Long id, User currentUser) {
+    public void blockPhoto(BlockPhotoDto blockPhotoDto, User currentUser) {
 
-        UserPhoto photo = photoRepository.findByIdWithUser(id).orElseThrow(PhotoNotFoundException::new);
+        Long photoId = blockPhotoDto.getPhotoId();
+        UserPhoto photo = photoRepository.findByIdWithUser(photoId).orElseThrow(PhotoNotFoundException::new);
         User user = photo.getUser();
 
+        // Если фото уже заблокировано, просто выходим
+        if (FinalModerationStatus.REJECTED.equals(photo.getFinalStatus())) return;
+
+        handlePhotoIfVerified(photo, user);
+        handlePhotoIfAvatar(photo, user);
+
+        photo
+                .setHumanModerator(currentUser)
+                .setIsAvatar(false)
+                .setFinalStatus(FinalModerationStatus.REJECTED)
+                .setHumanCheckedAt(Instant.now())
+                .setHumanVerdict(HumanModerationVerdict.REJECTED);
+
+        int userPhotoVersion = user.getPhotoAccessVersion();
+        user.setPhotoAccessVersion(++userPhotoVersion);
+
+        saveNotification(blockPhotoDto, user);
+        publishBlockPhotoEvent(user);
+        clearCache(user);
+    }
+
+    /**
+     * Если фото верифицировано, то при его блокировке должно быть другое
+     * верифицированное, иначе профиль теряет статус "Верифицирован"
+     */
+    private void handlePhotoIfVerified(UserPhoto photo, User user) {
 
         // TODO включить на сервере, когда будет интеграция с провайдером
 //        if (photo.getVerified()) {
@@ -313,6 +342,13 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
 //                user.setVerified(false);
 //            }
 //        }
+    }
+
+    /**
+     * Если это аватар, то должно быть другое APPROVED фото,
+     * чтобы установить его как главное, иначе профиль неверифицирован
+     */
+    private void handlePhotoIfAvatar(UserPhoto photo, User user) {
 
         if (photo.getIsAvatar()) {
 
@@ -332,18 +368,23 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
                 user.setVerified(false);
             }
         }
+    }
 
-        photo
-                .setHumanModerator(currentUser)
-                .setIsAvatar(false)
-                .setFinalStatus(FinalModerationStatus.REJECTED)
-                .setHumanCheckedAt(Instant.now())
-                .setHumanVerdict(HumanModerationVerdict.REJECTED);
+    private void saveNotification(BlockPhotoDto blockPhotoDto, User user) {
 
-        int userPhotoVersion = user.getPhotoAccessVersion();
-        user.setPhotoAccessVersion(++userPhotoVersion);
+        notificationService.saveNewNotification(
+                user,
+                NotificationType.PHOTO_REJECTED,
+                blockPhotoDto.getBlockReason().getId(),
+                null,
+                blockPhotoDto.getStaffComment()
+        );
+    }
 
-        clearCache(user);
+    private void publishBlockPhotoEvent(User user) {
+
+        UserNotificationEvent event = new UserNotificationEvent().setRecipientUuid(user.getUuidId());
+        eventPublisher.publishEvent(event);
     }
 
     @Override
@@ -364,6 +405,7 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
         // TODO включить на сервере, когда будет интеграция с провайдером
         user.setVerified(true);
         // Если включаем единственное верифицированное фото, то профиль становится верифицированным
+        // И тут же нужно проверить, чтобы главное было APPROVED
 //        if (photo.getVerified() && !user.getVerified()) {
 //
 //            user.setVerified(true);

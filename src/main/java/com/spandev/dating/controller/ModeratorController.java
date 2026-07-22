@@ -5,6 +5,7 @@ import com.spandev.dating.annotation.RequireModerator;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.RestrictionCategoriesDto;
 import com.spandev.dating.dto.moderation.UserRestrictionDto;
+import com.spandev.dating.dto.moderation.photo.BlockPhotoDto;
 import com.spandev.dating.dto.moderation.photoDescription.ProcessDescriptionDto;
 import com.spandev.dating.dto.moderation.video.ProcessVideoDto;
 import com.spandev.dating.dto.ticket.ChangeFieldStatusDto;
@@ -14,8 +15,7 @@ import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.ticket.Ticket;
 import com.spandev.dating.enums.DeletionReason;
-import com.spandev.dating.enums.moderation.RestrictionType;
-import com.spandev.dating.exception.ticket.AccessDeniedException;
+import com.spandev.dating.enums.moderation.*;
 import com.spandev.dating.repository.TicketRepository;
 import com.spandev.dating.service.iface.TicketMessageService;
 import com.spandev.dating.service.util.Status;
@@ -90,13 +90,13 @@ public class ModeratorController {
     }
 
     @RequireModerator
-    @PostMapping("/blockPhoto/{id}")
+    @PostMapping("/blockPhoto")
     @Operation(description = "Заблокировать фото")
     public ResponseEntity<ServerResponse<Void>> blockPhoto(
-            @PathVariable Long id,
+            @RequestBody BlockPhotoDto blockPhotoDto,
             @AuthenticationPrincipal User currentUser) {
 
-        photoModerationService.blockPhoto(id, currentUser);
+        photoModerationService.blockPhoto(blockPhotoDto, currentUser);
         ServerResponse<Void> res = new ServerResponse<Void>().setStatus(Status.SUCCESS);
 
         return new ResponseEntity<>(res, HttpStatus.OK);
@@ -166,6 +166,35 @@ public class ModeratorController {
             @AuthenticationPrincipal User currentUser) {
 
         ServerResponse<Void> res = restrictionService.handleRestrictUser(restrictionDto, currentUser);
+        return new ResponseEntity<>(res, HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @GetMapping("/restrictions")
+    @Operation(description = "Получить типы RestrictionType и DeletionType")
+    public ResponseEntity<ServerResponse<RestrictionCategoriesDto>> getRestrictions(
+            @AuthenticationPrincipal User currentUser) {
+
+        List<RestrictionType.RestrictionTypeDto> restrictionTypes = RestrictionType.CATEGORIES;
+        List<DeletionReason.DeletionReasonDto> deletionReasonTypes = DeletionReason.CATEGORIES;
+        List<BlockPhotoDescriptionReason.BlockPhotoDescriptionReasonDto> blockDescriptionTypes = BlockPhotoDescriptionReason.CATEGORIES;
+        List<BlockPhotoReason.BlockPhotoReasonDto> blockPhotoTypes = BlockPhotoReason.CATEGORIES;
+        List<BlockTextReason.BlockTextReasonDto> blockTextTypes = BlockTextReason.CATEGORIES;
+        List<BlockVideoReason.BlockVideoReasonDto> blockVideoTypes = BlockVideoReason.CATEGORIES;
+
+        RestrictionCategoriesDto payload = new RestrictionCategoriesDto()
+                .setRestrictionTypes(restrictionTypes)
+                .setReasonTypes(deletionReasonTypes)
+                .setBlockDescriptionTypes(blockDescriptionTypes)
+                .setBlockPhotoTypes(blockPhotoTypes)
+                .setBlockTextTypes(blockTextTypes)
+                .setBlockVideoTypes(blockVideoTypes);
+
+        ServerResponse<RestrictionCategoriesDto> res =
+                new ServerResponse<RestrictionCategoriesDto>()
+                        .setPayload(payload)
+                        .setStatus(Status.SUCCESS);
+
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 }

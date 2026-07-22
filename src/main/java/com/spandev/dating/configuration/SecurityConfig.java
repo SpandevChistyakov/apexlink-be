@@ -107,6 +107,7 @@ public class SecurityConfig {
                                 "/api/moderation/**",
                                 "/api/tickets/**",
                                 "/api/moderator/userData/**",
+                                "/api/notifications",
                                 "/api/cache/videoUrls/**"
                         ).authenticated()
 

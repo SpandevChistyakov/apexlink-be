@@ -1,7 +1,9 @@
 package com.spandev.dating.ws.impl;
 
 import com.spandev.dating.dto.messages.WSMessageDto;
+import com.spandev.dating.events.UserNotificationEvent;
 import com.spandev.dating.repository.MessageRepository;
+import com.spandev.dating.repository.NotificationRepository;
 import com.spandev.dating.service.iface.ProfileViewService;
 import com.spandev.dating.service.iface.UserService;
 import com.spandev.dating.service.kafka.dto.KafkaChatMessage;
@@ -30,9 +32,13 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
 
     private final MessageRepository messageRepository;
 
+    private final NotificationRepository notificationRepository;
+
     private static final String MESSAGE_TOPIC = "/notificationTopic/user/%s/newMessage";
 
-    private static final String NOTIFICATION_TOPIC = "/notificationTopic/user/%s/newView";
+    private static final String NEW_VIEW_TOPIC = "/notificationTopic/user/%s/newView";
+
+    private static final String NOTIFICATION_TOPIC = "/notificationTopic/user/%s/newNotificationCnt";
 
     private static final String BROADCAST_TOPIC = "/notificationTopic/broadcast";
 
@@ -45,6 +51,24 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
 
         notifyRecipient(recipientUuid, initiatorUuid, messageData.getContent(), recipientMsgCnt);
         notifyInitiator(initiatorUuid, recipientUuid);
+    }
+
+    @Override
+    public void sendNewUserNotification(UserNotificationEvent event) {
+
+        UUID recipientUuid = event.getRecipientUuid();
+        String userOnlineStatus = userService.getLastActive(recipientUuid);
+
+        if (OFFLINE.equals(userOnlineStatus)) {
+
+            return;
+        }
+
+        int unreadNotificationsCnt = notificationRepository.findUnreadNotificationsCntByRecipientUuid(recipientUuid);
+        String topic = String.format(NOTIFICATION_TOPIC, recipientUuid);
+        messagingTemplate.convertAndSend(topic, unreadNotificationsCnt);
+
+        log.info("Notification sent for user {}", recipientUuid);
     }
 
     private void notifyInitiator(UUID initiatorUuid, UUID recipientUuid) {
@@ -81,7 +105,7 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
                 .setChatMsgCnt(chatMsgCnt);
         messagingTemplate.convertAndSend(topic, messageDto);
 
-        log.info("Уведомление о новом сообщении отправлено пользователю {}", recipientUuid);
+        log.info("New message notification sent for user {}", recipientUuid);
     }
 
     @Transactional(readOnly = true)
@@ -107,7 +131,7 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
             }
 
             Integer uncheckedViewCnt = viewService.getUncheckedViewCnt(viewProfileDto.getProfileOwnerId());
-            String topic = String.format(NOTIFICATION_TOPIC, profileOwnerUuid);
+            String topic = String.format(NEW_VIEW_TOPIC, profileOwnerUuid);
             messagingTemplate.convertAndSend(topic, uncheckedViewCnt);
 
             log.info("Уведомление о просмотре отправлено. Гость: {}, владелец профиля: {}",

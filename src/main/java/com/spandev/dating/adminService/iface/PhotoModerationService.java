@@ -2,6 +2,7 @@ package com.spandev.dating.adminService.iface;
 
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.PendingItemDto;
+import com.spandev.dating.dto.moderation.photo.BlockPhotoDto;
 import com.spandev.dating.dto.moderation.photo.PhotoResult;
 import com.spandev.dating.entity.User;
 
@@ -17,7 +18,7 @@ public interface PhotoModerationService {
 
     void revokeLastDecision(PendingItemDto itemDto);
 
-    void blockPhoto(Long id, User currentUser);
+    void blockPhoto(BlockPhotoDto blockPhotoDto, User currentUser);
 
     void unblockPhoto(Long id, User currentUser);
 }

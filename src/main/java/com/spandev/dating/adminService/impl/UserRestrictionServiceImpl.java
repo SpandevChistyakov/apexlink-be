@@ -6,13 +6,16 @@ import com.spandev.dating.dto.moderation.UserRestrictionDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserRestrictionHistory;
 import com.spandev.dating.enums.DeletionReason;
+import com.spandev.dating.enums.NotificationType;
 import com.spandev.dating.enums.moderation.Operation;
 import com.spandev.dating.enums.moderation.RestrictionType;
 import com.spandev.dating.events.UserEvents;
+import com.spandev.dating.events.UserNotificationEvent;
 import com.spandev.dating.events.UserRestrictionEvent;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.UserRestrictionHistoryRepository;
+import com.spandev.dating.service.iface.NotificationService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +40,8 @@ public class UserRestrictionServiceImpl implements UserRestrictionService {
     private final UserRepository userRepository;
 
     private final UserCacheService userCacheService;
+
+    private final NotificationService notificationService;
 
     private final ApplicationEventPublisher eventPublisher;
 
@@ -86,6 +91,7 @@ public class UserRestrictionServiceImpl implements UserRestrictionService {
         ).findFirst();
 
         log.debug("""
+                
                 {} restrictions found,
                 ban: {},
                 selfDelete: {}
@@ -138,14 +144,44 @@ public class UserRestrictionServiceImpl implements UserRestrictionService {
             log.debug("Clear user cache. Delete user from ES. User uuid: {}", user.getUuidId());
             userCacheService.evictProfileCache(user.getUuidId());
             eventPublisher.publishEvent(new UserEvents.UserDeletedEvent(user.getId()));
-
-            UserRestrictionEvent event = new UserRestrictionEvent()
-                    .setUserUuid(user.getUuidId())
-                    .setOperation(Operation.BLOCK);
-            eventPublisher.publishEvent(event);
+            handleBlockNotification(user, restrictionDto);
         }
 
         return status;
+    }
+
+    private void handleBlockNotification(User recipient, UserRestrictionDto restrictionDto) {
+
+        saveNotification(recipient, restrictionDto);
+
+        UserRestrictionEvent restrictionEvent = new UserRestrictionEvent()
+                .setUserUuid(recipient.getUuidId())
+                .setOperation(Operation.BLOCK);
+        eventPublisher.publishEvent(restrictionEvent);
+
+        UserNotificationEvent event = new UserNotificationEvent().setRecipientUuid(recipient.getUuidId());
+        eventPublisher.publishEvent(event);
+    }
+
+    private void saveNotification(User recipient, UserRestrictionDto restrictionDto) {
+
+        NotificationType type =
+                switch (restrictionDto.getRestrictionType()) {
+
+                    case BAN -> NotificationType.PROFILE_BLOCKED_BAN;
+                    case FREEZE_3 -> NotificationType.PROFILE_BLOCKED_3;
+                    case FREEZE_7 -> NotificationType.PROFILE_BLOCKED_7;
+                    case FREEZE_21 -> NotificationType.PROFILE_BLOCKED_21;
+                    default -> null;
+                };
+
+        notificationService.saveNewNotification(
+                recipient,
+                type,
+                restrictionDto.getReason().getId(),
+                null,
+                restrictionDto.getStaffComment()
+        );
     }
 
     private Status unblockUser(UUID userUuid, User staffUser) {
@@ -164,6 +200,7 @@ public class UserRestrictionServiceImpl implements UserRestrictionService {
         ).findFirst();
 
         log.debug("""
+                
                 {} Restrictions found,
                 ban: {},
                 selfDelete: {}
