@@ -7,14 +7,17 @@ import com.spandev.dating.dto.moderation.video.ProcessVideoDto;
 import com.spandev.dating.dto.moderation.video.VideoResult;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.VideoAnswer;
+import com.spandev.dating.enums.NotificationType;
 import com.spandev.dating.enums.moderation.AppealStatus;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.enums.moderation.HumanModerationVerdict;
 import com.spandev.dating.enums.moderation.Operation;
 import com.spandev.dating.events.PendingVideosCountChangedEvent;
+import com.spandev.dating.events.UserNotificationEvent;
 import com.spandev.dating.events.VideoModeratedEvent;
 import com.spandev.dating.repository.VideoAnswerRepository;
 import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.NotificationService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.HmacUtil;
@@ -29,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -51,6 +55,8 @@ public class VideoModerationServiceImpl implements VideoModerationService {
     private final ApplicationEventPublisher eventPublisher;
 
     private final CacheUtil cacheUtil;
+
+    private final NotificationService notificationService;
 
     @Value("${app.cache.video-url-ttl}")
     private int urlTtl;
@@ -217,12 +223,12 @@ public class VideoModerationServiceImpl implements VideoModerationService {
 
             ServerResponse<Void> response;
             VideoAnswer answer = optVideo.get();
-            UUID userUuid = answer.getUser().getUuidId();
+            User videoOwner = answer.getUser();
+            UUID userUuid = videoOwner.getUuidId();
 
             // Проверка, что видео принадлежит указанному пользователю
-            if (!userUuid.equals(request.getUserUuid())) {
+            if (!Objects.equals(userUuid, request.getUserUuid())) {
 
-                // Кто-то балуется, возможно из Postman / Swagger
                 return new ServerResponse<Void>().setStatus(Status.VIDEO_USER_MISMATCH);
             }
 
@@ -241,7 +247,7 @@ public class VideoModerationServiceImpl implements VideoModerationService {
                 response = processUnblockVideo(answer, userUuid);
             } else if (Operation.BLOCK.equals(request.getOperation())) {
 
-                response = processBlockVideo(answer, userUuid);
+                response = processBlockVideo(answer, videoOwner, request);
             } else {
 
                 return new ServerResponse<Void>().setStatus(Status.UNKNOWN_OPERATION);
@@ -254,7 +260,7 @@ public class VideoModerationServiceImpl implements VideoModerationService {
         return new ServerResponse<Void>().setStatus(Status.VIDEO_NOT_FOUND_MUST_BE_DELETED);
     }
 
-    private ServerResponse<Void> processBlockVideo(VideoAnswer answer, UUID userUuid) {
+    private ServerResponse<Void> processBlockVideo(VideoAnswer answer, User videoOwner, ProcessVideoDto request) {
 
         if (FinalModerationStatus.REJECTED.equals(answer.getFinalStatus())) {
 
@@ -266,9 +272,36 @@ public class VideoModerationServiceImpl implements VideoModerationService {
                 .setHumanVerdict(HumanModerationVerdict.REJECTED)
                 .setFinalStatus(FinalModerationStatus.REJECTED);
 
-        log.info("Video blocked. Video ID {}, User UUID {}", answer.getId(), userUuid);
-        clearUserCache(userUuid);
+        handleNotification(request, videoOwner);
+
+        log.info("Video blocked. Video ID {}, User UUID {}", answer.getId(), videoOwner.getUuidId());
+        clearUserCache(videoOwner.getUuidId());
         return new ServerResponse<Void>().setStatus(Status.VIDEO_BLOCKED);
+    }
+
+    private void handleNotification(ProcessVideoDto request, User videoOwner) {
+
+        saveNewNotification(request, videoOwner);
+        publishVideoRejectedEvent(videoOwner);
+    }
+
+    private void saveNewNotification(ProcessVideoDto request, User videoOwner) {
+
+        log.debug("About to save notification. Video rejected. Owner: {}", videoOwner.getUuidId());
+        notificationService.saveNewNotification(
+                videoOwner,
+                NotificationType.VIDEO_REJECTED,
+                request.getBlockReason().getId(),
+                null,
+                request.getStaffComment()
+        );
+    }
+
+    private void publishVideoRejectedEvent(User videoOwner) {
+
+        log.debug("About to publish event. Video rejected. Owner: {}", videoOwner.getUuidId());
+        UserNotificationEvent event = new UserNotificationEvent().setRecipientUuid(videoOwner.getUuidId());
+        eventPublisher.publishEvent(event);
     }
 
     private ServerResponse<Void> processUnblockVideo(VideoAnswer answer, UUID userUuid) {
