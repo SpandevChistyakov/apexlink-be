@@ -1,9 +1,10 @@
 package com.spandev.dating.dto.moderation;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.spandev.dating.enums.moderation.BlockTextReason;
+import com.spandev.dating.enums.moderation.Operation;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.util.UUID;
@@ -20,6 +21,8 @@ public class PendingItemDto {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String userName;
 
+    private UUID userUuid;
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer userAge;
 
@@ -29,7 +32,19 @@ public class PendingItemDto {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String fieldName;
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer fieldId;
+
     private String content;
 
+    // reject, approve
+    private String decision;
+
     private long lockedAt;
+
+    // поле обязательно при блокировке текста
+    private BlockTextReason blockReason;
+
+    // комментарий сотрудника при блокировке текста. Опционально
+    private String staffComment;
 }

@@ -14,7 +14,7 @@ public interface PhotoModerationService {
 
     ServerResponse<PendingItemDto> getPhotoToModerate(User currentUser);
 
-    void handleModeratePhoto(User currentUser, PendingItemDto itemDto, String decision);
+    void handleModeratePhoto(User currentUser, PendingItemDto itemDto);
 
     void revokeLastDecision(PendingItemDto itemDto);
 

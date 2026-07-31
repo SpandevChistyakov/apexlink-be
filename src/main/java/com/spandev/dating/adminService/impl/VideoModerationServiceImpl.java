@@ -1,6 +1,7 @@
 package com.spandev.dating.adminService.impl;
 
 import com.spandev.dating.adminService.iface.VideoModerationService;
+import com.spandev.dating.adminService.util.AdminServiceUtil;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.PendingItemDto;
 import com.spandev.dating.dto.moderation.video.ProcessVideoDto;
@@ -58,6 +59,8 @@ public class VideoModerationServiceImpl implements VideoModerationService {
 
     private final NotificationService notificationService;
 
+    private final AdminServiceUtil serviceUtil;
+
     @Value("${app.cache.video-url-ttl}")
     private int urlTtl;
 
@@ -114,7 +117,7 @@ public class VideoModerationServiceImpl implements VideoModerationService {
 
     @Override
     @Transactional
-    public void handleModerateVideo(User currentUser, PendingItemDto itemDto, String decision) {
+    public void handleModerateVideo(User currentUser, PendingItemDto itemDto) {
 
         Optional<VideoAnswer> optVideo =
                 videoRepository.findByIdWithUser(itemDto.getModerationId());
@@ -123,11 +126,14 @@ public class VideoModerationServiceImpl implements VideoModerationService {
 
         VideoAnswer video = optVideo.get();
 
-        FinalModerationStatus finalStatus = setFinalStatus(decision);
-        HumanModerationVerdict verdict = setVerdict(decision);
+        FinalModerationStatus finalStatus = setFinalStatus(itemDto.getDecision());
+        HumanModerationVerdict verdict = setVerdict(itemDto.getDecision());
         setVideo(video, finalStatus, verdict, currentUser);
 
         User user = video.getUser();
+
+        serviceUtil.handleNotification(itemDto, user, NotificationType.VIDEO_REJECTED);
+
         cacheUtil.evictVideoCache(user.getUuidId());
         eventPublisher.publishEvent(
                 new VideoModeratedEvent()

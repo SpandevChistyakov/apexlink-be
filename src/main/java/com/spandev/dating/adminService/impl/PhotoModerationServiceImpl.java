@@ -1,6 +1,7 @@
 package com.spandev.dating.adminService.impl;
 
 import com.spandev.dating.adminService.iface.PhotoModerationService;
+import com.spandev.dating.adminService.util.AdminServiceUtil;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.PendingItemDto;
 import com.spandev.dating.dto.moderation.photo.BlockPhotoDto;
@@ -57,6 +58,8 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
     private final NotificationService notificationService;
 
     private final UserCacheService userCacheService;
+
+    private final AdminServiceUtil serviceUtil;
 
     @Value("${app.cache.photo-url-ttl}")
     private int urlTtl;
@@ -116,7 +119,7 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
 
     @Override
     @Transactional
-    public void handleModeratePhoto(User currentUser, PendingItemDto itemDto, String decision) {
+    public void handleModeratePhoto(User currentUser, PendingItemDto itemDto) {
 
         Optional<UserPhoto> optPhoto =
                 photoRepository.findByIdWithUser(itemDto.getModerationId());
@@ -126,18 +129,23 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
         UserPhoto photo = optPhoto.get();
         User user = photo.getUser();
 
-        FinalModerationStatus finalStatus = setFinalStatus(decision);
-        HumanModerationVerdict verdict = setVerdict(decision);
+        FinalModerationStatus finalStatus = setFinalStatus(itemDto.getDecision());
+        HumanModerationVerdict verdict = setVerdict(itemDto.getDecision());
         photo = setPhoto(photo, finalStatus, verdict, currentUser);
 
         boolean hasOtherApprovedPhotos = hasOtherApprovedPhotos(user, photo);
         int currentPhotoVersion = user.getPhotoAccessVersion();
-        if (APPROVE.equals(decision)) {
+        if (APPROVE.equals(itemDto.getDecision())) {
 
             handleApproved(user, currentPhotoVersion, hasOtherApprovedPhotos, photo);
-        } else {
+        } else if (REJECT.equals(itemDto.getDecision())) {
 
             handleRejected(photo, user, hasOtherApprovedPhotos);
+            serviceUtil.handleNotification(itemDto, user, NotificationType.PHOTO_REJECTED);
+        } else {
+
+            log.error("Unknown decision type");
+            throw new IllegalArgumentException("Unknown decision type");
         }
 
         clearCache(user);

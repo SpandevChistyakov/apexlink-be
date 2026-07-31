@@ -21,7 +21,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             "AND (t.reportedUser.deletionReason IS NULL OR t.reportedUser.deletionReason = :reason)")
     int findComplaintsCnt(@Param("reason") DeletionReason reason);
 
-    @Query("SELECT COUNT(t.id) FROM Ticket t WHERE t.ticketStatus IN (2, 3) AND t.assignedTo.uuidId = :userUuid")
+    @Query("SELECT COUNT(t.id) FROM Ticket t WHERE t.ticketStatus = 2 AND t.assignedTo.uuidId = :userUuid")
     int findPersonalComplaintsQueueCnt(@Param("userUuid") UUID userUuid);
 
     @Query("SELECT t " +

@@ -6,6 +6,7 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.*;
 import com.spandev.dating.entity.Moderation;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.NotificationType;
 import com.spandev.dating.enums.UserField;
 import com.spandev.dating.enums.moderation.AiModerationVerdict;
 import com.spandev.dating.enums.moderation.AppealStatus;
@@ -13,11 +14,13 @@ import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.enums.moderation.HumanModerationVerdict;
 import com.spandev.dating.events.PendingTextsCountChangedEvent;
 import com.spandev.dating.events.TextModeratedEvent;
+import com.spandev.dating.events.UserNotificationEvent;
 import com.spandev.dating.exception.moderation.ModerationNotFoundException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.feign.ModerationClient;
 import com.spandev.dating.repository.ModerationRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.iface.NotificationService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
@@ -59,6 +62,8 @@ public class TextModerationServiceImpl implements TextModerationService {
     private final AdminServiceUtil adminServiceUtil;
 
     private final HmacUtil hmacUtil;
+
+    private final AdminServiceUtil serviceUtil;
 
     /**
      * Модерирует одно поле. Возвращает ModerationResult.
@@ -192,16 +197,19 @@ public class TextModerationServiceImpl implements TextModerationService {
         Moderation withUser = moderationRepository.findByIdWithUser(moderation.getId())
                 .orElseThrow(ModerationNotFoundException::new);
         User user = withUser.getUser();
+        UserField field = moderation.getFieldName();
 
         PendingItemDto dto = new PendingItemDto()
                 .setModerationId(moderation.getId())
                 .setGender(user.getGender().getId())
                 .setContentHash(withUser.getContentHash())
                 .setUserName(user.getName())
+                .setUserUuid(user.getUuidId())
                 .setUserAge((int) ChronoUnit.YEARS.between(user.getBirthDate(), LocalDate.now()))
                 .setContent(findContentField(moderation, user))
                 .setLockedAt(lockedAt.getEpochSecond())
-                .setFieldName(moderation.getFieldName().getDescription());
+                .setFieldId(field.getId())
+                .setFieldName(field.getDescription());
 
         eventPublisher.publishEvent(new PendingTextsCountChangedEvent());
 
@@ -210,11 +218,11 @@ public class TextModerationServiceImpl implements TextModerationService {
 
     @Override
     @Transactional
-    public void handleModerateText(User currentUser, PendingItemDto text, String decision) {
+    public void handleModerateText(User currentUser, PendingItemDto itemDto) {
 
-        Optional<Moderation> optModeration = moderationRepository.findByIdWithUser(text.getModerationId());
+        Optional<Moderation> optModeration = moderationRepository.findByIdWithUser(itemDto.getModerationId());
 
-        if (optModeration.isEmpty() || textChanged(text, optModeration.get())) {
+        if (optModeration.isEmpty() || textChanged(itemDto, optModeration.get())) {
 
             return;
         }
@@ -223,11 +231,11 @@ public class TextModerationServiceImpl implements TextModerationService {
         FinalModerationStatus finalStatus = null;
         HumanModerationVerdict verdict = null;
 
-        if (APPROVE.equals(decision)) {
+        if (APPROVE.equals(itemDto.getDecision())) {
 
             finalStatus = FinalModerationStatus.APPROVED;
             verdict = HumanModerationVerdict.APPROVED;
-        } else if (REJECT.equals(decision)) {
+        } else if (REJECT.equals(itemDto.getDecision())) {
 
             finalStatus = FinalModerationStatus.REJECTED;
             verdict = HumanModerationVerdict.REJECTED;
@@ -245,7 +253,15 @@ public class TextModerationServiceImpl implements TextModerationService {
                 .setLockedBy(null)
                 .setUpdatedAt(Instant.now());
 
-        String key = FIELDS_MODERATION_STATS + moderation.getUser().getUuidId();
+        User textOwner = moderation.getUser();
+
+        UserField field = UserField.fromId(itemDto.getFieldId());
+        NotificationType notificationType = UserField.ABOUT_ME.equals(field)
+                ? NotificationType.TEXT_ABOUT_ME_REJECTED
+                : NotificationType.TEXT_ABOUT_PARTNER_REJECTED;
+        serviceUtil.handleNotification(itemDto, textOwner, notificationType);
+
+        String key = FIELDS_MODERATION_STATS + textOwner.getUuidId();
         userCacheService.deleteByKeyFromRedisTemplate(key);
 
         eventPublisher.publishEvent(new TextModeratedEvent().setModeration(moderation));
@@ -254,6 +270,8 @@ public class TextModerationServiceImpl implements TextModerationService {
     @Override
     @Transactional
     public void revokeLastDecision(PendingItemDto text) {
+
+        // TODO нужно будет реализовать удаление уведомления о блокировке текста... а может и не надо. Подумать
 
         Optional<Moderation> optModeration = moderationRepository.findByIdWithUser(text.getModerationId());
 

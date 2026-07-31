@@ -24,9 +24,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
-import static com.spandev.dating.constant.Constants.APPROVE;
-import static com.spandev.dating.constant.Constants.REJECT;
-
 @Slf4j
 @RestController
 @RequestMapping("/api/moderate")
@@ -71,24 +68,13 @@ public class StaffModerateController {
     }
 
     @RequireModerator
-    @PostMapping("/approveText")
-    @Operation(description = "Одобрить текст")
+    @PostMapping("/processText")
+    @Operation(description = "Одобрить / отклонить текст")
     public ResponseEntity<ServerResponse<Void>> approveText(
             @AuthenticationPrincipal User currentUser,
             @RequestBody PendingItemDto text) {
 
-        textModerationService.handleModerateText(currentUser, text, APPROVE);
-        return new ResponseEntity<>(HttpStatus.OK);
-    }
-
-    @RequireModerator
-    @PostMapping("/rejectText")
-    @Operation(description = "Отклонить текст")
-    public ResponseEntity<ServerResponse<Void>> rejectText(
-            @AuthenticationPrincipal User currentUser,
-            @RequestBody PendingItemDto text) {
-
-        textModerationService.handleModerateText(currentUser, text, REJECT);
+        textModerationService.handleModerateText(currentUser, text);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
@@ -129,24 +115,13 @@ public class StaffModerateController {
     }
 
     @RequireModerator
-    @PostMapping("/approveDescription")
-    @Operation(description = "Одобрить описание фото")
+    @PostMapping("/processDescription")
+    @Operation(description = "Одобрить / отклонить описание фото")
     public ResponseEntity<ServerResponse<Void>> approveDescription(
             @AuthenticationPrincipal User currentUser,
             @RequestBody PendingItemDto text) {
 
-        descriptionModerationService.handleModerateDescription(currentUser, text, APPROVE);
-        return new ResponseEntity<>(HttpStatus.OK);
-    }
-
-    @RequireModerator
-    @PostMapping("/rejectDescription")
-    @Operation(description = "Отклонить описание фото")
-    public ResponseEntity<ServerResponse<Void>> rejectDescription(
-            @AuthenticationPrincipal User currentUser,
-            @RequestBody PendingItemDto text) {
-
-        descriptionModerationService.handleModerateDescription(currentUser, text, REJECT);
+        descriptionModerationService.handleModerateDescription(currentUser, text);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
@@ -186,24 +161,13 @@ public class StaffModerateController {
     }
 
     @RequireModerator
-    @PostMapping("/approvePhoto")
-    @Operation(description = "Одобрить фото")
+    @PostMapping("/processPhoto")
+    @Operation(description = "Одобрить / отклонить фото")
     public ResponseEntity<ServerResponse<Void>> approvePhoto(
             @AuthenticationPrincipal User currentUser,
             @RequestBody PendingItemDto itemDto) {
 
-        photoModerationService.handleModeratePhoto(currentUser, itemDto, APPROVE);
-        return new ResponseEntity<>(HttpStatus.OK);
-    }
-
-    @RequireModerator
-    @PostMapping("/rejectPhoto")
-    @Operation(description = "Заблокировать фото")
-    public ResponseEntity<ServerResponse<Void>> rejectPhoto(
-            @AuthenticationPrincipal User currentUser,
-            @RequestBody PendingItemDto itemDto) {
-
-        photoModerationService.handleModeratePhoto(currentUser, itemDto, REJECT);
+        photoModerationService.handleModeratePhoto(currentUser, itemDto);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
@@ -243,24 +207,13 @@ public class StaffModerateController {
     }
 
     @RequireModerator
-    @PostMapping("/approveVideo")
+    @PostMapping("/processVideo")
     @Operation(description = "Одобрить видео")
     public ResponseEntity<ServerResponse<Void>> approveVideo(
             @AuthenticationPrincipal User currentUser,
             @RequestBody PendingItemDto itemDto) {
 
-        videoModerationService.handleModerateVideo(currentUser, itemDto, APPROVE);
-        return new ResponseEntity<>(HttpStatus.OK);
-    }
-
-    @RequireModerator
-    @PostMapping("/rejectVideo")
-    @Operation(description = "Заблокировать видео")
-    public ResponseEntity<ServerResponse<Void>> rejectVideo(
-            @AuthenticationPrincipal User currentUser,
-            @RequestBody PendingItemDto itemDto) {
-
-        videoModerationService.handleModerateVideo(currentUser, itemDto, REJECT);
+        videoModerationService.handleModerateVideo(currentUser, itemDto);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 

@@ -14,7 +14,7 @@ public interface PhotoDescriptionModerationService {
 
     ServerResponse<PendingItemDto> getDescriptionToModerate(User currentUser);
 
-    void handleModerateDescription(User currentUser, PendingItemDto text, String decision);
+    void handleModerateDescription(User currentUser, PendingItemDto text);
 
     void revokeLastDecision(PendingItemDto text);
 

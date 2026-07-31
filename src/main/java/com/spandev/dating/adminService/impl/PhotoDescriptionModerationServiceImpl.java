@@ -61,6 +61,8 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
 
     private final NotificationService notificationService;
 
+    private final AdminServiceUtil serviceUtil;
+
     /**
      * Модерирует описание фото. Возвращает DescriptionResult.
      */
@@ -125,12 +127,12 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
 
     @Override
     @Transactional
-    public void handleModerateDescription(User currentUser, PendingItemDto text, String decision) {
+    public void handleModerateDescription(User currentUser, PendingItemDto itemDto) {
 
         Optional<PhotoDescriptionModeration> optModeration =
-                moderationRepository.findByIdWithUserPhotoAndUser(text.getModerationId());
+                moderationRepository.findByIdWithUserPhotoAndUser(itemDto.getModerationId());
 
-        if (optModeration.isEmpty() || textChanged(text, optModeration.get())) {
+        if (optModeration.isEmpty() || textChanged(itemDto, optModeration.get())) {
 
             return;
         }
@@ -139,11 +141,11 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
         FinalModerationStatus finalStatus = null;
         HumanModerationVerdict verdict = null;
 
-        if (APPROVE.equals(decision)) {
+        if (APPROVE.equals(itemDto.getDecision())) {
 
             finalStatus = FinalModerationStatus.APPROVED;
             verdict = HumanModerationVerdict.APPROVED;
-        } else if (REJECT.equals(decision)) {
+        } else if (REJECT.equals(itemDto.getDecision())) {
 
             finalStatus = FinalModerationStatus.REJECTED;
             verdict = HumanModerationVerdict.REJECTED;
@@ -163,6 +165,8 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
 
         User user = moderation.getUserPhoto().getUser();
 
+        serviceUtil.handleNotification(itemDto, user, NotificationType.PHOTO_DESCRIPTION_REJECTED);
+
         int currentPhotoVersion = user.getPhotoAccessVersion();
         user.setPhotoAccessVersion(currentPhotoVersion + 1);
 
@@ -173,7 +177,7 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
         userCacheService.evictProfileCache(userUuid);
         eventPublisher.publishEvent(
                 new UrlUpdateNeededEvent()
-                        .setDescriptionModerationId(text.getModerationId())
+                        .setDescriptionModerationId(itemDto.getModerationId())
         );
     }
 

@@ -14,7 +14,7 @@ public interface VideoModerationService {
 
     ServerResponse<PendingItemDto> getVideoToModerate(User currentUser);
 
-    void handleModerateVideo(User currentUser, PendingItemDto itemDto, String decision);
+    void handleModerateVideo(User currentUser, PendingItemDto itemDto);
 
     void revokeLastDecision(PendingItemDto itemDto);
 

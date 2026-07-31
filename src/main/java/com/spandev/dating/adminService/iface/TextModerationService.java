@@ -17,7 +17,7 @@ public interface TextModerationService {
 
     ServerResponse<PendingItemDto> getTextToModerate(User currentUser);
 
-    void handleModerateText(User currentUser, PendingItemDto text, String decision);
+    void handleModerateText(User currentUser, PendingItemDto text);
 
     void revokeLastDecision(PendingItemDto text);
 }
