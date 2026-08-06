@@ -1,5 +1,6 @@
 package com.spandev.dating.dto.moderation;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.spandev.dating.enums.moderation.AppealStatus;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
@@ -26,12 +27,15 @@ public class FieldModerationStatsDto {
         private FinalModerationStatus finalStatus;
 
         @JsonProperty("appealStatus")
+        @JsonInclude(JsonInclude.Include.NON_NULL)
         private AppealStatus appealStatus;
 
         @JsonProperty("appealAllowed")
+        @JsonInclude(JsonInclude.Include.NON_NULL)
         private boolean appealAllowed;
 
         @JsonProperty("timeLeft")
+        @JsonInclude(JsonInclude.Include.NON_NULL)
         private Long timeLeft;
     }
 }

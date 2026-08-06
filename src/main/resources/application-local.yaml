@@ -83,6 +83,9 @@ spring:
 # CUSTOM APP CONFIG
 # =======================================================
 app:
+  cors:
+    allowed-origins: http://localhost:3000,http://127.0.0.1:3000,http://192.168.0.51:3000
+
   # MinIO
   minio:
     endpoint: http://localhost:9000
@@ -93,6 +96,10 @@ app:
     connect-timeout: 10000
     write-timeout: 60000
     read-timeout: 10000
+
+  cookie:
+    secure: false
+    same-site: Lax
 
   # Кэши
   cache:
@@ -139,14 +146,9 @@ debezium:
 # SERVER
 # =======================================================
 server:
-  port: 8443
+  port: 8080
   host: localhost:3000
-  http-scheme: https
-  ssl:
-    enabled: true
-    key-store-type: PKCS12
-    key-store: classpath:server.p12
-    key-store-password: ${key_store_pass:}
+  http-scheme: http
 
 # =======================================================
 # LOGGING

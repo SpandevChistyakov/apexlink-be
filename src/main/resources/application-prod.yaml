@@ -55,22 +55,24 @@ spring:
             enable: true
 
 # =======================================================
-# SERVER (боевой SSL)
+# SERVER
 # =======================================================
 server:
-  port: 8443
-  host: apexlink.com
+  port: 8080
+  host: apexlink.ru
   http-scheme: https
-  ssl:
-    enabled: true
-    key-store-type: PKCS12
-    key-store: /etc/ssl/apexlink.com.p12
-    key-store-password: ${SSL_PASSWORD}
 
 # =======================================================
 # CUSTOM APP CONFIG
 # =======================================================
 app:
+  cors:
+    allowed-origins: https://apexlink.ru,https://www.apexlink.ru
+
+  cookie:
+    secure: true
+    same-site: Lax
+
   minio:
     endpoint: ${MINIO_ENDPOINT}
     access.key: ${MINIO_ACCESS_KEY}

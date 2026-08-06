@@ -24,15 +24,18 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AuthController {
 
-    @Value("${app.security.jwt.refresh-token-ttl}")
-    private Integer ttlRefreshToken;
-
-    @Value("${server.http-scheme}")
-    private String sslEnabled;
-
     private final TokenService tokenService;
 
     private final LoginService loginService;
+
+    @Value("${app.security.jwt.refresh-token-ttl}")
+    private Integer ttlRefreshToken;
+
+    @Value("${app.cookie.secure:false}")
+    private boolean cookieSecure;
+
+    @Value("${app.cookie.same-site:Lax}")
+    private String cookieSameSite;
 
     @PostMapping("/refresh")
     public ResponseEntity<ServerResponse<AuthResponse>> refreshToken(
@@ -96,14 +99,12 @@ public class AuthController {
 
     private ResponseCookie getCookie(String refreshToken, Integer ttl) {
 
-        boolean isHttps = sslEnabled.equals("https");
-
         return ResponseCookie.from("refreshToken", refreshToken)
                 .httpOnly(true)
-                .secure(isHttps)
+                .secure(cookieSecure)
                 .path("/")
                 .maxAge(ttl)
-                .sameSite(isHttps ? "None" : "Lax")
+                .sameSite(cookieSameSite)
                 .build();
     }
 

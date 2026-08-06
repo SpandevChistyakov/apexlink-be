@@ -128,7 +128,7 @@ public class SecurityConfig {
                         ).authenticated()
 
                         // === WebSocket ===
-                        .requestMatchers("/ws/**").permitAll()
+                        .requestMatchers("/ws/**", "/ws/info/**").permitAll()
 
                         // === Swagger/Actuator ===
                         .requestMatchers(
