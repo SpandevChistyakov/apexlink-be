@@ -66,7 +66,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/register/**",
                                 "/allocation/**",
-                                "/users/offer/**",
                                 "/files/url/**"
                         ).permitAll()
 
@@ -112,9 +111,8 @@ public class SecurityConfig {
                         ).authenticated()
 
                         .requestMatchers(HttpMethod.PUT,
-                                "/users/personalData",
-                                "/users/profileStatus",
-                                "/users/mainData"
+                                "/api/users/personalData",
+                                "/api/users/mainData"
                         ).authenticated()
 
                         .requestMatchers(HttpMethod.PATCH,

@@ -10,8 +10,6 @@ import org.mapstruct.Named;
 @Mapper(config = CentralMapperConfig.class)
 public interface NotificationMapper {
 
-    @Mapping(target = "operationType", ignore = true)
-    @Mapping(target = "message", ignore = true)
     @Mapping(target = "checked", source = ".", qualifiedByName = "mapToChecked")
     NotificationDto toDto(Notification notification);
 
