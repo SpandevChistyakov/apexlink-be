@@ -16,17 +16,18 @@ CREATE TABLE v1.user_photos
     uploaded_at        TIMESTAMP WITH TIME ZONE NOT NULL,
     is_avatar          BOOLEAN                  NOT NULL,
     description        VARCHAR(50),
-    ai_verdict         INTEGER,                                        -- 1(clean), 2(suspicious), 3(rejected)
-    ai_score           DECIMAL(4, 3),                                  -- 0.000–1.000
+    ai_verdict         INTEGER,                                         -- 1(clean), 2(suspicious), 3(rejected)
+    ai_score           DECIMAL(4, 3),                                   -- 0.000–1.000
     ai_checked_at      TIMESTAMP WITH TIME ZONE,
-    human_verdict      INTEGER,                                        -- 1(approved), 2(rejected)
+    human_verdict      INTEGER,                                         -- 1(approved), 2(rejected)
     human_checked_at   TIMESTAMP WITH TIME ZONE,
     human_moderator_id BIGINT,
     locked_by          BIGINT,
     locked_at          TIMESTAMP WITH TIME ZONE,
-    appeal_status      INTEGER,                                        -- 1(pending), 2(resolved)
-    final_status       INTEGER                  NOT NULL,              -- 1(approved), 2(pending), 3(rejected)
-    verified           BOOLEAN                  NOT NULL DEFAULT FALSE -- статус верификации фото
+    appeal_status      INTEGER,                                         -- 1(pending), 2(resolved)
+    final_status       INTEGER                  NOT NULL,               -- 1(approved), 2(pending), 3(rejected)
+    verified           BOOLEAN                  NOT NULL DEFAULT FALSE, -- статус верификации фото
+    for_verification   BOOLEAN                  NOT NULL DEFAULT FALSE  -- подходит ли фото для верификации
 );
 
 ALTER TABLE v1.user_photos

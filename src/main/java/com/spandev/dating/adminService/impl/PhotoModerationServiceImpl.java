@@ -131,7 +131,7 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
 
         FinalModerationStatus finalStatus = setFinalStatus(itemDto.getDecision());
         HumanModerationVerdict verdict = setVerdict(itemDto.getDecision());
-        photo = setPhoto(photo, finalStatus, verdict, currentUser);
+        photo = setPhoto(photo, finalStatus, verdict, currentUser, itemDto);
 
         boolean hasOtherApprovedPhotos = hasOtherApprovedPhotos(user, photo);
         int currentPhotoVersion = user.getPhotoAccessVersion();
@@ -182,7 +182,8 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
             UserPhoto photo,
             FinalModerationStatus finalStatus,
             HumanModerationVerdict verdict,
-            User currentUser
+            User currentUser,
+            PendingItemDto itemDto
     ) {
 
         AppealStatus appealStatus = photo.getAppealStatus() != null ? AppealStatus.RESOLVED : null;
@@ -194,7 +195,8 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
                 .setHumanVerdict(verdict)
                 .setHumanModerator(currentUser)
                 .setLockedAt(null)
-                .setLockedBy(null);
+                .setLockedBy(null)
+                .setForVerification(itemDto.isForVerification());
     }
 
     private void handleApproved(User user, int currentPhotoVersion, boolean hasOtherApprovedPhotos, UserPhoto photo) {

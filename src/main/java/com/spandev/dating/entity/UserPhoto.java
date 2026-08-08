@@ -90,4 +90,7 @@ public class UserPhoto {
     @Column(name = "verified", nullable = false)
     private Boolean verified;
 
+    @Column(name = "for_verification", nullable = false)
+    private boolean forVerification;
+
 }

@@ -2,7 +2,6 @@ package com.spandev.dating.dto.moderation;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.spandev.dating.enums.moderation.BlockTextReason;
-import com.spandev.dating.enums.moderation.Operation;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -41,6 +40,9 @@ public class PendingItemDto {
     private String decision;
 
     private long lockedAt;
+
+    // поле обязательно для фото. Подходит ли для верификации
+    private boolean forVerification;
 
     // поле обязательно при блокировке текста
     private BlockTextReason blockReason;
