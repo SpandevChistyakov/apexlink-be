@@ -34,8 +34,13 @@ public class ComplaintsScheduler {
 
         persistenceHelper.updatePersonalQueue(personalQueueTtl);
         int actualComplaintsCnt = ticketRepository.findComplaintsCnt(DeletionReason.USER_REQUEST);
+        int actualSupportCnt = ticketRepository.findSupportCnt();
 
-        log.info("Найдено {} записей в таблице tickets. Обновляем счётчики", actualComplaintsCnt);
-        eventPublisher.publishEvent(new TicketEvent().setCount(actualComplaintsCnt));
+        log.debug("Найдено {} записей в таблице tickets. Обновляем счётчики", actualComplaintsCnt);
+        eventPublisher.publishEvent(
+                new TicketEvent()
+                        .setSupportCnt(actualSupportCnt)
+                        .setComplaintsCnt(actualComplaintsCnt)
+        );
     }
 }

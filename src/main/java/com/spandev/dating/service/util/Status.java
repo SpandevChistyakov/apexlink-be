@@ -47,6 +47,8 @@ public class Status {
     public static final Status UNEXPECTED_TICKET_TYPE = new Status(400, "UNEXPECTED_TICKET_TYPE", "Невалидный тип тикета");
     public static final Status USER_DELETED = new Status(400, "USER_DELETED", "Профиль недоступен");
     public static final Status ACCESS_DENIED = new Status(400, "ACCESS_DENIED", "Действие запрещено");
+    public static final Status TEXT_LENGTH_EXCEPTION = new Status(400, "TEXT_LENGTH_EXCEPTION", "Некорректная длина текста");
+    public static final Status TEXT_SYMBOL_EXCEPTION = new Status(400, "TEXT_SYMBOL_EXCEPTION", "Текст содержит недопустимые символы");
     public static final Status NOT_VERIFIED = new Status(400, "NOT_VERIFIED", "Пользователь не верифицирован");
     public static final Status UNKNOWN_EVENT_TYPE = new Status(400, "UNKNOWN_EVENT_TYPE", "Unknown event type");
     public static final Status UNKNOWN_OPERATION = new Status(400, "UNKNOWN_OPERATION", "Неизвестная операция");
@@ -82,6 +84,7 @@ public class Status {
     public static final Status PHOTO_ALREADY_EXISTS = new Status(400, "PHOTO_ALREADY_EXISTS", "У пользователя уже есть это фото");
     public static final Status FILE_PROCESSING_ERROR = new Status(400, "FILE_PROCESSING_ERROR", "Ошибка обработки файла");
     public static final Status FILE_CORRUPTED = new Status(400, "FILE_CORRUPTED", "Файл повреждён");
+    public static final Status WRONG_TICKET_TYPE = new Status(400, "WRONG_TICKET_TYPE", "Неверный тип обращения");
     public static final Status FILE_READ_ERROR = new Status(400, "FILE_READ_ERROR", "Ошибка чтения файла");
     public static final Status NO_SUCH_ALGORITHM_EXCEPTION = new Status(400, "NO_SUCH_ALGORITHM_EXCEPTION", "Алгоритм не найден");
     public static final Status INCORRECT_TYPE_EMAIL_CONFIRMATION_TOKEN = new Status(400, "INCORRECT_TYPE_EMAIL_CONFIRMATION_TOKEN", "Неверный тип токена");
@@ -97,6 +100,7 @@ public class Status {
 
     // --- 403 Forbidden ---
     public static final Status FORBIDDEN = new Status(403, "FORBIDDEN", "Доступ запрещён");
+    public static final Status SUPPORT_REQUEST_ACCESS_DENIED = new Status(403, "SUPPORT_REQUEST_ACCESS_DENIED", "Попытка создать обращение от имени другого пользователя");
     public static final Status MESSAGES_ACCESS_DENIED = new Status(403, "MESSAGES_ACCESS_DENIED", "Доступ к переписке запрещён");
     public static final Status ILLEGAL_ACCESS_TYPE = new Status(403, "ILLEGAL_ACCESS_TYPE", "Доступ запрещен");
     public static final Status ACTION_NOT_ALLOWED_EXCEPTION = new Status(403, "ACTION_NOT_ALLOWED_EXCEPTION", "Данное действие недоступно для пользователя");

@@ -9,7 +9,7 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.FieldModerationStatsDto;
 import com.spandev.dating.dto.moderation.PendingItemDto;
 import com.spandev.dating.dto.ticket.ComplaintsCountDto;
-import com.spandev.dating.dto.ticket.ProcessComplaintDto;
+import com.spandev.dating.dto.ticket.ProcessTicketDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.service.iface.ComplaintService;
 import com.spandev.dating.service.util.FieldModerationStatsUtil;
@@ -245,11 +245,11 @@ public class StaffModerateController {
     @RequireModerator
     @GetMapping("/complaint")
     @Operation(description = "Получить очередную жалобу для работы")
-    public ResponseEntity<ServerResponse<ProcessComplaintDto>> getComplaintToModerate(
+    public ResponseEntity<ServerResponse<ProcessTicketDto>> getComplaintToModerate(
             @RequestParam boolean personalQueue,
             @AuthenticationPrincipal User currentUser) {
 
-        ServerResponse<ProcessComplaintDto> response = complaintService.getComplaintToProcess(currentUser, personalQueue);
+        ServerResponse<ProcessTicketDto> response = complaintService.getComplaintToProcess(currentUser, personalQueue);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 

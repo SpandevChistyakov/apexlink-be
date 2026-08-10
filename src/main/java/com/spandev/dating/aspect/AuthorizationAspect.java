@@ -48,6 +48,21 @@ public class AuthorizationAspect {
         return joinPoint.proceed();
     }
 
+    @Around("@annotation(com.spandev.dating.annotation.RequireSupportStaff)")
+    public Object checkSupportStaff(ProceedingJoinPoint joinPoint) throws Throwable {
+
+        User currentUser = extractUser(joinPoint);
+
+        if (!currentUser.getAccessType().hasSupportRights()) {
+            log.warn("У пользователя {} нет AccessType SUPPORT. Текущий тип: {}",
+                    currentUser.getUuidId(),
+                    currentUser.getAccessType().name());
+            throw new IllegalAccessTypeException("Только SUPPORT, ADMIN, SUPER_ADMIN имеют доступ к этому ресурсу");
+        }
+
+        return joinPoint.proceed();
+    }
+
     @Around("@annotation(com.spandev.dating.annotation.RequireAppUser)")
     public Object checkAppUser(ProceedingJoinPoint joinPoint) throws Throwable {
 

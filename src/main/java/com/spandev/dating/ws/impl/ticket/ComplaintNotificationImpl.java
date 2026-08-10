@@ -18,19 +18,29 @@ public class ComplaintNotificationImpl implements ComplaintNotification {
 
     private final TicketRepository ticketRepository;
 
-    private static final String PENDING_COMPLAINTS_CNT = "/notificationTopic/moderation/pendingComplaintsCnt";
+    private static final String PENDING_TICKETS_CNT = "/notificationTopic/moderation/pendingTicketsCnt";
 
     @Override
-    public void sendNewComplaintNotificationCnt(TicketEvent event) {
+    public void sendNewTicketNotificationCnt(TicketEvent event) {
 
-        if(event.getCount() == 0){
+        if (event.getComplaintsCnt() == 0) {
 
             int count = ticketRepository.findComplaintsCnt(DeletionReason.USER_REQUEST);
-            event.setCount(count);
+            event.setComplaintsCnt(count);
         }
 
+//        if (event.getSupportCnt() == 0) {
 
-        log.debug("Отправка нового количества ожидающих жалоб: {}", event.getCount());
-        messagingTemplate.convertAndSend(PENDING_COMPLAINTS_CNT, event.getCount());
+            int count = ticketRepository.findSupportCnt();
+            event.setSupportCnt(count);
+//        }
+
+        log.debug("""
+                
+                Sending new tickets count
+                Complaints: {},
+                Support: {}
+                """, event.getComplaintsCnt(), event.getSupportCnt());
+        messagingTemplate.convertAndSend(PENDING_TICKETS_CNT, event);
     }
 }

@@ -1,5 +1,9 @@
 package com.spandev.dating.validator.impl;
 
+import com.spandev.dating.exception.common.TextLengthException;
+import com.spandev.dating.exception.common.TextSymbolsException;
+import com.spandev.dating.exception.photo.PhotoDescriptionLengthException;
+import com.spandev.dating.exception.photo.PhotoDescriptionSymbolsException;
 import com.spandev.dating.exception.security.EmptyEndsPasswordException;
 import com.spandev.dating.exception.security.EmptyPasswordException;
 import com.spandev.dating.exception.security.PasswordContainsNotValidSymbolsException;
@@ -9,7 +13,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import static com.spandev.dating.constant.Constants.*;
+import static com.spandev.dating.constant.Constants.CONFIRM_TOKEN_LENGTH;
+import static com.spandev.dating.constant.Constants.RESERVE_NEW_USER_TOKEN_EXPIRATION_SECONDS;
 
 @Slf4j
 @Service
@@ -18,6 +23,7 @@ public class DataValidatorImpl implements DataValidator {
 
     @Override
     public boolean validateEmail(String email) {
+
         if (email == null || email.isBlank()) {
             log.warn("Email не может быть null или пустым");
             return false;
@@ -92,5 +98,23 @@ public class DataValidatorImpl implements DataValidator {
         }
 
         return true;
+    }
+
+    @Override
+    public void validateText(String text, int maxLength) {
+
+        if (text == null || text.isBlank()) {
+            return;
+        }
+
+        if (text.length() == 1 || text.length() > maxLength) {
+            log.warn("Некорректная длина текста: {}", text.length());
+            throw new TextLengthException("Некорректная длина текста: " + text.length());
+        }
+
+        if (!text.matches("^[\\p{L}\\p{N}\\p{P}\\p{S}\\x20-\\x7E]+$")) {
+            log.warn("Текст содержит недопустимые символы");
+            throw new TextSymbolsException("Текст содержит недопустимые символы");
+        }
     }
 }

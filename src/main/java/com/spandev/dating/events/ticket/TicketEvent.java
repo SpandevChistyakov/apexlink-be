@@ -1,18 +1,18 @@
 package com.spandev.dating.events.ticket;
 
 import com.spandev.dating.dto.ticket.TicketDto;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
+@Getter
+@Setter
 @Accessors(chain = true)
 public class TicketEvent {
 
     private TicketDto messageData;
 
-    private int count;
+    private int supportCnt;
+
+    private int complaintsCnt;
 }

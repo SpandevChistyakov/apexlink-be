@@ -1,7 +1,9 @@
 package com.spandev.dating.ws.impl;
 
 import com.spandev.dating.entity.User;
+import com.spandev.dating.entity.ticket.Ticket;
 import com.spandev.dating.enums.ticket.TicketStatus;
+import com.spandev.dating.enums.ticket.TicketType;
 import com.spandev.dating.events.ticket.PersonalTicketQueueEvent;
 import com.spandev.dating.events.ticket.StaffMessageEvent;
 import com.spandev.dating.events.ticket.SubtractTicketCountEvent;
@@ -14,8 +16,12 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+
+import static com.spandev.dating.constant.Constants.SUPPORT_TYPE;
 
 @Slf4j
 @Service
@@ -43,10 +49,13 @@ public class StaffMessageNotificationImpl implements StaffMessageNotification {
 
         User staffUser = event.getStaffUser();
 
-        int cnt = ticketRepository.countPersonalQueueTickets(staffUser.getUuidId(), TicketStatus.IN_PROGRESS);
-        event.setPersonalTicketCnt(cnt);
+        List<Ticket> tickets = ticketRepository.countPersonalQueueTickets(staffUser.getUuidId(), TicketStatus.IN_PROGRESS);
+        int complaintsCnt = Math.toIntExact(tickets.stream().filter(e -> e.getTicketType().equals(TicketType.COMPLAINT)).count());
+        int supportCnt = Math.toIntExact(tickets.stream().filter(e -> e.getTicketType().equals(TicketType.SUPPORT)).count());
 
-        PersonalQueue queue = new PersonalQueue().setComplaintsCount(event.getPersonalTicketCnt());
+        PersonalQueue queue = new PersonalQueue()
+                .setSupportCount(supportCnt)
+                .setComplaintsCount(complaintsCnt);
 
         String topic = String.format(PERSONAL_QUEUE, event.getStaffUser().getUuidId());
         messagingTemplate.convertAndSend(topic, queue);
@@ -55,9 +64,19 @@ public class StaffMessageNotificationImpl implements StaffMessageNotification {
     @Override
     public void sendSubtractedPersonalQueueCnt(SubtractTicketCountEvent event) {
 
-        for (Map.Entry<UUID, Integer> entry : event.getSubtractMap().entrySet()) {
+        for (Map.Entry<UUID, Map<String, Integer>> entry : event.getSubtractMap().entrySet()) {
 
-            PersonalQueue queue = new PersonalQueue().setSubtractComplaintsCount(entry.getValue());
+            PersonalQueue queue = new PersonalQueue();
+            for (Map.Entry<String, Integer> innerEntry : entry.getValue().entrySet()) {
+
+                if (Objects.equals(innerEntry.getKey(), SUPPORT_TYPE)) {
+
+                    queue.setSubtractSupportCount(innerEntry.getValue());
+                } else {
+
+                    queue.setSubtractComplaintsCount(innerEntry.getValue());
+                }
+            }
 
             String topic = String.format(PERSONAL_QUEUE, entry.getKey());
             messagingTemplate.convertAndSend(topic, queue);

@@ -21,7 +21,7 @@ public class TicketEventListener {
 
         try {
 
-            complaintNotification.sendNewComplaintNotificationCnt(event);
+            complaintNotification.sendNewTicketNotificationCnt(event);
         } catch (Exception e) {
 
             log.error("Ошибка при отправке уведомления, но жалоба уже сохранена", e);

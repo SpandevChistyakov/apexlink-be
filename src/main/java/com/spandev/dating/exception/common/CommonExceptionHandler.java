@@ -54,6 +54,24 @@ public class CommonExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(TextLengthException.class)
+    public ResponseEntity<ServerResponse<Void>> handleTextLengthException(TextLengthException e) {
+
+        log.error(e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.TEXT_LENGTH_EXCEPTION);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(TextSymbolsException.class)
+    public ResponseEntity<ServerResponse<Void>> handleTextSymbolsException(TextSymbolsException e) {
+
+        log.error(e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.TEXT_SYMBOL_EXCEPTION);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler(NoSuchAlgorithmException.class)
     public ResponseEntity<ServerResponse<Void>> handleNoSuchAlgorithmException(NoSuchAlgorithmException e) {
 

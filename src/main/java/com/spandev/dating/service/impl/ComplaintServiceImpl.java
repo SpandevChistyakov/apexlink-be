@@ -96,12 +96,12 @@ public class ComplaintServiceImpl implements ComplaintService {
 
     @Override
     @Transactional
-    public ServerResponse<ProcessComplaintDto> getComplaintToProcess(User currentUser, boolean personalQueue) {
+    public ServerResponse<ProcessTicketDto> getComplaintToProcess(User currentUser, boolean personalQueue) {
 
         Optional<Ticket> optTicket;
         optTicket = personalQueue ?
-                ticketRepository.findNextToProcessInPersonalQueue(currentUser.getId()) :
-                ticketRepository.findNextToProcess(DeletionReason.USER_REQUEST.getId());
+                ticketRepository.findNextToProcessInPersonalQueue(currentUser.getId(), TicketType.COMPLAINT.getId()) :
+                ticketRepository.findNextComplaintToProcess(DeletionReason.USER_REQUEST.getId());
 
         if (optTicket.isPresent()) {
 
@@ -110,7 +110,7 @@ public class ComplaintServiceImpl implements ComplaintService {
             if (!(ticket instanceof ComplaintTicket complaintTicket)) {
 
                 log.error("Unexpected ticket type: {}", ticket.getClass().getSimpleName());
-                return new ServerResponse<ProcessComplaintDto>()
+                return new ServerResponse<ProcessTicketDto>()
                         .setPayload(null)
                         .setStatus(Status.UNEXPECTED_TICKET_TYPE);
             }
@@ -121,7 +121,7 @@ public class ComplaintServiceImpl implements ComplaintService {
             if (profileDto == null) {
 
                 log.error("Failed to get profile for user {}", reportedUser.getUuidId());
-                return new ServerResponse<ProcessComplaintDto>().setPayload(null).setStatus(Status.USER_NOT_FOUND);
+                return new ServerResponse<ProcessTicketDto>().setPayload(null).setStatus(Status.USER_NOT_FOUND);
             }
 
             sanitizeData(profileDto);
@@ -137,9 +137,9 @@ public class ComplaintServiceImpl implements ComplaintService {
             }
 
 
-            return new ServerResponse<ProcessComplaintDto>()
+            return new ServerResponse<ProcessTicketDto>()
                     .setPayload(
-                            new ProcessComplaintDto()
+                            new ProcessTicketDto()
                                     .setUserData(userData)
                                     .setTicketUuid(complaintTicket.getUuidId())
                                     .setMessageList(messageList)
@@ -147,7 +147,7 @@ public class ComplaintServiceImpl implements ComplaintService {
                     .setStatus(Status.SUCCESS);
         }
 
-        return new ServerResponse<ProcessComplaintDto>().setPayload(null).setStatus(Status.SUCCESS);
+        return new ServerResponse<ProcessTicketDto>().setPayload(null).setStatus(Status.SUCCESS);
     }
 
     private GuiltyUserData buildUserData(

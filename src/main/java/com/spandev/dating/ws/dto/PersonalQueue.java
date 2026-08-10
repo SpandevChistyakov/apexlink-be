@@ -15,4 +15,10 @@ public class PersonalQueue {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer subtractComplaintsCount;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer supportCount;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer subtractSupportCount;
 }

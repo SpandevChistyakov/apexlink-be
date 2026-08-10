@@ -21,6 +21,10 @@ public final class Constants {
     public static final int RESERVE_NEW_USER_TOKEN_EXPIRATION_SECONDS = 300;
     public static final int REFRESH_ROTATION_INTERVAL = 86400; // 24 hours
 
+    // ==================== TICKET TYPE====================
+    public static final String SUPPORT_TYPE = "SUPPORT";
+    public static final String COMPLAINT_TYPE = "COMPLAINT";
+
     // ==================== USER STATUS ====================
     public static final String ONLINE = "ONLINE";
     public static final String WAS_JUST_ONLINE = "WAS_JUST_ONLINE";

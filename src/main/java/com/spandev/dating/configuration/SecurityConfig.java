@@ -91,7 +91,8 @@ public class SecurityConfig {
                                 "/files/**",
                                 "/api/staffChat",
                                 "/api/tickets",
-                                "/auth/logout"
+                                "/auth/logout",
+                                "/api/support"
                         ).authenticated()
 
                         .requestMatchers(HttpMethod.GET,

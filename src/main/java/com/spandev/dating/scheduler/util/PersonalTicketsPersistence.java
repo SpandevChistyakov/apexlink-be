@@ -1,6 +1,7 @@
 package com.spandev.dating.scheduler.util;
 
 import com.spandev.dating.entity.ticket.Ticket;
+import com.spandev.dating.enums.ticket.TicketType;
 import com.spandev.dating.events.ticket.SubtractTicketCountEvent;
 import com.spandev.dating.repository.TicketRepository;
 import lombok.RequiredArgsConstructor;
@@ -12,10 +13,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
+
+import static com.spandev.dating.constant.Constants.COMPLAINT_TYPE;
+import static com.spandev.dating.constant.Constants.SUPPORT_TYPE;
 
 @Service
 @Slf4j
@@ -29,26 +33,34 @@ public class PersonalTicketsPersistence {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void updatePersonalQueue(int personalQueueTtl) {
 
-        log.debug("Запущен процесс обнуления персональных очередей жалоб");
+        log.debug("Запущен процесс обнуления персональных очередей");
         Instant timePoint = Instant.now().minus(personalQueueTtl, ChronoUnit.SECONDS);
         List<Ticket> personalTickets = ticketRepository.findAllExpiredInPersonalQueue(timePoint);
 
-        if (!personalTickets.isEmpty()) {
+        if (personalTickets.isEmpty()) return;
 
-            Map<UUID, Integer> subtractMap = new HashMap<>();
-            for (Ticket t : personalTickets) {
+        // Группируем по assignedTo и ticketType, считаем количество
+        Map<UUID, Map<String, Integer>> subtractMap = personalTickets.stream()
+                .collect(Collectors.groupingBy(
+                        ticket -> ticket.getAssignedTo().getUuidId(),
+                        Collectors.groupingBy(
+                                ticket -> getTicketTypeKey(ticket.getTicketType()),
+                                Collectors.summingInt(ticket -> 1)
+                        )
+                ));
 
-                if (t.getAssignedTo() != null) {
+        // Сброс assignedTo для истёкших тикетов
+        List<Long> ticketIds = personalTickets.stream()
+                .map(Ticket::getId)
+                .toList();
+        ticketRepository.resetAssignment(ticketIds);
 
-                    UUID key = t.getAssignedTo().getUuidId();
-                    subtractMap.merge(key, 1, Integer::sum);
-                }
+        // Публикуем событие
+        eventPublisher.publishEvent(new SubtractTicketCountEvent().setSubtractMap(subtractMap));
+    }
 
-            }
+    private String getTicketTypeKey(TicketType ticketType) {
 
-            List<Long> ticketIds = personalTickets.stream().map(Ticket::getId).toList();
-            ticketRepository.resetAssignment(ticketIds);
-            eventPublisher.publishEvent(new SubtractTicketCountEvent().setSubtractMap(subtractMap));
-        }
+        return ticketType == TicketType.SUPPORT ? SUPPORT_TYPE : COMPLAINT_TYPE;
     }
 }

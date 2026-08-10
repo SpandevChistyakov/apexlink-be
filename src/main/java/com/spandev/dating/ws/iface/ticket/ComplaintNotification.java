@@ -4,5 +4,5 @@ import com.spandev.dating.events.ticket.TicketEvent;
 
 public interface ComplaintNotification {
 
-    void sendNewComplaintNotificationCnt(TicketEvent event);
+    void sendNewTicketNotificationCnt(TicketEvent event);
 }

@@ -21,6 +21,11 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             "AND (t.reportedUser.deletionReason IS NULL OR t.reportedUser.deletionReason = :reason)")
     int findComplaintsCnt(@Param("reason") DeletionReason reason);
 
+    @Query("SELECT COUNT(t.id) " +
+            "FROM SupportTicket t " +
+            "WHERE (t.ticketStatus = 1 OR (t.ticketStatus = 2 AND t.assignedTo IS NULL)) ")
+    int findSupportCnt();
+
     @Query("SELECT COUNT(t.id) FROM Ticket t WHERE t.ticketStatus = 2 AND t.assignedTo.uuidId = :userUuid")
     int findPersonalComplaintsQueueCnt(@Param("userUuid") UUID userUuid);
 
@@ -28,8 +33,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             "FROM Ticket t " +
             "JOIN FETCH t.assignedTo assigned " +
             "WHERE (t.ticketStatus = 2 OR t.ticketStatus = 3) " +
-            "AND t.updatedAt < :timePoint " +
-            "AND assigned IS NOT NULL")
+            "AND t.updatedAt < :timePoint ")
     List<Ticket> findAllExpiredInPersonalQueue(
             @Param("timePoint") Instant timePoint);
 
@@ -47,19 +51,33 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
                                   LIMIT 1
                                   FOR UPDATE SKIP LOCKED
             """, nativeQuery = true)
-    Optional<Ticket> findNextToProcess(
+    Optional<Ticket> findNextComplaintToProcess(
             @Param("reason") int reason
     );
+
+    @Query(value = """
+            SELECT t.* FROM v1.tickets t
+                                  WHERE t.ticket_type = 2 -- SUPPORT
+                                  AND (t.ticket_status = 1 OR (t.ticket_status = 2 AND t.locked_by IS NULL))
+                                  ORDER BY t.updated_at ASC
+                                  LIMIT 1
+                                  FOR UPDATE SKIP LOCKED
+            """, nativeQuery = true)
+    Optional<Ticket> findNextSupportTicketToProcess();
 
     @Query(value = """
             SELECT t.*
                         FROM v1.tickets t
                         LEFT JOIN v1.users u ON t.reported_user = u.id
                         WHERE t.ticket_status = 2
+                        AND t.ticket_type = :type
                         AND t.assigned_to = :userId
                         ORDER BY t.updated_at LIMIT 1
             """, nativeQuery = true)
-    Optional<Ticket> findNextToProcessInPersonalQueue(@Param("userId") Long userId);
+    Optional<Ticket> findNextToProcessInPersonalQueue(
+            @Param("userId") Long userId,
+            @Param("type") int type
+    );
 
     @Query("SELECT EXISTS(" +
             "SELECT 1 FROM Ticket t " +
@@ -78,7 +96,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     @Query("SELECT t " +
             "FROM Ticket t " +
-            "JOIN FETCH t.reportedUser " +
+            "LEFT JOIN FETCH t.reportedUser " +
             "WHERE t.createdBy.uuidId = :createdByUuid " +
             "ORDER BY t.updatedAt DESC")
     List<Ticket> findAllByCreatedByUuidId(@Param("createdByUuid") UUID createdByUuid);
@@ -90,11 +108,11 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             "WHERE t.uuidId = :uuidId")
     Optional<Ticket> findByUuidId(@Param("uuidId") UUID uuidId);
 
-    @Query("SELECT COUNT(t.id) " +
+    @Query("SELECT t " +
             "FROM Ticket t " +
             "WHERE t.lockedBy.uuidId = :userUuid " +
             "AND t.ticketStatus = :status")
-    int countPersonalQueueTickets(
+    List<Ticket> countPersonalQueueTickets(
             @Param("userUuid") UUID userUuid,
             @Param("status") TicketStatus status);
 

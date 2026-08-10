@@ -23,4 +23,12 @@ public class TicketExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
     }
 
+    @ExceptionHandler(WrongTicketTypeException.class)
+    public ResponseEntity<ServerResponse<Void>> handleWrongTicketType(WrongTicketTypeException e) {
+
+        log.warn(e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.MESSAGES_ACCESS_DENIED);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
 }
