@@ -1,15 +1,17 @@
 package com.spandev.dating.repository;
 
 import com.spandev.dating.entity.Notification;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.List;
 import java.util.UUID;
 
-public interface NotificationRepository extends JpaRepository<Notification, Long> {
+public interface NotificationRepository extends JpaRepository<Notification, Long>, JpaSpecificationExecutor<Notification> {
 
     @Query("SELECT COUNT(n.id) " +
             "FROM Notification n " +
@@ -18,7 +20,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     int findUnreadNotificationsCntByRecipientUuid(@Param("userUuid") UUID userUuid);
 
     @Query("SELECT n FROM Notification n WHERE n.recipient.uuidId = :uuidId ORDER BY n.readAt DESC")
-    List<Notification> findAllByRecipientUuidId(@Param("uuidId") UUID uuidId);
+    Page<Notification> findAllByRecipientUuidId(@Param("uuidId") UUID uuidId, Pageable pageable);
 
     @Modifying
     @Query("UPDATE Notification n SET n.readAt = CURRENT_TIMESTAMP WHERE n.recipient.uuidId = :userUuid")

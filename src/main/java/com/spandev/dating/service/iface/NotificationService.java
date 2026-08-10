@@ -1,15 +1,15 @@
 package com.spandev.dating.service.iface;
 
+import com.spandev.dating.dto.DataContainer;
 import com.spandev.dating.dto.NotificationDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.NotificationType;
-
-import java.util.List;
+import org.springframework.data.domain.Pageable;
 
 public interface NotificationService {
 
-    ServerResponse<List<NotificationDto>> getUserNotifications(User currentUser);
+    DataContainer<NotificationDto> getUserNotifications(User currentUser, Pageable pageable);
 
     void saveNewNotification(
             User recipient,

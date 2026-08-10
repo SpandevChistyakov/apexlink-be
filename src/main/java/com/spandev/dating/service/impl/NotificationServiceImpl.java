@@ -1,5 +1,6 @@
 package com.spandev.dating.service.impl;
 
+import com.spandev.dating.dto.DataContainer;
 import com.spandev.dating.dto.NotificationDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.Notification;
@@ -16,6 +17,8 @@ import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,12 +43,22 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional(readOnly = true)
-    public ServerResponse<List<NotificationDto>> getUserNotifications(User currentUser) {
+    public DataContainer<NotificationDto> getUserNotifications(User currentUser, Pageable pageable) {
 
-        List<Notification> notificationsList = notificationRepository.findAllByRecipientUuidId(currentUser.getUuidId());
-        List<NotificationDto> dtoList = mapToDtoList(notificationsList);
+        log.debug("""
+                
+                About to get notification page.
+                Page number: {},
+                Page size: {}
+                """, pageable.getPageNumber(), pageable.getPageSize());
 
-        return new ServerResponse<List<NotificationDto>>().setPayload(dtoList).setStatus(Status.SUCCESS);
+        Page<Notification> notifications = notificationRepository.findAllByRecipientUuidId(currentUser.getUuidId(), pageable);
+        List<NotificationDto> dtoList = mapToDtoList(notifications.getContent());
+
+        return new DataContainer<NotificationDto>()
+                .setItems(dtoList)
+                .setTotalElements(notifications.getTotalElements())
+                .setTotalPages(notifications.getTotalPages());
     }
 
     @Override
