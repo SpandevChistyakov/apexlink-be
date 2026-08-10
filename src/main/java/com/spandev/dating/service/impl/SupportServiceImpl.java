@@ -1,10 +1,7 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.dto.ticket.ProcessTicketDto;
-import com.spandev.dating.dto.ticket.SupportTicketAuthorData;
-import com.spandev.dating.dto.ticket.TicketDto;
-import com.spandev.dating.dto.ticket.TicketMessageDto;
+import com.spandev.dating.dto.ticket.*;
 import com.spandev.dating.dto.user.UserProfileDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.ticket.SupportTicket;
@@ -116,6 +113,29 @@ public class SupportServiceImpl implements SupportService {
         }
 
         return new ServerResponse<ProcessTicketDto>().setPayload(null).setStatus(Status.SUCCESS);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ServerResponse<SupportTicketsCountDto> getSupportTicketsCnt(User currentUser) {
+
+        int commonQueueCnt = ticketRepository.findSupportCnt();
+        int personalQueueCnt = ticketRepository.findPersonalQueueCnt(currentUser.getUuidId(), TicketType.SUPPORT);
+
+        log.debug("""
+                        
+                        User UUID: {},
+                        support tickets found: {},
+                        common queue: {},
+                        personal queue: {}
+                        """,
+                currentUser.getUuidId(), commonQueueCnt + personalQueueCnt, commonQueueCnt, personalQueueCnt);
+
+        SupportTicketsCountDto dto = new SupportTicketsCountDto()
+                .setCommonQueue(commonQueueCnt)
+                .setPersonalQueue(personalQueueCnt);
+
+        return new ServerResponse<SupportTicketsCountDto>().setPayload(dto);
     }
 
     private void sanitizeData(UserProfileDto dto) {

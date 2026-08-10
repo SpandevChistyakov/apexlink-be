@@ -89,6 +89,7 @@ public class ComplaintProcessServiceImpl implements ComplaintProcessService {
         String key = FIELDS_MODERATION_STATS + changeFieldStatusDto.getUserUuid();
         userCacheService.deleteByKeyFromRedisTemplate(key);
         userCacheService.evictProfileCache(changeFieldStatusDto.getUserUuid());
+        userCacheService.evictNotificationsCntCache(changeFieldStatusDto.getUserUuid());
 
         saveNotification(finalStatus, changeFieldStatusDto);
         sendNotification(finalStatus, changeFieldStatusDto);

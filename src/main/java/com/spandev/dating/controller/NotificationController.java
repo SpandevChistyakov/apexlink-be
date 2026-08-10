@@ -11,9 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -27,13 +25,26 @@ public class NotificationController {
 
     @RequireAppUser
     @GetMapping
-    @Operation(description = "Получить уведомления пользователя")
+    @Operation(description = "Получить уведомления")
     public ResponseEntity<ServerResponse<List<NotificationDto>>> getUserNotifications(
             @AuthenticationPrincipal User currentUser
     ) {
 
         ServerResponse<List<NotificationDto>> res = notificationService.getUserNotifications(currentUser);
         return new ResponseEntity<>(res, HttpStatus.OK);
+    }
+
+    @RequireAppUser
+    @PostMapping("/{notificationId}")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(description = "Отметить уведомление прочитанным")
+    public void setNotificationChecked(
+            @PathVariable Long notificationId,
+            @AuthenticationPrincipal User currentUser
+    ) {
+
+        log.debug("About to set notification checked. ID: {}", notificationId);
+        notificationService.setNotificationChecked(notificationId, currentUser);
     }
 
     @RequireAppUser

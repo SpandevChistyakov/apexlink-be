@@ -5,13 +5,17 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.Notification;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.NotificationType;
+import com.spandev.dating.events.UserNotificationEvent;
+import com.spandev.dating.exception.common.EntityNotFoundException;
 import com.spandev.dating.mapper.NotificationMapper;
 import com.spandev.dating.repository.NotificationRepository;
 import com.spandev.dating.service.iface.NotificationService;
+import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.BlockDataMapper;
 import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +33,10 @@ public class NotificationServiceImpl implements NotificationService {
     private final NotificationMapper mapper;
 
     private final BlockDataMapper blockDataMapper;
+
+    private final UserCacheService cacheService;
+
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional(readOnly = true)
@@ -79,7 +87,31 @@ public class NotificationServiceImpl implements NotificationService {
         log.debug("About to set all notifications of user {} checked", currentUser.getUuidId());
         notificationRepository.setAllReadByUser(currentUser.getUuidId());
 
+        cacheService.evictNotificationsCntCache(currentUser.getUuidId());
+        eventPublisher.publishEvent(
+                new UserNotificationEvent()
+                        .setRecipientUuid(currentUser.getUuidId())
+        );
+
         return new ServerResponse<Void>().setStatus(Status.SUCCESS);
+    }
+
+    @Override
+    @Transactional
+    public void setNotificationChecked(Long notificationId, User currentUser) {
+
+        int updated = notificationRepository.markAsRead(notificationId, currentUser.getId());
+        if (updated == 0) {
+
+            log.warn("Notification not found. ID: {}", notificationId);
+            throw new EntityNotFoundException("Notification not found");
+        }
+
+        cacheService.evictNotificationsCntCache(currentUser.getUuidId());
+        eventPublisher.publishEvent(
+                new UserNotificationEvent()
+                        .setRecipientUuid(currentUser.getUuidId())
+        );
     }
 
     private List<NotificationDto> mapToDtoList(List<Notification> notificationsList) {

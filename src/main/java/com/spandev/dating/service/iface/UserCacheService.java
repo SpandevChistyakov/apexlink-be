@@ -19,7 +19,7 @@ public interface UserCacheService {
 
     void evictProfileCache(UUID uuid);
 
-    // URLS для страниц галерея, гости, вы нравитесь, вам нравятся, взаимные симпатии
+    // URLS для страниц галерея, гости
     UserInteractionUrlsDto getPreviewGalleryUrlsFromCache(User viewer);
 
     // заблюренные URLS для страницы вы нравитесь для пользователя без премиум подписки
@@ -38,6 +38,8 @@ public interface UserCacheService {
     Map<Long, UserInteractionUrlsDto> getPreviewUrlsBatch(List<User> users);
 
     void evictVideoCache(UUID uuid);
+
+    void evictNotificationsCntCache(UUID uuid);
 
     void deleteByKeyFromRedisTemplate(String cacheKey);
 

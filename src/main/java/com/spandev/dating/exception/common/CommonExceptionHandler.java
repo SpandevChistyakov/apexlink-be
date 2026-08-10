@@ -18,6 +18,15 @@ import java.security.NoSuchAlgorithmException;
 @ControllerAdvice
 public class CommonExceptionHandler {
 
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<ServerResponse<Void>> handleEntityNotFound(EntityNotFoundException e) {
+
+        log.warn(e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.ENTITY_NOT_FOUND);
+        return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+    }
+
     @ExceptionHandler(ActionNotAllowedException.class)
     public ResponseEntity<ServerResponse<Void>> handleActionNotAllowed(ActionNotAllowedException e) {
 

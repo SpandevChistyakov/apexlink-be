@@ -17,9 +17,15 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
             "AND n.readAt IS NULL")
     int findUnreadNotificationsCntByRecipientUuid(@Param("userUuid") UUID userUuid);
 
-    List<Notification> findAllByRecipientUuidId(UUID uuidId);
+    @Query("SELECT n FROM Notification n WHERE n.recipient.uuidId = :uuidId ORDER BY n.readAt DESC")
+    List<Notification> findAllByRecipientUuidId(@Param("uuidId") UUID uuidId);
 
     @Modifying
     @Query("UPDATE Notification n SET n.readAt = CURRENT_TIMESTAMP WHERE n.recipient.uuidId = :userUuid")
     void setAllReadByUser(@Param("userUuid") UUID userUuid);
+
+    @Modifying
+    @Query("UPDATE Notification n SET n.readAt = CURRENT_TIMESTAMP WHERE n.id = :id AND n.recipient.id = :userId")
+    int markAsRead(@Param("id") Long id,
+                   @Param("userId") Long userId);
 }

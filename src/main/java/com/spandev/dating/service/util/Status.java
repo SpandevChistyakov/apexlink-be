@@ -106,7 +106,7 @@ public class Status {
     public static final Status ACTION_NOT_ALLOWED_EXCEPTION = new Status(403, "ACTION_NOT_ALLOWED_EXCEPTION", "Данное действие недоступно для пользователя");
 
     // --- 404 Not Found ---
-    public static final Status NOT_FOUND = new Status(404, "NOT_FOUND", "Ресурс не найден");
+    public static final Status ENTITY_NOT_FOUND = new Status(404, "ENTITY_NOT_FOUND", "Ресурс не найден");
     public static final Status MODERATION_NOT_FOUND = new Status(404, "MODERATION_NOT_FOUND", "Запись не найдена");
     public static final Status PHOTO_DESCRIPTION_NOT_FOUND = new Status(404, "PHOTO_DESCRIPTION_NOT_FOUND", "Описание не найдено. Возможно оно было удалено");
     public static final Status SESSION_NOT_FOUND = new Status(404, "SESSION_NOT_FOUND", "Сессия не найдена");

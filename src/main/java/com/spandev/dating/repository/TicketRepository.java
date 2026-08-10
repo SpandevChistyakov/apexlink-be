@@ -3,6 +3,7 @@ package com.spandev.dating.repository;
 import com.spandev.dating.entity.ticket.Ticket;
 import com.spandev.dating.enums.DeletionReason;
 import com.spandev.dating.enums.ticket.TicketStatus;
+import com.spandev.dating.enums.ticket.TicketType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -26,8 +27,14 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             "WHERE (t.ticketStatus = 1 OR (t.ticketStatus = 2 AND t.assignedTo IS NULL)) ")
     int findSupportCnt();
 
-    @Query("SELECT COUNT(t.id) FROM Ticket t WHERE t.ticketStatus = 2 AND t.assignedTo.uuidId = :userUuid")
-    int findPersonalComplaintsQueueCnt(@Param("userUuid") UUID userUuid);
+    @Query("SELECT COUNT(t.id) " +
+            "FROM Ticket t " +
+            "WHERE t.ticketStatus = 2 " +
+            "AND t.ticketType = :ticketType " +
+            "AND t.assignedTo.uuidId = :userUuid")
+    int findPersonalQueueCnt(
+            @Param("userUuid") UUID userUuid,
+            @Param("ticketType") TicketType ticketType);
 
     @Query("SELECT t " +
             "FROM Ticket t " +

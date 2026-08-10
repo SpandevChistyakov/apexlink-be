@@ -1,10 +1,10 @@
 package com.spandev.dating.controller;
 
 import com.spandev.dating.annotation.RequireAppUser;
-import com.spandev.dating.annotation.RequireModerator;
 import com.spandev.dating.annotation.RequireSupportStaff;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.ticket.ProcessTicketDto;
+import com.spandev.dating.dto.ticket.SupportTicketsCountDto;
 import com.spandev.dating.dto.ticket.TicketDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.service.iface.SupportService;
@@ -44,6 +44,16 @@ public class SupportController {
             @AuthenticationPrincipal User currentUser) {
 
         ServerResponse<ProcessTicketDto> response = supportService.getTicketToProcess(currentUser, personalQueue);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @RequireSupportStaff
+    @GetMapping("/cnt")
+    @Operation(description = "Получить количество обращений в поддержку из общей очереди, ожидающих реакции")
+    public ResponseEntity<ServerResponse<SupportTicketsCountDto>> getCntComplaintsToModerate(
+            @AuthenticationPrincipal User currentUser) {
+
+        ServerResponse<SupportTicketsCountDto> response = supportService.getSupportTicketsCnt(currentUser);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }

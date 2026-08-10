@@ -20,4 +20,6 @@ public interface NotificationService {
     );
 
     ServerResponse<Void> setAllRead(User currentUser);
+
+    void setNotificationChecked(Long notificationId, User currentUser);
 }

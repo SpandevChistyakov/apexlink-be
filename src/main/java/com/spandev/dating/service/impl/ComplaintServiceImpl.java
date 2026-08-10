@@ -76,7 +76,7 @@ public class ComplaintServiceImpl implements ComplaintService {
     public ServerResponse<ComplaintsCountDto> getComplaintsCnt(User currentUser) {
 
         int commonQueueCnt = ticketRepository.findComplaintsCnt(DeletionReason.USER_REQUEST);
-        int personalQueueCnt = ticketRepository.findPersonalComplaintsQueueCnt(currentUser.getUuidId());
+        int personalQueueCnt = ticketRepository.findPersonalQueueCnt(currentUser.getUuidId(), TicketType.COMPLAINT);
 
         log.debug("""
                         

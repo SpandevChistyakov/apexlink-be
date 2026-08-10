@@ -409,6 +409,13 @@ public class UserCacheServiceImpl implements UserCacheService {
     }
 
     @Override
+    public void evictNotificationsCntCache(UUID userUuid) {
+
+        evictWithFallback("notificationsCnt", userUuid.toString(),
+                () -> cacheUtil.evictNotificationsCntCache(userUuid));
+    }
+
+    @Override
     public void evictAllProfilesCache() {
 
         evictWithFallback("profiles", "allEntries", cacheUtil::evictAllProfilesCache);
