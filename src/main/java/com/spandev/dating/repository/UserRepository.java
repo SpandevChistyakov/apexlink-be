@@ -2,6 +2,7 @@ package com.spandev.dating.repository;
 
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.AccessType;
+import com.spandev.dating.enums.DeletionReason;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -30,8 +31,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     List<User> findAllByUuidIdIn(List<UUID> userUuids);
 
-    @Query("SELECT u FROM User u WHERE u.anonymizedAt IS NULL AND u.deletedAt < :delPoint")
-    List<User> findAllToAnonymize(@Param("delPoint") Instant delPoint);
+    @Query("SELECT u " +
+            "FROM User u " +
+            "WHERE u.anonymizedAt IS NULL " +
+            "AND u.deletionReason IS NOT NULL " +
+            "AND u.deletionReason <> :delReason " +
+            "AND u.deletedAt < :delPoint")
+    List<User> findAllToAnonymize(
+            @Param("delPoint") Instant delPoint,
+            @Param("delReason") DeletionReason delReason);
 
     boolean existsByAccessType(AccessType accessType);
 
@@ -40,4 +48,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT u FROM User u LEFT JOIN FETCH u.deletedBy WHERE u.uuidId = :uuidId")
     Optional<User> findByUuidWithDeletedBy(@Param("uuidId") UUID uuidId);
+
+    @Query("SELECT u " +
+            "FROM User u " +
+            "WHERE u.accessType = :accessType " +
+            "AND u.anonymizedAt IS NULL " +
+            "AND u.deletedAt IS NULL " +
+            "AND u.deletionReason IS NULL " +
+            "AND u.lastActive < :timePoint")
+    List<User> findAllNotActive(
+            @Param("timePoint") long timePoint,
+            @Param("accessType") AccessType accessType);
 }

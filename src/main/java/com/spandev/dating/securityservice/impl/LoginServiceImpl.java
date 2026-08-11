@@ -6,6 +6,7 @@ import com.spandev.dating.dto.security.CredentialsDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserRestrictionHistory;
 import com.spandev.dating.entity.UserSession;
+import com.spandev.dating.enums.DeletionReason;
 import com.spandev.dating.enums.moderation.RestrictionType;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.security.BadCredentialsException;
@@ -13,6 +14,7 @@ import com.spandev.dating.repository.UserRestrictionHistoryRepository;
 import com.spandev.dating.repository.UserSessionRepository;
 import com.spandev.dating.securityservice.iface.LoginService;
 import com.spandev.dating.securityservice.iface.SecurityUtilService;
+import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserSessionService;
 import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
@@ -45,6 +47,8 @@ public class LoginServiceImpl implements LoginService {
 
     private final UserSessionService sessionService;
 
+    private final UserCacheService userCacheService;
+
     private final UserSessionRepository sessionRepository;
 
     private final UserRestrictionHistoryRepository restrictionRepository;
@@ -75,8 +79,29 @@ public class LoginServiceImpl implements LoginService {
 
         List<UserRestrictionHistory> restrictionList = restrictionRepository.findAllActiveByUserId(user.getId());
 
+
+        if (restrictionList.isEmpty()) {
+
+            if (user.getDeletionReason() != null && DeletionReason.NO_ACTIVITY.equals(user.getDeletionReason())) {
+
+                // если пользователь долгое время (app.user.days-before-deactivate) был неактивен,
+                // то у него установлен DeletionReason.NO_ACTIVITY
+                // в RestrictionHistory это не отображается
+                // при логине восстанавливаем
+                user
+                        .setDeletedBy(null)
+                        .setDeletionReason(null)
+                        .setDeletedAt(null);
+
+                authResponse
+                        .setProfileBlocked(false);
+
+                applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+                userCacheService.evictProfileCache(user.getUuidId());
+            }
+        }
         // если есть записи об ограничениях пользователя
-        if (!restrictionList.isEmpty()) {
+        else {
 
             // активный бан
             Optional<UserRestrictionHistory> optBan = restrictionList.stream()

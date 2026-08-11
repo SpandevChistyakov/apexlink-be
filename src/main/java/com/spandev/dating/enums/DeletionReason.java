@@ -16,7 +16,11 @@ public enum DeletionReason {
     FAKE_ACCOUNT(3, "Фейковый аккаунт"),
     INAPPROPRIATE_BEHAVIOR(4, "Неподобающее поведение"),
     UNDERAGE(5, "Несовершеннолетний"),
-    DUPLICATE_ACCOUNT(6, "Повторный аккаунт");
+    DUPLICATE_ACCOUNT(6, "Повторный аккаунт"),
+
+    // устанавливается только в шедулере после периода неактивности
+    // модератор не может установить DeletionReason.NO_ACTIVITY
+    NO_ACTIVITY(7, "Отсутствие активности");
 
     private static final Map<Integer, DeletionReason> BY_ID = new HashMap<>();
 

@@ -70,6 +70,8 @@ app:
   # USER PROPERTIES
   user:
     max-photos: 6
+    days-before-deactivate: 60
+    no-active-deactivate: 0 30 3 * * *
 
   # PHOTOS
   photos:
