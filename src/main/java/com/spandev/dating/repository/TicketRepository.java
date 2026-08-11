@@ -141,4 +141,14 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             @Param("ticketStatus") String ticketStatus,
             Pageable pageable
     );
+
+    @Query("SELECT t " +
+            "FROM Ticket t " +
+            "JOIN FETCH t.createdBy u " +
+            "WHERE t.updatedAt < :timePoint " +
+            "AND t.ticketStatus = :status")
+    List<Ticket> findAllExpired(
+            @Param("timePoint") Instant timePoint,
+            @Param("status") TicketStatus status
+    );
 }

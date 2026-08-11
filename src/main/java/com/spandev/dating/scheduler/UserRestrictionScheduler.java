@@ -67,6 +67,7 @@ public class UserRestrictionScheduler {
                 UserRestrictionHistory selfDelete = optionalSelfDeleted.get();
 
                 log.debug("""
+                        
                         User self deleted.
                         Setting user fields:
                         deletedBy: user {},

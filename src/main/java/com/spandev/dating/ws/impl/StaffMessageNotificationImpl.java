@@ -4,10 +4,12 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.ticket.Ticket;
 import com.spandev.dating.enums.ticket.TicketStatus;
 import com.spandev.dating.enums.ticket.TicketType;
+import com.spandev.dating.events.ticket.AutoCloseTicketEvent;
 import com.spandev.dating.events.ticket.PersonalTicketQueueEvent;
 import com.spandev.dating.events.ticket.StaffMessageEvent;
 import com.spandev.dating.events.ticket.SubtractTicketCountEvent;
 import com.spandev.dating.repository.TicketRepository;
+import com.spandev.dating.service.iface.UserService;
 import com.spandev.dating.ws.dto.PersonalQueue;
 import com.spandev.dating.ws.iface.ticket.StaffMessageNotification;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +23,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
+import static com.spandev.dating.constant.Constants.OFFLINE;
 import static com.spandev.dating.constant.Constants.SUPPORT_TYPE;
 
 @Slf4j
@@ -32,6 +35,8 @@ public class StaffMessageNotificationImpl implements StaffMessageNotification {
 
     private final TicketRepository ticketRepository;
 
+    private final UserService userService;
+
     private static final String NEW_TICKET_MESSAGES_CNT = "/notificationTopic/user/%s/newTicketMessagesCnt";
 
     private static final String PERSONAL_QUEUE = "/notificationTopic/moderation/%s/personalQueue";
@@ -39,8 +44,25 @@ public class StaffMessageNotificationImpl implements StaffMessageNotification {
     @Override
     public void sendNewTicketMessagesCnt(StaffMessageEvent event) {
 
-        String topic = String.format(NEW_TICKET_MESSAGES_CNT, event.getRecipientUuid());
-        messagingTemplate.convertAndSend(topic, event.getNewMessagesCnt());
+        send(event.getRecipientUuid(), event.getNewMessagesCnt());
+    }
+
+    @Override
+    public void sendNewTicketMessagesCnt(AutoCloseTicketEvent event) {
+
+        send(event.getRecipientUuid(), event.getNewMessagesCnt());
+    }
+
+    private void send(UUID recipientUuid, int msgCnt) {
+
+        String userOnlineStatus = userService.getLastActive(recipientUuid);
+        if (OFFLINE.equals(userOnlineStatus)) {
+
+            return;
+        }
+
+        String topic = String.format(NEW_TICKET_MESSAGES_CNT, recipientUuid);
+        messagingTemplate.convertAndSend(topic, msgCnt);
     }
 
     @Override
