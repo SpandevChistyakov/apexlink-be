@@ -4,6 +4,8 @@ import com.spandev.dating.entity.ticket.Ticket;
 import com.spandev.dating.enums.DeletionReason;
 import com.spandev.dating.enums.ticket.TicketStatus;
 import com.spandev.dating.enums.ticket.TicketType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -103,13 +105,6 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     @Query("SELECT t " +
             "FROM Ticket t " +
-            "LEFT JOIN FETCH t.reportedUser " +
-            "WHERE t.createdBy.uuidId = :createdByUuid " +
-            "ORDER BY t.updatedAt DESC")
-    List<Ticket> findAllByCreatedByUuidId(@Param("createdByUuid") UUID createdByUuid);
-
-    @Query("SELECT t " +
-            "FROM Ticket t " +
             "JOIN FETCH t.createdBy " +
             "LEFT JOIN FETCH t.assignedTo " +
             "WHERE t.uuidId = :uuidId")
@@ -128,4 +123,22 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             "SET t.assignedTo = NULL, t.lockedAt = NULL, t.lockedBy = NULL, t.ticketStatus = 2 " +
             "WHERE t.id IN :ticketIds")
     void resetAssignment(@Param("ticketIds") List<Long> ticketIds);
+
+    @Query("SELECT t FROM Ticket t " +
+            "LEFT JOIN TicketMessage tm ON tm.ticket.id = t.id " +
+            "AND tm.checked = FALSE " +
+            "AND tm.sender.uuidId != :createdBy " +
+            "WHERE t.createdBy.uuidId = :createdBy " +
+            "AND (" +
+            "    :ticketStatus = 'ALL' OR " +
+            "    (:ticketStatus = 'OPEN' AND t.ticketStatus != 5) OR " +
+            "    (:ticketStatus = 'CLOSED' AND t.ticketStatus = 5)" +
+            ") " +
+            "GROUP BY t.id " +
+            "ORDER BY COUNT(tm.id) DESC, t.createdAt DESC")
+    Page<Ticket> findAllSortedByUnread(
+            @Param("createdBy") UUID createdBy,
+            @Param("ticketStatus") String ticketStatus,
+            Pageable pageable
+    );
 }

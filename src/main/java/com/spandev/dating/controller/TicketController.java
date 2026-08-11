@@ -2,6 +2,7 @@ package com.spandev.dating.controller;
 
 import com.spandev.dating.annotation.RequireAppUser;
 import com.spandev.dating.annotation.RequireModerator;
+import com.spandev.dating.dto.DataContainer;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.notifications.StaffMessagesDto;
 import com.spandev.dating.dto.ticket.CloseTicketDataDto;
@@ -15,6 +16,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -36,12 +39,13 @@ public class TicketController {
     @PostMapping
     @RequireAppUser
     @Operation(description = "Получить список тикетов по категории все/открытые/закрытые")
-    public ResponseEntity<ServerResponse<List<UserTicketDto>>> getTicketList(
+    public ResponseEntity<DataContainer<UserTicketDto>> getTicketList(
+            @ParameterObject Pageable pageable,
             @RequestBody UserTicketDto ticketDto,
             @AuthenticationPrincipal User currentUser
     ) {
 
-        ServerResponse<List<UserTicketDto>> res = ticketService.fetchTickets(currentUser, ticketDto);
+        DataContainer<UserTicketDto> res = ticketService.fetchTickets(currentUser, ticketDto, pageable);
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 

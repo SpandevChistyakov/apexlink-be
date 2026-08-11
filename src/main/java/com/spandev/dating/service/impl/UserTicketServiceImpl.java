@@ -1,5 +1,6 @@
 package com.spandev.dating.service.impl;
 
+import com.spandev.dating.dto.DataContainer;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.ticket.CloseTicketDataDto;
 import com.spandev.dating.dto.ticket.FullTicketDataForUser;
@@ -17,13 +18,17 @@ import com.spandev.dating.service.iface.UserTicketService;
 import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static com.spandev.dating.constant.Constants.ALL;
 
 @Slf4j
 @Service
@@ -40,19 +45,19 @@ public class UserTicketServiceImpl implements UserTicketService {
 
     @Override
     @Transactional(readOnly = true)
-    public ServerResponse<List<UserTicketDto>> fetchTickets(User currentUser, UserTicketDto ticketDto) {
+    public DataContainer<UserTicketDto> fetchTickets(User currentUser, UserTicketDto ticketDto, Pageable pageable) {
 
         log.debug("About to get all user tickets");
         checkAccessGranted(currentUser, ticketDto);
 
-        List<UserTicketDto> dtoList = new ArrayList<>();
-        List<Ticket> ticketList = ticketRepository.findAllByCreatedByUuidId(ticketDto.getCreatedBy());
+        Page<Ticket> tickets = getTickets(ticketDto, pageable);
+        log.debug("Got all user tickets data from DB. List size: {}", tickets.getTotalElements());
 
-        log.debug("Got all user tickets data from DB. List size: {}", ticketList.size());
-
-        List<Long> ticketIds = ticketList.stream().map(Ticket::getId).toList();
+        List<Long> ticketIds = tickets.getContent().stream().map(Ticket::getId).toList();
         Map<Long, Integer> unreadCntMap = getUnreadCountsByTicketIds(ticketIds, currentUser);
-        for (Ticket ticket : ticketList) {
+        List<UserTicketDto> dtoList = new ArrayList<>();
+
+        for (Ticket ticket : tickets.getContent()) {
 
             UserTicketDto dto = ticketMapper.toDto(ticket);
             int unreadMessages = Math.toIntExact(unreadCntMap.get(ticket.getId()) != null ? unreadCntMap.get(ticket.getId()) : 0L);
@@ -62,7 +67,10 @@ public class UserTicketServiceImpl implements UserTicketService {
 
         log.debug("Tickets mapped to DTO successfully");
 
-        return new ServerResponse<List<UserTicketDto>>().setStatus(Status.SUCCESS).setPayload(dtoList);
+        return new DataContainer<UserTicketDto>()
+                .setItems(dtoList)
+                .setTotalElements(tickets.getTotalElements())
+                .setTotalPages(tickets.getTotalPages());
     }
 
     private void checkAccessGranted(User currentUser, UserTicketDto ticketDto) {
@@ -77,6 +85,16 @@ public class UserTicketServiceImpl implements UserTicketService {
                     ticketDto.getCreatedBy(), currentUser.getUuidId());
             throw new AccessDeniedException("Attempt to access tickets belonging to another user");
         }
+    }
+
+    private Page<Ticket> getTickets(UserTicketDto ticketDto, Pageable pageable) {
+
+        String status = ticketDto.getTicketStatus();
+        if (status == null || status.isEmpty()) {
+            status = ALL;
+        }
+
+        return ticketRepository.findAllSortedByUnread(ticketDto.getCreatedBy(), status, pageable);
     }
 
     @Override
