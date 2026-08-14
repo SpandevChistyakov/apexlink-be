@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Getter
@@ -20,6 +21,8 @@ public class WSMessageDto {
     private int chatMsgCnt;
 
     private Boolean delivered;
+
+    private Instant createdAt;
 
     private UUID clientMessageId;
 }

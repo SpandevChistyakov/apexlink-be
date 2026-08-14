@@ -97,7 +97,6 @@ public class UserCacheServiceImpl implements UserCacheService {
     @Transactional
     public UserProfileDto buildProfileDto(UUID uuid, User currentUser) {
 
-        log.info("Пошел в базу за пользователем");
         User user = getUser(uuid);
 
         if (!currentUser.getUuidId().equals(uuid) &&
@@ -323,11 +322,15 @@ public class UserCacheServiceImpl implements UserCacheService {
         String galleryMb2x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_MB_2X, interactionUrlTtl);
         String galleryMb3x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.GALLERY_MB_3X, interactionUrlTtl);
 
+        // При переходе в интерфейс чата нужен превью
+        String thumbnail2x = cacheUtil.generatePhotoUrl(userUuid, mainPhoto, PhotoSize.THUMB_DT_2X, interactionUrlTtl);
+
         urlsDto
                 .setDt2x(galleryDt2x)
                 .setDt3x(galleryDt3x)
                 .setMb2x(galleryMb2x)
-                .setMb3x(galleryMb3x);
+                .setMb3x(galleryMb3x)
+                .setTm2x(thumbnail2x);
     }
 
     private void enrichBlurredUrlsDto(UUID userUuid, UserPhoto mainPhoto, UserInteractionUrlsDto urlsDto) {

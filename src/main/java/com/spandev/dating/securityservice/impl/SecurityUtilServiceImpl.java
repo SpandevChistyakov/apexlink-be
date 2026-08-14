@@ -89,8 +89,12 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
                 .withExpiresAt(validity);
 
         if (AccessType.APP_USER.equals(user.getAccessType())) {
+
             String premium = user.getPremium().isAfter(Instant.now()) ? "y" : "n";
             builder.withClaim("premium", premium);
+
+            String verified = user.getVerified() ? "y" : "n";
+            builder.withClaim("verified", verified);
         }
 
         return builder.sign(algorithm);

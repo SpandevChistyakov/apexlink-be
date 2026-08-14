@@ -121,6 +121,7 @@ app:
     black-list-ttl: 3600            # 1 час
     ticket-messages-cnt-ttl: 86400  # 24 часа
     notifications-cnt-ttl: 86400    # 24 часа
+    thumbnail-url-ttl: 600          # 10 минут
     favorite-list-ttl: 900          # 15 минут
 
 # =======================================================

@@ -7,6 +7,7 @@ import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.enums.moderation.AppealStatus;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
+import com.spandev.dating.exception.photo.PhotoNotFoundException;
 import com.spandev.dating.exception.photo.UserHasNoPhotoException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.model.RecoveryStatusCache;
@@ -23,6 +24,7 @@ import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -196,6 +198,14 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
         ServerResponse<String> response = new ServerResponse<String>().setPayload(headerAvaUrl2x).setStatus(Status.SUCCESS);
         return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @Override
+    @Cacheable(value = "thumbnailUrl", key = "{#userUuid}")
+    public String getThumbnailLink(UUID userUuid) {
+
+        UserPhoto photo = photoRepository.findMainPhotoByUserUuid(userUuid).orElseThrow(PhotoNotFoundException::new);
+        return cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_2X, urlTtl);
     }
 
     private void setPhotoUrls(User user, Map<String, Map<String, String>> photos, String breakPoint) {

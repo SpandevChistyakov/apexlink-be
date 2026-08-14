@@ -1,10 +1,13 @@
 package com.spandev.dating.repository;
 
 import com.spandev.dating.entity.Message;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -45,4 +48,88 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
             ORDER BY m.message_type, m.created_at DESC
             """, nativeQuery = true)
     List<Object[]> findSystemChatPreviewsRaw(@Param("userId") Long userId, @Param("enumId") int enumId);
+
+    @Modifying
+    @Query("UPDATE Message m " +
+            "SET m.checked = TRUE " +
+            "WHERE m.initiator.uuidId = :initiator " +
+            "AND m.recipient.uuidId = :recipient")
+    void setAllReadByInitiatorAndRecipient(
+            @Param("initiator") UUID initiator,
+            @Param("recipient") UUID recipient
+    );
+
+    @Query(value = """
+            WITH ranked_messages AS (
+                SELECT 
+                    m.initiator_id,
+                    m.content,
+                    m.message_type,
+                    m.created_at,
+                    m.checked,
+                    u.name AS user_name,
+                    u.uuid_id AS user_uuid,
+                    u.birth_date AS birth_date,
+                    LEAST(m.recipient_id, m.initiator_id) AS chat_left,
+                    GREATEST(m.recipient_id, m.initiator_id) AS chat_right,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY LEAST(m.recipient_id, m.initiator_id), 
+                                     GREATEST(m.recipient_id, m.initiator_id)
+                        ORDER BY m.created_at DESC
+                    ) AS rn
+                FROM v1.messages m
+                JOIN v1.users u ON u.id = (
+                    CASE 
+                        WHEN m.initiator_type != 2 AND m.initiator_id = :userId THEN m.recipient_id
+                        WHEN m.initiator_type != 2 AND m.initiator_id != :userId THEN m.initiator_id
+                        ELSE m.recipient_id
+                    END
+                )
+                WHERE m.recipient_id = :userId 
+                   OR m.initiator_id = :userId
+            )
+            SELECT 
+                rm.initiator_id,
+                rm.content,
+                rm.message_type,
+                rm.created_at,
+                rm.checked,
+                rm.user_name,
+                rm.user_uuid,
+                rm.birth_date,
+                (SELECT COUNT(*) 
+                 FROM v1.messages m2 
+                 WHERE m2.recipient_id = :userId 
+                   AND LEAST(m2.recipient_id, m2.initiator_id) = rm.chat_left
+                   AND GREATEST(m2.recipient_id, m2.initiator_id) = rm.chat_right
+                   AND m2.checked = false
+                ) AS unread_cnt
+            FROM ranked_messages rm
+            WHERE rm.rn = 1
+            ORDER BY rm.created_at DESC
+            """,
+            nativeQuery = true)
+    List<Object[]> findChatPreviewsRaw(@Param("userId") Long userId);
+
+    @Query("SELECT m " +
+            "FROM Message m " +
+            "WHERE (m.initiator.uuidId = :uuid1 AND m.recipient.uuidId = :uuid2) " +
+            "OR (m.initiator.uuidId = :uuid2 AND m.recipient.uuidId = :uuid1) " +
+            "ORDER BY m.createdAt DESC")
+    List<Message> findFirstPage(
+            @Param("uuid1") UUID uuid1,
+            @Param("uuid2") UUID uuid2,
+            Pageable pageable);
+
+    @Query("SELECT m " +
+            "FROM Message m " +
+            "WHERE ((m.initiator.uuidId = :uuid1 AND m.recipient.uuidId = :uuid2) " +
+            "OR (m.initiator.uuidId = :uuid2 AND m.recipient.uuidId = :uuid1)) " +
+            "AND m.createdAt < :cursor " +
+            "ORDER BY m.createdAt DESC")
+    List<Message> findNextPage(
+            @Param("uuid1") UUID uuid1,
+            @Param("uuid2") UUID uuid2,
+            @Param("cursor") Instant cursor,
+            Pageable pageable);
 }

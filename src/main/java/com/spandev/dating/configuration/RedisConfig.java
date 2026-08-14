@@ -57,6 +57,9 @@ public class RedisConfig {
     @Value("${app.cache.notifications-cnt-ttl}")
     private int notificationsCntTtl;
 
+    @Value("${app.cache.thumbnail-url-ttl}")
+    private int thumbnailUrlTtl;
+
     @Bean
     public JedisConnectionFactory jedisConnectionFactory() {
 
@@ -123,6 +126,7 @@ public class RedisConfig {
         cacheConfigs.put("videos", defaultConfig.entryTtl(Duration.ofSeconds(videoUrlTtl)));
         cacheConfigs.put("interactionUrls", defaultConfig.entryTtl(Duration.ofSeconds(interactionUrls)));
         cacheConfigs.put("interactionBlurredUrls", defaultConfig.entryTtl(Duration.ofSeconds(interactionUrls)));
+        cacheConfigs.put("thumbnailUrl", defaultConfig.entryTtl(Duration.ofSeconds(thumbnailUrlTtl)));
         cacheConfigs.put("userRights", defaultConfig.entryTtl(Duration.ofMinutes(10)));
 
         CacheManager cacheManager = RedisCacheManager.builder(jedisConnectionFactory())

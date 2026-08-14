@@ -1,5 +1,6 @@
 package com.spandev.dating.listeners;
 
+import com.spandev.dating.events.ChatMessagesReadEvent;
 import com.spandev.dating.events.MessageEvent;
 import com.spandev.dating.repository.OutboxMessageRepository;
 import com.spandev.dating.ws.iface.WebSocketNotificationService;
@@ -36,5 +37,12 @@ public class MessageEventListener {
 
             log.error("Ошибка при отправке уведомления, но лайк уже сохранен", e);
         }
+    }
+
+    @Async("notificationExecutor")
+    @TransactionalEventListener(ChatMessagesReadEvent.class)
+    public void handleMessageEvent(ChatMessagesReadEvent event) {
+
+        notificationService.sendChatReadNotification(event);
     }
 }

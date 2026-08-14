@@ -29,6 +29,9 @@ public class KafkaChatMessage {
     @JsonProperty("initiator_type")
     private InitiatorType initiatorType;
 
+    @JsonProperty("client_message_id")
+    private UUID clientMessageId;
+
     private String content;
 
     @JsonProperty("message_type")

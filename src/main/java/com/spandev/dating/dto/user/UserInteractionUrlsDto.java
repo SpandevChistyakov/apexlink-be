@@ -23,4 +23,5 @@ public class UserInteractionUrlsDto implements Serializable {
 
     private String mb3x;
 
+    private String tm2x;
 }

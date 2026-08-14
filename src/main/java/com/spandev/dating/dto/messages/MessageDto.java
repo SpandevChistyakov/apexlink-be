@@ -1,5 +1,9 @@
 package com.spandev.dating.dto.messages;
 
+import com.spandev.dating.enums.messages.InitiatorType;
+import com.spandev.dating.enums.messages.MessageType;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -11,15 +15,20 @@ import java.util.UUID;
 @Accessors(chain = true)
 public class MessageDto {
 
+    @NotNull(message = "ChatId cannot be null")
     private UUID chatId; // UUID пользователя
 
+    @NotNull(message = "ClientMessageId cannot be null")
     private UUID clientMessageId;
 
+    @NotBlank(message = "Content cannot be empty")
     private String content;
 
-    private String initiatorType;
+    @NotNull(message = "InitiatorType cannot be null")
+    private InitiatorType initiatorType;
 
-    private String messageType;
+    @NotNull(message = "MessageType cannot be null")
+    private MessageType messageType;
 
     private Long answerTo;
 }

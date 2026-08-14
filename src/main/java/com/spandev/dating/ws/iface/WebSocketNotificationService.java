@@ -1,5 +1,6 @@
 package com.spandev.dating.ws.iface;
 
+import com.spandev.dating.events.ChatMessagesReadEvent;
 import com.spandev.dating.events.UserNotificationEvent;
 import com.spandev.dating.service.kafka.dto.KafkaChatMessage;
 import com.spandev.dating.service.kafka.dto.ViewProfileNotificationDto;
@@ -13,4 +14,6 @@ public interface WebSocketNotificationService {
     void sendNewUserNotification(UserNotificationEvent event);
 
     void broadcastToAll(String message);
+
+    void sendChatReadNotification(ChatMessagesReadEvent event);
 }

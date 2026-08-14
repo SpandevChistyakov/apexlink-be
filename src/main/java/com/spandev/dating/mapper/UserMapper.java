@@ -86,10 +86,11 @@ public abstract class UserMapper {
 
     @Mapping(target = "actionTime", ignore = true)
     @Mapping(target = "urls", ignore = true)
-    @Mapping(target = "onlineStatus", ignore = true)
+    @Mapping(target = "lastActive", ignore = true)
     @Mapping(target = "premium", source = "user", qualifiedByName = "mapToPremium")
     @Mapping(target = "age", source = "user.birthDate", qualifiedByName = "mapToAge")
     @Mapping(target = "picsCnt", ignore = true)
+    @Mapping(target = "gender", source = "gender", qualifiedByName = "mapToIntGender")
     @Mapping(target = "mainCity", source = "user", qualifiedByName = "toMainCityName")
     @Mapping(target = "secondaryCities", source = "user", qualifiedByName = "toSecondaryCitiesName")
     public abstract UserInteractionDto toUserInteractionDto(User user);

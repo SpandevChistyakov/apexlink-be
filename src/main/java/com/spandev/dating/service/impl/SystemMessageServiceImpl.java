@@ -87,7 +87,7 @@ public class SystemMessageServiceImpl implements SystemMessageService {
                 .setClientMessageId(msgDto.getClientMessageId())
                 .setInitiatorType(InitiatorType.SYSTEM)
                 .setContent(msgDto.getContent())
-                .setMessageType(MessageType.valueOf(msgDto.getMessageType()))
+                .setMessageType(msgDto.getMessageType())
                 .setAnswerTo(null)
                 .setCreatedAt(Instant.now())
                 .setChecked(false);

@@ -72,7 +72,7 @@ public class FetchFavoriteServiceImpl implements FetchFavoriteService {
 
             dtoUser
                     .setPicsCnt(photoCnt)
-                    .setOnlineStatus(onlineStatus)
+                    .setLastActive(onlineStatus)
                     .setUrls(urls)
                     .setActionTime(favorite.getCreatedAt());
 

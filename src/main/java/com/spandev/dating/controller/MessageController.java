@@ -1,24 +1,28 @@
 package com.spandev.dating.controller;
 
-import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.dto.messages.ChatPreview;
-import com.spandev.dating.dto.messages.MessageDto;
+import com.spandev.dating.annotation.RequireAppUser;
+import com.spandev.dating.dto.messages.*;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.service.iface.ChatService;
 import com.spandev.dating.service.iface.UserMessageService;
-import com.spandev.dating.service.util.Status;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @RestController
+@Validated
 @RequestMapping("/api/messages")
 @RequiredArgsConstructor
 public class MessageController {
@@ -28,27 +32,103 @@ public class MessageController {
     private final ChatService chatService;
 
     @PostMapping
+    @RequireAppUser
+    @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Обработка сообщения", description = "Эндпоинт для отправки сообщения")
-    public ResponseEntity<ServerResponse<Void>> sendMessage(
-            @RequestBody MessageDto msgDto,
-            @AuthenticationPrincipal User currentUser) {
+    public void sendMessage(@RequestBody @Valid MessageDto msgDto, @AuthenticationPrincipal User currentUser) {
 
-        ServerResponse<Void> response = new ServerResponse<Void>().setStatus(Status.SUCCESS);
+        log.debug("""
+                        
+                        About to send message.
+                        ClientMessageId: {},
+                        Sender: {},
+                        Recipient: {}
+                        """,
+                msgDto.getClientMessageId(),
+                currentUser.getUuidId(),
+                msgDto.getChatId()
+        );
+
         messageService.processMessage(msgDto, currentUser);
-
-        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @GetMapping("/chatPreview")
+    @RequireAppUser
+    @GetMapping("/asideChatsPreview")
     @Operation(summary = "Получить список превью сообщений", description = "Получить список превью сообщений")
-    public ResponseEntity<ServerResponse<List<ChatPreview>>> getChatPreviewList(@AuthenticationPrincipal User currentUser) {
+    public ResponseEntity<List<ChatPreview>> getChatPreviewList(@AuthenticationPrincipal User currentUser) {
 
+        log.debug("About to get chat previews. User: {}", currentUser.getUuidId());
         List<ChatPreview> resList = chatService.getChatPreviewList(currentUser);
 
-        ServerResponse<List<ChatPreview>> response = new ServerResponse<List<ChatPreview>>()
-                .setPayload(resList)
-                .setStatus(Status.SUCCESS);
+        return ResponseEntity.ok(resList);
+    }
 
-        return new ResponseEntity<>(response, HttpStatus.OK);
+    @RequireAppUser
+    @GetMapping
+    @Operation(summary = "Получить сообщения чата", description = "Получить сообщения чата")
+    public ResponseEntity<ChatMessagesResponse> getMessages(
+            @ParameterObject @Valid ChatRequestParams params,
+            @AuthenticationPrincipal User currentUser) {
+
+        log.debug("""
+                        
+                        About to get chat messages.
+                        User: {},
+                        ChatId: {},
+                        Cursor: {}
+                        """,
+                currentUser.getUuidId(),
+                params.getChatId(),
+                params.getCursor()
+        );
+        ChatMessagesResponse chatData = messageService.getChatMessages(params, currentUser);
+
+        return ResponseEntity.ok(chatData);
+    }
+
+    @RequireAppUser
+    @GetMapping("/chatMateData/{chatId}")
+    @Operation(summary = "Получить данные собеседника текущего чата",
+            description = "Получить данные собеседника текущего чата для превью в хедере интерфейса чата")
+    public ResponseEntity<ChatMateData> getChatMateData(
+            @PathVariable @NotNull(message = "chatId cannot be null") UUID chatId,
+            @AuthenticationPrincipal User currentUser) {
+
+        log.debug("""
+                        
+                        About to get chatMate data.
+                        User: {},
+                        ChatMate user: {}
+                        """,
+                currentUser.getUuidId(),
+                chatId
+        );
+        ChatMateData chatMateData = messageService.getChatMateData(chatId, currentUser);
+
+        return ResponseEntity.ok(chatMateData);
+    }
+
+    @RequireAppUser
+    @GetMapping("/unread/total")
+    @Operation(summary = "Получить общее количество непрочитанных сообщений пользователя",
+            description = "Получить общее количество непрочитанных сообщений пользователя")
+    public ResponseEntity<Integer> getUnreadTotal(@AuthenticationPrincipal User currentUser) {
+
+        log.debug("About to get unread messages count. User: {}", currentUser.getUuidId());
+        int totalUnread = messageService.getUnreadTotal(currentUser);
+
+        return ResponseEntity.ok(totalUnread);
+    }
+
+    @RequireAppUser
+    @PostMapping("/{chatId}")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Отметить сообщения чата как прочитанные", description = "Отметить сообщения чата как прочитанные")
+    public void setMessagesRead(
+            @PathVariable @NotNull(message = "chatId cannot be null") UUID chatId,
+            @AuthenticationPrincipal User currentUser) {
+
+        log.debug("Marking messages as read. User: {}, ChatId: {}", currentUser.getUuidId(), chatId);
+        messageService.setMessagesRead(chatId, currentUser);
     }
 }

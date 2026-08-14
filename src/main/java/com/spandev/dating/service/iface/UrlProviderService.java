@@ -13,4 +13,6 @@ public interface UrlProviderService {
 
     ResponseEntity<ServerResponse<String>> getHeaderAvatarUrl(User currentUser);
 
+    String getThumbnailLink(UUID userUuid);
+
 }

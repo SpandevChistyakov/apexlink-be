@@ -24,6 +24,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -145,6 +148,11 @@ public class UserUtil {
                 return favoriteRepository.countByUserUuidId(currentUser.getUuidId());
             }
         }
+    }
+
+    public int getFullYears(LocalDate birthDate) {
+
+        return Period.between(birthDate, LocalDate.now(ZoneId.of("UTC"))).getYears();
     }
 
     public UserProfileDto getUserProfileDto(UUID profileOwnerUuid, User currentUser) {

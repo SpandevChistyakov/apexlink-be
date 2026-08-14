@@ -154,7 +154,7 @@ public class GuestServiceImpl implements GuestService {
             userInteractionDto.setPicsCnt(photoCnt);
 
             userInteractionDto
-                    .setOnlineStatus(onlineStatus)
+                    .setLastActive(onlineStatus)
                     .setUrls(urls)
                     .setActionTime(view.getViewedAt());
 

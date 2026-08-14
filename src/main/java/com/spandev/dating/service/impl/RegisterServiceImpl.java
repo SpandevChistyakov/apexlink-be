@@ -160,7 +160,7 @@ public class RegisterServiceImpl implements RegisterService {
 
         MessageDto messageDto = new MessageDto()
                 .setClientMessageId(UUID.randomUUID())
-                .setMessageType(MessageType.ADMINISTRATION.name())
+                .setMessageType(MessageType.ADMINISTRATION)
                 .setContent("Holas, " + newUser.getName())
                 .setChatId(newUser.getUuidId());
         messageService.processMessage(messageDto, true);

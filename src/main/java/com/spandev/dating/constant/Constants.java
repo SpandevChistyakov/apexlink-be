@@ -69,6 +69,8 @@ public final class Constants {
 
     // ==================== MESSAGES ====================
     public static final int MSG_MAX_LENGTH = 2000;
+    public static final int CHAT_PAGE_SIZE = 30;
+    public static final int CHAT_BAR_PREVIEW_SIZE = 30; // количество превью в боковом баре в интерфейсе чата
 
     // ==================== TICKETS ====================
     public static final String OPEN = "open";

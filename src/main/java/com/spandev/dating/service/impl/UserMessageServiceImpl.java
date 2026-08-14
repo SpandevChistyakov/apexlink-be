@@ -1,27 +1,34 @@
 package com.spandev.dating.service.impl;
 
-import com.spandev.dating.dto.messages.MessageDto;
+import com.spandev.dating.dto.messages.*;
 import com.spandev.dating.entity.Message;
 import com.spandev.dating.entity.OutboxMessage;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.enums.messages.InitiatorType;
-import com.spandev.dating.enums.messages.MessageType;
+import com.spandev.dating.events.ChatMessagesReadEvent;
 import com.spandev.dating.exception.message.MessageTooLongException;
 import com.spandev.dating.exception.message.SelfMessageException;
 import com.spandev.dating.exception.user.UserNotFoundException;
+import com.spandev.dating.mapper.MessageMapper;
 import com.spandev.dating.repository.MessageRepository;
 import com.spandev.dating.repository.OutboxMessageRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.iface.UrlProviderService;
 import com.spandev.dating.service.iface.UserMessageService;
+import com.spandev.dating.service.iface.UserService;
 import com.spandev.dating.service.util.MapperUtil;
+import com.spandev.dating.service.util.UserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.*;
 
+import static com.spandev.dating.constant.Constants.CHAT_PAGE_SIZE;
 import static com.spandev.dating.constant.Constants.MSG_MAX_LENGTH;
 
 @Slf4j
@@ -36,6 +43,16 @@ public class UserMessageServiceImpl implements UserMessageService {
     private final UserRepository userRepository;
 
     private final MapperUtil mapperUtil;
+
+    private final MessageMapper messageMapper;
+
+    private final UserService userService;
+
+    private final UserUtil userUtil;
+
+    private final UrlProviderService urlProviderService;
+
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * Обрабатывает входящее сообщение от пользователя и сохраняет его в базу данных.
@@ -65,6 +82,183 @@ public class UserMessageServiceImpl implements UserMessageService {
         saveOutboxMsg(msg);
     }
 
+    /**
+     * Отметить сообщения чата как прочитанные.
+     * <p>
+     * При вызове этого метода:
+     * <ul>
+     *   <li>Все непрочитанные сообщения в чате между текущим пользователем и пользователем с UUID = {@code chatId} помечаются как прочитанные ({@code checked = true})</li>
+     *   <li>После успешного обновления отправляется WebSocket-уведомление отправителю (пользователю с UUID = {@code chatId}) о том, что сообщения были прочитаны</li>
+     * </ul>
+     *
+     * <p>
+     * <b>Важно:</b> данный метод вызывается автоматически если ЭТОТ чат открыт у текущего пользователя на фронтенде в момент отправки сообщения отправителем.
+     * Если у текущего пользователя открыт чат, то новое сообщение сразу становится прочитанным,
+     * а отправитель получает уведомление об изменении статуса сообщения на {@code checked}.
+     *
+     * @param chatId      UUID пользователя-собеседника (отправителя сообщений)
+     * @param currentUser текущий авторизованный пользователь (получатель сообщений)
+     */
+    @Override
+    @Transactional
+    public void setMessagesRead(UUID chatId, User currentUser) {
+
+        messageRepository.setAllReadByInitiatorAndRecipient(chatId, currentUser.getUuidId());
+        eventPublisher.publishEvent(
+                new ChatMessagesReadEvent()
+                        .setChatId(currentUser.getUuidId())
+                        .setRecipient(chatId)
+        );
+    }
+
+    /**
+     * Получить сообщения чата с пагинацией.
+     * <p>
+     * Метод возвращает список сообщений между текущим пользователем и указанным собеседником.
+     * Поддерживается курсорная пагинация на основе времени создания сообщения ({@code createdAt}).
+     * </p>
+     *
+     * <p>
+     * <b>Алгоритм работы:</b>
+     * <ol>
+     *   <li>Проверка, что пользователь не пытается получить сообщения из чата с самим собой</li>
+     *   <li>Определение направления загрузки:
+     *     <ul>
+     *       <li>Если {@code cursor == null} — первая загрузка (последние N сообщений)</li>
+     *       <li>Если {@code cursor != null} — подгрузка старых сообщений (до указанного курсора)</li>
+     *     </ul>
+     *   </li>
+     *   <li>Запрос в БД с размером страницы CHAT_PAGE_SIZE + 1 (добавляем 1 для определения наличия следующих страниц)</li>
+     *   <li>Формирование ответа:
+     *     <ul>
+     *       <li>Если получено больше CHAT_PAGE_SIZE сообщений — устанавливается {@code nextCursor} и {@code hasMore = true}</li>
+     *       <li>Иначе — {@code hasMore = false}, курсор отсутствует</li>
+     *     </ul>
+     *   </li>
+     *   <li>Маппинг сущностей {@link Message} в {@link ChatMessageDto}</li>
+     *   <li>Подсчёт непрочитанных сообщений в этом чате</li>
+     *   <li>Отметка всех сообщений как прочитанных (где текущий пользователь — получатель)</li>
+     *   <li>Публикация события {@link ChatMessagesReadEvent} для WebSocket-уведомления отправителю</li>
+     * </ol>
+     * </p>
+     *
+     * <p>
+     * <b>Важно:</b> после загрузки сообщений все они автоматически помечаются как прочитанные,
+     * а отправитель получает уведомление через WebSocket.
+     * </p>
+     *
+     * @param params      параметры запроса:
+     *                    <ul>
+     *                      <li>{@code chatId} — UUID собеседника (обязательный)</li>
+     *                      <li>{@code cursor} — время последнего загруженного сообщения (опционально, {@code null} для первой загрузки)</li>
+     *                    </ul>
+     * @param currentUser текущий авторизованный пользователь
+     * @return {@link ChatMessagesResponse} — объект, содержащий:
+     * <ul>
+     *   <li>{@code messages} — список сообщений (не более CHAT_PAGE_SIZE шт.)</li>
+     *   <li>{@code nextCursor} — курсор для следующей загрузки ({@code null}, если сообщений больше нет)</li>
+     *   <li>{@code hasMore} — {@code true}, если есть ещё сообщения для подгрузки</li>
+     *   <li>{@code unreadMessagesCnt} — количество непрочитанных сообщений в этом чате (до их отметки).
+     *   Это нужно на фронте, чтобы из общего количества непрочитанных вычесть количество непрочитанных этого чата</li>
+     * </ul>
+     * @throws IllegalArgumentException если {@code chatId} равен {@code currentUser.getUuidId()} (попытка получить чат с самим собой)
+     * @see ChatRequestParams
+     * @see ChatMessagesResponse
+     * @see ChatMessageDto
+     * @see MessageRepository#findFirstPage(UUID, UUID, Pageable)
+     * @see MessageRepository#findNextPage(UUID, UUID, Instant, Pageable)
+     * @see MessageRepository#findChatMsgCnt(UUID, UUID)
+     * @see MessageRepository#setAllReadByInitiatorAndRecipient(UUID, UUID)
+     */
+    @Override
+    @Transactional
+    public ChatMessagesResponse getChatMessages(ChatRequestParams params, User currentUser) {
+
+        UUID chatId = params.getChatId();
+        baseCheck(chatId, currentUser);
+        ChatMessagesResponse response = new ChatMessagesResponse();
+        Instant cursor = params.getCursor();
+
+        List<Message> messages;
+        Pageable pageable = PageRequest.of(0, CHAT_PAGE_SIZE + 1);
+
+        UUID uuid1 = params.getChatId();
+        UUID uuid2 = currentUser.getUuidId();
+
+        if (cursor == null) {
+            messages = messageRepository.findFirstPage(uuid1, uuid2, pageable);
+        } else {
+            messages = messageRepository.findNextPage(uuid1, uuid2, cursor, pageable);
+        }
+
+        if (messages.size() > CHAT_PAGE_SIZE) {
+            Instant nextCursor = messages.get(CHAT_PAGE_SIZE - 1).getCreatedAt();
+            messages = messages.subList(0, CHAT_PAGE_SIZE);
+            response
+                    .setNextCursor(nextCursor)
+                    .setHasMore(true);
+        } else {
+            response
+                    .setNextCursor(null)
+                    .setHasMore(false);
+        }
+
+        List<ChatMessageDto> dtos = messages.stream().map(messageMapper::toDto).toList();
+        response.setMessages(dtos);
+        log.debug("Messages mapped, response arranged. {}", response);
+
+        int unreadCntInChat = messageRepository.findChatMsgCnt(currentUser.getUuidId(), params.getChatId());
+        response.setUnreadMessagesCnt(unreadCntInChat);
+
+        // помечаем все как прочитанные, где текущий пользователь является получателем
+        messageRepository.setAllReadByInitiatorAndRecipient(uuid1, uuid2);
+        eventPublisher.publishEvent(
+                new ChatMessagesReadEvent()
+                        .setChatId(currentUser.getUuidId())
+                        .setRecipient(chatId)
+        );
+
+        return response;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ChatMateData getChatMateData(UUID chatId, User currentUser) {
+
+        baseCheck(chatId, currentUser);
+        User chatMate = userRepository.findByUuidId(chatId).orElseThrow(UserNotFoundException::new);
+        String lastActive = userService.getLastActive(chatId);
+        int age = userUtil.getFullYears(chatMate.getBirthDate());
+        String chatMateAva = urlProviderService.getThumbnailLink(chatId);
+
+        return new ChatMateData()
+                .setChatId(chatId)
+                .setName(chatMate.getName())
+                .setAge(age)
+                .setGender(chatMate.getGender().getId())
+                .setChatMateAva(chatMateAva)
+                .setLastActive(lastActive);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public int getUnreadTotal(User currentUser) {
+
+        log.debug("About to fetch total unread messages count of user {}", currentUser.getUuidId());
+        int unreadCnt = messageRepository.countUncheckedByUserUuid(currentUser.getUuidId());
+        log.debug("{} unread messages found for user {}", unreadCnt, currentUser.getUuidId());
+
+        return unreadCnt;
+    }
+
+    private void baseCheck(UUID chatId, User currentUser) {
+
+        if (Objects.equals(chatId, currentUser.getUuidId())) {
+
+            throw new IllegalArgumentException("Cannot get messages from chat with yourself. User UUID: " + chatId);
+        }
+    }
+
     private void checkIfMsgPostAllowed(MessageDto msgDto, User currentUser) {
 
         if (msgDto.getChatId().equals(currentUser.getUuidId())) {
@@ -80,6 +274,7 @@ public class UserMessageServiceImpl implements UserMessageService {
 
     private Message saveMsg(MessageDto msgDto, User currentUser) {
 
+        Instant createdAt = Instant.now();
         Map<String, User> users = getUsers(msgDto, currentUser);
         Message answerToMsg = getAnswerToMsg(msgDto.getAnswerTo());
 
@@ -87,11 +282,11 @@ public class UserMessageServiceImpl implements UserMessageService {
                 .setRecipient(users.get("recipient"))
                 .setInitiator(users.get("initiator"))
                 .setClientMessageId(msgDto.getClientMessageId())
-                .setInitiatorType(InitiatorType.valueOf(msgDto.getInitiatorType()))
+                .setInitiatorType(msgDto.getInitiatorType())
                 .setContent(msgDto.getContent())
-                .setMessageType(MessageType.valueOf(msgDto.getMessageType()))
+                .setMessageType(msgDto.getMessageType())
                 .setAnswerTo(answerToMsg)
-                .setCreatedAt(Instant.now())
+                .setCreatedAt(createdAt)
                 .setChecked(false);
 
         return messageRepository.save(msg);
@@ -160,12 +355,12 @@ public class UserMessageServiceImpl implements UserMessageService {
         payload.put("client_message_id", String.valueOf(msg.getClientMessageId()));
         payload.put("recipient_id", msg.getRecipient().getUuidId().toString());
         payload.put("initiator_id", msg.getInitiator().getUuidId().toString());
-        payload.put("initiator_type", msg.getInitiatorType().name());
+        payload.put("initiator_type", msg.getInitiatorType().getId());
         payload.put("content", msg.getContent());
-        payload.put("message_type", msg.getMessageType().name());
+        payload.put("message_type", msg.getMessageType().getId());
         payload.put("answer_to", msg.getAnswerTo() != null ? msg.getAnswerTo().getId() : null);
         payload.put("checked", false);
-        payload.put("created_at", Instant.now().toString());
+        payload.put("created_at", msg.getCreatedAt().toString());
 
         return payload;
     }

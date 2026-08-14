@@ -28,11 +28,15 @@ public class ChatPreview {
 
         private String name;
 
+        private UUID uuid;
+
         private int age;
 
         private String avatarUrl;
 
-        private String onlineStatus;
+        private String lastActive;
+
+        private boolean favorite;
     }
 
     @Getter

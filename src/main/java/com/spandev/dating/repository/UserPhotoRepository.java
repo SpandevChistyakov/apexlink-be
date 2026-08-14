@@ -75,6 +75,9 @@ public interface UserPhotoRepository extends JpaRepository<UserPhoto, Long> {
     @Query("SELECT u FROM UserPhoto u WHERE u.user.id = :userId AND u.isAvatar = true")
     Optional<UserPhoto> findMainPhotoByUserId(@Param("userId") Long userId);
 
+    @Query("SELECT u FROM UserPhoto u WHERE u.user.uuidId = :uuid AND u.isAvatar = true")
+    Optional<UserPhoto> findMainPhotoByUserUuid(@Param("uuid") UUID uuid);
+
     @Query("SELECT up FROM UserPhoto up JOIN FETCH up.user u " +
             "WHERE u.uuidId IN :uuids AND up.isAvatar = true AND up.finalStatus = :status")
     List<UserPhoto> findMainPhotosByUserIdsAndStatus(@Param("uuids") List<UUID> uuids, @Param("status") FinalModerationStatus status);

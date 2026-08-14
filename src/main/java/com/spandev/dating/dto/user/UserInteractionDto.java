@@ -45,6 +45,6 @@ public class UserInteractionDto {
     private List<String> secondaryCities;
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    private String onlineStatus;
+    private String lastActive;
 
 }

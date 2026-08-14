@@ -17,6 +17,12 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
             "AND f.targetUser.uuidId = :targetUuid")
     Optional<Favorite> findByUserUuidAndTargetUserUuid(@Param("uuidId") UUID uuidId, @Param("targetUuid") UUID targetUuid);
 
+    @Query("SELECT CASE WHEN COUNT(f) > 0 THEN true ELSE false END " +
+            "FROM Favorite f " +
+            "WHERE f.user.uuidId = :uuidId " +
+            "AND f.targetUser.uuidId = :targetUuid")
+    boolean isUserInFavorites(@Param("uuidId") UUID uuidId, @Param("targetUuid") UUID targetUuid);
+
     @Query("SELECT COUNT(f.id) " +
             "FROM Favorite f " +
             "WHERE f.targetUser.deletedAt IS NULL " +

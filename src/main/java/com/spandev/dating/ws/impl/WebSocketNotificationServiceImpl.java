@@ -1,6 +1,7 @@
 package com.spandev.dating.ws.impl;
 
 import com.spandev.dating.dto.messages.WSMessageDto;
+import com.spandev.dating.events.ChatMessagesReadEvent;
 import com.spandev.dating.events.UserNotificationEvent;
 import com.spandev.dating.repository.MessageRepository;
 import com.spandev.dating.repository.NotificationRepository;
@@ -49,8 +50,8 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
         UUID recipientUuid = messageData.getRecipient();
         int recipientMsgCnt = getUncheckedMsgCnt(recipientUuid);
 
-        notifyRecipient(recipientUuid, initiatorUuid, messageData.getContent(), recipientMsgCnt);
-        notifyInitiator(initiatorUuid, recipientUuid);
+        notifyRecipient(recipientUuid, initiatorUuid, messageData, recipientMsgCnt);
+        notifyInitiator(initiatorUuid, recipientUuid, messageData);
     }
 
     @Override
@@ -71,7 +72,7 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
         log.info("Notification sent for user {}", recipientUuid);
     }
 
-    private void notifyInitiator(UUID initiatorUuid, UUID recipientUuid) {
+    private void notifyInitiator(UUID initiatorUuid, UUID recipientUuid, KafkaChatMessage messageData) {
 
         String userOnlineStatus = userService.getLastActive(initiatorUuid);
         if (OFFLINE.equals(userOnlineStatus)) {
@@ -82,13 +83,15 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
 
         WSMessageDto messageDto = new WSMessageDto()
                 .setChatId(recipientUuid)
+                .setClientMessageId(messageData.getClientMessageId())
+                .setCreatedAt(messageData.getCreatedAt())
                 .setDelivered(true);
         messagingTemplate.convertAndSend(topic, messageDto);
 
         log.info("Уведомление об успешной доставке отправлено пользователю {}", initiatorUuid);
     }
 
-    private void notifyRecipient(UUID recipientUuid, UUID initiatorUuid, String content, int unreadMsgCnt) {
+    private void notifyRecipient(UUID recipientUuid, UUID initiatorUuid, KafkaChatMessage messageData, int unreadMsgCnt) {
 
         String userOnlineStatus = userService.getLastActive(recipientUuid);
         if (OFFLINE.equals(userOnlineStatus)) {
@@ -100,8 +103,10 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
 
         WSMessageDto messageDto = new WSMessageDto()
                 .setChatId(initiatorUuid)
-                .setContent(content)
+                .setContent(messageData.getContent())
                 .setTotalMsgCnt(unreadMsgCnt)
+                .setClientMessageId(messageData.getClientMessageId())
+                .setCreatedAt(messageData.getCreatedAt())
                 .setChatMsgCnt(chatMsgCnt);
         messagingTemplate.convertAndSend(topic, messageDto);
 
@@ -140,6 +145,29 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
         } catch (Exception e) {
             log.error("Не удалось отправить уведомление пользователю {}: {}", profileOwnerUuid, e.getMessage(), e);
         }
+    }
+
+    @Override
+    public void sendChatReadNotification(ChatMessagesReadEvent event) {
+
+        String userOnlineStatus = userService.getLastActive(event.getRecipient());
+        if (OFFLINE.equals(userOnlineStatus)) {
+            return;
+        }
+
+        log.info("""
+                        
+                        Sending chat read notification.
+                        ChatId: {},
+                        RecipientId: {},
+                        Type: {}
+                        """,
+                event.getChatId(),
+                event.getRecipient(),
+                event.getType());
+
+        String topic = String.format(MESSAGE_TOPIC, event.getRecipient());
+        messagingTemplate.convertAndSend(topic, event);
     }
 
     /**
