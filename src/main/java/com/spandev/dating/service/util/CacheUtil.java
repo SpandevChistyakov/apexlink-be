@@ -137,6 +137,12 @@ public class CacheUtil {
         log.debug("Кэш notificationsCnt инвалидирован для UUID: {}", userUuid);
     }
 
+    @CacheEvict(value = "thumbnailUrl", key = "{#userUuid}")
+    public void evictThumbnailUrlCache(UUID userUuid) {
+
+        log.debug("Кэш thumbnailUrl инвалидирован для UUID: {}", userUuid);
+    }
+
 
     @CacheEvict(value = "profiles", key = "#uuid")
     public void evictProfileCache(UUID uuid) {

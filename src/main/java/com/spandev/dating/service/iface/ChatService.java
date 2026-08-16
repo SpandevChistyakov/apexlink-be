@@ -4,8 +4,9 @@ import com.spandev.dating.dto.messages.ChatPreview;
 import com.spandev.dating.entity.User;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface ChatService {
 
-    List<ChatPreview> getChatPreviewList(User currentUser);
+    List<ChatPreview> getChatPreviewList(User currentUser, UUID chatId);
 }

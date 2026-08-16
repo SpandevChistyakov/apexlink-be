@@ -3,8 +3,10 @@ package com.spandev.dating.service.impl;
 import com.spandev.dating.dto.messages.ChatPreview;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.messages.MessageType;
+import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.FavoriteRepository;
 import com.spandev.dating.repository.MessageRepository;
+import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.ChatService;
 import com.spandev.dating.service.iface.UrlProviderService;
 import com.spandev.dating.service.iface.UserService;
@@ -28,6 +30,8 @@ public class ChatServiceImpl implements ChatService {
 
     private final UserService userService;
 
+    private final UserRepository userRepository;
+
     private final UserUtil userUtil;
 
     private final FavoriteRepository favoriteRepository;
@@ -35,13 +39,13 @@ public class ChatServiceImpl implements ChatService {
     private final UrlProviderService urlProviderService;
 
     @Override
-    public List<ChatPreview> getChatPreviewList(User currentUser) {
+    public List<ChatPreview> getChatPreviewList(User currentUser, UUID currentChatId) {
 
         List<Object[]> msgList = messageRepository.findChatPreviewsRaw(currentUser.getId());
-        return mapChats(msgList, currentUser);
+        return mapChats(msgList, currentUser, currentChatId);
     }
 
-    private List<ChatPreview> mapChats(List<Object[]> msgList, User currentUser) {
+    private List<ChatPreview> mapChats(List<Object[]> msgList, User currentUser, UUID currentChatId) {
 
         List<ChatPreview> previews = new ArrayList<>();
         Long currentUserId = currentUser.getId();
@@ -56,7 +60,8 @@ public class ChatServiceImpl implements ChatService {
             // arr[5] = user_name (String)
             // arr[6] = user_uuid (UUID)
             // arr[7] = birth_date (LocalDate)
-            // arr[8] = unread_cnt (Integer)
+            // arr[8] = gender (Integer)
+            // arr[9] = unread_cnt (Integer)
 
             // ===== initiatorId =====
             Long initiatorId = null;
@@ -119,14 +124,14 @@ public class ChatServiceImpl implements ChatService {
 
             // ===== unreadCnt =====
             int unreadCnt = 0;
-            if (arr[8] != null) {
-                if (arr[8] instanceof Number) {
-                    unreadCnt = ((Number) arr[8]).intValue();
-                } else if (arr[8] instanceof String) {
+            if (arr[9] != null) {
+                if (arr[9] instanceof Number) {
+                    unreadCnt = ((Number) arr[9]).intValue();
+                } else if (arr[9] instanceof String) {
                     try {
-                        unreadCnt = Integer.parseInt((String) arr[8]);
+                        unreadCnt = Integer.parseInt((String) arr[9]);
                     } catch (NumberFormatException e) {
-                        log.warn("Cannot parse unreadCnt: {}", arr[8]);
+                        log.warn("Cannot parse unreadCnt: {}", arr[9]);
                     }
                 }
             }
@@ -141,6 +146,7 @@ public class ChatServiceImpl implements ChatService {
                             new ChatPreview.Recipient()
                                     .setName(userName)
                                     .setUuid(chatId)
+                                    .setGender((int) arr[8])
                                     .setFavorite(isFavorite)
                                     .setAge(userUtil.getFullYears(birthDate))
                                     .setAvatarUrl(chatId != null ? urlProviderService.getThumbnailLink(chatId) : null)
@@ -157,7 +163,44 @@ public class ChatServiceImpl implements ChatService {
 
             previews.add(preview);
         }
+        enrichList(previews, currentChatId, currentUser);
 
         return previews;
+    }
+
+    private void enrichList(List<ChatPreview> previews, UUID currentChatId, User currentUser) {
+
+        // currentChatId == null значит, что конкретный чат на фронте не выбран
+        // клик на "Сообщения" - просто переход в интерфейс чата
+        if (currentChatId == null) return;
+
+        ChatPreview preview = previews.stream()
+                .filter(e -> e.getChatId().equals(currentChatId))
+                .findFirst()
+                .orElse(null);
+
+        // preview == null значит, что текущий пользователь хочем инициировать чат
+        // т.е. сообщений еще нет
+        if (preview == null) {
+
+            User user = userRepository.findByUuidId(currentChatId).orElseThrow(UserNotFoundException::new);
+            boolean isFavorite = favoriteRepository.isUserInFavorites(currentUser.getUuidId(), currentChatId);
+
+            ChatPreview newPreview = new ChatPreview()
+                    .setChatId(currentChatId)
+                    .setUnreadCnt(0)
+                    .setRecipient(
+                            new ChatPreview.Recipient()
+                                    .setName(user.getName())
+                                    .setUuid(user.getUuidId())
+                                    .setGender(user.getGender().getId())
+                                    .setFavorite(isFavorite)
+                                    .setAge(userUtil.getFullYears(user.getBirthDate()))
+                                    .setAvatarUrl(urlProviderService.getThumbnailLink(currentChatId))
+                                    .setLastActive(userService.getLastActive(currentChatId))
+                    );
+
+            previews.addFirst(newPreview);
+        }
     }
 }

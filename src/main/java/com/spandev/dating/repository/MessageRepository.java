@@ -70,6 +70,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
                     u.name AS user_name,
                     u.uuid_id AS user_uuid,
                     u.birth_date AS birth_date,
+                    u.gender AS gender,
                     LEAST(m.recipient_id, m.initiator_id) AS chat_left,
                     GREATEST(m.recipient_id, m.initiator_id) AS chat_right,
                     ROW_NUMBER() OVER (
@@ -97,6 +98,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
                 rm.user_name,
                 rm.user_uuid,
                 rm.birth_date,
+                rm.gender,
                 (SELECT COUNT(*) 
                  FROM v1.messages m2 
                  WHERE m2.recipient_id = :userId 

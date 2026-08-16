@@ -21,6 +21,7 @@ import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserPhotoService;
+import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.Status;
 import com.spandev.dating.validator.iface.PersonalDataValidator;
 import com.spandev.dating.validator.iface.UserDataValidator;
@@ -54,6 +55,8 @@ public class UserPhotoServiceImpl implements UserPhotoService {
 
     private final MinioService minioService;
 
+    private final CacheUtil cacheUtil;
+
     private final ApplicationEventPublisher eventPublisher;
 
     private final PhotoDescriptionModerationService moderationService;
@@ -82,6 +85,7 @@ public class UserPhotoServiceImpl implements UserPhotoService {
         userRepository.save(user);
 
         userCacheService.evictProfileCache(user.getUuidId());
+        cacheUtil.evictThumbnailUrlCache(user.getUuidId());
 
         String cacheKey = USER_PHOTO_URL_KEY + user.getUuidId();
         userCacheService.deleteByKeyFromRedisTemplate(cacheKey);

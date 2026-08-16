@@ -52,13 +52,26 @@ public class MessageController {
         messageService.processMessage(msgDto, currentUser);
     }
 
+    /**
+     * Метод возвращает данные для боковой панели в интерфейсе чатов - данные пользователей,
+     * чат с которыми уже инициирован.
+     * Параметр chatId нужен в том случае, если сообщений в чате еще нет. Т.е. если текущий
+     * пользователь хочет инициировать чат. Далее в сервисе, если в результате нет данных
+     * пользователя с UUID = chatId, то они дополнительно подгружаются
+     *
+     * @param chatId - UUID пользователя, чат с которым открывается на фронте. Может быть NULL,
+     *               если текущий пользователь кликает просто на "Сообщения" и переходит в интерфейс чата
+     *               без выбора конкретного собеседника
+     */
     @RequireAppUser
     @GetMapping("/asideChatsPreview")
     @Operation(summary = "Получить список превью сообщений", description = "Получить список превью сообщений")
-    public ResponseEntity<List<ChatPreview>> getChatPreviewList(@AuthenticationPrincipal User currentUser) {
+    public ResponseEntity<List<ChatPreview>> getChatPreviewList(
+            @RequestParam(required = false) UUID chatId,
+            @AuthenticationPrincipal User currentUser) {
 
         log.debug("About to get chat previews. User: {}", currentUser.getUuidId());
-        List<ChatPreview> resList = chatService.getChatPreviewList(currentUser);
+        List<ChatPreview> resList = chatService.getChatPreviewList(currentUser, chatId);
 
         return ResponseEntity.ok(resList);
     }

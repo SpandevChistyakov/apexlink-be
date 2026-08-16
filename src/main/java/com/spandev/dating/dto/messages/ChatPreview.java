@@ -17,6 +17,8 @@ public class ChatPreview {
 
     private int unreadCnt;
 
+    private String type;
+
     private Recipient recipient;
 
     private LastMessage lastMessage;
@@ -29,6 +31,8 @@ public class ChatPreview {
         private String name;
 
         private UUID uuid;
+
+        private int gender;
 
         private int age;
 

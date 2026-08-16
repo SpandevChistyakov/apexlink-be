@@ -1,14 +1,21 @@
 package com.spandev.dating.ws.impl;
 
+import com.spandev.dating.dto.messages.ChatPreview;
 import com.spandev.dating.dto.messages.WSMessageDto;
+import com.spandev.dating.entity.User;
 import com.spandev.dating.events.ChatMessagesReadEvent;
 import com.spandev.dating.events.UserNotificationEvent;
+import com.spandev.dating.exception.user.UserNotFoundException;
+import com.spandev.dating.repository.FavoriteRepository;
 import com.spandev.dating.repository.MessageRepository;
 import com.spandev.dating.repository.NotificationRepository;
+import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.ProfileViewService;
+import com.spandev.dating.service.iface.UrlProviderService;
 import com.spandev.dating.service.iface.UserService;
 import com.spandev.dating.service.kafka.dto.KafkaChatMessage;
 import com.spandev.dating.service.kafka.dto.ViewProfileNotificationDto;
+import com.spandev.dating.service.util.UserUtil;
 import com.spandev.dating.ws.iface.WebSocketNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,11 +36,19 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
 
     private final UserService userService;
 
+    private final UserRepository userRepository;
+
     private final ProfileViewService viewService;
 
     private final MessageRepository messageRepository;
 
     private final NotificationRepository notificationRepository;
+
+    private final UserUtil userUtil;
+
+    private final FavoriteRepository favoriteRepository;
+
+    private final UrlProviderService urlProviderService;
 
     private static final String MESSAGE_TOPIC = "/notificationTopic/user/%s/newMessage";
 
@@ -109,6 +124,32 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
                 .setCreatedAt(messageData.getCreatedAt())
                 .setChatMsgCnt(chatMsgCnt);
         messagingTemplate.convertAndSend(topic, messageDto);
+
+        boolean isFavorite = favoriteRepository.isUserInFavorites(recipientUuid, initiatorUuid);
+        User recipient = userRepository.findByUuidId(initiatorUuid).orElseThrow(UserNotFoundException::new);
+        ChatPreview preview = new ChatPreview()
+                .setChatId(initiatorUuid)
+                .setUnreadCnt(chatMsgCnt)
+                .setType("previewData")
+                .setRecipient(
+                        new ChatPreview.Recipient()
+                                .setName(recipient.getName())
+                                .setUuid(recipient.getUuidId())
+                                .setGender(recipient.getGender().getId())
+                                .setFavorite(isFavorite)
+                                .setAge(userUtil.getFullYears(recipient.getBirthDate()))
+                                .setAvatarUrl(urlProviderService.getThumbnailLink(recipient.getUuidId()))
+                                .setLastActive(userService.getLastActive(recipient.getUuidId()))
+                )
+                .setLastMessage(
+                        new ChatPreview.LastMessage()
+                                .setContent(messageData.getContent())
+                                .setType(messageData.getMessageType())
+                                .setCreatedAt(messageData.getCreatedAt())
+                                .setChecked(false)
+                                .setMine(false)
+                );
+        messagingTemplate.convertAndSend(topic, preview);
 
         log.info("New message notification sent for user {}", recipientUuid);
     }
