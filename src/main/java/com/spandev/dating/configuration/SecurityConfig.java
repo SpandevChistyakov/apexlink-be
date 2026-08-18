@@ -92,7 +92,8 @@ public class SecurityConfig {
                                 "/api/staffChat",
                                 "/api/tickets",
                                 "/auth/logout",
-                                "/api/support"
+                                "/api/support",
+                                "/api/messageReaction"
                         ).authenticated()
 
                         .requestMatchers(HttpMethod.GET,
@@ -123,7 +124,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE,
                                 "/api/photo/**",
                                 "/api/video/**",
-                                "/api/restriction/**"
+                                "/api/restriction/**",
+                                "/api/messageReaction"
                         ).authenticated()
 
                         // === WebSocket ===

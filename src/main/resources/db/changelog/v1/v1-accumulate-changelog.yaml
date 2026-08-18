@@ -89,3 +89,6 @@ databaseChangeLog:
   - include:
       file: v1-30-create-notification-table.sql
       relativeToChangelogFile: true
+  - include:
+      file: v1-31-message_reaction-table.sql
+      relativeToChangelogFile: true

@@ -12,11 +12,9 @@ import com.spandev.dating.mapper.MessageMapper;
 import com.spandev.dating.repository.MessageRepository;
 import com.spandev.dating.repository.OutboxMessageRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.iface.UrlProviderService;
 import com.spandev.dating.service.iface.UserMessageService;
-import com.spandev.dating.service.iface.UserService;
+import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.MapperUtil;
-import com.spandev.dating.service.util.UserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -46,11 +44,7 @@ public class UserMessageServiceImpl implements UserMessageService {
 
     private final MessageMapper messageMapper;
 
-    private final UserService userService;
-
-    private final UserUtil userUtil;
-
-    private final UrlProviderService urlProviderService;
+    private final CacheUtil cacheUtil;
 
     private final ApplicationEventPublisher eventPublisher;
 
@@ -204,6 +198,7 @@ public class UserMessageServiceImpl implements UserMessageService {
         }
 
         List<ChatMessageDto> dtos = messages.stream().map(messageMapper::toDto).toList();
+        enrichMessagesWithReactions(dtos);
         response.setMessages(dtos);
         log.debug("Messages mapped, response arranged. {}", response);
 
@@ -221,23 +216,18 @@ public class UserMessageServiceImpl implements UserMessageService {
         return response;
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public ChatMateData getChatMateData(UUID chatId, User currentUser) {
+    private void enrichMessagesWithReactions(List<ChatMessageDto> dtos) {
 
-        baseCheck(chatId, currentUser);
-        User chatMate = userRepository.findByUuidId(chatId).orElseThrow(UserNotFoundException::new);
-        String lastActive = userService.getLastActive(chatId);
-        int age = userUtil.getFullYears(chatMate.getBirthDate());
-        String chatMateAva = urlProviderService.getThumbnailLink(chatId);
+        for (ChatMessageDto dto : dtos) {
 
-        return new ChatMateData()
-                .setChatId(chatId)
-                .setName(chatMate.getName())
-                .setAge(age)
-                .setGender(chatMate.getGender().getId())
-                .setChatMateAva(chatMateAva)
-                .setLastActive(lastActive);
+            List<EmojiDto> emojis = cacheUtil.buildReactionMap(dto.getClientMessageId());
+            dto
+                    .setReactions(
+                            new ReactionDto()
+                                    .setClientMessageId(dto.getClientMessageId())
+                                    .setEmojis(emojis)
+                    );
+        }
     }
 
     @Override

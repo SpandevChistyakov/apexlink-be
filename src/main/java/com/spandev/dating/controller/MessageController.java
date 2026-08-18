@@ -1,7 +1,10 @@
 package com.spandev.dating.controller;
 
 import com.spandev.dating.annotation.RequireAppUser;
-import com.spandev.dating.dto.messages.*;
+import com.spandev.dating.dto.messages.ChatMessagesResponse;
+import com.spandev.dating.dto.messages.ChatPreview;
+import com.spandev.dating.dto.messages.ChatRequestParams;
+import com.spandev.dating.dto.messages.MessageDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.service.iface.ChatService;
 import com.spandev.dating.service.iface.UserMessageService;
@@ -97,28 +100,6 @@ public class MessageController {
         ChatMessagesResponse chatData = messageService.getChatMessages(params, currentUser);
 
         return ResponseEntity.ok(chatData);
-    }
-
-    @RequireAppUser
-    @GetMapping("/chatMateData/{chatId}")
-    @Operation(summary = "Получить данные собеседника текущего чата",
-            description = "Получить данные собеседника текущего чата для превью в хедере интерфейса чата")
-    public ResponseEntity<ChatMateData> getChatMateData(
-            @PathVariable @NotNull(message = "chatId cannot be null") UUID chatId,
-            @AuthenticationPrincipal User currentUser) {
-
-        log.debug("""
-                        
-                        About to get chatMate data.
-                        User: {},
-                        ChatMate user: {}
-                        """,
-                currentUser.getUuidId(),
-                chatId
-        );
-        ChatMateData chatMateData = messageService.getChatMateData(chatId, currentUser);
-
-        return ResponseEntity.ok(chatMateData);
     }
 
     @RequireAppUser

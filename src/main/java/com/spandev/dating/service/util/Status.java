@@ -123,7 +123,9 @@ public class Status {
 
     // --- 409 Conflict ---
     public static final Status CONFLICT = new Status(409, "CONFLICT", "Конфликт данных");
+    public static final Status MESSAGE_REACTION_LIMIT_REACHED = new Status(409, "MESSAGE_REACTION_LIMIT_REACHED", "Достигнут лимит количества реакций на сообщение");
     public static final Status USER_ALREADY_BLOCKED = new Status(409, "USER_ALREADY_BLOCKED", "Пользователь уже заблокирован");
+    public static final Status REACTION_ALREADY_EXISTS = new Status(409, "REACTION_ALREADY_EXISTS", "Такая реакция на сообщение уже существует");
     public static final Status DUPLICATE_SELF_DELETE_EXCEPTION = new Status(409, "DUPLICATE_SELF_DELETE_EXCEPTION", "Повторная попытка удалиться");
     public static final Status VIDEO_USER_MISMATCH = new Status(409, "VIDEO_USER_MISMATCH", "Видео не принадлежит указанному пользователю");
     public static final Status COMPLAINT_EXISTS = new Status(409, "COMPLAINT_EXISTS", "Жалоба на профиль уже зарегистрирована. Проверяется");

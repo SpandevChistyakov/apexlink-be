@@ -10,8 +10,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.jedis.JedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -57,8 +59,11 @@ public class RedisConfig {
     @Value("${app.cache.notifications-cnt-ttl}")
     private int notificationsCntTtl;
 
-    @Value("${app.cache.thumbnail-url-ttl}")
-    private int thumbnailUrlTtl;
+    @Value("${app.cache.thumbnail-avatar-url-ttl}")
+    private int thumbnailAvatarUrlTtl;
+
+    @Value("${app.cache.message-reaction-map--ttl}")
+    private int messageReactionMapTtl;
 
     @Bean
     public JedisConnectionFactory jedisConnectionFactory() {
@@ -97,6 +102,32 @@ public class RedisConfig {
     }
 
     @Bean
+    public CacheManager stringListCacheManager(RedisConnectionFactory connectionFactory) {
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
+        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+
+        // БЕЗ полиморфной сериализации
+        GenericJackson2JsonRedisSerializer serializer =
+                new GenericJackson2JsonRedisSerializer(objectMapper);
+
+        RedisCacheConfiguration config = RedisCacheConfiguration.defaultCacheConfig()
+                .entryTtl(Duration.ofSeconds(messageReactionMapTtl))
+                .serializeValuesWith(
+                        RedisSerializationContext.SerializationPair.fromSerializer(serializer)
+                );
+
+        return RedisCacheManager.builder(connectionFactory)
+                .cacheDefaults(config)
+                .withInitialCacheConfigurations(Map.of(
+                        "messageReactionMap", config
+                ))
+                .build();
+    }
+
+    @Bean
+    @Primary
     public CacheManager cacheManager() {
 
         log.info("Создаю CacheManager...");
@@ -126,7 +157,7 @@ public class RedisConfig {
         cacheConfigs.put("videos", defaultConfig.entryTtl(Duration.ofSeconds(videoUrlTtl)));
         cacheConfigs.put("interactionUrls", defaultConfig.entryTtl(Duration.ofSeconds(interactionUrls)));
         cacheConfigs.put("interactionBlurredUrls", defaultConfig.entryTtl(Duration.ofSeconds(interactionUrls)));
-        cacheConfigs.put("thumbnailUrl", defaultConfig.entryTtl(Duration.ofSeconds(thumbnailUrlTtl)));
+        cacheConfigs.put("thumbnailAvatarUrl", defaultConfig.entryTtl(Duration.ofSeconds(thumbnailAvatarUrlTtl)));
         cacheConfigs.put("userRights", defaultConfig.entryTtl(Duration.ofMinutes(10)));
 
         CacheManager cacheManager = RedisCacheManager.builder(jedisConnectionFactory())

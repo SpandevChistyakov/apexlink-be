@@ -64,6 +64,9 @@ public class UrlProviderServiceImpl implements UrlProviderService {
     @Value("${app.cache.photo-url-ttl}")
     private int urlTtl;
 
+    @Value("${app.presigned-url.thumbnail-ttl}")
+    private int presignedUrlTtl;
+
     @Value("${app.minio.user.photos.bucket}")
     private String userPhotosBucket;
 
@@ -201,11 +204,11 @@ public class UrlProviderServiceImpl implements UrlProviderService {
     }
 
     @Override
-    @Cacheable(value = "thumbnailUrl", key = "{#userUuid}")
+    @Cacheable(value = "thumbnailAvatarUrl", key = "{#userUuid}")
     public String getThumbnailLink(UUID userUuid) {
 
         UserPhoto photo = photoRepository.findMainPhotoByUserUuid(userUuid).orElseThrow(PhotoNotFoundException::new);
-        return cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_2X, urlTtl);
+        return cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_2X, presignedUrlTtl);
     }
 
     private void setPhotoUrls(User user, Map<String, Map<String, String>> photos, String breakPoint) {

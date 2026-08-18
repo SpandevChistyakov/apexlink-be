@@ -1,8 +1,12 @@
 package com.spandev.dating.listeners;
 
+import com.spandev.dating.dto.messages.EmojiDto;
+import com.spandev.dating.dto.messages.ReactionDto;
 import com.spandev.dating.events.ChatMessagesReadEvent;
 import com.spandev.dating.events.MessageEvent;
+import com.spandev.dating.events.MessageReactionEvent;
 import com.spandev.dating.repository.OutboxMessageRepository;
+import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.ws.iface.WebSocketNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.util.List;
+
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -22,6 +28,8 @@ public class MessageEventListener {
 
     private final OutboxMessageRepository outboxMessageRepository;
 
+    private final CacheUtil cacheUtil;
+
     @Async("notificationExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -29,14 +37,8 @@ public class MessageEventListener {
 
         log.info("Транзакция закоммичена, отправляю уведомление");
 
-        try {
-
-            notificationService.sendNewMessageNotification(event.getMessageData());
-            outboxMessageRepository.deleteByAggregateId(event.getMessageData().getId());
-        } catch (Exception e) {
-
-            log.error("Ошибка при отправке уведомления, но лайк уже сохранен", e);
-        }
+        notificationService.sendNewMessageNotification(event.getMessageData());
+        outboxMessageRepository.deleteByAggregateId(event.getMessageData().getId());
     }
 
     @Async("notificationExecutor")
@@ -44,5 +46,21 @@ public class MessageEventListener {
     public void handleMessageEvent(ChatMessagesReadEvent event) {
 
         notificationService.sendChatReadNotification(event);
+    }
+
+    @Async("notificationExecutor")
+    @TransactionalEventListener(MessageReactionEvent.class)
+    public void handleMessageReactionEvent(MessageReactionEvent event) {
+
+        List<EmojiDto> emojiMap = cacheUtil.buildReactionMap(event.getClientMessageId());
+
+        notificationService.sendMessageReactionNotification(
+                new ReactionDto()
+                        .setChatId(event.getChatMateUuid())
+                        .setClientMessageId(event.getClientMessageId())
+                        .setUserUuid(event.getCurrentUserUuid())
+                        .setEmojis(emojiMap)
+                        .setType("messageReaction")
+        );
     }
 }

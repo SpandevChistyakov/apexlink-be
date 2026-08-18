@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface MessageRepository extends JpaRepository<Message, Long> {
@@ -134,4 +135,21 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
             @Param("uuid2") UUID uuid2,
             @Param("cursor") Instant cursor,
             Pageable pageable);
+
+    @Query("SELECT m " +
+            "FROM Message m " +
+            "JOIN FETCH m.initiator " +
+            "WHERE m.clientMessageId = :messageId")
+    Optional<Message> findWithAuthorByClientMessageId(
+            @Param("messageId") UUID messageId
+    );
+
+    @Query("SELECT m " +
+            "FROM Message m " +
+            "JOIN FETCH m.recipient " +
+            "JOIN FETCH m.initiator " +
+            "WHERE m.clientMessageId = :messageId")
+    Optional<Message> findByClientMessageIdWithUsers(
+            @Param("messageId") UUID messageId
+    );
 }

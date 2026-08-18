@@ -32,4 +32,22 @@ public class MessageExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(MessageReactionLimitReachedException.class)
+    public ResponseEntity<ServerResponse<Void>> handleMessageReactionLimitReached(MessageReactionLimitReachedException e) {
+
+        log.warn(e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.MESSAGE_REACTION_LIMIT_REACHED);
+        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(ReactionAlreadyExistsException.class)
+    public ResponseEntity<ServerResponse<Void>> handleReactionAlreadyExists(ReactionAlreadyExistsException e) {
+
+        log.warn(e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.REACTION_ALREADY_EXISTS);
+        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+    }
+
 }

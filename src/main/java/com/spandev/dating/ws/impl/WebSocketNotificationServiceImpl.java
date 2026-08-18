@@ -1,6 +1,7 @@
 package com.spandev.dating.ws.impl;
 
 import com.spandev.dating.dto.messages.ChatPreview;
+import com.spandev.dating.dto.messages.ReactionDto;
 import com.spandev.dating.dto.messages.WSMessageDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.events.ChatMessagesReadEvent;
@@ -209,6 +210,34 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
 
         String topic = String.format(MESSAGE_TOPIC, event.getRecipient());
         messagingTemplate.convertAndSend(topic, event);
+    }
+
+    @Override
+    public void sendMessageReactionNotification(ReactionDto reactionDto) {
+
+        String reactionAuthor = userService.getLastActive(reactionDto.getUserUuid());
+        if (!OFFLINE.equals(reactionAuthor)) {
+
+            String topic = String.format(MESSAGE_TOPIC, reactionDto.getUserUuid());
+            messagingTemplate.convertAndSend(topic, reactionDto);
+            log.debug("""
+                    
+                    Websocket notification sent
+                    Topic: {}
+                    """, topic);
+        }
+
+        String reactionRecipient = userService.getLastActive(reactionDto.getChatId());
+        if (!OFFLINE.equals(reactionRecipient)) {
+
+            String topic = String.format(MESSAGE_TOPIC, reactionDto.getChatId());
+            messagingTemplate.convertAndSend(topic, reactionDto);
+            log.debug("""
+                    
+                    Websocket notification sent
+                    Topic: {}
+                    """, topic);
+        }
     }
 
     /**

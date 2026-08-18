@@ -121,13 +121,16 @@ ALTER TABLE v1.users
 -- 1. Для поиска по email при логине (основной)
 CREATE INDEX users_email_hash_idx ON v1.users (email_hash) WHERE deleted_at IS NULL;
 
--- 2. Для поиска активных пользователей (админка, проверки)
+-- 2. Для поиска по uuidId
+CREATE INDEX users_uuid_id_idx ON v1.users (uuid_id) WHERE deleted_at IS NULL;
+
+-- 3. Для поиска активных пользователей (админка, проверки)
 CREATE INDEX users_active_idx ON v1.users (id) WHERE deleted_at IS NULL;
 
--- 3. Для анонимизации (чистильщик удаленных)
+-- 4. Для анонимизации (чистильщик удаленных)
 CREATE INDEX users_pending_anonymization_idx ON v1.users (deleted_at) WHERE deleted_at IS NOT NULL AND anonymized_at IS NULL;
 
--- 4. Для аналитики
+-- 5. Для аналитики
 CREATE INDEX users_deleted_idx ON v1.users (deleted_at, deletion_reason) WHERE deleted_at IS NOT NULL;
 
 -- ============================================================

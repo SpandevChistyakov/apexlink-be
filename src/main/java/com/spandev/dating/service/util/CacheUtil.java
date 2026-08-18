@@ -1,22 +1,28 @@
 package com.spandev.dating.service.util;
 
+import com.spandev.dating.dto.messages.EmojiDto;
 import com.spandev.dating.dto.moderation.FieldModerationStatsDto;
 import com.spandev.dating.dto.view.ViewStatsDto;
+import com.spandev.dating.entity.MessageReaction;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
 import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.model.RecoveryStatusCache;
+import com.spandev.dating.repository.MessageReactionRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.service.iface.MinioService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -42,6 +48,8 @@ public class CacheUtil {
 
     private final MapperUtil mapperUtil;
 
+    private final MessageReactionRepository reactionRepository;
+
     @Value("${app.minio.user.photos.bucket}")
     private String userPhotosBucket;
 
@@ -51,6 +59,20 @@ public class CacheUtil {
     @Value("${app.cache.fields-moderation-ttl}")
     private int fieldsModerationTtl;
 
+    @Transactional(readOnly = true)
+    @Cacheable(value = "messageReactionMap", key = "#clientMessageId", cacheManager = "stringListCacheManager")
+    public List<EmojiDto> buildReactionMap(UUID clientMessageId) {
+
+        log.info("Cache miss for clientMessageId: {}", clientMessageId);
+        List<MessageReaction> reactions =
+                reactionRepository.findAllByUsersAndClientMessageId(clientMessageId);
+
+        return reactions.stream().map(e ->
+                new EmojiDto()
+                        .setId(e.getId())
+                        .setEmoji(e.getEmoji())
+        ).toList();
+    }
 
     public String generatePhotoUrl(UUID userUuid, UserPhoto photo, PhotoSize size, int expirySeconds) {
 
@@ -137,17 +159,22 @@ public class CacheUtil {
         log.debug("Кэш notificationsCnt инвалидирован для UUID: {}", userUuid);
     }
 
-    @CacheEvict(value = "thumbnailUrl", key = "{#userUuid}")
+    @CacheEvict(value = "thumbnailAvatarUrl", key = "{#userUuid}")
     public void evictThumbnailUrlCache(UUID userUuid) {
 
-        log.debug("Кэш thumbnailUrl инвалидирован для UUID: {}", userUuid);
+        log.debug("Кэш thumbnailAvatarUrl инвалидирован для UUID: {}", userUuid);
     }
-
 
     @CacheEvict(value = "profiles", key = "#uuid")
     public void evictProfileCache(UUID uuid) {
 
         log.debug("Кэш профиля инвалидирован для UUID: {}", uuid);
+    }
+
+    @CacheEvict(value = "messageReactionMap", key = "#messageClientId", cacheManager = "stringListCacheManager")
+    public void evictMessageReactionCache(UUID messageClientId) {
+
+        log.debug("Кэш реакции на сообщение с messageClientId {} инвалидирован", messageClientId);
     }
 
     @CacheEvict(value = "profiles", allEntries = true)
