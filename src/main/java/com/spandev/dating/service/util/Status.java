@@ -100,6 +100,7 @@ public class Status {
 
     // --- 403 Forbidden ---
     public static final Status FORBIDDEN = new Status(403, "FORBIDDEN", "Доступ запрещён");
+    public static final Status COMO_PUEDES_QUERERSE_TANTO = new Status(403, "COMO_PUEDES_QUERERSE_TANTO", "Ну нельзяш так любить себя");
     public static final Status SUPPORT_REQUEST_ACCESS_DENIED = new Status(403, "SUPPORT_REQUEST_ACCESS_DENIED", "Попытка создать обращение от имени другого пользователя");
     public static final Status MESSAGES_ACCESS_DENIED = new Status(403, "MESSAGES_ACCESS_DENIED", "Доступ к переписке запрещён");
     public static final Status ILLEGAL_ACCESS_TYPE = new Status(403, "ILLEGAL_ACCESS_TYPE", "Доступ запрещен");

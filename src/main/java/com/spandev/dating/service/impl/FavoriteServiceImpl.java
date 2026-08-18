@@ -4,6 +4,7 @@ import com.spandev.dating.dto.favorite.FavoriteRequestDto;
 import com.spandev.dating.dto.favorite.FavoriteResponseDto;
 import com.spandev.dating.entity.Favorite;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.exception.user.ComoPuedesQuererseTantoException;
 import com.spandev.dating.exception.user.FavoriteLimitReachedException;
 import com.spandev.dating.exception.user.UserAlreadyFavoriteException;
 import com.spandev.dating.exception.user.UserNotFoundException;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -135,11 +137,20 @@ public class FavoriteServiceImpl implements FavoriteService {
 
     private void checkIfProcessGranted(FavoriteRequestDto requestDto, User currentUser) {
 
-        if (!requestDto.getUserUuid().equals(currentUser.getUuidId())) {
+        if (!Objects.equals(requestDto.getUserUuid(), currentUser.getUuidId())) {
 
             log.error("Разные UUID в FavoriteRequestDto ({}) и currentUser ({})", requestDto.getUserUuid(), currentUser.getUuidId());
             throw new IllegalStateException(String.format("Разные UUID в FavoriteRequestDto (%s) и currentUser (%s)",
                     requestDto.getUserUuid(), currentUser.getUuidId()));
+        }
+        if (Objects.equals(currentUser.getUuidId(), requestDto.getTargetUserUuid())) {
+
+            log.error("""
+                    
+                    Ну нельзяш так любить себя...
+                    User UUID: {}
+                    """, currentUser.getUuidId());
+            throw new ComoPuedesQuererseTantoException("Cannot add yourself in favorite list");
         }
     }
 

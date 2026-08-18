@@ -80,4 +80,13 @@ public class UserExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(ComoPuedesQuererseTantoException.class)
+    public ResponseEntity<ServerResponse<Void>> handleComoPuedesQuererseTanto(ComoPuedesQuererseTantoException e) {
+
+        log.error(e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>().setStatus(Status.COMO_PUEDES_QUERERSE_TANTO);
+
+        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
+    }
+
 }
