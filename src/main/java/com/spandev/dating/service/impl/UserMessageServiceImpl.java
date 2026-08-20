@@ -15,6 +15,7 @@ import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.UserMessageService;
 import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.MapperUtil;
+import com.spandev.dating.service.util.MessageUtilService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -45,6 +46,8 @@ public class UserMessageServiceImpl implements UserMessageService {
     private final MessageMapper messageMapper;
 
     private final CacheUtil cacheUtil;
+
+    private final MessageUtilService messageUtilService;
 
     private final ApplicationEventPublisher eventPublisher;
 
@@ -199,6 +202,7 @@ public class UserMessageServiceImpl implements UserMessageService {
 
         List<ChatMessageDto> dtos = messages.stream().map(messageMapper::toDto).toList();
         enrichMessagesWithReactions(dtos);
+        enrichMessagesWithAnsweredMessages(dtos);
         response.setMessages(dtos);
         log.debug("Messages mapped, response arranged. {}", response);
 
@@ -227,6 +231,18 @@ public class UserMessageServiceImpl implements UserMessageService {
                                     .setClientMessageId(dto.getClientMessageId())
                                     .setEmojis(emojis)
                     );
+        }
+    }
+
+    private void enrichMessagesWithAnsweredMessages(List<ChatMessageDto> dtos) {
+
+        for (ChatMessageDto dto : dtos) {
+
+            if (dto.getAnsweredMessage() == null) continue;
+
+            AnsweredMessageDto answeredMessage = messageUtilService.getAnsweredMessageData(dto.getAnswerToClientMessageId());
+            dto
+                    .setAnsweredMessage(answeredMessage);
         }
     }
 
@@ -266,7 +282,7 @@ public class UserMessageServiceImpl implements UserMessageService {
 
         Instant createdAt = Instant.now();
         Map<String, User> users = getUsers(msgDto, currentUser);
-        Message answerToMsg = getAnswerToMsg(msgDto.getAnswerTo());
+        Message answeredMsg = getAnsweredMsg(msgDto.getAnsweredMsg());
 
         Message msg = new Message()
                 .setRecipient(users.get("recipient"))
@@ -275,7 +291,7 @@ public class UserMessageServiceImpl implements UserMessageService {
                 .setInitiatorType(msgDto.getInitiatorType())
                 .setContent(msgDto.getContent())
                 .setMessageType(msgDto.getMessageType())
-                .setAnswerTo(answerToMsg)
+                .setAnswerTo(answeredMsg)
                 .setCreatedAt(createdAt)
                 .setChecked(false);
 
@@ -312,10 +328,10 @@ public class UserMessageServiceImpl implements UserMessageService {
         return res;
     }
 
-    private Message getAnswerToMsg(Long msgId) {
+    private Message getAnsweredMsg(UUID answeredMsgClientMsgId) {
 
-        if (msgId == null) return null;
-        Optional<Message> msg = messageRepository.findById(msgId);
+        if (answeredMsgClientMsgId == null) return null;
+        Optional<Message> msg = messageRepository.findByClientMessageId(answeredMsgClientMsgId);
 
         return msg.orElse(null);
     }
@@ -348,7 +364,7 @@ public class UserMessageServiceImpl implements UserMessageService {
         payload.put("initiator_type", msg.getInitiatorType().getId());
         payload.put("content", msg.getContent());
         payload.put("message_type", msg.getMessageType().getId());
-        payload.put("answer_to", msg.getAnswerTo() != null ? msg.getAnswerTo().getId() : null);
+        payload.put("answer_to", msg.getAnswerTo() != null ? msg.getAnswerTo().getClientMessageId() : null);
         payload.put("checked", false);
         payload.put("created_at", msg.getCreatedAt().toString());
 

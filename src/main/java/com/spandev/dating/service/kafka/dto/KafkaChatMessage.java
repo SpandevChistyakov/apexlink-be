@@ -44,7 +44,7 @@ public class KafkaChatMessage {
     private Instant editedAt;
 
     @JsonProperty("answer_to")
-    private Long answerTo;
+    private UUID answerTo;
 
     private boolean checked;
 }

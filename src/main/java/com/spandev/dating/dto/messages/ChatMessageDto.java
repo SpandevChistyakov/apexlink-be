@@ -27,6 +27,9 @@ public class ChatMessageDto {
     private ReactionDto reactions;
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
+    private AnsweredMessageDto answeredMessage;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private UUID answerToClientMessageId;
 
     @JsonInclude(JsonInclude.Include.NON_NULL)

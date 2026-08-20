@@ -152,4 +152,9 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     Optional<Message> findByClientMessageIdWithUsers(
             @Param("messageId") UUID messageId
     );
+
+    Optional<Message> findByClientMessageId(UUID messageId);
+
+    @Query("SELECT m FROM Message m JOIN FETCH m.initiator WHERE m.clientMessageId = :messageId")
+    Optional<Message> findByClientMessageIdWithAuthor(@Param("messageId") UUID messageId);
 }

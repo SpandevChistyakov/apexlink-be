@@ -1,5 +1,6 @@
 package com.spandev.dating.dto.messages;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -25,4 +26,7 @@ public class WSMessageDto {
     private Instant createdAt;
 
     private UUID clientMessageId;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private AnsweredMessageDto answeredMessage;
 }

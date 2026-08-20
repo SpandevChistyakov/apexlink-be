@@ -30,5 +30,6 @@ public class MessageDto {
     @NotNull(message = "MessageType cannot be null")
     private MessageType messageType;
 
-    private Long answerTo;
+    // clientMessageId сообщения, на которое отвечают
+    private UUID answeredMsg;
 }

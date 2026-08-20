@@ -1,6 +1,7 @@
 package com.spandev.dating.mapper;
 
 import com.spandev.dating.configuration.CentralMapperConfig;
+import com.spandev.dating.dto.messages.AnsweredMessageDto;
 import com.spandev.dating.dto.messages.ChatMessageDto;
 import com.spandev.dating.entity.Message;
 import org.mapstruct.Mapper;
@@ -15,6 +16,7 @@ public interface MessageMapper {
     @Mapping(target = "sender", source = ".", qualifiedByName = "mapSender")
     @Mapping(target = "answerToClientMessageId", source = ".", qualifiedByName = "mapATCMI")
     @Mapping(target = "answerToContent", source = ".", qualifiedByName = "mapATC")
+    @Mapping(target = "answeredMessage", source = ".", qualifiedByName = "mapToAnsweredMsg")
     ChatMessageDto toDto(Message message);
 
     @Named("mapSender")
@@ -35,5 +37,12 @@ public interface MessageMapper {
 
         if (message.getAnswerTo() == null) return null;
         return message.getAnswerTo().getContent();
+    }
+
+    @Named("mapToAnsweredMsg")
+    default AnsweredMessageDto mapToAnsweredMsg(Message message) {
+
+        if (message.getAnswerTo() == null) return null;
+        return new AnsweredMessageDto();
     }
 }
