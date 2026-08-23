@@ -3,6 +3,7 @@ package com.spandev.dating.service.impl;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.ticket.*;
 import com.spandev.dating.dto.user.UserProfileDto;
+import com.spandev.dating.entity.Message;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.ticket.ComplaintTicket;
 import com.spandev.dating.entity.ticket.Ticket;
@@ -10,9 +11,11 @@ import com.spandev.dating.entity.ticket.TicketMessage;
 import com.spandev.dating.enums.DeletionReason;
 import com.spandev.dating.enums.ticket.*;
 import com.spandev.dating.events.ticket.TicketEvent;
+import com.spandev.dating.exception.common.EntityNotFoundException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.TicketMessagesMapper;
 import com.spandev.dating.model.UserPhotoUrl;
+import com.spandev.dating.repository.MessageRepository;
 import com.spandev.dating.repository.TicketMessageRepository;
 import com.spandev.dating.repository.TicketRepository;
 import com.spandev.dating.repository.UserRepository;
@@ -23,6 +26,7 @@ import com.spandev.dating.service.util.UserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +36,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static com.spandev.dating.constant.Constants.MESSAGE;
 import static com.spandev.dating.constant.Constants.PROFILE;
 
 @Service
@@ -43,7 +48,9 @@ public class ComplaintServiceImpl implements ComplaintService {
 
     private final TicketRepository ticketRepository;
 
-    private final TicketMessageRepository messageRepository;
+    private final TicketMessageRepository ticketMessageRepository;
+
+    private final MessageRepository messageRepository;
 
     private final UserUtil userUtil;
 
@@ -65,7 +72,7 @@ public class ComplaintServiceImpl implements ComplaintService {
         if (ticketDto.getMessage() != null && !ticketDto.getMessage().isBlank()) {
 
             TicketMessage message = createTicketMessage(ticketDto, ticket, currentUser);
-            messageRepository.save(message);
+            ticketMessageRepository.save(message);
         }
 
         eventPublisher.publishEvent(new TicketEvent());
@@ -125,6 +132,7 @@ public class ComplaintServiceImpl implements ComplaintService {
             }
 
             sanitizeData(profileDto);
+            ChatToModerate chat = getComplaintChatMessages(complaintTicket, reportedUser);
             Instant lockedAt = Instant.now();
             updateTicket(complaintTicket, currentUser, lockedAt);
 
@@ -141,6 +149,7 @@ public class ComplaintServiceImpl implements ComplaintService {
                     .setPayload(
                             new ProcessTicketDto()
                                     .setUserData(userData)
+                                    .setChatToModerate(chat)
                                     .setTicketUuid(complaintTicket.getUuidId())
                                     .setMessageList(messageList)
                     )
@@ -148,6 +157,53 @@ public class ComplaintServiceImpl implements ComplaintService {
         }
 
         return new ServerResponse<ProcessTicketDto>().setPayload(null).setStatus(Status.SUCCESS);
+    }
+
+    private ChatToModerate getComplaintChatMessages(ComplaintTicket ticket, User reportedUser) {
+
+        if (!ReportedContentType.MESSAGE.equals(ticket.getReportedContentType())) return null;
+
+        Long guiltyId = reportedUser.getId();
+        Long authorId = ticket.getCreatedBy().getId();
+        PageRequest page = PageRequest.of(0, 10);
+        List<Message> before = messageRepository.findBeforeContext(ticket.getReportedContentId(), authorId, guiltyId, page);
+        List<Message> afterIncludes = messageRepository.findAfterContext(ticket.getReportedContentId(), authorId, guiltyId, page);
+        before = before.reversed();
+
+        List<Message> finalChatList = new ArrayList<>();
+        finalChatList.addAll(before);
+        finalChatList.addAll(afterIncludes); // включает сообщение, на которое пришла жалоба
+
+        List<MessageDto> messageDtos = new ArrayList<>();
+        for (Message msg : finalChatList) {
+
+            Message answeredMsg = msg.getAnswerTo();
+            MessageDto dto = new MessageDto()
+                    .setId(msg.getId())
+                    .setRecipientUuid(msg.getRecipient().getUuidId())
+                    .setInitiatorUuid(msg.getInitiator().getUuidId())
+                    .setClientMessageId(msg.getClientMessageId())
+                    .setActualContent(msg.getContent())
+                    .setCreatedAt(msg.getCreatedAt())
+                    .setEditedAt(msg.getEditedAt())
+                    .setDeletedAt(msg.getDeletedAt())
+                    .setAnsweredMessageId(answeredMsg != null ? answeredMsg.getId() : null)
+                    .setAnsweredMessageClientId(answeredMsg != null ? answeredMsg.getClientMessageId() : null)
+                    .setAnsweredContent(answeredMsg != null ? answeredMsg.getContent() : null);
+            if (msg.getId().equals(ticket.getReportedContentId())) {
+
+                dto
+                        .setComplaintContent(ticket.getContent())
+                        .setBadMessage(true);
+            }
+            messageDtos.add(dto);
+        }
+
+        return new ChatToModerate()
+                .setAuthorUuid(ticket.getCreatedBy().getUuidId())
+                .setAuthorName(ticket.getCreatedBy().getName())
+                .setReportedUserUuid(reportedUser.getUuidId())
+                .setMessages(messageDtos);
     }
 
     private GuiltyUserData buildUserData(
@@ -195,10 +251,23 @@ public class ComplaintServiceImpl implements ComplaintService {
 
         if (photoId == null) {
 
-            throw new IllegalArgumentException("Photo ID cannot be null");
+            throw new IllegalStateException("Photo ID cannot be null");
         }
 
-        return ticketRepository.hasActivePhotoComplaint(photoId);
+        return ticketRepository.hasActiveComplaint(ReportedContentType.PHOTO, photoId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean hasActiveMessageComplaint(UUID clientMsgId) {
+
+        if (clientMsgId == null) {
+
+            throw new IllegalStateException("ClientMsgId cannot be null");
+        }
+
+        Long messageId = messageRepository.findIdByClientMessageId(clientMsgId);
+        return ticketRepository.hasActiveComplaint(ReportedContentType.MESSAGE, messageId);
     }
 
     private String getCategory(ComplaintTicket ticket) {
@@ -206,6 +275,9 @@ public class ComplaintServiceImpl implements ComplaintService {
         if (PROFILE.equals(ticket.getReportedContentType().getName())) {
 
             return ProfileComplaintType.fromId(ticket.getCategory()).getName();
+        } else if (MESSAGE.equals(ticket.getReportedContentType().getName())) {
+
+            return MessageComplaintType.fromId(ticket.getCategory()).getName();
         }
 
         return PhotoComplaintType.fromId(ticket.getCategory()).getName();
@@ -214,7 +286,7 @@ public class ComplaintServiceImpl implements ComplaintService {
     private List<TicketMessageDto> fetchMessages(ComplaintTicket complaintTicket) {
 
         List<TicketMessageDto> dtoList = new ArrayList<>();
-        List<TicketMessage> messageList = messageRepository.findByTicketOrderByCreatedAtAsc(complaintTicket.getId());
+        List<TicketMessage> messageList = ticketMessageRepository.findByTicketOrderByCreatedAtAsc(complaintTicket.getId());
         for (TicketMessage msg : messageList) {
 
             TicketMessageDto dto = messagesMapper.toDto(msg);
@@ -229,7 +301,18 @@ public class ComplaintServiceImpl implements ComplaintService {
 
         User reportedUser = userRepository.findByUuidId(ticketDto.getReportedUser()).orElseThrow(UserNotFoundException::new);
 
+        String content = null;
+        if (ReportedContentType.MESSAGE.equals(ticketDto.getReportedContentType())) {
+
+            Message message = messageRepository.findByClientMessageId(ticketDto.getClientMessageId())
+                    .orElseThrow(EntityNotFoundException::new);
+
+            ticketDto.setReportedContentId(message.getId());
+            content = message.getContent();
+        }
+
         return new ComplaintTicket()
+                .setContent(content)
                 .setReportedUser(reportedUser)
                 .setReportedContentType(ticketDto.getReportedContentType())
                 .setReportedContentId(ticketDto.getReportedContentId())
@@ -256,7 +339,7 @@ public class ComplaintServiceImpl implements ComplaintService {
             if (ticketDto.getReportedContentId() == null) {
 
                 log.error("Reported content ID cannot be NULL when reported content type is PHOTO");
-                throw new IllegalArgumentException("Reported content ID cannot be NULL when reported content type is PHOTO");
+                throw new IllegalStateException("Reported content ID cannot be NULL when reported content type is PHOTO");
             }
 
             PhotoComplaintType type = PhotoComplaintType.fromId(ticketDto.getCategory());
@@ -264,6 +347,22 @@ public class ComplaintServiceImpl implements ComplaintService {
 
                 log.error("Unknown photo category id: {}", ticketDto.getCategory());
                 throw new IllegalStateException("Unknown photo category");
+            }
+        }
+
+        if (ReportedContentType.MESSAGE.equals(ticketDto.getReportedContentType())) {
+
+            if (ticketDto.getClientMessageId() == null) {
+
+                log.error("ClientMessageId cannot be NULL when reported content type is MESSAGE");
+                throw new IllegalStateException("ClientMessageId cannot be NULL when reported content type is PHOTO");
+            }
+
+            MessageComplaintType type = MessageComplaintType.fromId(ticketDto.getCategory());
+            if (type == null) {
+
+                log.error("Unknown message category id: {}", ticketDto.getCategory());
+                throw new IllegalStateException("Unknown message category");
             }
         }
 

@@ -4,6 +4,7 @@ import com.spandev.dating.annotation.RequireAppUser;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.ticket.TicketDto;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.ticket.MessageComplaintType;
 import com.spandev.dating.enums.ticket.PhotoComplaintType;
 import com.spandev.dating.enums.ticket.ProfileComplaintType;
 import com.spandev.dating.service.iface.ComplaintService;
@@ -70,8 +71,29 @@ public class ComplaintController {
     }
 
     @RequireAppUser
+    @GetMapping("/messageComplaintCategories/{clientMsgId}")
+    @Operation(description = "Получить список категорий жалоб по сообщениям")
+    public ResponseEntity<ServerResponse<List<MessageComplaintType.ComplaintCategoryDto>>> getMessageComplaintCategories(
+            @PathVariable UUID clientMsgId,
+            @AuthenticationPrincipal User currentUser
+    ) {
+
+        boolean exists = complaintService.hasActiveMessageComplaint(clientMsgId);
+        Status status = exists ? Status.MSG_COMPLAINT_EXISTS : Status.SUCCESS;
+
+        List<MessageComplaintType.ComplaintCategoryDto> payload = exists ? null : MessageComplaintType.CATEGORIES;
+
+        ServerResponse<List<MessageComplaintType.ComplaintCategoryDto>> response =
+                new ServerResponse<List<MessageComplaintType.ComplaintCategoryDto>>()
+                        .setStatus(status)
+                        .setPayload(payload);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @RequireAppUser
     @PostMapping
-    @Operation(description = "Регистрация жалобы на профиль")
+    @Operation(description = "Регистрация жалобы")
     public ResponseEntity<Void> submitComplaint(
             @RequestBody TicketDto ticketDto,
             @AuthenticationPrincipal User currentUser

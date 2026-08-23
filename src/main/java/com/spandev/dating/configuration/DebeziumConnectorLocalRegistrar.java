@@ -30,13 +30,13 @@ public class DebeziumConnectorLocalRegistrar {
         log.info("Local profile detected. Attempting to register Debezium connector...");
 
         try {
-            // Ждём готовности Kafka Connect (простые попытки)
             waitForKafkaConnect();
 
-            // Проверяем, существует ли уже
+            // Если коннектор существует — удаляем и создаём заново
             if (connectorExists()) {
-                log.info("Debezium connector '{}' already exists", CONNECTOR_NAME);
-                return;
+                log.info("Debezium connector '{}' already exists, deleting and recreating...", CONNECTOR_NAME);
+                restTemplate.delete(connectUrl + "/connectors/" + CONNECTOR_NAME);
+                Thread.sleep(2000); // Ждём, пока удалится
             }
 
             // Создаём
@@ -55,7 +55,7 @@ public class DebeziumConnectorLocalRegistrar {
 
     private void waitForKafkaConnect() {
 
-        int maxAttempts = 12; // 12 * 5 = 60 секунд
+        int maxAttempts = 12;
         for (int i = 0; i < maxAttempts; i++) {
             try {
                 restTemplate.getForObject(connectUrl + "/connectors", String.class);

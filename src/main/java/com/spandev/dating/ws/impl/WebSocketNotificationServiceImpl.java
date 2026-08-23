@@ -163,7 +163,7 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
                 .setLastMessage(
                         new ChatPreview.LastMessage()
                                 .setContent(messageData.getContent())
-                                .setType(messageData.getMessageType())
+//                                .setType(messageData.getMessageType())
                                 .setCreatedAt(messageData.getCreatedAt())
                                 .setChecked(false)
                                 .setMine(false)

@@ -288,9 +288,7 @@ public class UserMessageServiceImpl implements UserMessageService {
                 .setRecipient(users.get("recipient"))
                 .setInitiator(users.get("initiator"))
                 .setClientMessageId(msgDto.getClientMessageId())
-                .setInitiatorType(msgDto.getInitiatorType())
                 .setContent(msgDto.getContent())
-                .setMessageType(msgDto.getMessageType())
                 .setAnswerTo(answeredMsg)
                 .setCreatedAt(createdAt)
                 .setChecked(false);
@@ -361,9 +359,7 @@ public class UserMessageServiceImpl implements UserMessageService {
         payload.put("client_message_id", String.valueOf(msg.getClientMessageId()));
         payload.put("recipient_id", msg.getRecipient().getUuidId().toString());
         payload.put("initiator_id", msg.getInitiator().getUuidId().toString());
-        payload.put("initiator_type", msg.getInitiatorType().getId());
         payload.put("content", msg.getContent());
-        payload.put("message_type", msg.getMessageType().getId());
         payload.put("answer_to", msg.getAnswerTo() != null ? msg.getAnswerTo().getClientMessageId() : null);
         payload.put("checked", false);
         payload.put("created_at", msg.getCreatedAt().toString());

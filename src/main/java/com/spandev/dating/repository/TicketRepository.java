@@ -2,6 +2,7 @@ package com.spandev.dating.repository;
 
 import com.spandev.dating.entity.ticket.Ticket;
 import com.spandev.dating.enums.DeletionReason;
+import com.spandev.dating.enums.ticket.ReportedContentType;
 import com.spandev.dating.enums.ticket.TicketStatus;
 import com.spandev.dating.enums.ticket.TicketType;
 import org.springframework.data.domain.Page;
@@ -52,6 +53,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             -- ticket_status = 2 = IN_PROGRESS (см. enums.ticket.TicketStatus.java)
             SELECT t.* FROM v1.tickets t
                                   JOIN v1.users u ON u.id = t.reported_user
+                                  JOIN v1.users u2 ON u2.id = t.created_by
                                   WHERE t.ticket_type = 1
                                     AND (u.deletion_reason IS NULL OR u.deletion_reason = :reason)
                                     --AND (t.ticket_status = 1 OR (t.ticket_status = 2 AND t.updated_at < :timePoint))
@@ -78,6 +80,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             SELECT t.*
                         FROM v1.tickets t
                         LEFT JOIN v1.users u ON t.reported_user = u.id
+                        JOIN v1.users u2 ON u2.id = t.created_by
                         WHERE t.ticket_status = 2
                         AND t.ticket_type = :type
                         AND t.assigned_to = :userId
@@ -97,11 +100,13 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     @Query("SELECT EXISTS(" +
             "SELECT 1 FROM Ticket t " +
-            "WHERE t.reportedContentType = 1 " + // reportedContentType = 1 - PHOTO
-            "AND t.reportedContentId = :photoId " +
+            "WHERE t.reportedContentType = :type " +
+            "AND t.reportedContentId = :id " +
             "AND t.closedAt IS NULL " +
             ")")
-    boolean hasActivePhotoComplaint(@Param("photoId") Long photoId);
+    boolean hasActiveComplaint(
+            @Param("type") ReportedContentType type,
+            @Param("id") Long id);
 
     @Query("SELECT t " +
             "FROM Ticket t " +

@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import static com.spandev.dating.constant.Constants.MESSAGE;
 import static com.spandev.dating.constant.Constants.PHOTO;
 
 @Entity
@@ -28,6 +29,9 @@ public class ComplaintTicket extends Ticket {
     @Column(name = "reported_content_id")
     private Long reportedContentId;
 
+    @Column(name = "content", length = 2000)
+    private String content;
+
     @PrePersist
     @PreUpdate
     private void validate() {
@@ -35,8 +39,12 @@ public class ComplaintTicket extends Ticket {
         if (getCategory() == null) {
             throw new IllegalStateException("Complaint ticket must have category");
         }
-        if (PHOTO.equals(getReportedContentType().getName()) && getReportedContentId() == null) {
-            throw new IllegalStateException("Complaint ticket with PHOTO content type requires reportedContentId");
+        if ((PHOTO.equals(getReportedContentType().getName()) || MESSAGE.equals(getReportedContentType().getName())) &&
+                getReportedContentId() == null) {
+            throw new IllegalStateException("Complaint with PHOTO or MESSAGE content type requires reportedContentId");
+        }
+        if (MESSAGE.equals(getReportedContentType().getName()) && getContent() == null) {
+            throw new IllegalStateException("Complaint with MESSAGE type requires content not empty");
         }
     }
 }

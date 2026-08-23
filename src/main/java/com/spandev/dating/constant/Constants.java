@@ -85,6 +85,7 @@ public final class Constants {
     public static final String DEFAULT_AVATAR = "default";
     public static final String PHOTO = "Фото";
     public static final String PROFILE = "Профиль";
+    public static final String MESSAGE = "Сообщение";
     public static final String OTHER = "Другое";
 
 }

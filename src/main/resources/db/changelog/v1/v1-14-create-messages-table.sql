@@ -10,13 +10,12 @@ CREATE TABLE v1.messages
 (
     id                BIGINT PRIMARY KEY                DEFAULT nextval('v1.messages_seq'::regclass),
     recipient_id      BIGINT                   NOT NULL,
-    initiator_id      BIGINT, -- NULL for SYSTEM
+    initiator_id      BIGINT                   NOT NULL,
     client_message_id UUID                     NOT NULL UNIQUE,
-    initiator_type    INTEGER                  NOT NULL,
     content           VARCHAR(2000)            NOT NULL,
-    message_type      INTEGER                  NOT NULL,
     created_at        TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT (NOW() AT TIME ZONE 'UTC'),
     edited_at         TIMESTAMP WITH TIME ZONE,
+    deleted_at        TIMESTAMP WITH TIME ZONE,
     answer_to         BIGINT,
     checked           BOOLEAN                  NOT NULL
 );
@@ -42,9 +41,5 @@ ALTER TABLE v1.messages
 
 ALTER TABLE v1.messages
     ADD CONSTRAINT messages_initiator_fk FOREIGN KEY (initiator_id) REFERENCES v1.users (id);
-
--- CHECK ограничение (initiator_type = 2 это система)
-ALTER TABLE v1.messages
-    ADD CONSTRAINT check_initiator CHECK (initiator_type = 2 OR initiator_id IS NOT NULL);
 
 /*--------------------------------------------------------------------------------------------------------------------*/

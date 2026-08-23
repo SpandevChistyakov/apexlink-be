@@ -23,6 +23,9 @@ public class ProcessTicketDto {
     // передается в данных об обращении в поддержку
     private SupportTicketAuthorData authorData;
 
+    // если жалоба на сообщение
+    private ChatToModerate chatToModerate;
+
     private UUID ticketUuid;
 
     private List<TicketMessageDto> messageList;

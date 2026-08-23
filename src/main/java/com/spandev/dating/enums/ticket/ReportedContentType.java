@@ -13,7 +13,8 @@ import java.util.Map;
 public enum ReportedContentType {
 
     PHOTO(1, "Фото"),
-    PROFILE(2, "Профиль");
+    PROFILE(2, "Профиль"),
+    MESSAGE(3, "Сообщение");
 
     public static final Map<Integer, ReportedContentType> BY_ID = new HashMap<>();
 

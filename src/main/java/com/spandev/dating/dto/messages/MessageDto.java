@@ -1,7 +1,5 @@
 package com.spandev.dating.dto.messages;
 
-import com.spandev.dating.enums.messages.InitiatorType;
-import com.spandev.dating.enums.messages.MessageType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -23,12 +21,6 @@ public class MessageDto {
 
     @NotBlank(message = "Content cannot be empty")
     private String content;
-
-    @NotNull(message = "InitiatorType cannot be null")
-    private InitiatorType initiatorType;
-
-    @NotNull(message = "MessageType cannot be null")
-    private MessageType messageType;
 
     // clientMessageId сообщения, на которое отвечают
     private UUID answeredMsg;

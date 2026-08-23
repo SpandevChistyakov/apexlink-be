@@ -130,6 +130,7 @@ public class Status {
     public static final Status DUPLICATE_SELF_DELETE_EXCEPTION = new Status(409, "DUPLICATE_SELF_DELETE_EXCEPTION", "Повторная попытка удалиться");
     public static final Status VIDEO_USER_MISMATCH = new Status(409, "VIDEO_USER_MISMATCH", "Видео не принадлежит указанному пользователю");
     public static final Status COMPLAINT_EXISTS = new Status(409, "COMPLAINT_EXISTS", "Жалоба на профиль уже зарегистрирована. Проверяется");
+    public static final Status MSG_COMPLAINT_EXISTS = new Status(409, "MSG_COMPLAINT_EXISTS", "Жалоба на сообщение уже зарегистрирована. Проверяется");
     public static final Status PHOTO_DESCRIPTION_WAS_CHANGED = new Status(409, "PHOTO_DESCRIPTION_WAS_CHANGED", "Ошибка! Возможно описание было изменено пользователем");
     public static final Status TEXT_CHANGED = new Status(409, "TEXT_CHANGED", "Содержимое было изменено");
     public static final Status NOT_COMPLETED_REQUEST_EXCEPTION = new Status(409, "NOT_COMPLETED_REQUEST_EXCEPTION", "У пользователя уже есть незавершённый запрос на смену email");

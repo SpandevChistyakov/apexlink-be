@@ -19,4 +19,6 @@ public interface ComplaintService {
     boolean hasActiveProfileComplaint(UUID userUuid);
 
     boolean hasActivePhotoComplaint(Long photoId);
+
+    boolean hasActiveMessageComplaint(UUID clientMsgId);
 }

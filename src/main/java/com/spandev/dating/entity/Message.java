@@ -1,9 +1,5 @@
 package com.spandev.dating.entity;
 
-import com.spandev.dating.converter.InitiatorTypeConverter;
-import com.spandev.dating.converter.MessageTypeConverter;
-import com.spandev.dating.enums.messages.InitiatorType;
-import com.spandev.dating.enums.messages.MessageType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -37,16 +33,8 @@ public class Message {
     @Column(name = "client_message_id", nullable = false, unique = true)
     private UUID clientMessageId;
 
-    @Column(name = "initiator_type", nullable = false)
-    @Convert(converter = InitiatorTypeConverter.class)
-    private InitiatorType initiatorType;
-
     @Column(name = "content", nullable = false, length = 2000)
     private String content;
-
-    @Column(name = "message_type", nullable = false)
-    @Convert(converter = MessageTypeConverter.class)
-    private MessageType messageType;
 
     @CreationTimestamp
     @Column(name = "created_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
@@ -54,6 +42,9 @@ public class Message {
 
     @Column(name = "edited_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
     private Instant editedAt;
+
+    @Column(name = "deleted_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    private Instant deletedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "answer_to")

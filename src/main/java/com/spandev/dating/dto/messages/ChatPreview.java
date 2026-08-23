@@ -1,6 +1,5 @@
 package com.spandev.dating.dto.messages;
 
-import com.spandev.dating.enums.messages.MessageType;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -49,8 +48,6 @@ public class ChatPreview {
     public static class LastMessage {
 
         private String content;
-
-        private MessageType type;
 
         private Instant createdAt;
 

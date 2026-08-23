@@ -37,5 +37,5 @@ public class UserTicketDto {
     private int unreadMessagesCnt;
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    private String reportedContentType; // profile/photo
+    private String reportedContentType; // profile/photo/message
 }

@@ -16,8 +16,9 @@ CREATE TABLE v1.tickets
     locked_at             TIMESTAMP WITH TIME ZONE,
     locked_by             BIGINT,
     reported_user         BIGINT,
-    reported_content_type INTEGER,                           -- '1 - PHOTO' или '2 - PROFILE'
+    reported_content_type INTEGER,                           -- '1 - PHOTO', '2 - PROFILE' или '3 - MESSAGE'
     reported_content_id   BIGINT,
+    content               VARCHAR(2000),                     -- NOT NULL в случае жалобы на сообщение
     closed_at             TIMESTAMP WITH TIME ZONE,
     updated_at            TIMESTAMP WITH TIME ZONE NOT NULL        DEFAULT NOW(),
 
@@ -38,9 +39,11 @@ CREATE INDEX idx_ticket_uuid_id ON v1.tickets (uuid_id);
 ALTER TABLE v1.tickets
     ADD CONSTRAINT ticket_reporting_check
         CHECK (
-            (ticket_type = 1 AND reported_user IS NOT NULL AND reported_content_type IS NOT NULL)
+            ((ticket_type = 1 AND reported_user IS NOT NULL AND reported_content_type IS NOT NULL)
                 OR
-            (ticket_type = 2 AND reported_user IS NULL AND reported_content_type IS NULL)
+             (ticket_type = 2 AND reported_user IS NULL AND reported_content_type IS NULL))
+                AND
+            (reported_content_type = 3 OR content IS NULL)
             );
 
 -- Ограничение для жалобы vs поддержки
@@ -53,7 +56,7 @@ ON COLUMN v1.tickets.ticket_type IS '1=complaint, 2=support';
 COMMENT
 ON COLUMN v1.tickets.ticket_status IS '1=open, 2=in_progress, 3=processing, 4=waiting_for_user, 5=closed';
 COMMENT
-ON COLUMN v1.tickets.reported_content_type IS '1=PHOTO, 2=PROFILE';
+ON COLUMN v1.tickets.reported_content_type IS '1=PHOTO, 2=PROFILE, 3=MESSAGE';
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 /*  ticket_message */

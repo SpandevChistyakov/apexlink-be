@@ -50,6 +50,9 @@ public interface UserTicketMapper {
             if (ReportedContentType.PHOTO.equals(((ComplaintTicket) ticket).getReportedContentType())) {
 
                 category = PhotoComplaintType.fromId(ticket.getCategory()).getName();
+            } else if (ReportedContentType.MESSAGE.equals(((ComplaintTicket) ticket).getReportedContentType())) {
+
+                category = MessageComplaintType.fromId(ticket.getCategory()).getName();
             } else {
 
                 category = ProfileComplaintType.fromId(ticket.getCategory()).getName();
@@ -78,6 +81,9 @@ public interface UserTicketMapper {
             if (ReportedContentType.PHOTO.equals(((ComplaintTicket) ticket).getReportedContentType())) {
 
                 contentType = "photo";
+            } else if (ReportedContentType.MESSAGE.equals(((ComplaintTicket) ticket).getReportedContentType())) {
+
+                contentType = "message";
             } else {
 
                 contentType = "profile";

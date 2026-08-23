@@ -2,31 +2,28 @@ package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.ConfirmRegDto;
 import com.spandev.dating.dto.ServerResponse;
-import com.spandev.dating.dto.messages.MessageDto;
 import com.spandev.dating.dto.user.UserRegDto;
 import com.spandev.dating.entity.ReservedUser;
 import com.spandev.dating.entity.Role;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.Gender;
 import com.spandev.dating.enums.Goal;
-import com.spandev.dating.enums.messages.MessageType;
-import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.repository.ReservedUserRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.iface.*;
+import com.spandev.dating.service.iface.EmailService;
+import com.spandev.dating.service.iface.RegisterService;
+import com.spandev.dating.service.iface.RoleService;
 import com.spandev.dating.service.util.*;
 import com.spandev.dating.validator.iface.DataValidator;
 import com.spandev.dating.validator.iface.NewUserValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -64,8 +61,6 @@ public class RegisterServiceImpl implements RegisterService {
 
     private final UtilService utilService;
 
-    private final SystemMessageService messageService;
-
     private final PasswordUtil passwordUtil;
 
     @Override
@@ -98,8 +93,7 @@ public class RegisterServiceImpl implements RegisterService {
                 .setEmailHash(reservedUser.getEmailHash())
                 .setLastActive(Instant.now().getEpochSecond());
 
-        user = saveUser(user);
-        sendGreetingMsg(user);
+        saveUser(user);
         reservedUserRepository.delete(reservedUser);
 
         return HttpStatus.OK;
@@ -145,25 +139,11 @@ public class RegisterServiceImpl implements RegisterService {
         user.setRoleList(List.of(simpleUserRole));
     }
 
-    private User saveUser(User user) {
+    private void saveUser(User user) {
 
         log.info("Хочу сохранить пользователя в базе. EmailHash: {}, UUID: {}", user.getEmailHash(), user.getUuidId());
-
-        user = userRepository.save(user);
-
-        log.info("УСПЕШНО! Пользователя сохранил. ID: {}", user.getId());
-
-        return user;
-    }
-
-    private void sendGreetingMsg(User newUser) {
-
-        MessageDto messageDto = new MessageDto()
-                .setClientMessageId(UUID.randomUUID())
-                .setMessageType(MessageType.ADMINISTRATION)
-                .setContent("Holas, " + newUser.getName())
-                .setChatId(newUser.getUuidId());
-        messageService.processMessage(messageDto, true);
+        userRepository.save(user);
+        log.info("УСПЕШНО! Пользователя сохранил");
     }
 
     @Override

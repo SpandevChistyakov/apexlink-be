@@ -27,7 +27,11 @@ public class TicketDto {
 
     private ReportedContentType reportedContentType;
 
+    // приходит с фронта в случае жалобы на фото
     private Long reportedContentId;
+
+    // приходит с фронта в случае жалобы на сообщение
+    private UUID clientMessageId;
 
     private String message;
 }
