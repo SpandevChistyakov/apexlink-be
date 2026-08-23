@@ -242,7 +242,7 @@ public class ComplaintServiceImpl implements ComplaintService {
             throw new IllegalArgumentException("User UUID cannot be null");
         }
 
-        return ticketRepository.hasActiveProfileComplaint(userUuid);
+        return ticketRepository.hasActiveProfileComplaint(userUuid, ReportedContentType.PROFILE);
     }
 
     @Override

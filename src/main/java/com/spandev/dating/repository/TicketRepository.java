@@ -92,11 +92,14 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     );
 
     @Query("SELECT EXISTS(" +
-            "SELECT 1 FROM Ticket t " +
+            "SELECT 1 FROM ComplaintTicket t " +
             "WHERE t.reportedUser.uuidId = :userUuid " +
+            "AND t.reportedContentType = :type " +
             "AND t.closedAt IS NULL " +
             ")")
-    boolean hasActiveProfileComplaint(@Param("userUuid") UUID userUuid);
+    boolean hasActiveProfileComplaint(
+            @Param("userUuid") UUID userUuid,
+            @Param("type") ReportedContentType type);
 
     @Query("SELECT EXISTS(" +
             "SELECT 1 FROM Ticket t " +
