@@ -11,6 +11,8 @@ public interface UserMessageService {
 
     void processMessage(MessageDto msgDto, User currentUser);
 
+    void processEditMessage(MessageDto msgDto, User currentUser);
+
     void setMessagesRead(UUID chatId, User currentUser);
 
     ChatMessagesResponse getChatMessages(ChatRequestParams params, User currentUser);

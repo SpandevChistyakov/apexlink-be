@@ -6,6 +6,7 @@ import com.spandev.dating.dto.messages.ReactionDto;
 import com.spandev.dating.dto.messages.WSMessageDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.events.ChatMessagesReadEvent;
+import com.spandev.dating.events.EditMessageEvent;
 import com.spandev.dating.events.UserNotificationEvent;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.FavoriteRepository;
@@ -163,7 +164,7 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
                 .setLastMessage(
                         new ChatPreview.LastMessage()
                                 .setContent(messageData.getContent())
-//                                .setType(messageData.getMessageType())
+                                .setClientMessageId(messageData.getClientMessageId())
                                 .setCreatedAt(messageData.getCreatedAt())
                                 .setChecked(false)
                                 .setMine(false)
@@ -255,6 +256,17 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
                     Websocket notification sent
                     Topic: {}
                     """, topic);
+        }
+    }
+
+    @Override
+    public void sendEditMessageNotification(EditMessageEvent event) {
+
+        String recipientOnlineStatus = userService.getLastActive(event.getRecipientUuid());
+        if (!OFFLINE.equals(recipientOnlineStatus)) {
+
+            String topic = String.format(MESSAGE_TOPIC, event.getRecipientUuid());
+            messagingTemplate.convertAndSend(topic, event);
         }
     }
 

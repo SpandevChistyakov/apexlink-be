@@ -3,6 +3,7 @@ package com.spandev.dating.listeners;
 import com.spandev.dating.dto.messages.EmojiDto;
 import com.spandev.dating.dto.messages.ReactionDto;
 import com.spandev.dating.events.ChatMessagesReadEvent;
+import com.spandev.dating.events.EditMessageEvent;
 import com.spandev.dating.events.MessageEvent;
 import com.spandev.dating.events.MessageReactionEvent;
 import com.spandev.dating.repository.OutboxMessageRepository;
@@ -35,10 +36,19 @@ public class MessageEventListener {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void handleMessageEvent(MessageEvent event) {
 
-        log.info("Транзакция закоммичена, отправляю уведомление");
+        log.info("Transaction commited. Start sending message");
 
         notificationService.sendNewMessageNotification(event.getMessageData());
         outboxMessageRepository.deleteByAggregateId(event.getMessageData().getId());
+    }
+
+    @Async("notificationExecutor")
+    @TransactionalEventListener(EditMessageEvent.class)
+    public void handleEditMessageEvent(EditMessageEvent event) {
+
+        log.info("About to send edit message notification");
+
+        notificationService.sendEditMessageNotification(event);
     }
 
     @Async("notificationExecutor")

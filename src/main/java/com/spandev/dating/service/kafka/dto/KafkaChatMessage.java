@@ -1,8 +1,6 @@
 package com.spandev.dating.service.kafka.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.spandev.dating.enums.messages.InitiatorType;
-import com.spandev.dating.enums.messages.MessageType;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -26,16 +24,10 @@ public class KafkaChatMessage {
     @JsonProperty("initiator_id")
     private UUID initiator;
 
-//    @JsonProperty("initiator_type")
-//    private InitiatorType initiatorType;
-
     @JsonProperty("client_message_id")
     private UUID clientMessageId;
 
     private String content;
-
-//    @JsonProperty("message_type")
-//    private MessageType messageType;
 
     @JsonProperty("created_at")
     private Instant createdAt;

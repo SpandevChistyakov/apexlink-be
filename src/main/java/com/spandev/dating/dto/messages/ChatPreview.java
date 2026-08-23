@@ -47,6 +47,8 @@ public class ChatPreview {
     @Accessors(chain = true)
     public static class LastMessage {
 
+        private UUID clientMessageId;
+
         private String content;
 
         private Instant createdAt;

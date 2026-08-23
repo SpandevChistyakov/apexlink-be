@@ -5,6 +5,9 @@ import com.spandev.dating.entity.Message;
 import com.spandev.dating.entity.OutboxMessage;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.events.ChatMessagesReadEvent;
+import com.spandev.dating.events.EditMessageEvent;
+import com.spandev.dating.exception.common.EntityNotFoundException;
+import com.spandev.dating.exception.message.EditingWindowClosedException;
 import com.spandev.dating.exception.message.MessageTooLongException;
 import com.spandev.dating.exception.message.SelfMessageException;
 import com.spandev.dating.exception.user.UserNotFoundException;
@@ -25,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 import static com.spandev.dating.constant.Constants.CHAT_PAGE_SIZE;
@@ -77,6 +81,22 @@ public class UserMessageServiceImpl implements UserMessageService {
         checkIfMsgPostAllowed(msgDto, currentUser);
         Message msg = saveMsg(msgDto, currentUser);
         saveOutboxMsg(msg);
+    }
+
+    @Override
+    @Transactional
+    public void processEditMessage(MessageDto msgDto, User currentUser) {
+
+        checkIfMsgPostAllowed(msgDto, currentUser);
+        Message msg = editMsg(msgDto, currentUser);
+        eventPublisher.publishEvent(
+                new EditMessageEvent()
+                        .setRecipientUuid(msgDto.getChatId())
+                        .setChatId(currentUser.getUuidId())
+                        .setClientMessageId(msgDto.getClientMessageId())
+                        .setContent(msg.getContent())
+                        .setType("editMessage")
+        );
     }
 
     /**
@@ -294,6 +314,31 @@ public class UserMessageServiceImpl implements UserMessageService {
                 .setChecked(false);
 
         return messageRepository.save(msg);
+    }
+
+    private Message editMsg(MessageDto msgDto, User currentUser) {
+
+        Message message = messageRepository.findByClientMessageId(msgDto.getClientMessageId()).orElseThrow(EntityNotFoundException::new);
+        Instant editedAt = Instant.now();
+        Instant hourAgo = editedAt.minus(1, ChronoUnit.HOURS);
+        if (message.getCreatedAt().isBefore(hourAgo)) {
+
+            log.warn("""
+                    
+                    Editing window closed
+                    Created at: {},
+                    Now: {},
+                    User UUID: {}
+                    Message clientId: {}
+                    """, message.getCreatedAt(), editedAt, currentUser.getUuidId(), message.getClientMessageId());
+            throw new EditingWindowClosedException();
+        }
+
+        message
+                .setContent(msgDto.getContent())
+                .setEditedAt(editedAt);
+
+        return message;
     }
 
     private Map<String, User> getUsers(MessageDto msgDto, User currentUser) {

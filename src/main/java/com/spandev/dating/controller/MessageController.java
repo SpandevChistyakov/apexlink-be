@@ -55,6 +55,27 @@ public class MessageController {
         messageService.processMessage(msgDto, currentUser);
     }
 
+    @PatchMapping
+    @RequireAppUser
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Редактирование сообщения", description = "Эндпоинт для редактирования сообщения")
+    public void editMessage(@RequestBody @Valid MessageDto msgDto, @AuthenticationPrincipal User currentUser) {
+
+        log.debug("""
+                        
+                        About to edit message.
+                        ClientMessageId: {},
+                        Sender: {},
+                        Recipient: {}
+                        """,
+                msgDto.getClientMessageId(),
+                currentUser.getUuidId(),
+                msgDto.getChatId()
+        );
+
+        messageService.processEditMessage(msgDto, currentUser);
+    }
+
     /**
      * Метод возвращает данные для боковой панели в интерфейсе чатов - данные пользователей,
      * чат с которыми уже инициирован.

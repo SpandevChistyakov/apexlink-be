@@ -55,34 +55,36 @@ public class ChatServiceImpl implements ChatService {
             // arr[1] = content (String)
             // arr[2] = createdAt (Instant)
             // arr[3] = checked (Boolean)
-            // arr[4] = user_name (String)
-            // arr[5] = user_uuid (UUID)
-            // arr[6] = birth_date (Date/LocalDate)
-            // arr[7] = gender (Integer)
-            // arr[8] = unread_cnt (Integer)
+            // arr[4] = client_message_id (UUID)
+            // arr[5] = user_name (String)
+            // arr[6] = user_uuid (UUID)
+            // arr[7] = birth_date (Date/LocalDate)
+            // arr[8] = gender (Integer)
+            // arr[9] = unread_cnt (Integer)
 
             Long initiatorId = ((Number) arr[0]).longValue();
             String content = (String) arr[1];
             Instant createdAt = (Instant) arr[2];
             Boolean checked = (Boolean) arr[3];
-            String userName = (String) arr[4];
+            UUID clientMessageId = (UUID) arr[4];
+            String userName = (String) arr[5];
 
             UUID chatId = null;
-            if (arr[5] instanceof UUID) {
-                chatId = (UUID) arr[5];
-            } else if (arr[5] instanceof String) {
-                chatId = UUID.fromString((String) arr[5]);
+            if (arr[6] instanceof UUID) {
+                chatId = (UUID) arr[6];
+            } else if (arr[6] instanceof String) {
+                chatId = UUID.fromString((String) arr[6]);
             }
 
             LocalDate birthDate = null;
-            if (arr[6] instanceof java.sql.Date) {
-                birthDate = ((java.sql.Date) arr[6]).toLocalDate();
-            } else if (arr[6] instanceof LocalDate) {
-                birthDate = (LocalDate) arr[6];
+            if (arr[7] instanceof java.sql.Date) {
+                birthDate = ((java.sql.Date) arr[7]).toLocalDate();
+            } else if (arr[7] instanceof LocalDate) {
+                birthDate = (LocalDate) arr[7];
             }
 
-            int gender = ((Number) arr[7]).intValue();
-            int unreadCnt = ((Number) arr[8]).intValue();
+            int gender = ((Number) arr[8]).intValue();
+            int unreadCnt = ((Number) arr[9]).intValue();
 
             boolean isMine = initiatorId.equals(currentUserId);
             boolean isFavorite = chatId != null &&
@@ -103,6 +105,7 @@ public class ChatServiceImpl implements ChatService {
                     )
                     .setLastMessage(
                             new ChatPreview.LastMessage()
+                                    .setClientMessageId(clientMessageId)
                                     .setContent(content)
                                     .setCreatedAt(createdAt)
                                     .setChecked(checked != null && checked)

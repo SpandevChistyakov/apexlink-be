@@ -50,4 +50,12 @@ public class MessageExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.CONFLICT);
     }
 
+    @ExceptionHandler(EditingWindowClosedException.class)
+    public ResponseEntity<ServerResponse<Void>> handleEditingWindowClosed(EditingWindowClosedException e) {
+
+        log.warn(e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.EDITING_WINDOW_CLOSED);
+        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
+    }
 }
