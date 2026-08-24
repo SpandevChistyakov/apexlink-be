@@ -16,4 +16,6 @@ public class AnsweredMessageDto {
     private String content;
 
     private String authorName;
+
+    private boolean deleted;
 }

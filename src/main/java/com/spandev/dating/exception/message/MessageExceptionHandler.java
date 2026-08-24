@@ -58,4 +58,13 @@ public class MessageExceptionHandler {
                 .setStatus(Status.EDITING_WINDOW_CLOSED);
         return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
     }
+
+    @ExceptionHandler(OtherUserMessageDeleteException.class)
+    public ResponseEntity<ServerResponse<Void>> handleOtherUserMessageDelete(OtherUserMessageDeleteException e) {
+
+        log.warn(e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.OTHER_USER_MESSAGE_DELETE);
+        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
+    }
 }

@@ -26,7 +26,8 @@ public class MessageUtilService {
 
         return new AnsweredMessageDto()
                 .setClientMessageId(answeredMessage.getClientMessageId())
-                .setContent(answeredMessage.getContent())
-                .setAuthorName(answeredMessage.getInitiator().getName());
+                .setContent(answeredMessage.getDeletedAt() == null ? answeredMessage.getContent() : null)
+                .setAuthorName(answeredMessage.getInitiator().getName())
+                .setDeleted(answeredMessage.getDeletedAt() != null);
     }
 }

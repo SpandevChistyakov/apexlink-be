@@ -18,4 +18,6 @@ public interface UserMessageService {
     ChatMessagesResponse getChatMessages(ChatRequestParams params, User currentUser);
 
     int getUnreadTotal(User currentUser);
+
+    void deleteMessage(UUID clientMessageId, User currentUser);
 }

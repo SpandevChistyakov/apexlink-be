@@ -2,10 +2,7 @@ package com.spandev.dating.listeners;
 
 import com.spandev.dating.dto.messages.EmojiDto;
 import com.spandev.dating.dto.messages.ReactionDto;
-import com.spandev.dating.events.ChatMessagesReadEvent;
-import com.spandev.dating.events.EditMessageEvent;
-import com.spandev.dating.events.MessageEvent;
-import com.spandev.dating.events.MessageReactionEvent;
+import com.spandev.dating.events.*;
 import com.spandev.dating.repository.OutboxMessageRepository;
 import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.ws.iface.WebSocketNotificationService;
@@ -56,6 +53,13 @@ public class MessageEventListener {
     public void handleMessageEvent(ChatMessagesReadEvent event) {
 
         notificationService.sendChatReadNotification(event);
+    }
+
+    @Async("notificationExecutor")
+    @TransactionalEventListener(DeleteMessageEvent.class)
+    public void handleMessageEvent(DeleteMessageEvent event) {
+
+        notificationService.sendDeleteMessageNotification(event);
     }
 
     @Async("notificationExecutor")

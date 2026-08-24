@@ -18,6 +18,8 @@ public interface MessageMapper {
     @Mapping(target = "answerToContent", source = ".", qualifiedByName = "mapATC")
     @Mapping(target = "answeredMessage", source = ".", qualifiedByName = "mapToAnsweredMsg")
     @Mapping(target = "edited", source = ".", qualifiedByName = "mapToEdited")
+    @Mapping(target = "deleted", source = ".", qualifiedByName = "mapToDeleted")
+    @Mapping(target = "content", source = ".", qualifiedByName = "mapToContent")
     ChatMessageDto toDto(Message message);
 
     @Named("mapSender")
@@ -51,5 +53,17 @@ public interface MessageMapper {
     default boolean mapToEdited(Message message) {
 
         return message.getEditedAt() != null;
+    }
+
+    @Named("mapToDeleted")
+    default boolean mapToDeleted(Message message) {
+
+        return message.getDeletedAt() != null;
+    }
+
+    @Named("mapToContent")
+    default String mapToContent(Message message) {
+
+        return message.getDeletedAt() == null ? message.getContent() : null;
     }
 }

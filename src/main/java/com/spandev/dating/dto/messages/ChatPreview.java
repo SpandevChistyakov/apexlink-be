@@ -55,6 +55,8 @@ public class ChatPreview {
 
         private boolean checked;
 
+        private boolean deleted;
+
         private boolean isMine;
     }
 }

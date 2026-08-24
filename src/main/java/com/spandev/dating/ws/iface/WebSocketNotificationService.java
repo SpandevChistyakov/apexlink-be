@@ -2,6 +2,7 @@ package com.spandev.dating.ws.iface;
 
 import com.spandev.dating.dto.messages.ReactionDto;
 import com.spandev.dating.events.ChatMessagesReadEvent;
+import com.spandev.dating.events.DeleteMessageEvent;
 import com.spandev.dating.events.EditMessageEvent;
 import com.spandev.dating.events.UserNotificationEvent;
 import com.spandev.dating.service.kafka.dto.KafkaChatMessage;
@@ -22,4 +23,6 @@ public interface WebSocketNotificationService {
     void sendMessageReactionNotification(ReactionDto reactionDto);
 
     void sendEditMessageNotification(EditMessageEvent event);
+
+    void sendDeleteMessageNotification(DeleteMessageEvent event);
 }

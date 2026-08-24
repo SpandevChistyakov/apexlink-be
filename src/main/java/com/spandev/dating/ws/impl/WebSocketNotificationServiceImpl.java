@@ -6,6 +6,7 @@ import com.spandev.dating.dto.messages.ReactionDto;
 import com.spandev.dating.dto.messages.WSMessageDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.events.ChatMessagesReadEvent;
+import com.spandev.dating.events.DeleteMessageEvent;
 import com.spandev.dating.events.EditMessageEvent;
 import com.spandev.dating.events.UserNotificationEvent;
 import com.spandev.dating.exception.user.UserNotFoundException;
@@ -261,6 +262,17 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
 
     @Override
     public void sendEditMessageNotification(EditMessageEvent event) {
+
+        String recipientOnlineStatus = userService.getLastActive(event.getRecipientUuid());
+        if (!OFFLINE.equals(recipientOnlineStatus)) {
+
+            String topic = String.format(MESSAGE_TOPIC, event.getRecipientUuid());
+            messagingTemplate.convertAndSend(topic, event);
+        }
+    }
+
+    @Override
+    public void sendDeleteMessageNotification(DeleteMessageEvent event) {
 
         String recipientOnlineStatus = userService.getLastActive(event.getRecipientUuid());
         if (!OFFLINE.equals(recipientOnlineStatus)) {

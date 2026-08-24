@@ -146,4 +146,18 @@ public class MessageController {
         log.debug("Marking messages as read. User: {}, ChatId: {}", currentUser.getUuidId(), chatId);
         messageService.setMessagesRead(chatId, currentUser);
     }
+
+    @RequireAppUser
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Удалить сообщение", description = "Удалить сообщение")
+    public void deleteMessage(
+            @RequestParam UUID clientMessageId,
+            @AuthenticationPrincipal User currentUser) {
+
+        log.debug("About to mark message as deleted. ClientMessageId: {}, user UUID: {}",
+                clientMessageId, currentUser.getUuidId());
+
+        messageService.deleteMessage(clientMessageId, currentUser);
+    }
 }

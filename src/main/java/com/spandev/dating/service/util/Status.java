@@ -101,6 +101,7 @@ public class Status {
     // --- 403 Forbidden ---
     public static final Status FORBIDDEN = new Status(403, "FORBIDDEN", "Доступ запрещён");
     public static final Status EDITING_WINDOW_CLOSED = new Status(403, "EDITING_WINDOW_CLOSED", "Редактирование сообщения запрещено");
+    public static final Status OTHER_USER_MESSAGE_DELETE = new Status(403, "OTHER_USER_MESSAGE_DELETE", "Удалять можно только свои сообщения");
     public static final Status COMO_PUEDES_QUERERSE_TANTO = new Status(403, "COMO_PUEDES_QUERERSE_TANTO", "Cannot add yourself in favorite list");
     public static final Status SUPPORT_REQUEST_ACCESS_DENIED = new Status(403, "SUPPORT_REQUEST_ACCESS_DENIED", "Попытка создать обращение от имени другого пользователя");
     public static final Status MESSAGES_ACCESS_DENIED = new Status(403, "MESSAGES_ACCESS_DENIED", "Доступ к переписке запрещён");

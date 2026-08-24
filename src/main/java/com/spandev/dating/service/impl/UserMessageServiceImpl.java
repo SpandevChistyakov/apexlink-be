@@ -5,10 +5,12 @@ import com.spandev.dating.entity.Message;
 import com.spandev.dating.entity.OutboxMessage;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.events.ChatMessagesReadEvent;
+import com.spandev.dating.events.DeleteMessageEvent;
 import com.spandev.dating.events.EditMessageEvent;
 import com.spandev.dating.exception.common.EntityNotFoundException;
 import com.spandev.dating.exception.message.EditingWindowClosedException;
 import com.spandev.dating.exception.message.MessageTooLongException;
+import com.spandev.dating.exception.message.OtherUserMessageDeleteException;
 import com.spandev.dating.exception.message.SelfMessageException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.MessageMapper;
@@ -244,6 +246,7 @@ public class UserMessageServiceImpl implements UserMessageService {
 
         for (ChatMessageDto dto : dtos) {
 
+            if (dto.isDeleted()) continue;
             List<EmojiDto> emojis = cacheUtil.buildReactionMap(dto.getClientMessageId());
             dto
                     .setReactions(
@@ -258,6 +261,7 @@ public class UserMessageServiceImpl implements UserMessageService {
 
         for (ChatMessageDto dto : dtos) {
 
+            if (dto.isDeleted()) continue;
             if (dto.getAnsweredMessage() == null) continue;
 
             AnsweredMessageDto answeredMessage = messageUtilService.getAnsweredMessageData(dto.getAnswerToClientMessageId());
@@ -275,6 +279,36 @@ public class UserMessageServiceImpl implements UserMessageService {
         log.debug("{} unread messages found for user {}", unreadCnt, currentUser.getUuidId());
 
         return unreadCnt;
+    }
+
+    @Override
+    @Transactional
+    public void deleteMessage(UUID clientMessageId, User currentUser) {
+
+        Message message = messageRepository.findByClientMessageIdWithUsers(clientMessageId).orElseThrow(EntityNotFoundException::new);
+
+        UUID initiatorUuid = message.getInitiator().getUuidId();
+        UUID recipientUuid = message.getRecipient().getUuidId();
+        UUID currentUserUuid = currentUser.getUuidId();
+        if (!Objects.equals(initiatorUuid, currentUserUuid)) {
+
+            log.warn("""
+                    
+                    Attempt to delete other user message.
+                    Current user UUID: {},
+                    Initiator UUID: {}
+                    """, currentUserUuid, initiatorUuid);
+            throw new OtherUserMessageDeleteException();
+        }
+
+        message.setDeletedAt(Instant.now());
+        eventPublisher.publishEvent(
+                new DeleteMessageEvent()
+                        .setChatId(initiatorUuid)
+                        .setRecipientUuid(recipientUuid)
+                        .setClientMessageId(clientMessageId)
+                        .setType("deleteMessage")
+        );
     }
 
     private void baseCheck(UUID chatId, User currentUser) {

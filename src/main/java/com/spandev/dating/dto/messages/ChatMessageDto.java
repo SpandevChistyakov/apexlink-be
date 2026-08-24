@@ -23,6 +23,8 @@ public class ChatMessageDto {
 
     private boolean edited;
 
+    private boolean deleted;
+
     private Instant createdAt;
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
