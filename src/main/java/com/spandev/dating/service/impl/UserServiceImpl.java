@@ -5,14 +5,17 @@ import com.spandev.dating.dto.BlackLIstDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.*;
 import com.spandev.dating.entity.City;
+import com.spandev.dating.entity.SoundNotificationSettings;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
 import com.spandev.dating.events.UserEvents;
+import com.spandev.dating.exception.common.ActionNotAllowedException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
+import com.spandev.dating.repository.SoundNotificationSettingsRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.BlackListService;
 import com.spandev.dating.service.iface.UserCacheService;
@@ -30,10 +33,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.spandev.dating.constant.RedisKey.FIELDS_MODERATION_STATS;
@@ -68,6 +68,8 @@ public class UserServiceImpl implements UserService {
     private final BlackListService blackListService;
 
     private final UserUtil util;
+
+    private final SoundNotificationSettingsRepository soundRepository;
 
     @Override
     public ResponseEntity<ServerResponse<UserProfileDto>> buildUserProfileDto(UUID profileOwnerUuid, User currentUser) {
@@ -338,14 +340,40 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void updNotificationPolicies(User currentUser, NotificationPoliciesDto notificationPoliciesDto) {
 
-        User user = userRepository.findByUuidId(currentUser.getUuidId()).orElseThrow(() ->
-                new UserNotFoundException("Не могу найти пользователя с UUID " + currentUser.getUuidId())
-        );
-        user
-                .setNotifyMessages(notificationPoliciesDto.getNotifyMessages())
-                .setNotifyGuests(notificationPoliciesDto.getNotifyGuests())
-                .setNotifyGifts(notificationPoliciesDto.getNotifyGifts());
+        if (!Objects.equals(AccessType.APP_USER, currentUser.getAccessType())) {
 
-        userCacheService.evictProfileCache(user.getUuidId());
+            log.warn("Wrong access type. Access denied. User UUID: {}", currentUser.getUuidId());
+            throw new ActionNotAllowedException();
+        }
+
+        boolean notifyChatMessages = notificationPoliciesDto.getNotifyMessages() != null && notificationPoliciesDto.getNotifyMessages();
+        boolean notifyGuests = notificationPoliciesDto.getNotifyGuests() != null && notificationPoliciesDto.getNotifyGuests();
+        boolean notifyGifts = notificationPoliciesDto.getNotifyGifts() != null && notificationPoliciesDto.getNotifyGifts();
+        boolean notifySupport = notificationPoliciesDto.getNotifySupport() != null && notificationPoliciesDto.getNotifySupport();
+        boolean notifySystem = notificationPoliciesDto.getNotifySystem() != null && notificationPoliciesDto.getNotifySystem();
+
+        SoundNotificationSettings settings = soundRepository.findByUserUuid(currentUser.getUuidId()).orElse(null);
+        if (settings != null) {
+
+            settings
+                    .setNotifyChatMessages(notifyChatMessages)
+                    .setNotifyGuests(notifyGuests)
+                    .setNotifyGifts(notifyGifts)
+                    .setNotifySupport(notifySupport)
+                    .setNotifySystem(notifySystem);
+        } else {
+
+            soundRepository.save(
+                    new SoundNotificationSettings()
+                            .setUser(currentUser)
+                            .setNotifyChatMessages(notifyChatMessages)
+                            .setNotifyGuests(notifyGuests)
+                            .setNotifyGifts(notifyGifts)
+                            .setNotifySupport(notifySupport)
+                            .setNotifySystem(notifySystem)
+            );
+        }
+
+        userCacheService.evictSoundSettingsCache(currentUser.getUuidId());
     }
 }

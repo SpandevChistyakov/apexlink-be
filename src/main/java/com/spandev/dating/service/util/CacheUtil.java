@@ -171,6 +171,12 @@ public class CacheUtil {
         log.debug("Кэш профиля инвалидирован для UUID: {}", uuid);
     }
 
+    @CacheEvict(value = "globalSoundSettings", key = "#uuid")
+    public void evictSoundSettingsCache(UUID uuid) {
+
+        log.debug("Кэш глобального звука инвалидирован для UUID: {}", uuid);
+    }
+
     @CacheEvict(value = "messageReactionMap", key = "#messageClientId", cacheManager = "stringListCacheManager")
     public void evictMessageReactionCache(UUID messageClientId) {
 
@@ -255,5 +261,4 @@ public class CacheUtil {
             }
         }
     }
-
 }

@@ -179,15 +179,6 @@ public class User {
     @Column(name = "respect_my_age_range", nullable = false)
     private boolean respectMyAgeRange;
 
-    @Column(name = "notify_messages", nullable = false)
-    private boolean notifyMessages;
-
-    @Column(name = "notify_guests", nullable = false)
-    private boolean notifyGuests;
-
-    @Column(name = "notify_gifts", nullable = false)
-    private boolean notifyGifts;
-
     @Column(name = "incognito", nullable = false)
     private boolean incognito;
 

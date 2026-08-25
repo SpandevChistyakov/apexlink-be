@@ -10,4 +10,8 @@ public class NotificationPoliciesDto {
     private Boolean notifyGuests;
 
     private Boolean notifyGifts;
+
+    private Boolean notifySupport;
+
+    private Boolean notifySystem;
 }

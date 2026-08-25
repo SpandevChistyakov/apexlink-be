@@ -34,7 +34,7 @@ public class RecoveryStatusCache {
             return cachedStatus;
         } catch (Exception e) {
             // Если БД упала — возвращаем последнее известное значение или true (безопасный fallback)
-            return cachedStatus != null ? cachedStatus : true;
+            return cachedStatus == null || cachedStatus;
         }
     }
 }

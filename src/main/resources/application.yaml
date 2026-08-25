@@ -122,7 +122,8 @@ app:
     ticket-messages-cnt-ttl: 86400     # 24 часа
     notifications-cnt-ttl: 86400       # 24 часа
     thumbnail-avatar-url-ttl: 259200   # 72 часа
-    message-reaction-map--ttl: 86400   # 24 часа
+    message-reaction-map-ttl: 86400    # 24 часа
+    global-sound-settings-ttl: 86400   # 24 часа
     favorite-list-ttl: 900             # 15 минут
 
   presigned-url:

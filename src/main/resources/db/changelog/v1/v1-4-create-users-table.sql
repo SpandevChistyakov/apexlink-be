@@ -60,9 +60,6 @@ CREATE TABLE v1.users
     last_active               BIGINT                   NOT NULL,               -- последняя активность (timestamp)
     hide_from_unregistered    BOOLEAN                  NOT NULL,               -- скрыть от незарегистрированных
     respect_my_age_range      BOOLEAN                  NOT NULL,               -- учитывать возрастной диапазон
-    notify_messages           BOOLEAN                  NOT NULL,               -- уведомления о сообщениях
-    notify_guests             BOOLEAN                  NOT NULL,               -- уведомления о гостях
-    notify_gifts              BOOLEAN                  NOT NULL,               -- уведомления о подарках
     incognito                 BOOLEAN                  NOT NULL,               -- режим инкогнито
     verified                  BOOLEAN                                          -- статус верификации профиля
 );

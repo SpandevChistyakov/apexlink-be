@@ -405,6 +405,13 @@ public class UserCacheServiceImpl implements UserCacheService {
     }
 
     @Override
+    public void evictSoundSettingsCache(UUID userUuid) {
+
+        evictWithFallback("globalSoundSettings", userUuid.toString(),
+                () -> cacheUtil.evictSoundSettingsCache(userUuid));
+    }
+
+    @Override
     public void evictVideoCache(UUID userUuid) {
 
         evictWithFallback("videos", userUuid.toString(),
@@ -449,7 +456,8 @@ public class UserCacheServiceImpl implements UserCacheService {
         templateRecoveryRepository.setRecoveryStatus(true);
     }
 
-    private void saveCacheableRecovery(String cacheName, String cacheKey) {
+    @Override
+    public void saveCacheableRecovery(String cacheName, String cacheKey) {
 
         CacheableRecovery recovery = new CacheableRecovery()
                 .setCacheName(cacheName)

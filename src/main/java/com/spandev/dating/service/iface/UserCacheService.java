@@ -37,6 +37,8 @@ public interface UserCacheService {
 
     Map<Long, UserInteractionUrlsDto> getPreviewUrlsBatch(List<User> users);
 
+    void evictSoundSettingsCache(UUID userUuid);
+
     void evictVideoCache(UUID uuid);
 
     void evictNotificationsCntCache(UUID uuid);
@@ -44,4 +46,6 @@ public interface UserCacheService {
     void deleteByKeyFromRedisTemplate(String cacheKey);
 
     void evictAllProfilesCache();
+
+    void saveCacheableRecovery(String cacheName, String cacheKey);
 }

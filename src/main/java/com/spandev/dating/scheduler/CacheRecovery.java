@@ -5,8 +5,8 @@ import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.CacheableRecoveryRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
-import com.spandev.dating.scheduler.util.SchedulerUtil;
 import com.spandev.dating.service.util.CacheUtil;
+import com.spandev.dating.service.util.RedisHealthCheck;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -38,7 +38,7 @@ public class CacheRecovery {
 
     private final CacheUtil cacheUtil;
 
-    private final SchedulerUtil schedulerUtil;
+    private final RedisHealthCheck redisHealthCheck;
 
     private final RecoveryStatusCache recoveryStatusCache;
 
@@ -57,7 +57,7 @@ public class CacheRecovery {
 
         log.debug("Запускаю восстановление кэша, время: {}", new Date());
 
-        if (!schedulerUtil.isRedisAvailable()) {
+        if (!redisHealthCheck.isRedisAvailable()) {
             log.debug("Redis недоступен, пропускаем восстановление");
             return;
         }

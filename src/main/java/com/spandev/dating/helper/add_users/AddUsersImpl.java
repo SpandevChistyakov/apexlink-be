@@ -77,9 +77,6 @@ public class AddUsersImpl implements AddUsers {
                             .setCreatedAt(Instant.now())
                             .setHideFromUnregistered(false)
                             .setRespectMyAgeRange(false)
-                            .setNotifyMessages(false)
-                            .setNotifyGuests(false)
-                            .setNotifyGifts(true)
                             .setIncognito(false)
                             .setPremium(randomPremium >= 80 ? Instant.now().plus(730, ChronoUnit.DAYS) : Instant.now())
                             .setBirthDate(birthDate);

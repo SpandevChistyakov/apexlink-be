@@ -62,8 +62,11 @@ public class RedisConfig {
     @Value("${app.cache.thumbnail-avatar-url-ttl}")
     private int thumbnailAvatarUrlTtl;
 
-    @Value("${app.cache.message-reaction-map--ttl}")
+    @Value("${app.cache.message-reaction-map-ttl}")
     private int messageReactionMapTtl;
+
+    @Value("${app.cache.global-sound-settings-ttl}")
+    private int globalSoundSettingsTtl;
 
     @Bean
     public JedisConnectionFactory jedisConnectionFactory() {
@@ -158,6 +161,7 @@ public class RedisConfig {
         cacheConfigs.put("interactionUrls", defaultConfig.entryTtl(Duration.ofSeconds(interactionUrls)));
         cacheConfigs.put("interactionBlurredUrls", defaultConfig.entryTtl(Duration.ofSeconds(interactionUrls)));
         cacheConfigs.put("thumbnailAvatarUrl", defaultConfig.entryTtl(Duration.ofSeconds(thumbnailAvatarUrlTtl)));
+        cacheConfigs.put("globalSoundSettings", defaultConfig.entryTtl(Duration.ofSeconds(globalSoundSettingsTtl)));
         cacheConfigs.put("userRights", defaultConfig.entryTtl(Duration.ofMinutes(10)));
 
         CacheManager cacheManager = RedisCacheManager.builder(jedisConnectionFactory())
