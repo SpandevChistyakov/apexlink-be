@@ -10,6 +10,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.common.ActionNotAllowedException;
+import com.spandev.dating.exception.common.EntityNotFoundException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.model.RecoveryStatusCache;
@@ -338,7 +339,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void updNotificationPolicies(User currentUser, NotificationPoliciesDto notificationPoliciesDto) {
+    public void updNotificationPolicies(User currentUser, NotificationPoliciesDto dto) {
 
         if (!Objects.equals(AccessType.APP_USER, currentUser.getAccessType())) {
 
@@ -346,32 +347,28 @@ public class UserServiceImpl implements UserService {
             throw new ActionNotAllowedException();
         }
 
-        boolean notifyChatMessages = notificationPoliciesDto.getNotifyMessages() != null && notificationPoliciesDto.getNotifyMessages();
-        boolean notifyGuests = notificationPoliciesDto.getNotifyGuests() != null && notificationPoliciesDto.getNotifyGuests();
-        boolean notifyGifts = notificationPoliciesDto.getNotifyGifts() != null && notificationPoliciesDto.getNotifyGifts();
-        boolean notifySupport = notificationPoliciesDto.getNotifySupport() != null && notificationPoliciesDto.getNotifySupport();
-        boolean notifySystem = notificationPoliciesDto.getNotifySystem() != null && notificationPoliciesDto.getNotifySystem();
+        SoundNotificationSettings settings = soundRepository.findByUserUuid(currentUser.getUuidId())
+                .orElseThrow(EntityNotFoundException::new);
 
-        SoundNotificationSettings settings = soundRepository.findByUserUuid(currentUser.getUuidId()).orElse(null);
-        if (settings != null) {
+        if (dto.getNotifyMessages() != null) {
 
-            settings
-                    .setNotifyChatMessages(notifyChatMessages)
-                    .setNotifyGuests(notifyGuests)
-                    .setNotifyGifts(notifyGifts)
-                    .setNotifySupport(notifySupport)
-                    .setNotifySystem(notifySystem);
-        } else {
+            settings.setNotifyChatMessages(dto.getNotifyMessages());
+        }
+        if (dto.getNotifyGuests() != null) {
 
-            soundRepository.save(
-                    new SoundNotificationSettings()
-                            .setUser(currentUser)
-                            .setNotifyChatMessages(notifyChatMessages)
-                            .setNotifyGuests(notifyGuests)
-                            .setNotifyGifts(notifyGifts)
-                            .setNotifySupport(notifySupport)
-                            .setNotifySystem(notifySystem)
-            );
+            settings.setNotifyGuests(dto.getNotifyGuests());
+        }
+        if (dto.getNotifyGifts() != null) {
+
+            settings.setNotifyGifts(dto.getNotifyGifts());
+        }
+        if (dto.getNotifySupport() != null) {
+
+            settings.setNotifySupport(dto.getNotifySupport());
+        }
+        if (dto.getNotifySystem() != null) {
+
+            settings.setNotifySystem(dto.getNotifySystem());
         }
 
         userCacheService.evictSoundSettingsCache(currentUser.getUuidId());

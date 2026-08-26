@@ -5,10 +5,12 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.UserRegDto;
 import com.spandev.dating.entity.ReservedUser;
 import com.spandev.dating.entity.Role;
+import com.spandev.dating.entity.SoundNotificationSettings;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.Gender;
 import com.spandev.dating.enums.Goal;
 import com.spandev.dating.repository.ReservedUserRepository;
+import com.spandev.dating.repository.SoundNotificationSettingsRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.service.iface.RegisterService;
@@ -42,6 +44,8 @@ public class RegisterServiceImpl implements RegisterService {
     private final ReservedUserRepository reservedUserRepository;
 
     private final UserUtilService userUtilService;
+
+    private final SoundNotificationSettingsRepository soundRepository;
 
     private final PasswordEncoder encoder;
 
@@ -93,7 +97,8 @@ public class RegisterServiceImpl implements RegisterService {
                 .setEmailHash(reservedUser.getEmailHash())
                 .setLastActive(Instant.now().getEpochSecond());
 
-        saveUser(user);
+        User newUser = saveUser(user);
+        saveInitialSoundSettings(newUser);
         reservedUserRepository.delete(reservedUser);
 
         return HttpStatus.OK;
@@ -139,11 +144,26 @@ public class RegisterServiceImpl implements RegisterService {
         user.setRoleList(List.of(simpleUserRole));
     }
 
-    private void saveUser(User user) {
+    private User saveUser(User user) {
 
         log.info("Хочу сохранить пользователя в базе. EmailHash: {}, UUID: {}", user.getEmailHash(), user.getUuidId());
-        userRepository.save(user);
+        User saved = userRepository.save(user);
         log.info("УСПЕШНО! Пользователя сохранил");
+
+        return saved;
+    }
+
+    private void saveInitialSoundSettings(User newUser) {
+
+        soundRepository.save(
+                new SoundNotificationSettings()
+                        .setUser(newUser)
+                        .setNotifyChatMessages(false)
+                        .setNotifyGuests(false)
+                        .setNotifyGifts(false)
+                        .setNotifySupport(false)
+                        .setNotifySystem(false)
+        );
     }
 
     @Override

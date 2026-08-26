@@ -103,10 +103,10 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
             AnsweredMessageDto answeredMessage
     ) {
 
-        String userOnlineStatus = userService.getLastActive(initiatorUuid);
-        if (OFFLINE.equals(userOnlineStatus)) {
-            return;
-        }
+//        String userOnlineStatus = userService.getLastActive(initiatorUuid);
+//        if (OFFLINE.equals(userOnlineStatus)) {
+//            return;
+//        }
 
         String topic = String.format(MESSAGE_TOPIC, initiatorUuid);
 
@@ -128,10 +128,10 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
             int unreadMsgCnt,
             AnsweredMessageDto answeredMessage) {
 
-        String userOnlineStatus = userService.getLastActive(recipientUuid);
-        if (OFFLINE.equals(userOnlineStatus)) {
-            return;
-        }
+//        String userOnlineStatus = userService.getLastActive(recipientUuid);
+//        if (OFFLINE.equals(userOnlineStatus)) {
+//            return;
+//        }
 
         String topic = String.format(MESSAGE_TOPIC, recipientUuid);
         int chatMsgCnt = messageRepository.findChatMsgCnt(recipientUuid, initiatorUuid);

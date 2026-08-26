@@ -207,6 +207,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
     @Cacheable(value = "thumbnailAvatarUrl", key = "{#userUuid}")
     public String getThumbnailLink(UUID userUuid) {
 
+        log.info("ThumbnailAvatarUrl. Cache miss for {}", userUuid);
         UserPhoto photo = photoRepository.findMainPhotoByUserUuid(userUuid).orElseThrow(PhotoNotFoundException::new);
         return cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_2X, presignedUrlTtl);
     }
