@@ -68,6 +68,9 @@ public class RedisConfig {
     @Value("${app.cache.global-sound-settings-ttl}")
     private int globalSoundSettingsTtl;
 
+    @Value("${app.cache.chat-mute-interval-ttl}")
+    private int chatMuteIntervalTtl;
+
     @Bean
     public JedisConnectionFactory jedisConnectionFactory() {
 
@@ -162,6 +165,7 @@ public class RedisConfig {
         cacheConfigs.put("interactionBlurredUrls", defaultConfig.entryTtl(Duration.ofSeconds(interactionUrls)));
         cacheConfigs.put("thumbnailAvatarUrl", defaultConfig.entryTtl(Duration.ofSeconds(thumbnailAvatarUrlTtl)));
         cacheConfigs.put("globalSoundSettings", defaultConfig.entryTtl(Duration.ofSeconds(globalSoundSettingsTtl)));
+        cacheConfigs.put("chatMuteInterval", defaultConfig.entryTtl(Duration.ofSeconds(chatMuteIntervalTtl)));
         cacheConfigs.put("userRights", defaultConfig.entryTtl(Duration.ofMinutes(10)));
 
         CacheManager cacheManager = RedisCacheManager.builder(jedisConnectionFactory())
