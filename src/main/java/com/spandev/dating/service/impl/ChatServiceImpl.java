@@ -9,6 +9,7 @@ import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.ChatService;
 import com.spandev.dating.service.iface.UrlProviderService;
 import com.spandev.dating.service.iface.UserService;
+import com.spandev.dating.service.util.RedisHealthCheck;
 import com.spandev.dating.service.util.UserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,6 +38,8 @@ public class ChatServiceImpl implements ChatService {
 
     private final UrlProviderService urlProviderService;
 
+    private final RedisHealthCheck redisHealthCheck;
+
     @Override
     public List<ChatPreview> getChatPreviewList(User currentUser, UUID currentChatId) {
 
@@ -48,6 +51,7 @@ public class ChatServiceImpl implements ChatService {
 
         List<ChatPreview> previews = new ArrayList<>();
         Long currentUserId = currentUser.getId();
+        boolean redisAlive = redisHealthCheck.isRedisAvailable();
 
         for (Object[] arr : msgList) {
 
@@ -92,6 +96,12 @@ public class ChatServiceImpl implements ChatService {
             boolean isFavorite = chatId != null &&
                     favoriteRepository.isUserInFavorites(currentUser.getUuidId(), chatId);
 
+            String thumbnailLink;
+            if (redisAlive) {
+                thumbnailLink = urlProviderService.getThumbnailLink(chatId);
+            } else {
+                thumbnailLink = urlProviderService.getThumbnailLinkCD(chatId);
+            }
             ChatPreview preview = new ChatPreview()
                     .setChatId(chatId)
                     .setUnreadCnt(unreadCnt)
@@ -102,7 +112,7 @@ public class ChatServiceImpl implements ChatService {
                                     .setGender(gender)
                                     .setFavorite(isFavorite)
                                     .setAge(userUtil.getFullYears(birthDate))
-                                    .setAvatarUrl(chatId != null ? urlProviderService.getThumbnailLink(chatId) : null)
+                                    .setAvatarUrl(chatId != null ? thumbnailLink : null)
                                     .setLastActive(chatId != null ? userService.getLastActive(chatId) : null)
                     )
                     .setLastMessage(

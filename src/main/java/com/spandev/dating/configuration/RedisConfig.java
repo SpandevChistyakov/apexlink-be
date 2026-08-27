@@ -25,6 +25,8 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.spandev.dating.constant.RedisKey.CHAT_MUTE_INTERVAL;
+
 @Slf4j
 @Configuration
 public class RedisConfig {
@@ -165,7 +167,7 @@ public class RedisConfig {
         cacheConfigs.put("interactionBlurredUrls", defaultConfig.entryTtl(Duration.ofSeconds(interactionUrls)));
         cacheConfigs.put("thumbnailAvatarUrl", defaultConfig.entryTtl(Duration.ofSeconds(thumbnailAvatarUrlTtl)));
         cacheConfigs.put("globalSoundSettings", defaultConfig.entryTtl(Duration.ofSeconds(globalSoundSettingsTtl)));
-        cacheConfigs.put("chatMuteInterval", defaultConfig.entryTtl(Duration.ofSeconds(chatMuteIntervalTtl)));
+        cacheConfigs.put(CHAT_MUTE_INTERVAL, defaultConfig.entryTtl(Duration.ofSeconds(chatMuteIntervalTtl)));
         cacheConfigs.put("userRights", defaultConfig.entryTtl(Duration.ofMinutes(10)));
 
         CacheManager cacheManager = RedisCacheManager.builder(jedisConnectionFactory())

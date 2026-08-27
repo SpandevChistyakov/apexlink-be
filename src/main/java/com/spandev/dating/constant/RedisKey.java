@@ -18,4 +18,6 @@ public class RedisKey {
 
     // Список тех, кого заблокировал пользователь
     public static final String USER_BLACK_LIST = "apex:user:black-list-as-init:";
+
+    public static final String CHAT_MUTE_INTERVAL = "chatMuteInterval";
 }

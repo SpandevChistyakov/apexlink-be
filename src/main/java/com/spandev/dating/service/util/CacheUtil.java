@@ -59,11 +59,16 @@ public class CacheUtil {
     @Value("${app.cache.fields-moderation-ttl}")
     private int fieldsModerationTtl;
 
-    @Transactional(readOnly = true)
     @Cacheable(value = "messageReactionMap", key = "#clientMessageId", cacheManager = "stringListCacheManager")
     public List<EmojiDto> buildReactionMap(UUID clientMessageId) {
 
         log.info("Cache miss for clientMessageId: {}", clientMessageId);
+        return fetchEmojiFromDB(clientMessageId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EmojiDto> fetchEmojiFromDB(UUID clientMessageId) {
+
         List<MessageReaction> reactions =
                 reactionRepository.findAllByUsersAndClientMessageId(clientMessageId);
 

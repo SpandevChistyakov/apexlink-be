@@ -10,6 +10,7 @@ import com.spandev.dating.repository.MuteIntervalRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.MuteService;
 import com.spandev.dating.service.iface.UserCacheService;
+import com.spandev.dating.service.util.CacheEvictUtil;
 import com.spandev.dating.service.util.MuteCacheUtil;
 import com.spandev.dating.service.util.RedisHealthCheck;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,8 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
+
+import static com.spandev.dating.constant.RedisKey.CHAT_MUTE_INTERVAL;
 
 @Slf4j
 @Service
@@ -40,6 +43,8 @@ public class MuteServiceImpl implements MuteService {
     private final RedisHealthCheck redisHealthCheck;
 
     private final MuteCacheUtil cacheUtil;
+
+    private final CacheEvictUtil cacheEvictUtil;
 
     @Override
     @Transactional
@@ -65,7 +70,10 @@ public class MuteServiceImpl implements MuteService {
             interval.setMuteUntil(muteUntil);
         }
 
-        muteCacheUtil.evictMuteChatUntilCache(currentUser.getUuidId());
+        cacheEvictUtil.evictWithFallback(
+                CHAT_MUTE_INTERVAL,
+                currentUser.getUuidId().toString(),
+                () -> muteCacheUtil.evictMuteChatUntilCache(currentUser.getUuidId()));
     }
 
     @Override
@@ -73,7 +81,10 @@ public class MuteServiceImpl implements MuteService {
     public void unmuteChat(ChatMuteRequest muteRequest, User currentUser) {
 
         muteRepository.deleteByUsers(currentUser.getUuidId(), muteRequest.getChatId());
-        muteCacheUtil.evictMuteChatUntilCache(currentUser.getUuidId());
+        cacheEvictUtil.evictWithFallback(
+                CHAT_MUTE_INTERVAL,
+                currentUser.getUuidId().toString(),
+                () -> muteCacheUtil.evictMuteChatUntilCache(currentUser.getUuidId()));
     }
 
     @Override

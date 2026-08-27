@@ -21,6 +21,7 @@ import com.spandev.dating.service.iface.UserMessageService;
 import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.MapperUtil;
 import com.spandev.dating.service.util.MessageUtilService;
+import com.spandev.dating.service.util.RedisHealthCheck;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -56,6 +57,8 @@ public class UserMessageServiceImpl implements UserMessageService {
     private final MessageUtilService messageUtilService;
 
     private final ApplicationEventPublisher eventPublisher;
+
+    private final RedisHealthCheck redisHealthCheck;
 
     /**
      * Обрабатывает входящее сообщение от пользователя и сохраняет его в базу данных.
@@ -247,7 +250,15 @@ public class UserMessageServiceImpl implements UserMessageService {
         for (ChatMessageDto dto : dtos) {
 
             if (dto.isDeleted()) continue;
-            List<EmojiDto> emojis = cacheUtil.buildReactionMap(dto.getClientMessageId());
+            List<EmojiDto> emojis;
+
+            if (redisHealthCheck.isRedisAvailable()) {
+
+                emojis = cacheUtil.buildReactionMap(dto.getClientMessageId());
+            } else {
+
+                emojis = cacheUtil.fetchEmojiFromDB(dto.getClientMessageId());
+            }
             dto
                     .setReactions(
                             new ReactionDto()

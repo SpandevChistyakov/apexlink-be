@@ -15,4 +15,6 @@ public interface UrlProviderService {
 
     String getThumbnailLink(UUID userUuid);
 
+    String getThumbnailLinkCD(UUID userUuid);
+
 }
