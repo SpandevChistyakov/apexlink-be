@@ -13,6 +13,7 @@ CREATE TABLE v1.messages
     initiator_id      BIGINT                   NOT NULL,
     client_message_id UUID                     NOT NULL UNIQUE,
     content           VARCHAR(2000)            NOT NULL,
+    cleared           BOOLEAN                  NOT NULL,
     created_at        TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT (NOW() AT TIME ZONE 'UTC'),
     edited_at         TIMESTAMP WITH TIME ZONE,
     deleted_at        TIMESTAMP WITH TIME ZONE,

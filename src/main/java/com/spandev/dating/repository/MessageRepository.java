@@ -14,14 +14,19 @@ import java.util.UUID;
 
 public interface MessageRepository extends JpaRepository<Message, Long> {
 
-    @Query("SELECT COUNT(m) FROM Message m WHERE m.recipient.uuidId = :recipientUuid AND m.checked = FALSE")
+    @Query("SELECT COUNT(m) " +
+            "FROM Message m " +
+            "WHERE m.recipient.uuidId = :recipientUuid " +
+            "AND m.checked = FALSE " +
+            "AND m.cleared = FALSE")
     int countUncheckedByUserUuid(@Param("recipientUuid") UUID recipientUuid);
 
     @Query("SELECT COUNT(m) " +
             "FROM Message m " +
             "WHERE m.recipient.uuidId = :recipientUuid " +
             "AND m.initiator.uuidId = :initUuid " +
-            "AND m.checked = FALSE")
+            "AND m.checked = FALSE " +
+            "AND m.cleared = FALSE")
     int findChatMsgCnt(@Param("recipientUuid") UUID recipientUuid, @Param("initUuid") UUID initUuid);
 
     // Пользовательские чаты
@@ -88,8 +93,8 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
                                                    ELSE m.initiator_id
                                                END
                                            )
-                                           WHERE m.recipient_id = :userId
-                                              OR m.initiator_id = :userId
+                                           WHERE (m.recipient_id = :userId OR m.initiator_id = :userId)
+                                              AND m.cleared = FALSE
                                        )
                                        SELECT
                                            rm.initiator_id,
@@ -107,7 +112,8 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
                                             WHERE m2.recipient_id = :userId
                                               AND LEAST(m2.recipient_id, m2.initiator_id) = rm.chat_left
                                               AND GREATEST(m2.recipient_id, m2.initiator_id) = rm.chat_right
-                                              AND m2.checked = false
+                                              AND m2.checked = FALSE
+                                              AND m2.cleared = FALSE
                                            ) AS unread_cnt
                                        FROM ranked_messages rm
                                        WHERE rm.rn = 1
@@ -118,8 +124,9 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
 
     @Query("SELECT m " +
             "FROM Message m " +
-            "WHERE (m.initiator.uuidId = :uuid1 AND m.recipient.uuidId = :uuid2) " +
-            "OR (m.initiator.uuidId = :uuid2 AND m.recipient.uuidId = :uuid1) " +
+            "WHERE m.cleared = FALSE " +
+            "AND ((m.initiator.uuidId = :uuid1 AND m.recipient.uuidId = :uuid2) " +
+            "OR (m.initiator.uuidId = :uuid2 AND m.recipient.uuidId = :uuid1)) " +
             "ORDER BY m.createdAt DESC")
     List<Message> findFirstPage(
             @Param("uuid1") UUID uuid1,
@@ -128,7 +135,8 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
 
     @Query("SELECT m " +
             "FROM Message m " +
-            "WHERE ((m.initiator.uuidId = :uuid1 AND m.recipient.uuidId = :uuid2) " +
+            "WHERE m.cleared = FALSE " +
+            "AND ((m.initiator.uuidId = :uuid1 AND m.recipient.uuidId = :uuid2) " +
             "OR (m.initiator.uuidId = :uuid2 AND m.recipient.uuidId = :uuid1)) " +
             "AND m.createdAt < :cursor " +
             "ORDER BY m.createdAt DESC")
@@ -191,5 +199,15 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
             @Param("authorId") Long authorId,
             @Param("guiltyId") Long guiltyId,
             Pageable pageable
+    );
+
+    @Modifying
+    @Query("UPDATE Message m " +
+            "SET m.cleared = TRUE " +
+            "WHERE ((m.initiator.uuidId = :userUuid AND m.recipient.uuidId = :chatMateUuid) " +
+            "   OR (m.initiator.uuidId = :chatMateUuid AND m.recipient.uuidId = :userUuid))")
+    void clearChat(
+            @Param("userUuid") UUID userUuid,
+            @Param("chatMateUuid") UUID chatMateUuid
     );
 }

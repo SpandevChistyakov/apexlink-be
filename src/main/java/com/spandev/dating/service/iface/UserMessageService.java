@@ -20,4 +20,6 @@ public interface UserMessageService {
     int getUnreadTotal(User currentUser);
 
     void deleteMessage(UUID clientMessageId, User currentUser);
+
+    void clearChat(UUID chatId, User currentUser);
 }

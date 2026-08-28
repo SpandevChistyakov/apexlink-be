@@ -36,6 +36,9 @@ public class Message {
     @Column(name = "content", nullable = false, length = 2000)
     private String content;
 
+    @Column(name = "cleared", nullable = false)
+    private boolean cleared;
+
     @CreationTimestamp
     @Column(name = "created_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
     private Instant createdAt;

@@ -152,12 +152,25 @@ public class MessageController {
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Удалить сообщение", description = "Удалить сообщение")
     public void deleteMessage(
-            @RequestParam UUID clientMessageId,
+            @RequestParam @NotNull(message = "clientMessageId cannot be null") UUID clientMessageId,
             @AuthenticationPrincipal User currentUser) {
 
         log.debug("About to mark message as deleted. ClientMessageId: {}, user UUID: {}",
                 clientMessageId, currentUser.getUuidId());
 
         messageService.deleteMessage(clientMessageId, currentUser);
+    }
+
+    @RequireAppUser
+    @PostMapping("/clearChat/{chatId}")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Очистить чат", description = "Очистить чат")
+    public void clearChat(
+            @PathVariable @NotNull(message = "chatId cannot be null") UUID chatId,
+            @AuthenticationPrincipal User currentUser) {
+
+        log.debug("About to clear chat. Chat mate UUID: {}, user UUID: {}", chatId, currentUser.getUuidId());
+
+        messageService.clearChat(chatId, currentUser);
     }
 }
