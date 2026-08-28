@@ -322,14 +322,6 @@ public class UserMessageServiceImpl implements UserMessageService {
         );
     }
 
-    @Override
-    @Transactional
-    public void clearChat(UUID chatId, User currentUser) {
-
-        messageRepository.clearChat(currentUser.getUuidId(), chatId);
-        log.debug("Chat cleared successfully");
-    }
-
     private void baseCheck(UUID chatId, User currentUser) {
 
         if (Objects.equals(chatId, currentUser.getUuidId())) {

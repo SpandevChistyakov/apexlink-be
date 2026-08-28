@@ -4,9 +4,11 @@ import com.spandev.dating.annotation.RequireAppUser;
 import com.spandev.dating.dto.ChatMuteDto;
 import com.spandev.dating.dto.ChatMuteRequest;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.service.iface.ChatService;
 import com.spandev.dating.service.iface.MuteService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -16,6 +18,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @RestController
@@ -25,6 +28,8 @@ import java.util.List;
 public class ChatController {
 
     private final MuteService muteService;
+
+    private final ChatService chatService;
 
     @RequireAppUser
     @PostMapping("/muteChat")
@@ -83,5 +88,18 @@ public class ChatController {
 
         List<ChatMuteDto> res = muteService.getMutedChats(currentUser);
         return ResponseEntity.ok(res);
+    }
+
+    @RequireAppUser
+    @PostMapping("/clear/{chatId}")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Очистить чат", description = "Очистить чат")
+    public void clearChat(
+            @PathVariable @NotNull(message = "chatId cannot be null") UUID chatId,
+            @AuthenticationPrincipal User currentUser) {
+
+        log.debug("About to clear chat. Chat mate UUID: {}, user UUID: {}", chatId, currentUser.getUuidId());
+
+        chatService.clearChat(chatId, currentUser);
     }
 }

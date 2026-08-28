@@ -14,6 +14,7 @@ import com.spandev.dating.service.util.UserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -167,5 +168,13 @@ public class ChatServiceImpl implements ChatService {
 
             previews.addFirst(newPreview);
         }
+    }
+
+    @Override
+    @Transactional
+    public void clearChat(UUID chatId, User currentUser) {
+
+        messageRepository.clearChat(currentUser.getUuidId(), chatId);
+        log.debug("Chat cleared successfully");
     }
 }

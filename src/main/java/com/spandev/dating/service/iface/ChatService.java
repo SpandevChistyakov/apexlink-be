@@ -9,4 +9,6 @@ import java.util.UUID;
 public interface ChatService {
 
     List<ChatPreview> getChatPreviewList(User currentUser, UUID chatId);
+
+    void clearChat(UUID chatId, User currentUser);
 }
