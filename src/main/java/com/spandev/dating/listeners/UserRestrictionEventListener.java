@@ -1,5 +1,7 @@
 package com.spandev.dating.listeners;
 
+import com.spandev.dating.events.BlockUserEvent;
+import com.spandev.dating.events.UnblockUserEvent;
 import com.spandev.dating.events.UserRestrictionEvent;
 import com.spandev.dating.ws.iface.RestrictionNotificationService;
 import lombok.RequiredArgsConstructor;
@@ -20,5 +22,19 @@ public class UserRestrictionEventListener {
     public void handleUserRestrictionEvent(UserRestrictionEvent event) {
 
         notificationService.sendNewRestrictionEvent(event);
+    }
+
+    @Async("notificationExecutor")
+    @TransactionalEventListener(UnblockUserEvent.class)
+    public void handleUserRestrictionEvent(UnblockUserEvent event) {
+
+        notificationService.sendUnblockUserEvent(event);
+    }
+
+    @Async("notificationExecutor")
+    @TransactionalEventListener(BlockUserEvent.class)
+    public void handleUserRestrictionEvent(BlockUserEvent event) {
+
+        notificationService.sendBlockUserEvent(event);
     }
 }

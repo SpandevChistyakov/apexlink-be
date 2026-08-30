@@ -3,6 +3,8 @@ package com.spandev.dating.service.impl;
 import com.spandev.dating.dto.BlackLIstDto;
 import com.spandev.dating.entity.BlackList;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.events.BlockUserEvent;
+import com.spandev.dating.events.UnblockUserEvent;
 import com.spandev.dating.exception.user.SelfPunishException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.model.RecoveryStatusCache;
@@ -13,6 +15,7 @@ import com.spandev.dating.service.iface.UserCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +45,8 @@ public class BlackListServiceImpl implements BlackListService {
 
     private final RecoveryStatusCache recoveryStatusCache;
 
+    private final ApplicationEventPublisher eventPublisher;
+
     @Value("${app.cache.black-list-ttl}")
     private long blackListTtl;
 
@@ -61,6 +66,12 @@ public class BlackListServiceImpl implements BlackListService {
                         .setTargetUser(punishedUser)
                         .setCreatedAt(Instant.now())
         );
+
+        eventPublisher.publishEvent(
+                new BlockUserEvent()
+                        .setChatId(currentUser.getUuidId())
+                        .setRecipientUuid(punished)
+        );
     }
 
     @Override
@@ -73,6 +84,13 @@ public class BlackListServiceImpl implements BlackListService {
         blackListRepository.deleteByInitUserAndTargetUser(currentUser, forgivenUser);
 
         BlackLIstDto blDto = isInBlackList(currentUser, forgiven);
+
+        eventPublisher.publishEvent(
+                new UnblockUserEvent()
+                        .setChatId(currentUser.getUuidId())
+                        .setRecipientUuid(forgiven)
+                        .setUserDeleted(currentUser.getDeletionReason() != null)
+        );
 
         // при удалении из ЧС проверяем не был ли пользователь заблокирован админом / удалился или заблокировал текущего
         return forgivenUser.getDeletionReason() != null || blDto.isHeBlockedMe();
