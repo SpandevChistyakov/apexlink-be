@@ -62,8 +62,10 @@ app:
   personal-queue-ttl: 600
   confirmation-code-ttl: 600
   confirmation-code-900sec: 900
-  session-cleaner-cron: 0 10 3 * * *
-  views-cleaner-cron: 0 20 3 * * *
+  session-cleaner-cron: 0 0 3 * * *
+  views-cleaner-cron: 0 5 3 * * *
+  mute-chat-cleaner-cron: 0 10 3 * * *
+  messages-cleaner-cron: 0 15 3 * * *
   user-cleaner-cron: 0 0 0/4 * * *
   user-restriction-cron: 0 0 0/4 * * *
 

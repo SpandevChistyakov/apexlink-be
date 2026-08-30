@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,4 +34,6 @@ public interface MuteIntervalRepository extends JpaRepository<MuteInterval, Long
     void deleteByUsers(
             @Param("uuidId") UUID uuidId,
             @Param("chatId") UUID chatId);
+
+    int deleteByMuteUntilBefore(Instant now);
 }

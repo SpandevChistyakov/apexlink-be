@@ -29,32 +29,6 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
             "AND m.cleared = FALSE")
     int findChatMsgCnt(@Param("recipientUuid") UUID recipientUuid, @Param("initUuid") UUID initUuid);
 
-    // Пользовательские чаты
-    @Query(value = """
-            SELECT DISTINCT ON (LEAST(m.recipient_id, m.initiator_id),
-                                GREATEST(m.recipient_id, m.initiator_id))
-                m.id, m.content, m.message_type, m.created_at, m.checked,
-                m.recipient_id, m.initiator_id
-            FROM v1.messages m
-            WHERE m.initiator_type = :enumId
-              AND (m.recipient_id = :userId OR m.initiator_id = :userId)
-            ORDER BY LEAST(m.recipient_id, m.initiator_id),
-                     GREATEST(m.recipient_id, m.initiator_id),
-                     m.created_at DESC
-            """, nativeQuery = true)
-    List<Object[]> findUserChatPreviewsRaw(@Param("userId") Long userId, @Param("enumId") int enumId);
-
-    // Системные чаты
-    @Query(value = """
-            SELECT DISTINCT ON (m.message_type)
-                m.id, m.content, m.message_type, m.created_at, m.checked
-            FROM v1.messages m
-            WHERE m.initiator_type = :enumId
-              AND m.recipient_id = :userId
-            ORDER BY m.message_type, m.created_at DESC
-            """, nativeQuery = true)
-    List<Object[]> findSystemChatPreviewsRaw(@Param("userId") Long userId, @Param("enumId") int enumId);
-
     @Modifying
     @Query("UPDATE Message m " +
             "SET m.checked = TRUE " +
@@ -203,11 +177,15 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
 
     @Modifying
     @Query("UPDATE Message m " +
-            "SET m.cleared = TRUE, m.checked = TRUE " +
+            "SET m.cleared = TRUE, m.checked = TRUE, m.deletedAt = CURRENT_TIMESTAMP " +
             "WHERE ((m.initiator.uuidId = :userUuid AND m.recipient.uuidId = :chatMateUuid) " +
             "   OR (m.initiator.uuidId = :chatMateUuid AND m.recipient.uuidId = :userUuid))")
     void clearChat(
             @Param("userUuid") UUID userUuid,
             @Param("chatMateUuid") UUID chatMateUuid
     );
+
+    @Modifying
+    @Query("DELETE FROM Message m WHERE m.deletedAt < :timePoint")
+    int clearExpiredMessages(@Param("timePoint") Instant timePoint);
 }
