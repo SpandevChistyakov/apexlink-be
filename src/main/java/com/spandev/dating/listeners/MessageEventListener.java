@@ -63,6 +63,13 @@ public class MessageEventListener {
     }
 
     @Async("notificationExecutor")
+    @TransactionalEventListener(ClearChatEvent.class)
+    public void handleClearChatEvent(ClearChatEvent event) {
+
+        notificationService.sendClearChatNotification(event);
+    }
+
+    @Async("notificationExecutor")
     @TransactionalEventListener(MessageReactionEvent.class)
     public void handleMessageReactionEvent(MessageReactionEvent event) {
 

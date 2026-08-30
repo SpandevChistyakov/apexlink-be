@@ -1,5 +1,6 @@
 package com.spandev.dating.service.impl;
 
+import com.spandev.dating.dto.BlackLIstDto;
 import com.spandev.dating.dto.messages.*;
 import com.spandev.dating.entity.Message;
 import com.spandev.dating.entity.OutboxMessage;
@@ -17,6 +18,7 @@ import com.spandev.dating.mapper.MessageMapper;
 import com.spandev.dating.repository.MessageRepository;
 import com.spandev.dating.repository.OutboxMessageRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.iface.BlackListService;
 import com.spandev.dating.service.iface.UserMessageService;
 import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.MapperUtil;
@@ -55,6 +57,8 @@ public class UserMessageServiceImpl implements UserMessageService {
     private final CacheUtil cacheUtil;
 
     private final MessageUtilService messageUtilService;
+
+    private final BlackListService blackListService;
 
     private final ApplicationEventPublisher eventPublisher;
 
@@ -225,10 +229,15 @@ public class UserMessageServiceImpl implements UserMessageService {
                     .setHasMore(false);
         }
 
+        User chatMate = userRepository.findByUuidId(params.getChatId()).orElseThrow(UserNotFoundException::new);
+        BlackLIstDto blackLIstDto = blackListService.isInBlackList(currentUser, params.getChatId());
         List<ChatMessageDto> dtos = messages.stream().map(messageMapper::toDto).toList();
         enrichMessagesWithReactions(dtos);
         enrichMessagesWithAnsweredMessages(dtos);
-        response.setMessages(dtos);
+        response
+                .setIBlockedHim(blackLIstDto.isIBlockedHim())
+                .setChatAllowed(!blackLIstDto.isHeBlockedMe() && chatMate.getDeletionReason() == null)
+                .setMessages(dtos);
         log.debug("Messages mapped, response arranged. {}", response);
 
         int unreadCntInChat = messageRepository.findChatMsgCnt(currentUser.getUuidId(), params.getChatId());

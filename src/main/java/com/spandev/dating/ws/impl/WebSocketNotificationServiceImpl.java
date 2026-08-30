@@ -5,10 +5,7 @@ import com.spandev.dating.dto.messages.ChatPreview;
 import com.spandev.dating.dto.messages.ReactionDto;
 import com.spandev.dating.dto.messages.WSMessageDto;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.events.ChatMessagesReadEvent;
-import com.spandev.dating.events.DeleteMessageEvent;
-import com.spandev.dating.events.EditMessageEvent;
-import com.spandev.dating.events.UserNotificationEvent;
+import com.spandev.dating.events.*;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.FavoriteRepository;
 import com.spandev.dating.repository.MessageRepository;
@@ -57,7 +54,7 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
 
     private final UrlProviderService urlProviderService;
 
-    private static final String MESSAGE_TOPIC = "/notificationTopic/user/%s/newMessage";
+    private static final String MESSAGE_TOPIC = "/notificationTopic/user/%s/message";
 
     private static final String NEW_VIEW_TOPIC = "/notificationTopic/user/%s/newView";
 
@@ -280,6 +277,13 @@ public class WebSocketNotificationServiceImpl implements WebSocketNotificationSe
             String topic = String.format(MESSAGE_TOPIC, event.getRecipientUuid());
             messagingTemplate.convertAndSend(topic, event);
         }
+    }
+
+    @Override
+    public void sendClearChatNotification(ClearChatEvent event) {
+
+        String topic = String.format(MESSAGE_TOPIC, event.getRecipientUuid());
+        messagingTemplate.convertAndSend(topic, event);
     }
 
     /**

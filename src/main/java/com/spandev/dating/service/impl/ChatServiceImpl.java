@@ -2,6 +2,7 @@ package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.messages.ChatPreview;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.events.ClearChatEvent;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.FavoriteRepository;
 import com.spandev.dating.repository.MessageRepository;
@@ -13,6 +14,7 @@ import com.spandev.dating.service.util.RedisHealthCheck;
 import com.spandev.dating.service.util.UserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +43,8 @@ public class ChatServiceImpl implements ChatService {
 
     private final RedisHealthCheck redisHealthCheck;
 
+    private final ApplicationEventPublisher eventPublisher;
+
     @Override
     public List<ChatPreview> getChatPreviewList(User currentUser, UUID currentChatId) {
 
@@ -50,10 +54,15 @@ public class ChatServiceImpl implements ChatService {
 
     private List<ChatPreview> mapChats(List<Object[]> msgList, User currentUser, UUID currentChatId) {
 
-        List<ChatPreview> previews = new ArrayList<>();
-        Long currentUserId = currentUser.getId();
         boolean redisAlive = redisHealthCheck.isRedisAvailable();
+        List<ChatPreview> previews = buildPreview(msgList, currentUser, redisAlive);
+        enrichList(previews, currentChatId, currentUser);
+        return previews;
+    }
 
+    private List<ChatPreview> buildPreview(List<Object[]> msgList, User currentUser, boolean redisAlive) {
+
+        List<ChatPreview> previews = new ArrayList<>();
         for (Object[] arr : msgList) {
 
             // arr[0] = initiatorId (Long)
@@ -93,7 +102,7 @@ public class ChatServiceImpl implements ChatService {
             int gender = ((Number) arr[9]).intValue();
             int unreadCnt = ((Number) arr[10]).intValue();
 
-            boolean isMine = initiatorId.equals(currentUserId);
+            boolean isMine = initiatorId.equals(currentUser.getId());
             boolean isFavorite = chatId != null &&
                     favoriteRepository.isUserInFavorites(currentUser.getUuidId(), chatId);
 
@@ -129,7 +138,6 @@ public class ChatServiceImpl implements ChatService {
             previews.add(preview);
         }
 
-        enrichList(previews, currentChatId, currentUser);
         return previews;
     }
 
@@ -175,6 +183,11 @@ public class ChatServiceImpl implements ChatService {
     public void clearChat(UUID chatId, User currentUser) {
 
         messageRepository.clearChat(currentUser.getUuidId(), chatId);
-        log.debug("Chat cleared successfully");
+        eventPublisher.publishEvent(
+                new ClearChatEvent()
+                        .setUserUuid(currentUser.getUuidId())
+                        .setRecipientUuid(chatId)
+        );
+        log.debug("Chat cleared successfully. Event published");
     }
 }
