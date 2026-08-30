@@ -36,9 +36,8 @@ public class MessageController {
 
     @PostMapping
     @RequireAppUser
-    @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Обработка сообщения", description = "Эндпоинт для отправки сообщения")
-    public void sendMessage(@RequestBody @Valid MessageDto msgDto, @AuthenticationPrincipal User currentUser) {
+    public ResponseEntity<Boolean> sendMessage(@RequestBody @Valid MessageDto msgDto, @AuthenticationPrincipal User currentUser) {
 
         log.debug("""
                         
@@ -52,14 +51,16 @@ public class MessageController {
                 msgDto.getChatId()
         );
 
-        messageService.processMessage(msgDto, currentUser);
+        // при отправке сообщения проверяем заблокирован ли пользователь админом / заблокировал текущего
+        boolean userBlocked = messageService.processMessage(msgDto, currentUser);
+        return ResponseEntity.ok(userBlocked);
     }
 
     @PatchMapping
     @RequireAppUser
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Редактирование сообщения", description = "Эндпоинт для редактирования сообщения")
-    public void editMessage(@RequestBody @Valid MessageDto msgDto, @AuthenticationPrincipal User currentUser) {
+    public ResponseEntity<Boolean> editMessage(@RequestBody @Valid MessageDto msgDto, @AuthenticationPrincipal User currentUser) {
 
         log.debug("""
                         
@@ -73,7 +74,9 @@ public class MessageController {
                 msgDto.getChatId()
         );
 
-        messageService.processEditMessage(msgDto, currentUser);
+        // при редактировании сообщения проверяем заблокирован ли пользователь админом / заблокировал текущего
+        boolean userBlocked = messageService.processEditMessage(msgDto, currentUser);
+        return ResponseEntity.ok(userBlocked);
     }
 
     /**

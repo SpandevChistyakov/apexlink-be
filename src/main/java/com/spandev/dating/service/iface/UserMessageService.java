@@ -9,9 +9,9 @@ import java.util.UUID;
 
 public interface UserMessageService {
 
-    void processMessage(MessageDto msgDto, User currentUser);
+    boolean processMessage(MessageDto msgDto, User currentUser);
 
-    void processEditMessage(MessageDto msgDto, User currentUser);
+    boolean processEditMessage(MessageDto msgDto, User currentUser);
 
     void setMessagesRead(UUID chatId, User currentUser);
 

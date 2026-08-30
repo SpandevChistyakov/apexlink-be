@@ -72,8 +72,10 @@ public class BlackListServiceImpl implements BlackListService {
         cacheService.deleteByKeyFromRedisTemplate(cacheInitKey);
         blackListRepository.deleteByInitUserAndTargetUser(currentUser, forgivenUser);
 
-        // при удалении из ЧС проверяем не был ли пользователь заблокирован админом или удалился сам
-        return forgivenUser.getDeletionReason() != null;
+        BlackLIstDto blDto = isInBlackList(currentUser, forgiven);
+
+        // при удалении из ЧС проверяем не был ли пользователь заблокирован админом / удалился или заблокировал текущего
+        return forgivenUser.getDeletionReason() != null || blDto.isHeBlockedMe();
     }
 
     @Override

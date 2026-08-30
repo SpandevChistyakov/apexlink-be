@@ -64,6 +64,10 @@ public class UserMessageServiceImpl implements UserMessageService {
 
     private final RedisHealthCheck redisHealthCheck;
 
+    private final static String RECIPIENT = "recipient";
+
+    private final static String INITIATOR = "initiator";
+
     /**
      * Обрабатывает входящее сообщение от пользователя и сохраняет его в базу данных.
      * <p>
@@ -85,16 +89,30 @@ public class UserMessageServiceImpl implements UserMessageService {
      */
     @Override
     @Transactional
-    public void processMessage(MessageDto msgDto, User currentUser) {
+    public boolean processMessage(MessageDto msgDto, User currentUser) {
+
+        Map<String, User> users = getUsers(msgDto, currentUser);
+        if (chatNotAllowed(users)) {
+
+            return false;
+        }
 
         checkIfMsgPostAllowed(msgDto, currentUser);
-        Message msg = saveMsg(msgDto, currentUser);
+        Message msg = saveMsg(msgDto, users);
         saveOutboxMsg(msg);
+
+        return true;
     }
 
     @Override
     @Transactional
-    public void processEditMessage(MessageDto msgDto, User currentUser) {
+    public boolean processEditMessage(MessageDto msgDto, User currentUser) {
+
+        Map<String, User> users = getUsers(msgDto, currentUser);
+        if (chatNotAllowed(users)) {
+
+            return false;
+        }
 
         checkIfMsgPostAllowed(msgDto, currentUser);
         Message msg = editMsg(msgDto, currentUser);
@@ -106,6 +124,15 @@ public class UserMessageServiceImpl implements UserMessageService {
                         .setContent(msg.getContent())
                         .setType("editMessage")
         );
+
+        return true;
+    }
+
+    private boolean chatNotAllowed(Map<String, User> users) {
+
+        // если получатель заблокирован/удалился или заблокировал текущего
+        BlackLIstDto blDto = blackListService.isInBlackList(users.get(INITIATOR), users.get(RECIPIENT).getUuidId());
+        return users.get(RECIPIENT).getDeletionReason() != null || blDto.isHeBlockedMe();
     }
 
     /**
@@ -352,15 +379,14 @@ public class UserMessageServiceImpl implements UserMessageService {
         }
     }
 
-    private Message saveMsg(MessageDto msgDto, User currentUser) {
+    private Message saveMsg(MessageDto msgDto, Map<String, User> users) {
 
         Instant createdAt = Instant.now();
-        Map<String, User> users = getUsers(msgDto, currentUser);
         Message answeredMsg = getAnsweredMsg(msgDto.getAnsweredMsg());
 
         Message msg = new Message()
-                .setRecipient(users.get("recipient"))
-                .setInitiator(users.get("initiator"))
+                .setRecipient(users.get(RECIPIENT))
+                .setInitiator(users.get(INITIATOR))
                 .setClientMessageId(msgDto.getClientMessageId())
                 .setContent(msgDto.getContent())
                 .setAnswerTo(answeredMsg)
@@ -419,8 +445,8 @@ public class UserMessageServiceImpl implements UserMessageService {
                     return new UserNotFoundException();
                 });
 
-        res.put("recipient", recipient);
-        res.put("initiator", initiator);
+        res.put(RECIPIENT, recipient);
+        res.put(INITIATOR, initiator);
 
         return res;
     }
