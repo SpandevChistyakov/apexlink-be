@@ -40,14 +40,13 @@ public class BlackListController {
     @PostMapping("/remove/{forgiven}")
     @RequireVerifiedAppUser
     @Operation(summary = "Удалить из ЧС", description = "Удалить из ЧС")
-    public ResponseEntity<ServerResponse<Void>> removeFromBlackList(
+    public ResponseEntity<Boolean> removeFromBlackList(
             @PathVariable UUID forgiven,
             @AuthenticationPrincipal User currentUser) {
 
-        ServerResponse<Void> response = new ServerResponse<Void>().setStatus(Status.SUCCESS);
-        blackListService.removeFromBlackList(currentUser, forgiven);
-
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        // userBlocked - был ли пользователь заблокирован администрацией или удалился
+        boolean userBlocked = blackListService.removeFromBlackList(currentUser, forgiven);
+        return new ResponseEntity<>(userBlocked, HttpStatus.OK);
     }
 
     @GetMapping("/{userUuid}")

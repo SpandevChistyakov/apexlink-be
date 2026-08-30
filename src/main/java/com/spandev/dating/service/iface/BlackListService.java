@@ -9,7 +9,7 @@ public interface BlackListService {
 
     void addToBlackList(User currentUser, UUID punished);
 
-    void removeFromBlackList(User currentUser, UUID forgiven);
+    boolean removeFromBlackList(User currentUser, UUID forgiven);
 
     BlackLIstDto isInBlackList(User currentUser, UUID userUuid);
 }

@@ -65,12 +65,15 @@ public class BlackListServiceImpl implements BlackListService {
 
     @Override
     @Transactional
-    public void removeFromBlackList(User currentUser, UUID forgiven) {
+    public boolean removeFromBlackList(User currentUser, UUID forgiven) {
 
         User forgivenUser = userRepository.findByUuidId(forgiven).orElseThrow(UserNotFoundException::new);
         String cacheInitKey = USER_BLACK_LIST + currentUser.getUuidId();
         cacheService.deleteByKeyFromRedisTemplate(cacheInitKey);
         blackListRepository.deleteByInitUserAndTargetUser(currentUser, forgivenUser);
+
+        // при удалении из ЧС проверяем не был ли пользователь заблокирован админом или удалился сам
+        return forgivenUser.getDeletionReason() != null;
     }
 
     @Override
