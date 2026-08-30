@@ -15,5 +15,7 @@ public class ClearChatEvent {
     // Собеседник. Ему отправляем уведомление об очистке чата
     private UUID recipientUuid;
 
+    private int unreadCnt;
+
     private final String type = "clearChat";
 }

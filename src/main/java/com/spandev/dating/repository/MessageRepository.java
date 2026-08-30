@@ -203,7 +203,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
 
     @Modifying
     @Query("UPDATE Message m " +
-            "SET m.cleared = TRUE " +
+            "SET m.cleared = TRUE, m.checked = TRUE " +
             "WHERE ((m.initiator.uuidId = :userUuid AND m.recipient.uuidId = :chatMateUuid) " +
             "   OR (m.initiator.uuidId = :chatMateUuid AND m.recipient.uuidId = :userUuid))")
     void clearChat(

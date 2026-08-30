@@ -182,11 +182,13 @@ public class ChatServiceImpl implements ChatService {
     @Transactional
     public void clearChat(UUID chatId, User currentUser) {
 
+        int unreadCnt = messageRepository.findChatMsgCnt(chatId, currentUser.getUuidId());
         messageRepository.clearChat(currentUser.getUuidId(), chatId);
         eventPublisher.publishEvent(
                 new ClearChatEvent()
                         .setUserUuid(currentUser.getUuidId())
                         .setRecipientUuid(chatId)
+                        .setUnreadCnt(unreadCnt)
         );
         log.debug("Chat cleared successfully. Event published");
     }
