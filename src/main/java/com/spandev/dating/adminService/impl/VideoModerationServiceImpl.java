@@ -135,6 +135,7 @@ public class VideoModerationServiceImpl implements VideoModerationService {
         serviceUtil.handleNotification(itemDto, user, NotificationType.VIDEO_REJECTED);
 
         cacheUtil.evictVideoCache(user.getUuidId());
+        userCacheService.evictNotificationsCntCache(user.getUuidId());
         eventPublisher.publishEvent(
                 new VideoModeratedEvent()
                         .setUserUuid(user.getUuidId())
@@ -280,8 +281,10 @@ public class VideoModerationServiceImpl implements VideoModerationService {
 
         handleNotification(request, videoOwner);
 
-        log.info("Video blocked. Video ID {}, User UUID {}", answer.getId(), videoOwner.getUuidId());
-        clearUserCache(videoOwner.getUuidId());
+        UUID userUuid = videoOwner.getUuidId();
+        log.info("Video blocked. Video ID {}, User UUID {}", answer.getId(), userUuid);
+        clearUserCache(userUuid);
+        userCacheService.evictNotificationsCntCache(userUuid);
         return new ServerResponse<Void>().setStatus(Status.VIDEO_BLOCKED);
     }
 

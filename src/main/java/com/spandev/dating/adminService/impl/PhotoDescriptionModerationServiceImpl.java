@@ -175,6 +175,7 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
 
         userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
         userCacheService.evictProfileCache(userUuid);
+        userCacheService.evictNotificationsCntCache(userUuid);
         eventPublisher.publishEvent(
                 new UrlUpdateNeededEvent()
                         .setDescriptionModerationId(itemDto.getModerationId())
@@ -252,6 +253,7 @@ public class PhotoDescriptionModerationServiceImpl implements PhotoDescriptionMo
         int photoAccessVersion = user.getPhotoAccessVersion();
         user.setPhotoAccessVersion(photoAccessVersion + 1);
         userCacheService.evictProfileCache(user.getUuidId());
+        userCacheService.evictNotificationsCntCache(user.getUuidId());
         handleNotification(request, finalStatus, user);
 
         return new ServerResponse<Void>().setStatus(Status.SUCCESS);

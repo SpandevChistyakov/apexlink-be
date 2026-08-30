@@ -142,6 +142,7 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
 
             handleRejected(photo, user, hasOtherApprovedPhotos);
             serviceUtil.handleNotification(itemDto, user, NotificationType.PHOTO_REJECTED);
+            userCacheService.evictNotificationsCntCache(user.getUuidId());
         } else {
 
             log.error("Unknown decision type");
@@ -329,6 +330,7 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
         user.setPhotoAccessVersion(++userPhotoVersion);
 
         saveNotification(blockPhotoDto, user);
+        userCacheService.evictNotificationsCntCache(user.getUuidId());
         publishBlockPhotoEvent(user);
         clearCache(user);
     }

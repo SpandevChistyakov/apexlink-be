@@ -263,6 +263,7 @@ public class TextModerationServiceImpl implements TextModerationService {
 
         String key = FIELDS_MODERATION_STATS + textOwner.getUuidId();
         userCacheService.deleteByKeyFromRedisTemplate(key);
+        userCacheService.evictNotificationsCntCache(textOwner.getUuidId());
 
         eventPublisher.publishEvent(new TextModeratedEvent().setModeration(moderation));
     }

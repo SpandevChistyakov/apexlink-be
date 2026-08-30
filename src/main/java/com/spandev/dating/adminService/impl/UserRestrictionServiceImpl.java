@@ -143,6 +143,7 @@ public class UserRestrictionServiceImpl implements UserRestrictionService {
 
             log.debug("Clear user cache. Delete user from ES. User uuid: {}", user.getUuidId());
             userCacheService.evictProfileCache(user.getUuidId());
+            userCacheService.evictNotificationsCntCache(user.getUuidId());
             eventPublisher.publishEvent(new UserEvents.UserDeletedEvent(user.getId()));
             handleBlockNotification(user, restrictionDto);
         }

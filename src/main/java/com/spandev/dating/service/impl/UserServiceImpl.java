@@ -59,7 +59,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserCacheService userCacheService;
 
-    private final ApplicationEventPublisher applicationEventPublisher;
+    private final ApplicationEventPublisher eventPublisher;
 
     private final RedisTemplateRecoveryRepository recoveryRepository;
 
@@ -193,7 +193,7 @@ public class UserServiceImpl implements UserService {
                     .setBirthDate(dto.getBirthDate())
                     .setMainCity(mainCity);
 
-            applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
+            eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
 
             UserProfileDto userDto = userMapper.buildUserProfileDto(userEntity);
             util.setViewsData(currentUser.getUuidId(), currentUser, userDto);
@@ -221,7 +221,7 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(currentUser.getId()).orElseThrow();
 
         user.setReadinessStatuses(userStatuses);
-        applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+        eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
 
         boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (recoveryInProgress) return;
@@ -253,7 +253,7 @@ public class UserServiceImpl implements UserService {
                 .setIncognito(visibilitySettingsDto.getIncognito());
 
         userCacheService.evictProfileCache(user.getUuidId());
-        applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+        eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
     }
 
     @Override
@@ -294,7 +294,7 @@ public class UserServiceImpl implements UserService {
         UserProfileDto newUser = userMapper.buildUserProfileDto(userEntity);
         util.setViewsData(currentUser.getUuidId(), currentUser, newUser);
         userCacheService.evictProfileCache(userEntity.getUuidId());
-        applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
+        eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
 
         return new ServerResponse<UserProfileDto>().setPayload(newUser).setStatus(Status.SUCCESS);
 
