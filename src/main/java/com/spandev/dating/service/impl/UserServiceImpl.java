@@ -19,6 +19,7 @@ import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.repository.SoundNotificationSettingsRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.BlackListService;
+import com.spandev.dating.service.iface.FavoriteService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserService;
 import com.spandev.dating.service.util.Status;
@@ -67,6 +68,8 @@ public class UserServiceImpl implements UserService {
     private final TextModerationService moderationService;
 
     private final BlackListService blackListService;
+
+    private final FavoriteService favoriteService;
 
     private final UserUtil util;
 
@@ -194,6 +197,7 @@ public class UserServiceImpl implements UserService {
 
             UserProfileDto userDto = userMapper.buildUserProfileDto(userEntity);
             util.setViewsData(currentUser.getUuidId(), currentUser, userDto);
+            userDto.setFavoriteCnt(favoriteService.getFavoriteCnt(currentUser));
 
             userCacheService.evictProfileCache(userEntity.getUuidId());
 

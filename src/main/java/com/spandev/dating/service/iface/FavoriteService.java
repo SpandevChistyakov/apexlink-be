@@ -7,4 +7,6 @@ import com.spandev.dating.entity.User;
 public interface FavoriteService {
 
     FavoriteResponseDto processFavorite(FavoriteRequestDto requestDto, User currentUser);
+
+    Integer getFavoriteCnt(User currentUser);
 }

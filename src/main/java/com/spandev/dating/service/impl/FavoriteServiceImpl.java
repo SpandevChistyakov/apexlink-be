@@ -85,7 +85,8 @@ public class FavoriteServiceImpl implements FavoriteService {
         return response;
     }
 
-    private Integer getFavoriteCnt(User currentUser) {
+    @Override
+    public Integer getFavoriteCnt(User currentUser) {
 
         String cacheKey = USER_FAVORITE_SET + currentUser.getUuidId();
 
