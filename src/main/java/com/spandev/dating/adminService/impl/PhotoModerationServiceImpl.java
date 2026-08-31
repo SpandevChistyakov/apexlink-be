@@ -333,6 +333,14 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
         userCacheService.evictNotificationsCntCache(user.getUuidId());
         publishBlockPhotoEvent(user);
         clearCache(user);
+
+        eventPublisher.publishEvent(
+                new UserContentOperationEvent()
+                        .setRecipientUuid(user.getUuidId())
+                        .setApproved(false)
+                        .setId(photo.getId().toString())
+                        .setType("photoApproved")
+        );
     }
 
     /**
@@ -340,6 +348,25 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
      * верифицированное, иначе профиль теряет статус "Верифицирован"
      */
     private void handlePhotoIfVerified(UserPhoto photo, User user) {
+
+        // для тестовой версии
+        if (FinalModerationStatus.APPROVED.equals(photo.getFinalStatus())) {
+
+            boolean userHasOtherApprovedPhoto =
+                    photoRepository.hasOtherApprovedPhotos(
+                            user.getId(),
+                            photo.getId(),
+                            FinalModerationStatus.APPROVED);
+            if (!userHasOtherApprovedPhoto) {
+
+                user.setVerified(false);
+                eventPublisher.publishEvent(
+                        new UserVerifiedEvent()
+                                .setUuid(user.getUuidId())
+                                .setVerified(false)
+                );
+            }
+        }
 
         // TODO включить на сервере, когда будет интеграция с провайдером
 //        if (photo.getVerified()) {
@@ -352,6 +379,11 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
 //            if (!userHasOtherVerifiedPhoto) {
 //
 //                user.setVerified(false);
+//        eventPublisher.publishEvent(
+//                new UserVerifiedEvent()
+//                        .setUuid(user.getUuidId())
+//                        .setVerified(false)
+//        );
 //            }
 //        }
     }
@@ -407,21 +439,21 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
         User user = photo.getUser();
 
         Optional<UserPhoto> optMain = photoRepository.findMainPhotoByUserId(user.getId());
-
         if (optMain.isEmpty()) {
 
             user.setAvatar(photo.getDir());
             photo.setIsAvatar(true);
-        }
 
-        // TODO включить на сервере, когда будет интеграция с провайдером
-        user.setVerified(true);
-        // Если включаем единственное верифицированное фото, то профиль становится верифицированным
-        // И тут же нужно проверить, чтобы главное было APPROVED
-//        if (photo.getVerified() && !user.getVerified()) {
-//
-//            user.setVerified(true);
-//        }
+//            if (photo.getVerified()) {
+
+            user.setVerified(true);
+            eventPublisher.publishEvent(
+                    new UserVerifiedEvent()
+                            .setUuid(user.getUuidId())
+                            .setVerified(true)
+            );
+//            }
+        }
 
         photo
                 .setHumanModerator(currentUser)
@@ -433,6 +465,14 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
         user.setPhotoAccessVersion(++userPhotoVersion);
 
         clearCache(user);
+
+        eventPublisher.publishEvent(
+                new UserContentOperationEvent()
+                        .setRecipientUuid(user.getUuidId())
+                        .setApproved(true)
+                        .setId(photo.getId().toString())
+                        .setType("photoApproved")
+        );
     }
 
     private boolean hasOtherApprovedPhotos(User user, UserPhoto photo) {

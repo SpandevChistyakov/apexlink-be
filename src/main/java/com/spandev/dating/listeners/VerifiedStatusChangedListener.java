@@ -1,5 +1,6 @@
 package com.spandev.dating.listeners;
 
+import com.spandev.dating.events.UserVerifiedEvent;
 import com.spandev.dating.events.VerifiedStatusChangedEvent;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.ws.iface.UserUtilNotificationService;
@@ -24,5 +25,12 @@ public class VerifiedStatusChangedListener {
 
         Boolean verified = userRepository.findByIdVerified(event.getUserUuid());
         utilNotificationService.sendVerifiedStatus(event.getUserUuid(), verified);
+    }
+
+    @Async("notificationExecutor")
+    @TransactionalEventListener(UserVerifiedEvent.class)
+    public void handleUserVerifiedEvent(UserVerifiedEvent event) {
+
+        utilNotificationService.sendUserVerifiedEvent(event);
     }
 }
