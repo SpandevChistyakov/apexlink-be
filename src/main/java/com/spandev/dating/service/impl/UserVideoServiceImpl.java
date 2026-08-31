@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -64,14 +65,18 @@ public class UserVideoServiceImpl implements UserVideoService {
 
         if (notStaffUser) {
             resList = resList.stream()
-                    .peek(e -> e.setVideoHash(null))
                     .filter(e -> !notOwner || FinalModerationStatus.APPROVED.equals(e.getFinalStatus()))
-                    .peek(e -> {
-                        if (notOwner) {
-                            e.setFinalStatus(null);
-                        }
-                    })
-                    .toList();
+                    .collect(Collectors.toList());
+
+            for (VideoAnswerDto e : resList) {
+                e.setVideoHash(null);
+                if (notOwner) {
+                    e.setFinalStatus(null);
+                    if (currentUser.getDeletionReason() != null || !currentUser.getVerified()) {
+                        e.setUrl("cut_off");
+                    }
+                }
+            }
         }
 
         return resList;

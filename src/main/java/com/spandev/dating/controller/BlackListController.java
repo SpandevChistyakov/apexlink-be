@@ -1,5 +1,6 @@
 package com.spandev.dating.controller;
 
+import com.spandev.dating.annotation.RequireAppUser;
 import com.spandev.dating.annotation.RequireVerifiedAppUser;
 import com.spandev.dating.dto.BlackLIstDto;
 import com.spandev.dating.dto.ServerResponse;
@@ -50,7 +51,7 @@ public class BlackListController {
     }
 
     @GetMapping("/{userUuid}")
-    @RequireVerifiedAppUser
+    @RequireAppUser
     @Operation(summary = "Есть ли пользователь в ЧС", description = "Есть ли пользователь в ЧС")
     public ResponseEntity<ServerResponse<BlackLIstDto>> isInBlackList(
             @PathVariable UUID userUuid,

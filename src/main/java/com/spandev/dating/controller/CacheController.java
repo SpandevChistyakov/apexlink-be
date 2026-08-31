@@ -41,19 +41,9 @@ public class CacheController {
             @AuthenticationPrincipal User currentUser,
             @PathVariable UUID userUuid) {
 
-        ServerResponse<List<VideoAnswerDto>> response = new ServerResponse<>();
-
-        boolean notVerified = !currentUser.getVerified();
-        boolean notMyProfile = !currentUser.getUuidId().equals(userUuid);
-
-        if (notVerified && notMyProfile) {
-
-            response.setStatus(Status.NOT_VERIFIED).setPayload(null);
-        } else {
-
-            List<VideoAnswerDto> res = userVideoService.getUserVideo(currentUser, userUuid);
-            response.setStatus(Status.SUCCESS).setPayload(res);
-        }
+        List<VideoAnswerDto> res = userVideoService.getUserVideo(currentUser, userUuid);
+        ServerResponse<List<VideoAnswerDto>> response = new ServerResponse<List<VideoAnswerDto>>()
+                .setStatus(Status.SUCCESS).setPayload(res);
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }

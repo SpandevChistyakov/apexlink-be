@@ -99,9 +99,14 @@ public class UserCacheServiceImpl implements UserCacheService {
 
         User user = getUser(uuid);
 
-        if (!currentUser.getUuidId().equals(uuid) &&
-                user.getDeletedAt() != null &&
-                currentUser.getAccessType().isAppUser()) {
+        if (
+            // если пользователь не авторизован
+                (currentUser == null ||
+                        // или это не мой профиль и я простой пользователь (не админ/модератор)
+                        (!currentUser.getUuidId().equals(uuid) && currentUser.getAccessType().isAppUser())
+                ) &&
+                        // и запрашиваемый пользователь удален
+                        user.getDeletedAt() != null) {
 
             return new UserProfileDto().setDeleted(true);
         }
