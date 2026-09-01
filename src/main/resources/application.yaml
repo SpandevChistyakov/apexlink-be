@@ -67,6 +67,7 @@ app:
   mute-chat-cleaner-cron: 0 10 3 * * *
   messages-cleaner-cron: 0 15 3 * * *
   user-cleaner-cron: 0 0 0/4 * * *
+  password-change-request-cleaner-cron: 0 0/15 * * * *
   user-restriction-cron: 0 0 0/4 * * *
 
   # USER PROPERTIES

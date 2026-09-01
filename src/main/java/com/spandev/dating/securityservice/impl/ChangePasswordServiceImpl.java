@@ -8,11 +8,15 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.security.ChangePassDto;
 import com.spandev.dating.entity.ChangePasswordRequest;
 import com.spandev.dating.entity.User;
-import com.spandev.dating.exception.security.*;
+import com.spandev.dating.exception.security.ChangePasswordRequestCompleteException;
+import com.spandev.dating.exception.security.ChangePasswordTokenNotFoundException;
+import com.spandev.dating.exception.security.InvalidTokenException;
+import com.spandev.dating.exception.security.PasswordNotCorrectException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.ChangePasswordRequestRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.securityservice.iface.ChangePasswordService;
+import com.spandev.dating.securityservice.util.SecurityServiceUtil;
 import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserSessionService;
@@ -52,6 +56,8 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
 
     private final ChangePasswordRequestRepository passwordRequestRepository;
 
+    private final SecurityServiceUtil securityServiceUtil;
+
     @Value("${app.security.jwt.secret}")
     private String secretKey;
 
@@ -64,7 +70,7 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
 
         checkPasswords(currentUser, changePassDto);
         ChangePasswordRequest passwordRequest = buildRequest(user, changePassDto.getNewPassword());
-        completeActiveRequest(user);
+        securityServiceUtil.completeActiveRequest(user);
         passwordRequest = passwordRequestRepository.save(passwordRequest);
         prepareAndSendEmail(user, passwordRequest);
 
@@ -89,17 +95,6 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
                 .setNewPassword(passHash)
                 .setCreatedAt(Instant.now())
                 .setCompleted(false);
-    }
-
-    private void completeActiveRequest(User user) {
-
-        ChangePasswordRequest activeRequest = passwordRequestRepository.findByCompletedFalseAndUserUuidId(user.getUuidId());
-        if (activeRequest != null) {
-
-            activeRequest
-                    .setCompleted(true)
-                    .setSuccess(false);
-        }
     }
 
     private void prepareAndSendEmail(User user, ChangePasswordRequest passwordRequest) {
@@ -147,7 +142,8 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
                     .verify(token);
         } catch (TokenExpiredException e) {
 
-            throw new ChangePasswordTokenExpiredException();
+            log.warn("Token expired");
+            return new ServerResponse<Void>().setStatus(Status.PASSWORD_CHANGE_TOKEN_EXPIRED);
         }
 
 
@@ -194,13 +190,6 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
         if (!subject.equals("confirm") && !subject.equals("cancel")) {
 
             throw new InvalidTokenException("Неизвестный тип токена");
-        }
-
-        Instant expiresAt = changePasswordRequest.getCreatedAt().plus(15, ChronoUnit.MINUTES);
-        if (expiresAt.isBefore(Instant.now())) {
-
-            log.info("Срок действия токена истёк");
-            throw new ChangePasswordTokenExpiredException();
         }
     }
 

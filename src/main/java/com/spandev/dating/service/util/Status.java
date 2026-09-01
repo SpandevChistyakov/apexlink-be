@@ -92,6 +92,7 @@ public class Status {
 
     // --- 401 Unauthorized ---
     public static final Status UNAUTHORIZED = new Status(401, "UNAUTHORIZED", "Требуется авторизация");
+    public static final Status PASSWORD_CHANGE_TOKEN_EXPIRED = new Status(401, "PASSWORD_CHANGE_TOKEN_EXPIRED", "Срок действия токена истёк");
     public static final Status NO_ACTIVE_SESSION = new Status(401, "NO_ACTIVE_SESSION", "Нет активной сессии");
     public static final Status REFRESH_TOKEN_EXPIRED = new Status(401, "REFRESH_TOKEN_EXPIRED", "Срок действия токена обновления истёк");
     public static final Status BAD_CREDENTIALS = new Status(401, "BAD_CREDENTIALS", "Неверные учётные данные");
@@ -149,7 +150,7 @@ public class Status {
 
     // --- 410 Gone ---
     public static final Status CHANGE_EMAIL_TOKEN_EXPIRED = new Status(410, "CHANGE_EMAIL_TOKEN_EXPIRED", "Срок действия токена истёк");
-    public static final Status CHANGE_PASSWORD_REQUEST_COMPLETE_EXCEPTION = new Status(410, "CHANGE_PASSWORD_REQUEST_COMPLETE_EXCEPTION", "Запрос на смену пароля не найден, возможно, он уже выполнен");
+    public static final Status CHANGE_PASSWORD_REQUEST_COMPLETE_EXCEPTION = new Status(410, "CHANGE_PASSWORD_REQUEST_COMPLETE_EXCEPTION", "Запрос не найден, возможно, он уже выполнен или токен невалиден");
 
     // --- 413 Payload Too Large ---
     public static final Status FILE_SIZE_EXCEEDED = new Status(413, "FILE_SIZE_EXCEEDED", "Размер файла превышает допустимый");
