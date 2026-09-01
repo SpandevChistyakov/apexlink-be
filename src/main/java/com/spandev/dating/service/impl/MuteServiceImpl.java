@@ -12,6 +12,7 @@ import com.spandev.dating.service.iface.MuteService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.CacheEvictUtil;
 import com.spandev.dating.service.util.MuteCacheUtil;
+import com.spandev.dating.service.util.PermissionUtil;
 import com.spandev.dating.service.util.RedisHealthCheck;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -44,12 +45,15 @@ public class MuteServiceImpl implements MuteService {
 
     private final MuteCacheUtil cacheUtil;
 
+    private final PermissionUtil permissionUtil;
+
     private final CacheEvictUtil cacheEvictUtil;
 
     @Override
     @Transactional
     public void muteChat(ChatMuteRequest muteRequest, User currentUser) {
 
+        permissionUtil.checkPermission(muteRequest.getChatId(), currentUser, "MuteChat");
         Optional<MuteInterval> optInterval = muteRepository.findByUuids(currentUser.getUuidId(), muteRequest.getChatId());
         Instant muteUntil = muteRequest.getInterval() != null ?
                 Instant.now().plus(muteRequest.getInterval().getSeconds(), ChronoUnit.SECONDS) :
@@ -80,6 +84,7 @@ public class MuteServiceImpl implements MuteService {
     @Transactional
     public void unmuteChat(ChatMuteRequest muteRequest, User currentUser) {
 
+        permissionUtil.checkPermission(muteRequest.getChatId(), currentUser, "UnmuteChat");
         muteRepository.deleteByUsers(currentUser.getUuidId(), muteRequest.getChatId());
         cacheEvictUtil.evictWithFallback(
                 CHAT_MUTE_INTERVAL,

@@ -37,12 +37,12 @@ public class CommonExceptionHandler {
     }
 
     @ExceptionHandler(ActionNotGrantedException.class)
-    public ResponseEntity<Void> handleActionNotGranted(ActionNotGrantedException e) {
+    public ResponseEntity<ServerResponse<Void>> handleActionNotGranted(ActionNotGrantedException e) {
 
         log.warn("Недостаточно прав для совершения действия: {}", e.getMessage());
         ServerResponse<Void> response = new ServerResponse<Void>()
                 .setStatus(Status.ACTION_NOT_ALLOWED_EXCEPTION);
-        return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(GetBytesException.class)

@@ -1,6 +1,7 @@
 package com.spandev.dating.controller;
 
 import com.spandev.dating.annotation.RequireAppUser;
+import com.spandev.dating.annotation.RequireVerifiedActiveAppUser;
 import com.spandev.dating.annotation.RequireVerifiedAppUser;
 import com.spandev.dating.dto.BlackLIstDto;
 import com.spandev.dating.dto.ServerResponse;
@@ -26,7 +27,7 @@ public class BlackListController {
     private final BlackListService blackListService;
 
     @PostMapping("/add/{punished}")
-    @RequireVerifiedAppUser
+    @RequireVerifiedActiveAppUser
     @Operation(summary = "Добавить в ЧС", description = "Добавить в ЧС")
     public ResponseEntity<ServerResponse<Void>> addToBlackList(
             @PathVariable UUID punished,
@@ -39,7 +40,7 @@ public class BlackListController {
     }
 
     @PostMapping("/remove/{forgiven}")
-    @RequireVerifiedAppUser
+    @RequireVerifiedActiveAppUser
     @Operation(summary = "Удалить из ЧС", description = "Удалить из ЧС")
     public ResponseEntity<Boolean> removeFromBlackList(
             @PathVariable UUID forgiven,

@@ -1,6 +1,7 @@
 package com.spandev.dating.controller;
 
 import com.spandev.dating.annotation.RequireAppUser;
+import com.spandev.dating.annotation.RequireVerifiedActiveAppUser;
 import com.spandev.dating.dto.ChatMuteDto;
 import com.spandev.dating.dto.ChatMuteRequest;
 import com.spandev.dating.entity.User;
@@ -31,7 +32,7 @@ public class ChatController {
 
     private final ChatService chatService;
 
-    @RequireAppUser
+    @RequireVerifiedActiveAppUser
     @PostMapping("/muteChat")
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Заглушить конкретный чат", description = "Заглушить конкретный чат")
@@ -52,7 +53,7 @@ public class ChatController {
         muteService.muteChat(muteRequest, currentUser);
     }
 
-    @RequireAppUser
+    @RequireVerifiedActiveAppUser
     @PostMapping("/unmuteChat")
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Включить уведомления конкретного чата", description = "Включить уведомления конкретного чата")

@@ -86,6 +86,20 @@ public class AuthorizationAspect {
         return joinPoint.proceed();
     }
 
+    @Around("@annotation(com.spandev.dating.annotation.RequireVerifiedActiveAppUser)")
+    public Object checkVerifiedActiveAppUser(ProceedingJoinPoint joinPoint) throws Throwable {
+
+        User currentUser = extractUser(joinPoint);
+        checkAccessType(currentUser);
+
+        if (!currentUser.getVerified() || currentUser.getDeletionReason() != null) {
+            log.warn("Пользователь не верифицирован или заблокирован. UUID: {}", currentUser.getUuidId());
+            throw new IllegalAccessTypeException("Только верифицированные незаблокированные пользователи имеют доступ к этому ресурсу");
+        }
+
+        return joinPoint.proceed();
+    }
+
     @Around("@annotation(com.spandev.dating.annotation.RequireActiveVerifiedAppUser)")
     public Object checkActiveVerifiedAppUser(ProceedingJoinPoint joinPoint) throws Throwable {
 

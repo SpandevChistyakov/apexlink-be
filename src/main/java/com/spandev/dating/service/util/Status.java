@@ -107,7 +107,7 @@ public class Status {
     public static final Status SUPPORT_REQUEST_ACCESS_DENIED = new Status(403, "SUPPORT_REQUEST_ACCESS_DENIED", "Попытка создать обращение от имени другого пользователя");
     public static final Status MESSAGES_ACCESS_DENIED = new Status(403, "MESSAGES_ACCESS_DENIED", "Доступ к переписке запрещён");
     public static final Status ILLEGAL_ACCESS_TYPE = new Status(403, "ILLEGAL_ACCESS_TYPE", "Доступ запрещен");
-    public static final Status ACTION_NOT_ALLOWED_EXCEPTION = new Status(403, "ACTION_NOT_ALLOWED_EXCEPTION", "Данное действие недоступно для пользователя");
+    public static final Status ACTION_NOT_ALLOWED_EXCEPTION = new Status(403, "ACTION_NOT_ALLOWED_EXCEPTION", "Действие не разрешено");
 
     // --- 404 Not Found ---
     public static final Status ENTITY_NOT_FOUND = new Status(404, "ENTITY_NOT_FOUND", "Ресурс не найден");
