@@ -155,7 +155,7 @@ public class UserSearchServiceImpl implements UserSearchService {
 
     private UserGalleryDto mapToGalleryDto(GalleryUser galleryUser) {
 
-        Long lastActiveSeconds = galleryUser.getLastActive();
+        Long lastActiveSeconds = getLastSeenTimestamp(galleryUser);
         Long lastActiveEpochMs = lastActiveSeconds * 1000;
         String status = userUtil.calculateOnlineStatus(lastActiveSeconds);
 
@@ -225,11 +225,11 @@ public class UserSearchServiceImpl implements UserSearchService {
         // Online статус - добавляем только если задан и не пустой
         if (isOnline != null && isOnline) {
             long currentTimeSeconds = System.currentTimeMillis() / 1000;
-            long tenMinutesAgo = currentTimeSeconds - ONLINE_THRESHOLD_SECONDS;
+            long thresholdMinutesAgo = currentTimeSeconds - ONLINE_THRESHOLD_SECONDS;
 
             String isOnlineFilter = String.format("""
-            {"range": {"lastActive": {"gte": %d}}}
-            """, tenMinutesAgo);
+                    {"range": {"lastActive": {"gte": %d}}}
+                    """, thresholdMinutesAgo);
             filters.add(isOnlineFilter);
         }
 
@@ -356,5 +356,15 @@ public class UserSearchServiceImpl implements UserSearchService {
         }
 
         return cityName;
+    }
+
+    public Long getLastSeenTimestamp(GalleryUser user) {
+        // Try Redis first
+        Long cachedTimestamp = userUtil.getLastSeenLongFromCache(UUID.fromString(user.getUuidId()));
+        if (cachedTimestamp != null) {
+            return cachedTimestamp;
+        }
+
+        return user.getLastActive();
     }
 }

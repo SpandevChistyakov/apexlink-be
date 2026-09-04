@@ -360,7 +360,7 @@ public class UserUtil {
 
     public Long getLastSeenTimestamp(UUID userUuid) {
         // Try Redis first
-        Long cachedTimestamp = getFromCache(userUuid);
+        Long cachedTimestamp = getLastSeenLongFromCache(userUuid);
         if (cachedTimestamp != null) {
             return cachedTimestamp;
         }
@@ -379,7 +379,7 @@ public class UserUtil {
         return user.getLastActive();
     }
 
-    private Long getFromCache(UUID userUuid) {
+    public Long getLastSeenLongFromCache(UUID userUuid) {
 
         if (recoveryStatusCache.getRecoveryStatus()) return null;
 

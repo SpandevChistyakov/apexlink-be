@@ -49,9 +49,9 @@ public final class Constants {
     public static final String PROFILE_RECOVERY_TYPE = "profiles";
 
     public static final long FALLBACK_OFFSET_SECONDS = 7200; // 2 hours
-    public static final long ONLINE_THRESHOLD_SECONDS = 1800; // 30 minutes
-    public static final long JUST_ONLINE_THRESHOLD_SECONDS = 3600; // 1 hour
-    public static final long RECENTLY_THRESHOLD_SECONDS = 7200; // 2 hours
+    public static final long ONLINE_THRESHOLD_SECONDS = 300; // 5 minutes
+    public static final long JUST_ONLINE_THRESHOLD_SECONDS = 1800; // 30 minutes
+    public static final long RECENTLY_THRESHOLD_SECONDS = 3600; // 1 hour
 
     // ==================== REDIS OPERATIONS ====================
     public static final String ADD = "add";
