@@ -66,6 +66,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/register/**",
                                 "/allocation/**",
+                                "/api/util/filters",
                                 "/files/url/**"
                         ).permitAll()
 

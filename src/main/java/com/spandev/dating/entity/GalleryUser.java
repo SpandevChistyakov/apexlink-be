@@ -39,6 +39,9 @@ public class GalleryUser {
     private LocalDate birthDate;
 
     @Field(type = FieldType.Integer)
+    private Integer height;
+
+    @Field(type = FieldType.Integer)
     private Integer mainRegion;
 
     @Field(type = FieldType.Integer)

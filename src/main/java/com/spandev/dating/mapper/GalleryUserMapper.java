@@ -24,6 +24,7 @@ public abstract class GalleryUserMapper {
     @Mapping(target = "picsCnt", source = ".", qualifiedByName = "mapPicsCnt")
     @Mapping(target = "id", source = "id", qualifiedByName = "mapLongToString")
     @Mapping(target = "uuidId", source = "uuidId")
+    @Mapping(target = "height", source = "height")
     @Mapping(target = "goal", source = "goal", qualifiedByName = "mapToGoal")
     @Mapping(target = "gender", source = "gender", qualifiedByName = "mapToGender")
     @Mapping(target = "alcohol", source = "alcohol", qualifiedByName = "mapToAlcohol")

@@ -19,6 +19,8 @@ public class SearchFilters {
 
     private IntegerRange age;
 
+    private IntegerRange height;
+
     private Boolean isOnline;
 
     private List<Integer> regions;

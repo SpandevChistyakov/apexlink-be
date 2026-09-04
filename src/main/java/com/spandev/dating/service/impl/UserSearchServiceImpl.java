@@ -10,6 +10,7 @@ import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.search.SearchFilters;
 import com.spandev.dating.search.UserSearchResponse;
 import com.spandev.dating.service.iface.UserSearchService;
+import com.spandev.dating.service.util.UserUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,7 +22,6 @@ import org.springframework.data.elasticsearch.core.SearchHits;
 import org.springframework.stereotype.Service;
 
 import java.io.StringReader;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.ZoneId;
@@ -30,11 +30,15 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.spandev.dating.constant.Constants.ONLINE_THRESHOLD_SECONDS;
+
 @Service
 @RequiredArgsConstructor
 public class UserSearchServiceImpl implements UserSearchService {
 
     private final ElasticsearchOperations elasticsearchOperations;
+
+    private final UserUtil userUtil;
 
     private final CityCache cityCache;
 
@@ -72,9 +76,14 @@ public class UserSearchServiceImpl implements UserSearchService {
         Integer minAge = filters.getAge() != null ? filters.getAge().getMin() : null;
         Integer maxAge = filters.getAge() != null ? filters.getAge().getMax() : null;
 
+        Integer minHeight = filters.getHeight() != null ? filters.getHeight().getMin() : null;
+        Integer maxHeight = filters.getHeight() != null ? filters.getHeight().getMax() : null;
+
         // Строим базовый JSON
         String baseJsonQuery = buildSimpleJsonQuery(
                 minAge, maxAge,
+                minHeight, maxHeight,
+                filters.getIsOnline(),
                 filters.getGender(),
                 filters.getRegions(),
                 filters.getCities(),
@@ -148,7 +157,7 @@ public class UserSearchServiceImpl implements UserSearchService {
 
         Long lastActiveSeconds = galleryUser.getLastActive();
         Long lastActiveEpochMs = lastActiveSeconds * 1000;
-        String status = calculateStatus(lastActiveSeconds);
+        String status = userUtil.calculateOnlineStatus(lastActiveSeconds);
 
         List<String> cities = new ArrayList<>();
         if (galleryUser.getSecondaryCities() != null) {
@@ -187,37 +196,10 @@ public class UserSearchServiceImpl implements UserSearchService {
         }
     }
 
-    private String calculateStatus(Long lastActiveSeconds) {
-
-        if (lastActiveSeconds == null) {
-            return "long time ago";
-        }
-
-        long currentTimeSeconds = Instant.now().getEpochSecond();
-        long diffSeconds = currentTimeSeconds - lastActiveSeconds;
-        long minutes = diffSeconds / 60;
-        long hours = minutes / 60;
-        long days = hours / 24;
-
-        if (minutes < 3) {
-            return "online";
-        } else if (minutes < 10) {
-            return "was recently";
-        } else if (hours < 1) {
-            return "was " + minutes + " minutes ago";
-        } else if (hours < 24) {
-            return "was " + hours + " hours ago";
-        } else if (days < 7) {
-            return "was " + days + " days ago";
-        } else if (days < 31) {
-            return "was больше недели назад";
-        } else {
-            return "long time ago";
-        }
-    }
-
     private String buildSimpleJsonQuery(
             Integer fromYears, Integer toYears,
+            Integer minHeight, Integer maxHeight,
+            Boolean isOnline,
             int gender,
             List<Integer> regions,
             List<Integer> filterCities,
@@ -240,6 +222,17 @@ public class UserSearchServiceImpl implements UserSearchService {
 
         List<String> filters = new ArrayList<>();
 
+        // Online статус - добавляем только если задан и не пустой
+        if (isOnline != null && isOnline) {
+            long currentTimeSeconds = System.currentTimeMillis() / 1000;
+            long tenMinutesAgo = currentTimeSeconds - ONLINE_THRESHOLD_SECONDS;
+
+            String isOnlineFilter = String.format("""
+            {"range": {"lastActive": {"gte": %d}}}
+            """, tenMinutesAgo);
+            filters.add(isOnlineFilter);
+        }
+
         // Пол - добавляем только если задан и не пустой
         if (gender != 0) {
             String genderFilter = String.format("""
@@ -248,11 +241,11 @@ public class UserSearchServiceImpl implements UserSearchService {
             filters.add(genderFilter);
         }
 
-        if (Goal.hasId(goal)) {
-            String genderFilter = String.format("""
+        if (goal != 9999 && Goal.hasId(goal)) {
+            String goalFilter = String.format("""
                     {"term": {"goal": %d}}
                     """, goal);
-            filters.add(genderFilter);
+            filters.add(goalFilter);
         }
 
         // Возраст - добавляем только если ОБА значения заданы
@@ -265,8 +258,19 @@ public class UserSearchServiceImpl implements UserSearchService {
                         "gte": "%s",
                         "lte": "%s"
                     }}}
-                    """, minBirthDate.toString(), maxBirthDate.toString());
+                    """, minBirthDate, maxBirthDate);
             filters.add(ageRange);
+        }
+
+        // Рост - добавляем только если ОБА значения заданы
+        if (minHeight != null && maxHeight != null) {
+            String heightRange = String.format("""
+                    {"range": {"height": {
+                        "gte": "%s",
+                        "lte": "%s"
+                    }}}
+                    """, minHeight, maxHeight);
+            filters.add(heightRange);
         }
 
         // Регион - только если не пустой массив

@@ -2,8 +2,11 @@ package com.spandev.dating.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import lombok.Getter;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public enum Languages {
@@ -62,9 +65,12 @@ public enum Languages {
 
     private static final Map<Integer, Languages> BY_ID = new HashMap<>();
 
+    public static final List<LanguagesDto> CATEGORIES = new ArrayList<>();
+
     static {
         for (Languages lang : values()) {
             BY_ID.put(lang.id, lang);
+            CATEGORIES.add(new LanguagesDto(lang.id, lang.name));
         }
     }
 
@@ -99,6 +105,20 @@ public enum Languages {
     public String toString() {
 
         return name;
+    }
+
+    @Getter
+    public static class LanguagesDto {
+
+        private final Integer id;
+
+        private final String name;
+
+        public LanguagesDto(Integer id, String name) {
+
+            this.id = id;
+            this.name = name;
+        }
     }
 
 }
