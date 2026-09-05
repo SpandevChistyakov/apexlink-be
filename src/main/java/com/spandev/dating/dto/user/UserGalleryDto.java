@@ -25,7 +25,7 @@ public class UserGalleryDto {
 
     private boolean premium;
 
-    private String avatar;
+    private UserGalleryUrlsDto urls;
 
     private String mainCity;
 

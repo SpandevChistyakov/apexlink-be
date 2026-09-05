@@ -28,8 +28,7 @@ import java.util.UUID;
 
 import static com.spandev.dating.constant.Constants.DELETE;
 import static com.spandev.dating.constant.Constants.HASH;
-import static com.spandev.dating.constant.RedisKey.FIELDS_MODERATION_STATS;
-import static com.spandev.dating.constant.RedisKey.USER_VIEWS_STATS;
+import static com.spandev.dating.constant.RedisKey.*;
 
 @Slf4j
 @Component
@@ -94,6 +93,15 @@ public class CacheUtil {
         String rootDir = hmacUtil.sha256(String.valueOf(userUuid));
         String fileName = size.getName() + extension;
         String objectName = rootDir + "/" + photo.getDir() + "/" + fileName;
+
+        return minioService.generatePresignedUrl(userPhotosBucket, objectName, expirySeconds);
+    }
+
+    public String genGalleryUrl(UUID userUuid, String dir, PhotoSize size, int expirySeconds) {
+
+        String rootDir = hmacUtil.sha256(String.valueOf(userUuid));
+        String fileName = size.getName() + "webp";
+        String objectName = rootDir + "/" + dir + "/" + fileName;
 
         return minioService.generatePresignedUrl(userPhotosBucket, objectName, expirySeconds);
     }
@@ -168,6 +176,12 @@ public class CacheUtil {
     public void evictThumbnailUrlCache(UUID userUuid) {
 
         log.debug("Кэш thumbnailAvatarUrl инвалидирован для UUID: {}", userUuid);
+    }
+
+    @CacheEvict(value = USER_GALLERY_URLS, key = "{#userUuid}")
+    public void evictUserGalleryUrlCache(UUID userUuid) {
+
+        log.debug("Кэш userGalleryUrls инвалидирован для UUID: {}", userUuid);
     }
 
     @CacheEvict(value = "profiles", key = "#uuid")

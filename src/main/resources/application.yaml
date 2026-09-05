@@ -128,10 +128,12 @@ app:
     message-reaction-map-ttl: 86400    # 24 часа
     global-sound-settings-ttl: 86400   # 24 часа
     chat-mute-interval-ttl: 7200       # 2 часа
+    user-gallery-urls-ttl: 86400       # 24 часа
     favorite-list-ttl: 900             # 15 минут
 
   presigned-url:
     thumbnail-ttl: 345600              # 96 часов
+    gallery-presigned-url-ttl: 129600  # 36 часов
 
 # =======================================================
 # DEBEZIUM CONNECTOR REGISTRATION

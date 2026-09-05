@@ -1,8 +1,10 @@
 package com.spandev.dating.service.iface;
 
 import com.spandev.dating.dto.VideoAnswerDto;
+import com.spandev.dating.dto.user.UserGalleryUrlsDto;
 import com.spandev.dating.dto.user.UserInteractionUrlsDto;
 import com.spandev.dating.dto.user.UserProfileDto;
+import com.spandev.dating.entity.GalleryUser;
 import com.spandev.dating.entity.User;
 
 import java.util.List;
@@ -39,6 +41,10 @@ public interface UserCacheService {
 
     void evictSoundSettingsCache(UUID userUuid);
 
+    void evictThumbnailUrlCache(UUID userUuid);
+
+    void evictUserGalleryUrlsCache(UUID userUuid);
+
     void evictVideoCache(UUID uuid);
 
     void evictNotificationsCntCache(UUID uuid);
@@ -48,4 +54,6 @@ public interface UserCacheService {
     void evictAllProfilesCache();
 
     void saveCacheableRecovery(String cacheName, String cacheKey);
+
+    UserGalleryUrlsDto getUserGalleryUrlsFromCache(GalleryUser galleryUser);
 }

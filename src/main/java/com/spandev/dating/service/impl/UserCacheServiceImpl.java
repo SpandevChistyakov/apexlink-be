@@ -2,12 +2,10 @@ package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.CityDto;
 import com.spandev.dating.dto.VideoAnswerDto;
+import com.spandev.dating.dto.user.UserGalleryUrlsDto;
 import com.spandev.dating.dto.user.UserInteractionUrlsDto;
 import com.spandev.dating.dto.user.UserProfileDto;
-import com.spandev.dating.entity.City;
-import com.spandev.dating.entity.User;
-import com.spandev.dating.entity.UserPhoto;
-import com.spandev.dating.entity.VideoAnswer;
+import com.spandev.dating.entity.*;
 import com.spandev.dating.entity.cacheRecovery.CacheableRecovery;
 import com.spandev.dating.entity.cacheRecovery.RedisTemplateRecovery;
 import com.spandev.dating.enums.PhotoSize;
@@ -37,6 +35,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.*;
+
+import static com.spandev.dating.constant.RedisKey.USER_GALLERY_URLS;
 
 @Service
 @Slf4j
@@ -80,6 +80,9 @@ public class UserCacheServiceImpl implements UserCacheService {
 
     @Value("${app.cache.video-url-ttl}")
     private int videoUrlTtl;
+
+    @Value("${app.presigned-url.gallery-presigned-url-ttl}")
+    private int galleryPresignedUrlTtl;
 
     @Value("${app.minio.user.videos.bucket}")
     private String userVideoBucket;
@@ -293,6 +296,38 @@ public class UserCacheServiceImpl implements UserCacheService {
     }
 
     @Override
+    @Cacheable(value = USER_GALLERY_URLS, key = "#galleryUser.getUuidId()")
+    public UserGalleryUrlsDto getUserGalleryUrlsFromCache(GalleryUser galleryUser) {
+
+        log.info("Cache miss. Генерирую galleryUrls пользователя {}", galleryUser.getUuidId());
+        return enrichGalleryUrls(galleryUser);
+    }
+
+    private UserGalleryUrlsDto enrichGalleryUrls(GalleryUser galleryUser) {
+
+        UserGalleryUrlsDto dto = new UserGalleryUrlsDto();
+        UUID userUuid = UUID.fromString(galleryUser.getUuidId());
+        String dir = galleryUser.getAvatar();
+
+        // Для галереи десктопа
+        String galleryDt2x = cacheUtil.genGalleryUrl(userUuid, dir, PhotoSize.GALLERY_DT_2X, galleryPresignedUrlTtl);
+        String galleryDt3x = cacheUtil.genGalleryUrl(userUuid, dir, PhotoSize.GALLERY_DT_3X, galleryPresignedUrlTtl);
+
+        // Для главной десктопа
+        String mainDt2x = cacheUtil.genGalleryUrl(userUuid, dir, PhotoSize.MY_PROFILE_DT_2X, galleryPresignedUrlTtl);
+        String mainDt3x = cacheUtil.genGalleryUrl(userUuid, dir, PhotoSize.MY_PROFILE_DT_3X, galleryPresignedUrlTtl);
+
+
+        dto
+                .setDt2x(galleryDt2x)
+                .setDt3x(galleryDt3x)
+                .setMainDt2x(mainDt2x)
+                .setMainDt3x(mainDt3x);
+
+        return dto;
+    }
+
+    @Override
     public Map<Long, UserInteractionUrlsDto> getPreviewUrlsBatch(List<User> users) {
 
         List<UUID> userUuids = users.stream().map(User::getUuidId).toList();
@@ -414,6 +449,20 @@ public class UserCacheServiceImpl implements UserCacheService {
 
         evictWithFallback("globalSoundSettings", userUuid.toString(),
                 () -> cacheUtil.evictSoundSettingsCache(userUuid));
+    }
+
+    @Override
+    public void evictThumbnailUrlCache(UUID userUuid) {
+
+        evictWithFallback("thumbnailAvatarUrl", userUuid.toString(),
+                () -> cacheUtil.evictThumbnailUrlCache(userUuid));
+    }
+
+    @Override
+    public void evictUserGalleryUrlsCache(UUID userUuid) {
+
+        evictWithFallback(USER_GALLERY_URLS, userUuid.toString(),
+                () -> cacheUtil.evictUserGalleryUrlCache(userUuid));
     }
 
     @Override

@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static com.spandev.dating.constant.RedisKey.CHAT_MUTE_INTERVAL;
+import static com.spandev.dating.constant.RedisKey.USER_GALLERY_URLS;
 
 @Slf4j
 @Configuration
@@ -72,6 +73,9 @@ public class RedisConfig {
 
     @Value("${app.cache.chat-mute-interval-ttl}")
     private int chatMuteIntervalTtl;
+
+    @Value("${app.cache.user-gallery-urls-ttl}")
+    private int userGalleryUrlsTtl;
 
     @Bean
     public JedisConnectionFactory jedisConnectionFactory() {
@@ -168,6 +172,7 @@ public class RedisConfig {
         cacheConfigs.put("thumbnailAvatarUrl", defaultConfig.entryTtl(Duration.ofSeconds(thumbnailAvatarUrlTtl)));
         cacheConfigs.put("globalSoundSettings", defaultConfig.entryTtl(Duration.ofSeconds(globalSoundSettingsTtl)));
         cacheConfigs.put(CHAT_MUTE_INTERVAL, defaultConfig.entryTtl(Duration.ofSeconds(chatMuteIntervalTtl)));
+        cacheConfigs.put(USER_GALLERY_URLS, defaultConfig.entryTtl(Duration.ofSeconds(userGalleryUrlsTtl)));
         cacheConfigs.put("userRights", defaultConfig.entryTtl(Duration.ofMinutes(10)));
 
         CacheManager cacheManager = RedisCacheManager.builder(jedisConnectionFactory())

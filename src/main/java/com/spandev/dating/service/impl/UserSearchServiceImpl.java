@@ -1,6 +1,7 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.user.UserGalleryDto;
+import com.spandev.dating.dto.user.UserGalleryUrlsDto;
 import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.GalleryUser;
 import com.spandev.dating.entity.User;
@@ -9,6 +10,7 @@ import com.spandev.dating.enums.Goal;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.search.SearchFilters;
 import com.spandev.dating.search.UserSearchResponse;
+import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserSearchService;
 import com.spandev.dating.service.util.UserUtil;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +41,8 @@ public class UserSearchServiceImpl implements UserSearchService {
     private final ElasticsearchOperations elasticsearchOperations;
 
     private final UserUtil userUtil;
+
+    private final UserCacheService userCacheService;
 
     private final CityCache cityCache;
 
@@ -158,6 +162,7 @@ public class UserSearchServiceImpl implements UserSearchService {
         Long lastActiveSeconds = getLastSeenTimestamp(galleryUser);
         Long lastActiveEpochMs = lastActiveSeconds * 1000;
         String status = userUtil.calculateOnlineStatus(lastActiveSeconds);
+        UserGalleryUrlsDto urls = userCacheService.getUserGalleryUrlsFromCache(galleryUser);
 
         List<String> cities = new ArrayList<>();
         if (galleryUser.getSecondaryCities() != null) {
@@ -174,7 +179,7 @@ public class UserSearchServiceImpl implements UserSearchService {
                 .setPicsCnt(galleryUser.getPicsCnt())
                 .setAge(calculateAgeFromString(String.valueOf(galleryUser.getBirthDate())))
                 .setPremium(galleryUser.getPremium() > System.currentTimeMillis() / 1000)
-                .setAvatar(galleryUser.getAvatar())
+                .setUrls(urls)
                 .setMainCity(getCityName(galleryUser.getMainCity()))
                 .setSecondaryCities(cities)
                 .setStatus(status)

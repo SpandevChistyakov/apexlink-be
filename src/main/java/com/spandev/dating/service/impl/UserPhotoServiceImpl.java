@@ -85,7 +85,8 @@ public class UserPhotoServiceImpl implements UserPhotoService {
         userRepository.save(user);
 
         userCacheService.evictProfileCache(user.getUuidId());
-        cacheUtil.evictThumbnailUrlCache(user.getUuidId());
+        userCacheService.evictUserGalleryUrlsCache(user.getUuidId());
+        userCacheService.evictThumbnailUrlCache(user.getUuidId());
 
         String cacheKey = USER_PHOTO_URL_KEY + user.getUuidId();
         userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
