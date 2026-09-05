@@ -273,15 +273,23 @@ public class UserSearchServiceImpl implements UserSearchService {
             filters.add(heightRange);
         }
 
-        // Регион - только если не пустой массив
+        // РЕГИОНЫ ИЗ ФИЛЬТРА
         if (regions != null && !regions.isEmpty()) {
             String regionsValues = regions.stream()
                     .map(String::valueOf)
                     .collect(Collectors.joining(","));
-            String regionsFilter = String.format("""
-                    {"terms": {"regions": [%s]}}
-                    """, regionsValues);
-            filters.add(regionsFilter);
+            String citiesFilter = String.format("""
+                    {
+                        "bool": {
+                            "should": [
+                                {"terms": {"mainRegion": [%s]}},
+                                {"terms": {"secondaryRegions": [%s]}}
+                            ],
+                            "minimum_should_match": 1
+                        }
+                    }
+                    """, regionsValues, regionsValues);
+            filters.add(citiesFilter);
         }
 
         // ГОРОДА ИЗ ФИЛЬТРА - основная фильтрация по городам из поиска

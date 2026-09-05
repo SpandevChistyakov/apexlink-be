@@ -18,7 +18,7 @@ public abstract class GalleryUserMapper {
 
     @Mapping(target = "mainCity", source = ".", qualifiedByName = "mapToMainCity")
     @Mapping(target = "mainRegion", source = ".", qualifiedByName = "mapToMainRegion")
-    @Mapping(target = "secondaryRegions", source = ".", qualifiedByName = "mapToRegionList")
+    @Mapping(target = "secondaryRegions", source = ".", qualifiedByName = "mapToSecondaryRegionList")
     @Mapping(target = "secondaryCities", source = ".", qualifiedByName = "mapToCityList")
     @Mapping(target = "premium", source = ".", qualifiedByName = "mapPremium")
     @Mapping(target = "picsCnt", source = ".", qualifiedByName = "mapPicsCnt")
@@ -106,8 +106,8 @@ public abstract class GalleryUserMapper {
         return Math.toIntExact(user.getMainCity().getArea().getId());
     }
 
-    @Named("mapToRegionList")
-    List<Integer> mapToRegionList(User user) {
+    @Named("mapToSecondaryRegionList")
+    List<Integer> mapToSecondaryRegionList(User user) {
 
         if (user.getSecondaryCities() == null || user.getSecondaryCities().isEmpty()) {
             return new ArrayList<>();
