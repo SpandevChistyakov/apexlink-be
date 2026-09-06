@@ -5,6 +5,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.model.InteractionUserResponse;
 import com.spandev.dating.search.UserSearchRequest;
 import com.spandev.dating.search.UserSearchResponse;
+import com.spandev.dating.service.iface.FeedSearchService;
 import com.spandev.dating.service.iface.FetchFavoriteService;
 import com.spandev.dating.service.iface.GuestService;
 import com.spandev.dating.service.iface.UserSearchService;
@@ -20,6 +21,8 @@ import org.springframework.web.bind.annotation.*;
 public class UserSearchController {
 
     private final UserSearchService userSearchService;
+
+    private final FeedSearchService feedSearch;
 
     private final GuestService guestService;
 
@@ -57,6 +60,19 @@ public class UserSearchController {
         );
 
         return ResponseEntity.ok(result);
+    }
+
+    @RequireAppUser
+    @GetMapping("/a-feed")
+    public ResponseEntity<UserSearchResponse> aFeed(@AuthenticationPrincipal User currentUser) {
+
+        return ResponseEntity.ok(feedSearch.feedSearch(currentUser));
+    }
+
+    @GetMapping("/feed")
+    public ResponseEntity<UserSearchResponse> feed() {
+
+        return ResponseEntity.ok(feedSearch.feedSearchForNotAuth());
     }
 
     @RequireAppUser

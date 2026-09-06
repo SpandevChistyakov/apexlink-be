@@ -314,8 +314,8 @@ public class UserCacheServiceImpl implements UserCacheService {
         String galleryDt3x = cacheUtil.genGalleryUrl(userUuid, dir, PhotoSize.GALLERY_DT_3X, galleryPresignedUrlTtl);
 
         // Для главной десктопа
-        String mainDt2x = cacheUtil.genGalleryUrl(userUuid, dir, PhotoSize.MY_PROFILE_DT_2X, galleryPresignedUrlTtl);
-        String mainDt3x = cacheUtil.genGalleryUrl(userUuid, dir, PhotoSize.MY_PROFILE_DT_3X, galleryPresignedUrlTtl);
+        String mainDt2x = cacheUtil.genGalleryUrl(userUuid, dir, PhotoSize.USER_PROFILE_DT_2X, galleryPresignedUrlTtl);
+        String mainDt3x = cacheUtil.genGalleryUrl(userUuid, dir, PhotoSize.USER_PROFILE_DT_3X, galleryPresignedUrlTtl);
 
 
         dto

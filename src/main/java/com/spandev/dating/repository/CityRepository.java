@@ -23,4 +23,7 @@ public interface CityRepository extends JpaRepository<City, Long> {
     List<String> findCityNamesByIdsIn(@Param("cityIds") List<Long> cityIds);
 
     City findByName(String name);
+
+    @Query("SELECT c FROM City c JOIN FETCH c.area WHERE c.id = :id")
+    City findByIdWithArea(@Param("id") Long id);
 }

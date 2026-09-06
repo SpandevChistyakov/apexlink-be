@@ -45,6 +45,4 @@ public class SearchFilters {
 
     private List<Integer> professions;
 
-    private List<Integer> sports;
-
 }

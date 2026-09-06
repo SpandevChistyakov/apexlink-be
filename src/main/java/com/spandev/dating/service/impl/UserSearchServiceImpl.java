@@ -1,18 +1,14 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.user.UserGalleryDto;
-import com.spandev.dating.dto.user.UserGalleryUrlsDto;
-import com.spandev.dating.entity.City;
 import com.spandev.dating.entity.GalleryUser;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.Gender;
 import com.spandev.dating.enums.Goal;
-import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.search.SearchFilters;
 import com.spandev.dating.search.UserSearchResponse;
-import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserSearchService;
-import com.spandev.dating.service.util.UserUtil;
+import com.spandev.dating.service.util.SearchUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -25,11 +21,9 @@ import org.springframework.stereotype.Service;
 
 import java.io.StringReader;
 import java.time.LocalDate;
-import java.time.Period;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.spandev.dating.constant.Constants.ONLINE_THRESHOLD_SECONDS;
@@ -40,13 +34,7 @@ public class UserSearchServiceImpl implements UserSearchService {
 
     private final ElasticsearchOperations elasticsearchOperations;
 
-    private final UserUtil userUtil;
-
-    private final UserCacheService userCacheService;
-
-    private final CityCache cityCache;
-
-    private final CityRepository cityRepository;
+    private final SearchUtil searchUtil;
 
     @Override
     public UserSearchResponse search(SearchFilters filters, String cursor, int size, User currentUser) {
@@ -63,7 +51,7 @@ public class UserSearchServiceImpl implements UserSearchService {
         // 3. Маппим в DTO
         List<UserGalleryDto> users = searchHits.getSearchHits().stream()
                 .map(SearchHit::getContent)
-                .map(this::mapToGalleryDto)
+                .map(searchUtil::mapToGalleryDto)
                 .collect(Collectors.toList());
 
         // 4. Создаем курсор для следующей страницы
@@ -155,50 +143,6 @@ public class UserSearchServiceImpl implements UserSearchService {
         System.out.println("Extracted cursor: " + cursor + " from user: " + lastUser.getName());
 
         return cursor;
-    }
-
-    private UserGalleryDto mapToGalleryDto(GalleryUser galleryUser) {
-
-        Long lastActiveSeconds = getLastSeenTimestamp(galleryUser);
-        Long lastActiveEpochMs = lastActiveSeconds * 1000;
-        String status = userUtil.calculateOnlineStatus(lastActiveSeconds);
-        UserGalleryUrlsDto urls = userCacheService.getUserGalleryUrlsFromCache(galleryUser);
-
-        List<String> cities = new ArrayList<>();
-        if (galleryUser.getSecondaryCities() != null) {
-            for (int c : galleryUser.getSecondaryCities()) {
-                String name = getCityName(c);
-                cities.add(name);
-            }
-        }
-
-        return new UserGalleryDto()
-                .setUuidId(UUID.fromString(galleryUser.getUuidId()))
-                .setName(galleryUser.getName())
-                .setGender(galleryUser.getGender())
-                .setPicsCnt(galleryUser.getPicsCnt())
-                .setAge(calculateAgeFromString(String.valueOf(galleryUser.getBirthDate())))
-                .setPremium(galleryUser.getPremium() > System.currentTimeMillis() / 1000)
-                .setUrls(urls)
-                .setMainCity(getCityName(galleryUser.getMainCity()))
-                .setSecondaryCities(cities)
-                .setStatus(status)
-                .setLastActiveEpochMs(lastActiveEpochMs);
-    }
-
-    private int calculateAgeFromString(String birthDateStr) {
-
-        if (birthDateStr == null || birthDateStr.trim().isEmpty()) {
-            return 0;
-        }
-
-        try {
-            LocalDate birthDate = LocalDate.parse(birthDateStr);
-            LocalDate now = LocalDate.now(ZoneId.of("UTC"));
-            return Period.between(birthDate, now).getYears();
-        } catch (Exception e) {
-            return 0;
-        }
     }
 
     private String buildSimpleJsonQuery(
@@ -317,14 +261,14 @@ public class UserSearchServiceImpl implements UserSearchService {
         }
 
         // Упрощенная генерация фильтров для списков Integer
-        addTermsFilter(filters, "readinessStatuses", readinessStatuses);
-        addTermsFilter(filters, "languages", languages);
-        addTermsFilter(filters, "interests", interests);
-        addTermsFilter(filters, "professions", professions);
-        addTermsFilter(filters, "children", children);
-        addTermsFilter(filters, "pets", pets);
-        addTermsFilter(filters, "alcohol", alcohol);
-        addTermsFilter(filters, "smoking", smoking);
+        searchUtil.addTermsFilter(filters, "readinessStatuses", readinessStatuses);
+        searchUtil.addTermsFilter(filters, "languages", languages);
+        searchUtil.addTermsFilter(filters, "interests", interests);
+        searchUtil.addTermsFilter(filters, "professions", professions);
+        searchUtil.addTermsFilter(filters, "children", children);
+        searchUtil.addTermsFilter(filters, "pets", pets);
+        searchUtil.addTermsFilter(filters, "alcohol", alcohol);
+        searchUtil.addTermsFilter(filters, "smoking", smoking);
 
         // Если фильтров нет вообще - возвращаем всех пользователей
         if (filters.isEmpty()) {
@@ -339,45 +283,5 @@ public class UserSearchServiceImpl implements UserSearchService {
                 """);
 
         return sb.toString();
-    }
-
-    /**
-     * Упрощенный метод для добавления terms фильтра для списков Integer
-     */
-    private void addTermsFilter(List<String> filters, String fieldName, List<Integer> values) {
-
-        if (values != null && !values.isEmpty()) {
-            String valuesJson = values.stream()
-                    .map(String::valueOf)
-                    .collect(Collectors.joining(","));
-            String filter = String.format("""
-                    {"terms": {"%s": [%s]}}
-                    """, fieldName, valuesJson);
-            filters.add(filter);
-        }
-    }
-
-    private String getCityName(int cityId) {
-
-        String cityName = cityCache.getCityName(cityId);
-
-        if (cityName == null || cityName.isEmpty()) {
-
-            City c = cityRepository.findById((long) cityId).orElseThrow();
-            cityName = c.getName();
-            System.out.println("В кеше нет города " + cityName);
-        }
-
-        return cityName;
-    }
-
-    public Long getLastSeenTimestamp(GalleryUser user) {
-        // Try Redis first
-        Long cachedTimestamp = userUtil.getLastSeenLongFromCache(UUID.fromString(user.getUuidId()));
-        if (cachedTimestamp != null) {
-            return cachedTimestamp;
-        }
-
-        return user.getLastActive();
     }
 }

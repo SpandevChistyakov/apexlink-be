@@ -67,7 +67,8 @@ public class SecurityConfig {
                                 "/register/**",
                                 "/allocation/**",
                                 "/api/util/filters",
-                                "/files/url/**"
+                                "/files/url/**",
+                                "/api/discovery/feed"
                         ).permitAll()
 
                         .requestMatchers(HttpMethod.DELETE,
