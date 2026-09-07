@@ -44,8 +44,8 @@ CREATE TABLE v1.users
     height                    INTEGER,                                         -- рост
     readiness_statuses        VARCHAR(64),                                     -- готовность к активности
     readiness_statuses_set_at TIMESTAMP WITH TIME ZONE,                        -- время установки статуса готовности
-    about_me                  VARCHAR(1000),                                   -- о себе
-    about_partner             VARCHAR(1000),                                   -- о партнере
+    about_me                  VARCHAR(500),                                    -- о себе
+    about_partner             VARCHAR(500),                                    -- о партнере
     partner_age_from          INTEGER,                                         -- искомый возраст от
     partner_age_to            INTEGER,                                         -- искомый возраст до
     goal                      INTEGER,                                         -- цель знакомства
@@ -61,7 +61,8 @@ CREATE TABLE v1.users
     hide_from_unregistered    BOOLEAN                  NOT NULL,               -- скрыть от незарегистрированных
     respect_my_age_range      BOOLEAN                  NOT NULL,               -- учитывать возрастной диапазон
     incognito                 BOOLEAN                  NOT NULL,               -- режим инкогнито
-    verified                  BOOLEAN                                          -- статус верификации профиля
+    verified                  BOOLEAN                  NOT NULL,               -- статус верификации профиля
+    photo_verification_status INTEGER                                          -- статус фото для верификации // для тестовой версии просто Integer // 1 - approved, 2 - pending, 3 - rejected
 );
 
 -- ============================================================

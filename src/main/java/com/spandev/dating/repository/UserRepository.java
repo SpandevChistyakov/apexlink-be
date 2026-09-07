@@ -59,4 +59,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findAllNotActive(
             @Param("timePoint") long timePoint,
             @Param("accessType") AccessType accessType);
+
+    // для тестовой версии просто Integer
+    // 1 - approved, 2 - pending, 3 - rejected
+    @Query("SELECT COUNT(u.id) FROM User u WHERE u.photoVerificationStatus = 2")
+    int countPendingVerificationPhotosCnt();
 }

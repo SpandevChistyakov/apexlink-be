@@ -10,6 +10,7 @@ import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.events.PendingPhotosCountChangedEvent;
 import com.spandev.dating.exception.photo.*;
+import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.PhotoDuplicateRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
@@ -96,7 +97,7 @@ public class FileServiceImpl implements FileService {
     @Transactional
     public ServerResponse<Void> uploadFile(FileUploadRequest request, User currentUser) {
 
-        User user = getUserOrThrow(currentUser);
+        User user = userRepository.findByUuidId(currentUser.getUuidId()).orElseThrow(UserNotFoundException::new);
 
         if (isPhotoLimitReached(user, request)) {
 
@@ -150,15 +151,6 @@ public class FileServiceImpl implements FileService {
         clearCache(user.getUuidId());
 
         return new ServerResponse<Void>().setStatus(Status.SUCCESS);
-    }
-
-    private User getUserOrThrow(User currentUser) {
-
-        return userRepository.findByUuidId(currentUser.getUuidId())
-                .orElseThrow(() -> {
-                    log.warn("Не могу найти пользователя с UUID: {}", currentUser.getUuidId());
-                    return new RuntimeException("User not found");
-                });
     }
 
     private boolean isPhotoLimitReached(User user, FileUploadRequest request) {

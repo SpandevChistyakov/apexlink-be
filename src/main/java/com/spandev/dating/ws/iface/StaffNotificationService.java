@@ -9,4 +9,6 @@ public interface StaffNotificationService {
     void sendNewPendingPhotosCnt();
 
     void sendNewPendingVideosCnt();
+
+    void sendNewVerificationPhotoEvent();
 }

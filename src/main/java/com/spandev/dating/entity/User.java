@@ -119,10 +119,10 @@ public class User {
     @Column(name = "readiness_statuses_set_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
     private Instant readinessStatusesSetAt;
 
-    @Column(name = "about_me", length = 1000)
+    @Column(name = "about_me", length = 500)
     private String aboutMe;
 
-    @Column(name = "about_partner", length = 1000)
+    @Column(name = "about_partner", length = 500)
     private String aboutPartner;
 
     @Min(18)
@@ -184,6 +184,11 @@ public class User {
 
     @Column(name = "verified", nullable = false)
     private Boolean verified;
+
+    // для тестовой версии просто Integer
+    // 1 - approved, 2 - pending, 3 - rejected
+    @Column(name = "photo_verification_status")
+    private Integer photoVerificationStatus;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

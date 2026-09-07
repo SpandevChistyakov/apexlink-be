@@ -92,6 +92,7 @@ app:
     access.key: minio
     secret.key: minio123
     user.photos.bucket: user-photos
+    user.verification_photos.bucket: user-verification-photos
     user.videos.bucket: user-videos
     connect-timeout: 10000
     write-timeout: 60000
