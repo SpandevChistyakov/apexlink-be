@@ -11,6 +11,7 @@ import com.spandev.dating.enums.*;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.common.ActionNotAllowedException;
 import com.spandev.dating.exception.common.EntityNotFoundException;
+import com.spandev.dating.exception.common.TextLengthException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.UserMapper;
 import com.spandev.dating.model.RecoveryStatusCache;
@@ -29,6 +30,7 @@ import com.spandev.dating.validator.iface.CityValidator;
 import com.spandev.dating.validator.iface.PersonalDataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -74,6 +76,17 @@ public class UserServiceImpl implements UserService {
     private final UserUtil util;
 
     private final SoundNotificationSettingsRepository soundRepository;
+
+    public static final int MAX_FIELD_LENGTH = 500;
+
+    @Value("${permitted.languages.count}")
+    private int permittedLangCnt;
+
+    @Value("${permitted.interests.count}")
+    private int permittedInterestsCnt;
+
+    @Value("${permitted.professions.count}")
+    private int permittedProfessionsCnt;
 
     @Override
     public ResponseEntity<ServerResponse<UserProfileDto>> buildUserProfileDto(UUID profileOwnerUuid, User currentUser) {
@@ -260,6 +273,8 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public ServerResponse<UserProfileDto> updateMainData(UserProfileDto dto, User currentUser) {
 
+        validateListsCnt(dto);
+
         User userEntity = userRepository.findByUuidId(currentUser.getUuidId())
                 .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с UUID " + currentUser.getUuidId()));
 
@@ -300,9 +315,36 @@ public class UserServiceImpl implements UserService {
 
     }
 
+    private void validateListsCnt(UserProfileDto dto) {
+
+        if (dto.getLanguages().size() > permittedLangCnt) {
+
+            log.warn("User has {} languages. Permitted {}", dto.getLanguages().size(), permittedLangCnt);
+            throw new IllegalStateException("User has invalid count of languages. " + dto.getLanguages().size());
+        }
+        if (dto.getInterests().size() > permittedInterestsCnt) {
+
+            log.warn("User has {} interests. Permitted {}", dto.getInterests().size(), permittedLangCnt);
+            throw new IllegalStateException("User has invalid count of interests. " + dto.getInterests().size());
+        }
+        if (dto.getProfessions().size() > permittedProfessionsCnt) {
+
+            log.warn("User has {} professions. Permitted {}", dto.getProfessions().size(), permittedLangCnt);
+            throw new IllegalStateException("User has invalid count of professions. " + dto.getProfessions().size());
+        }
+    }
+
     @Override
     @Transactional
     public ServerResponse<UserProfileDto> updateUserData(ProfileFieldDto dto, User currentUser) {
+
+        if (dto.getContent() != null && dto.getContent().length() > MAX_FIELD_LENGTH) {
+
+            log.warn("Длина поля '{}' превышает допустимый максимум: {} > {}",
+                    dto.getField(), dto.getContent().length(), MAX_FIELD_LENGTH);
+
+            throw new TextLengthException("Длина поля превышает допустимый максимум");
+        }
 
         String data = utilService.sanitizeProfileFieldText(dto.getContent());
 
