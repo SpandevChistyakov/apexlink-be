@@ -1,8 +1,13 @@
 package com.spandev.dating.listeners;
 
+import com.spandev.dating.dto.user.VerificationStatusDto;
+import com.spandev.dating.entity.User;
+import com.spandev.dating.events.UpdatePhotoVerificationStatusEvent;
 import com.spandev.dating.events.UserVerifiedEvent;
+import com.spandev.dating.events.VerificationStatusDtoChangedEvent;
 import com.spandev.dating.events.VerifiedStatusChangedEvent;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.iface.VerificationStatusService;
 import com.spandev.dating.ws.iface.UserUtilNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +24,8 @@ public class VerifiedStatusChangedListener {
 
     private final UserRepository userRepository;
 
+    private final VerificationStatusService verificationStatusService;
+
     @Async("notificationExecutor")
     @TransactionalEventListener(VerifiedStatusChangedEvent.class)
     public void handlePendingTextsCountChangedEvent(VerifiedStatusChangedEvent event) {
@@ -32,5 +39,22 @@ public class VerifiedStatusChangedListener {
     public void handleUserVerifiedEvent(UserVerifiedEvent event) {
 
         utilNotificationService.sendUserVerifiedEvent(event);
+    }
+
+    @Async("notificationExecutor")
+    @TransactionalEventListener(UpdatePhotoVerificationStatusEvent.class)
+    public void handleUpdatePhotoVerificationStatusEvent(UpdatePhotoVerificationStatusEvent event) {
+
+        utilNotificationService.sendUpdatePhotoVerificationStatusEvent(event);
+    }
+
+    @Async("notificationExecutor")
+    @TransactionalEventListener(VerificationStatusDtoChangedEvent.class)
+    public void handleUpdatePhotoVerificationStatusEvent(VerificationStatusDtoChangedEvent event) {
+
+        User user = userRepository.findByUuidId(event.getUserUuid()).orElseThrow();
+        VerificationStatusDto dto = verificationStatusService.getVerificationStatus(user);
+        dto.setRecipientUuid(event.getUserUuid());
+        utilNotificationService.sendUpdateVerificationDataEvent(dto);
     }
 }

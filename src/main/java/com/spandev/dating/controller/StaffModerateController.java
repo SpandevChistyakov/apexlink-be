@@ -1,9 +1,6 @@
 package com.spandev.dating.controller;
 
-import com.spandev.dating.adminService.iface.PhotoDescriptionModerationService;
-import com.spandev.dating.adminService.iface.PhotoModerationService;
-import com.spandev.dating.adminService.iface.TextModerationService;
-import com.spandev.dating.adminService.iface.VideoModerationService;
+import com.spandev.dating.adminService.iface.*;
 import com.spandev.dating.annotation.RequireModerator;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.FieldModerationStatsDto;
@@ -11,6 +8,7 @@ import com.spandev.dating.dto.moderation.PendingItemDto;
 import com.spandev.dating.dto.ticket.ComplaintsCountDto;
 import com.spandev.dating.dto.ticket.ProcessTicketDto;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.ComplaintService;
 import com.spandev.dating.service.util.FieldModerationStatsUtil;
 import com.spandev.dating.service.util.Status;
@@ -36,11 +34,15 @@ public class StaffModerateController {
 
     private final PhotoModerationService photoModerationService;
 
+    private final VerificationPhotoModerationService verificationPhotoModerationService;
+
     private final VideoModerationService videoModerationService;
 
     private final ComplaintService complaintService;
 
     private final FieldModerationStatsUtil fieldModerationStatsUtil;
+
+    private final UserRepository userRepository;
 
 
     //****************************************************************//
@@ -266,5 +268,40 @@ public class StaffModerateController {
         res.setPayload(dto);
 
         return new ResponseEntity<>(res, HttpStatus.OK);
+    }
+
+    //****************************************************************//
+    //*********************  ФОТО ДЛЯ ВЕРИФИКАЦИИ  *******************//
+    //****************************************************************//
+
+    @RequireModerator
+    @GetMapping("/verificationPhotosCnt")
+    @Operation(description = "Получить количество фото для верификации, ожидающих модерации")
+    public ResponseEntity<Integer> getCntVerificationPhotosToModerate(
+            @AuthenticationPrincipal User currentUser) {
+
+        int cnt = userRepository.countPendingVerificationPhotosCnt();
+        return ResponseEntity.ok(cnt);
+    }
+
+    @RequireModerator
+    @GetMapping("/verificationPhotoUrl")
+    @Operation(description = "Получить очередное verification фото для модерации")
+    public ResponseEntity<ServerResponse<PendingItemDto>> getVerificationPhotoToModerate(
+            @AuthenticationPrincipal User currentUser) {
+
+        ServerResponse<PendingItemDto> response = verificationPhotoModerationService.getPhotoToModerate(currentUser);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @RequireModerator
+    @PostMapping("/processVerificationPhoto")
+    @Operation(description = "Одобрить / отклонить фото для верификации")
+    public ResponseEntity<ServerResponse<Void>> processVerificationPhoto(
+            @AuthenticationPrincipal User currentUser,
+            @RequestBody PendingItemDto itemDto) {
+
+        verificationPhotoModerationService.handleModeratePhoto(currentUser, itemDto);
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 }

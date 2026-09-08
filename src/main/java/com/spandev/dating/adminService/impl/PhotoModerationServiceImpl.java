@@ -104,12 +104,14 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
         String obj = rootDir + "/" + photo.getDir() + "/" + cropName;
         String urlToModerate = minioService.generatePresignedUrl(userPhotosBucket, obj, urlTtl);
 
+        String verificationPhotoUrl = userCacheService.getVerificationPhotoUrlFromCache(user.getUuidId());
         PendingItemDto dto = new PendingItemDto()
                 .setModerationId(photo.getId())
                 .setGender(user.getGender().getId())
                 .setUserName(user.getName())
                 .setUserAge((int) ChronoUnit.YEARS.between(user.getBirthDate(), LocalDate.now()))
                 .setContent(urlToModerate)
+                .setVerificationPhotoUrl(verificationPhotoUrl)
                 .setLockedAt(lockedAt.getEpochSecond());
 
         eventPublisher.publishEvent(new PendingPhotosCountChangedEvent());
@@ -138,6 +140,7 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
         if (APPROVE.equals(itemDto.getDecision())) {
 
             handleApproved(user, currentPhotoVersion, hasOtherApprovedPhotos, photo);
+            photo.setVerified(true);
         } else if (REJECT.equals(itemDto.getDecision())) {
 
             handleRejected(photo, user, hasOtherApprovedPhotos);
@@ -151,6 +154,7 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
 
         clearCache(user);
         eventPublisher.publishEvent(new UrlUpdateNeededEvent().setPhotoId(photo.getId()));
+        eventPublisher.publishEvent(new VerificationStatusDtoChangedEvent().setUserUuid(user.getUuidId()));
     }
 
     private FinalModerationStatus setFinalStatus(String decision) {
@@ -233,7 +237,7 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
 
         if (photo.getIsAvatar()) {
 
-            photoService.changeMainPhoto(user);
+            photoService.changeMainPhoto(user, "reject");
             user.setPhotoAccessVersion(user.getPhotoAccessVersion() + 1);
         }
 

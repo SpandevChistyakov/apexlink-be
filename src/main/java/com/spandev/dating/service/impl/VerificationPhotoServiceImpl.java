@@ -7,6 +7,8 @@ import com.spandev.dating.events.NewVerificationPhotoEvent;
 import com.spandev.dating.exception.common.ActionNotGrantedException;
 import com.spandev.dating.exception.photo.NotCorrectImageException;
 import com.spandev.dating.exception.photo.PhotoAlreadyExistsException;
+import com.spandev.dating.exception.user.UserNotFoundException;
+import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.VerificationPhotoRepository;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.VerificationPhotoService;
@@ -38,6 +40,8 @@ import static com.spandev.dating.constant.Constants.WEBP;
 public class VerificationPhotoServiceImpl implements VerificationPhotoService {
 
     private final VerificationPhotoRepository verificationPhotoRepository;
+
+    private final UserRepository userRepository;
 
     private final HmacUtil hmacUtil;
 
@@ -79,15 +83,15 @@ public class VerificationPhotoServiceImpl implements VerificationPhotoService {
                             .setUploadedAt(Instant.now())
             );
 
+            User user = userRepository.findByUuidId(currentUser.getUuidId()).orElseThrow(UserNotFoundException::new);
             // в тестовой версии 2 -> pending
-            currentUser.setPhotoVerificationStatus(2);
+            user.setPhotoVerificationStatus(2);
             eventPublisher.publishEvent(new NewVerificationPhotoEvent());
 
         } catch (PhotoAlreadyExistsException | IOException e) {
 
             log.error("Ошибка при валидации файла: {}", e.getMessage(), e);
         }
-
     }
 
     private void uploadToMinio(MultipartFile multipartFile, String rootDir, UUID userUuid) {

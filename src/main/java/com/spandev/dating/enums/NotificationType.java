@@ -26,7 +26,8 @@ public enum NotificationType {
     PHOTO_APPROVED(14, "Фото прошло модерацию"),
     VIDEO_APPROVED(15, "Видео прошло модерацию"),
     VIDEO_REJECTED(16, "Видео отклонено модерацией"),
-    SUBSCRIPTION_EXPIRING(17, "Подписка истекает");
+    SUBSCRIPTION_EXPIRING(17, "Подписка истекает"),
+    VERIFICATION_PHOTO_REJECTED(18, "Фото для верификации не прошло проверку");
 
     private static final Map<Integer, NotificationType> BY_ID = new HashMap<>();
 

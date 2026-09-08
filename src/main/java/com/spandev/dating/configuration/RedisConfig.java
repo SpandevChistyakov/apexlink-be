@@ -173,6 +173,7 @@ public class RedisConfig {
         cacheConfigs.put("globalSoundSettings", defaultConfig.entryTtl(Duration.ofSeconds(globalSoundSettingsTtl)));
         cacheConfigs.put(CHAT_MUTE_INTERVAL, defaultConfig.entryTtl(Duration.ofSeconds(chatMuteIntervalTtl)));
         cacheConfigs.put(USER_GALLERY_URLS, defaultConfig.entryTtl(Duration.ofSeconds(userGalleryUrlsTtl)));
+        cacheConfigs.put("verificationPhotoUrl", defaultConfig.entryTtl(Duration.ofSeconds(userGalleryUrlsTtl)));
         cacheConfigs.put("userRights", defaultConfig.entryTtl(Duration.ofMinutes(10)));
 
         CacheManager cacheManager = RedisCacheManager.builder(jedisConnectionFactory())

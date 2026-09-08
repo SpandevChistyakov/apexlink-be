@@ -87,6 +87,9 @@ public class UserCacheServiceImpl implements UserCacheService {
     @Value("${app.minio.user.videos.bucket}")
     private String userVideoBucket;
 
+    @Value("${app.minio.user.verification_photos.bucket}")
+    private String userVerificationPhotosBucket;
+
     @Override
     @Transactional
     @Cacheable(value = "profiles", key = "{#uuid}")
@@ -267,6 +270,16 @@ public class UserCacheServiceImpl implements UserCacheService {
         }
 
         return urlsDtoMap;
+    }
+
+    @Override
+    @Cacheable(value = "verificationPhotoUrl", key = "#userUuid")
+    public String getVerificationPhotoUrlFromCache(UUID userUuid) {
+
+        log.info("Cache miss. Генерирую verificationPhotoUrl пользователя {}", userUuid);
+        String rootDir = hmacUtil.sha256(String.valueOf(userUuid));
+        String obj = rootDir + "/verification_" + userUuid + ".webp";
+        return minioService.generatePresignedUrl(userVerificationPhotosBucket, obj, galleryPresignedUrlTtl);
     }
 
     @Override

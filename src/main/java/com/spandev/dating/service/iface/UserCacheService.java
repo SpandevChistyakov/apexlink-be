@@ -56,4 +56,6 @@ public interface UserCacheService {
     void saveCacheableRecovery(String cacheName, String cacheKey);
 
     UserGalleryUrlsDto getUserGalleryUrlsFromCache(GalleryUser galleryUser);
+
+    String getVerificationPhotoUrlFromCache(UUID userUuid);
 }

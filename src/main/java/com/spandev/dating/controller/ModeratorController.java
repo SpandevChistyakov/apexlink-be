@@ -181,6 +181,7 @@ public class ModeratorController {
         List<BlockPhotoReason.BlockPhotoReasonDto> blockPhotoTypes = BlockPhotoReason.CATEGORIES;
         List<BlockTextReason.BlockTextReasonDto> blockTextTypes = BlockTextReason.CATEGORIES;
         List<BlockVideoReason.BlockVideoReasonDto> blockVideoTypes = BlockVideoReason.CATEGORIES;
+        List<VerificationPhotoBlockReason.BlockReasonDto> blockVerificationPhotoTypes = VerificationPhotoBlockReason.CATEGORIES;
 
         RestrictionCategoriesDto payload = new RestrictionCategoriesDto()
                 .setRestrictionTypes(restrictionTypes)
@@ -188,7 +189,8 @@ public class ModeratorController {
                 .setBlockDescriptionTypes(blockDescriptionTypes)
                 .setBlockPhotoTypes(blockPhotoTypes)
                 .setBlockTextTypes(blockTextTypes)
-                .setBlockVideoTypes(blockVideoTypes);
+                .setBlockVideoTypes(blockVideoTypes)
+                .setVerificationPhotoBlockTypes(blockVerificationPhotoTypes);
 
         ServerResponse<RestrictionCategoriesDto> res =
                 new ServerResponse<RestrictionCategoriesDto>()

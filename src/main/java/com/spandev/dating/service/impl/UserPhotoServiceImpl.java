@@ -9,10 +9,7 @@ import com.spandev.dating.dto.moderation.photoDescription.DescriptionResult;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
-import com.spandev.dating.events.PendingDescriptionCountChangedEvent;
-import com.spandev.dating.events.PendingPhotosCountChangedEvent;
-import com.spandev.dating.events.UserEvents;
-import com.spandev.dating.events.VerifiedStatusChangedEvent;
+import com.spandev.dating.events.*;
 import com.spandev.dating.exception.common.ActionNotAllowedException;
 import com.spandev.dating.exception.photo.PhotoNotFoundException;
 import com.spandev.dating.exception.user.UserNotFoundException;
@@ -115,7 +112,7 @@ public class UserPhotoServiceImpl implements UserPhotoService {
 
         boolean wasAvatar = photoToDelete.getDir().equals(user.getAvatar());
         if (wasAvatar) {
-            changeMainPhoto(user);
+            changeMainPhoto(user, "delete");
         }
 
         userPhotoRepository.delete(photoToDelete);
@@ -135,6 +132,7 @@ public class UserPhotoServiceImpl implements UserPhotoService {
         }
         eventPublisher.publishEvent(new PendingDescriptionCountChangedEvent());
         eventPublisher.publishEvent(new PendingPhotosCountChangedEvent());
+        eventPublisher.publishEvent(new VerificationStatusDtoChangedEvent().setUserUuid(user.getUuidId()));
 
         log.info("Фото {} удалено пользователем {}", photoId, userUuid);
     }
@@ -204,12 +202,12 @@ public class UserPhotoServiceImpl implements UserPhotoService {
     }
 
     @Override
-    public void changeMainPhoto(User user) {
+    public void changeMainPhoto(User user, String operation) {
 
         Long id = user.getId();
         String ava = user.getAvatar();
         FinalModerationStatus status = FinalModerationStatus.APPROVED;
-        Optional<UserPhoto> newMain = userPhotoRepository.findFirstByUserAndFinalStatusNotMain(id, ava, status);
+        Optional<UserPhoto> newMain = userPhotoRepository.findFirstByUserAndFinalStatusAndVerifiedNotMain(id, ava, status);
         UserPhoto actualMain = userPhotoRepository.findByUserAndDir(user, ava).orElseThrow();
 
         // Если нет подтверждённого фото, ищем первое неподтверждённое
@@ -224,10 +222,13 @@ public class UserPhotoServiceImpl implements UserPhotoService {
                 user.setVerified(false);
             }
 
-            // Если нет вообще никакого фото, устанавливаем аву в default и возвращаем управление
             if (newMain.isEmpty()) {
 
-                user.setAvatar(DEFAULT_AVATAR);
+                // если это удаление последнего фото
+                if ("delete".equals(operation)) {
+
+                    user.setAvatar(DEFAULT_AVATAR);
+                }
                 return;
             }
         }

@@ -4,6 +4,7 @@ import com.spandev.dating.annotation.RequireAppUser;
 import com.spandev.dating.dto.user.VerificationStatusDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.service.iface.VerificationPhotoService;
+import com.spandev.dating.service.iface.VerificationStatusService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +22,8 @@ public class VerificationController {
 
     private final VerificationPhotoService fileService;
 
+    private final VerificationStatusService verificationStatusService;
+
     @RequireAppUser
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(description = "Загрузка фото для верификации")
@@ -33,25 +36,10 @@ public class VerificationController {
     }
 
     @RequireAppUser
-    @GetMapping("/verificationPhotoStatus")
+    @GetMapping("/verificationStatus")
     public ResponseEntity<VerificationStatusDto> getVerificationPhotoStatus(@AuthenticationPrincipal User currentUser) {
 
-        VerificationStatusDto statusDto = new VerificationStatusDto().setVerified(currentUser.getVerified());
-        String verificationPhotoStatus;
-        if (currentUser.getPhotoVerificationStatus() != null) {
-
-            verificationPhotoStatus = currentUser.getPhotoVerificationStatus() == 2 ?
-                    "pending" :
-                    currentUser.getPhotoVerificationStatus() == 1 ?
-                            "approved" :
-                            "rejected";
-        } else {
-
-            verificationPhotoStatus = "no";
-        }
-
-        statusDto.setVerificationPhotoStatus(verificationPhotoStatus);
-
+        VerificationStatusDto statusDto = verificationStatusService.getVerificationStatus(currentUser);
         return ResponseEntity.ok(statusDto);
     }
 }

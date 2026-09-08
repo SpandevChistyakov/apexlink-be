@@ -1,5 +1,7 @@
 package com.spandev.dating.ws.iface;
 
+import com.spandev.dating.dto.user.VerificationStatusDto;
+import com.spandev.dating.events.UpdatePhotoVerificationStatusEvent;
 import com.spandev.dating.events.UserContentOperationEvent;
 import com.spandev.dating.events.UserVerifiedEvent;
 import com.spandev.dating.events.VideoModeratedEvent;
@@ -15,4 +17,8 @@ public interface UserUtilNotificationService {
     void sendUserVerifiedEvent(UserVerifiedEvent event);
 
     void sendUserContentOperation(UserContentOperationEvent event);
+
+    void sendUpdatePhotoVerificationStatusEvent(UpdatePhotoVerificationStatusEvent event);
+
+    void sendUpdateVerificationDataEvent(VerificationStatusDto dto);
 }

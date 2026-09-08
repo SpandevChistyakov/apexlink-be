@@ -12,7 +12,7 @@ public interface UserPhotoService {
 
     void deletePhoto(UUID userUuid, User currentUser, Long photoId);
 
-    void changeMainPhoto(User user);
+    void changeMainPhoto(User user, String operation);
 
     ServerResponse<PhotoDescriptionDto> updatePhotoDescription(User currentUser, PhotoDescriptionDto descriptionDto);
 }

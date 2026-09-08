@@ -29,6 +29,17 @@ public interface UserPhotoRepository extends JpaRepository<UserPhoto, Long> {
             @Param("avatar") String avatar,
             @Param("status") FinalModerationStatus status);
 
+    @Query("SELECT u FROM UserPhoto u " +
+            "WHERE u.user.id = :userId " +
+            "AND u.dir <> :avatar " +
+            "AND u.finalStatus = :status " +
+            "AND u.verified = TRUE " +
+            "ORDER BY u.id LIMIT 1")
+    Optional<UserPhoto> findFirstByUserAndFinalStatusAndVerifiedNotMain(
+            @Param("userId") Long userId,
+            @Param("avatar") String avatar,
+            @Param("status") FinalModerationStatus status);
+
     @Query("SELECT EXISTS(" +
             "SELECT 1 FROM UserPhoto u " +
             "WHERE u.user.id = :userId " +
@@ -107,7 +118,14 @@ public interface UserPhotoRepository extends JpaRepository<UserPhoto, Long> {
     @Query("DELETE FROM UserPhoto up WHERE up.user.id IN :userIds")
     void deleteAllByUserIn(@Param("userIds") List<Long> userIds);
 
-    int countByFinalStatusAndLockedByIsNull(FinalModerationStatus finalModerationStatus);
+    @Query("SELECT COUNT(p.id) " +
+            "FROM UserPhoto p " +
+            "WHERE p.finalStatus = :finalStatus " +
+            "AND p.lockedBy IS NULL " +
+            "AND p.user.photoVerificationStatus = 1")
+    int countByFinalStatusAndLockedByIsNull(
+            @Param("finalStatus") FinalModerationStatus finalStatus
+    );
 
     int countByUserIdAndFinalStatusAndIdNotIn(Long userId, FinalModerationStatus status, List<Long> photoIds);
 

@@ -9,6 +9,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.events.PendingPhotosCountChangedEvent;
+import com.spandev.dating.events.VerificationStatusDtoChangedEvent;
 import com.spandev.dating.exception.photo.*;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.PhotoDuplicateRepository;
@@ -56,7 +57,7 @@ public class FileServiceImpl implements FileService {
 
     private final PersonalDataValidator validator;
 
-    private final ApplicationEventPublisher applicationEventPublisher;
+    private final ApplicationEventPublisher eventPublisher;
 
     private final UserCacheService userCacheService;
 
@@ -142,11 +143,11 @@ public class FileServiceImpl implements FileService {
         String rootDir = hmacUtil.sha256(String.valueOf(user.getUuidId()));
         uploadToMinio(request, rootDir);
 
-        if (GALLERY_DT_2X.equals(request.getCropInfo()) || GALLERY_MB_2X.equals(request.getCropInfo())) {
-
-            String context = GALLERY_DT_2X.equals(request.getCropInfo()) ? "galleryBlurredDt2x" : "galleryBlurredMb2x";
-            uploadBlurredToMinio(request, user.getUuidId(), rootDir, context);
-        }
+//        if (GALLERY_DT_2X.equals(request.getCropInfo()) || GALLERY_MB_2X.equals(request.getCropInfo())) {
+//
+//            String context = GALLERY_DT_2X.equals(request.getCropInfo()) ? "galleryBlurredDt2x" : "galleryBlurredMb2x";
+//            uploadBlurredToMinio(request, user.getUuidId(), rootDir, context);
+//        }
 
         clearCache(user.getUuidId());
 
@@ -239,7 +240,15 @@ public class FileServiceImpl implements FileService {
 
             UserPhoto userPhoto = savePhoto(user, fileMeta, isFirstPhoto);
             handleDescription(userPhoto.getId(), userPhoto.getDescription());
-            applicationEventPublisher.publishEvent(new PendingPhotosCountChangedEvent());
+
+            if (user.getPhotoVerificationStatus() == 1) {
+
+                eventPublisher.publishEvent(new PendingPhotosCountChangedEvent());
+                eventPublisher.publishEvent(
+                        new VerificationStatusDtoChangedEvent()
+                                .setUserUuid(user.getUuidId())
+                );
+            }
 
             if (user.getAvatar().equals(DEFAULT_AVATAR)) {
 

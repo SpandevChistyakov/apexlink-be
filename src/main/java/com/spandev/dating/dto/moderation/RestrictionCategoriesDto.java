@@ -24,4 +24,6 @@ public class RestrictionCategoriesDto {
     private List<BlockTextReason.BlockTextReasonDto> blockTextTypes;
 
     private List<BlockVideoReason.BlockVideoReasonDto> blockVideoTypes;
+
+    private List<VerificationPhotoBlockReason.BlockReasonDto> verificationPhotoBlockTypes;
 }

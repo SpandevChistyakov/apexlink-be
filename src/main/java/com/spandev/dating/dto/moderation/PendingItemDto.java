@@ -47,6 +47,9 @@ public class PendingItemDto {
     // поле обязательно при блокировке текста
     private BlockTextReason blockReason;
 
+    private int verificationPhotoBlockReason;
+    private String verificationPhotoUrl;
+
     // комментарий сотрудника при блокировке текста. Опционально
     private String staffComment;
 }
