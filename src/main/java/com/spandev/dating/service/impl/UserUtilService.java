@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 
 import static com.spandev.dating.constant.Constants.*;
@@ -31,7 +32,7 @@ public class UserUtilService {
                 .setUuidId(dto.getUuidId())
                 .setPartnerAgeFrom(MIN_AGE)
                 .setPartnerAgeTo(MAX_AGE)
-                .setPremium(Instant.now())
+                .setPremium(Instant.now().plus(7, ChronoUnit.DAYS))
                 .setAccessType(AccessType.APP_USER)
                 .setIncognito(false)
                 .setVerified(false)

@@ -109,6 +109,12 @@ public class UserServiceImpl implements UserService {
                     .setTotalViews(null);
         }
 
+        // если у текущего пользовтеля рост не указан, то скрываем рост в профиле, куда он заходит (если рост есть)
+        if (userProfileDto.getHeight() != null && currentUser.getHeight() == null) {
+
+            userProfileDto.setHeight(9999);
+        }
+
         BlackLIstDto bl = blackListService.isInBlackList(currentUser, profileOwnerUuid);
 
         if (!bl.isHeBlockedMe()) {
@@ -132,7 +138,7 @@ public class UserServiceImpl implements UserService {
         util.hideFieldsIfNotMyProfile(userProfileDto);
         Long lastSeenTimestamp = util.getLastSeenTimestamp(profileOwnerUuid);
         String lastActive = util.calculateOnlineStatus(lastSeenTimestamp);
-        userProfileDto.setLastActive(lastActive);
+        userProfileDto.setLastActive(lastActive).setHeight(null);
         resultDto.setPayload(userProfileDto);
 
         return new ResponseEntity<>(resultDto, status);

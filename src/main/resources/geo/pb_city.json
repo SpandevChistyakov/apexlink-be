@@ -1243,4 +1243,5 @@
 {"id":"1635102","name":"Старобельск","area":"20630","rajon":"90957","country":"RU","sound":"S361","level":"3","ISO":"","vid":"1"},
 {"id":"1635106","name":"Попасная","area":"20630","rajon":"91671","country":"RU","sound":"P125","level":"3","ISO":"","vid":"1"},
 {"id":"1635118","name":"Пологи","area":"20633","rajon":"91000","country":"RU","sound":"P420","level":"3","ISO":"","vid":"1"},
-{"id":"813","name":"Калуга","area":"23","rajon":"0","country":"RU","sound":"K420","level":"1","ISO":"","vid":"1"}]
+{"id":"813","name":"Калуга","area":"23","rajon":"0","country":"RU","sound":"K420","level":"1","ISO":"","vid":"1"},
+  {"id":"1635119","name":"Батайск","area":"49","rajon":"0","country":"RU","sound":"R231","level":"2","ISO":"","vid":"1"}]
