@@ -1,5 +1,6 @@
 package com.spandev.dating.service.impl;
 
+import com.spandev.dating.dto.BlackLIstDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.ProfileView;
 import com.spandev.dating.entity.User;
@@ -7,6 +8,7 @@ import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.model.KafkaMessage;
 import com.spandev.dating.repository.ProfileViewRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.iface.BlackListService;
 import com.spandev.dating.service.iface.ProfileViewService;
 import com.spandev.dating.service.kafka.dto.ViewProfileNotificationDto;
 import com.spandev.dating.service.kafka.mapper.ViewProfileUserMapper;
@@ -39,6 +41,8 @@ public class ProfileViewServiceImpl implements ProfileViewService {
     private final UserRepository userRepository;
 
     private final KafkaProducerService producerService;
+
+    private final BlackListService blackListService;
 
     private final MapperUtil mapperUtil;
 
@@ -114,6 +118,12 @@ public class ProfileViewServiceImpl implements ProfileViewService {
     @Override
     @Transactional
     public ServerResponse<Void> handleNewView(User currentUser, UUID profileOwnerUuid) {
+
+        BlackLIstDto blackLIstDto = blackListService.isInBlackList(currentUser, profileOwnerUuid);
+        if (blackLIstDto.isHeBlockedMe()) {
+
+            return new ServerResponse<Void>().setStatus(Status.SUCCESS);
+        }
 
         if (!currentUser.getUuidId().equals(profileOwnerUuid)) {
 

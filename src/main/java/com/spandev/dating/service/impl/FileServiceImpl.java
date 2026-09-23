@@ -79,14 +79,10 @@ public class FileServiceImpl implements FileService {
 
     private static final String ORIGIN = "origin";
 
-    private static final String GALLERY_DT_2X = "galleryDt2x";
-
-    private static final String GALLERY_MB_2X = "galleryMb2x";
-
     // Константы для валидации изображений
-    private static final long MAX_FILE_SIZE_BYTES = 10 * 1024L * 1024L; // 10MB
+    private static final long MAX_FILE_SIZE_BYTES = 15 * 1024L * 1024L; // 15MB
 
-    private static final int MAX_IMAGE_DIMENSION = 4000;
+    private static final int MAX_IMAGE_DIMENSION = 5000;
 
     private static final float MIN_ASPECT_RATIO = 0.5f;
 
@@ -241,7 +237,8 @@ public class FileServiceImpl implements FileService {
             UserPhoto userPhoto = savePhoto(user, fileMeta, isFirstPhoto);
             handleDescription(userPhoto.getId(), userPhoto.getDescription());
 
-            if (user.getPhotoVerificationStatus() == 1) {
+            // photoVerificationStatus - статус фото для верификации
+            if (user.getPhotoVerificationStatus() != null && user.getPhotoVerificationStatus() == 1) {
 
                 eventPublisher.publishEvent(new PendingPhotosCountChangedEvent());
                 eventPublisher.publishEvent(

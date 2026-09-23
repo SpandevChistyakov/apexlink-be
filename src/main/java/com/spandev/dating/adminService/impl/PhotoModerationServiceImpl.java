@@ -411,9 +411,16 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
                 UserPhoto newMain = optNewMain.get();
                 user.setAvatar(newMain.getDir());
                 newMain.setIsAvatar(true);
-            } else {
+                userCacheService.evictUserGalleryUrlsCache(user.getUuidId());
+                eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+            } else if (user.getVerified()) {
 
                 user.setVerified(false);
+                eventPublisher.publishEvent(
+                        new UserVerifiedEvent()
+                                .setVerified(false)
+                                .setUuid(user.getUuidId())
+                );
             }
         }
     }

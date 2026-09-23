@@ -33,9 +33,9 @@ public class RegistrationController {
     }
 
     @PostMapping(value = "/reserve", consumes = APPLICATION_JSON_VALUE)
-    public ResponseEntity<ServerResponse<Status>> reserveUser(@RequestBody UserRegDto userRegDto) {
+    public ResponseEntity<ServerResponse<String>> reserveUser(@RequestBody UserRegDto userRegDto) {
 
-        ServerResponse<Status> userReserved = registerService.reserveUser(userRegDto);
+        ServerResponse<String> userReserved = registerService.reserveUser(userRegDto);
 
         return new ResponseEntity<>(userReserved, HttpStatus.OK);
     }

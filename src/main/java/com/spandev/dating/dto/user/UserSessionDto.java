@@ -13,7 +13,7 @@ public class UserSessionDto {
 
     private Long id;
 
-    private Instant updatedAt;
+    private Instant createdAt;
 
     private String browser;
 

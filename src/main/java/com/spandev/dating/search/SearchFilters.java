@@ -35,11 +35,15 @@ public class SearchFilters {
 
     private List<Integer> pets;
 
-    private List<Integer> languages;
-
     private List<Integer> smoking;
 
     private List<Integer> alcohol;
+
+
+    // ****************
+    // Премиум фильтры
+    // ****************
+    private List<Integer> languages;
 
     private List<Integer> interests;
 

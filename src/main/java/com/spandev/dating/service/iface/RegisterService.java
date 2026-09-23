@@ -13,7 +13,7 @@ public interface RegisterService {
 
     HttpStatus createUser(ConfirmRegDto confirmRegDto);
 
-    ServerResponse<Status> reserveUser(UserRegDto userRegDto);
+    ServerResponse<String> reserveUser(UserRegDto userRegDto);
 
     Optional<ReservedUser> findByReservedEmail(String email);
 

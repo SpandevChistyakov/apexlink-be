@@ -18,7 +18,7 @@ import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserPhotoService;
-import com.spandev.dating.service.util.CacheUtil;
+import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import com.spandev.dating.validator.iface.PersonalDataValidator;
 import com.spandev.dating.validator.iface.UserDataValidator;
@@ -52,7 +52,7 @@ public class UserPhotoServiceImpl implements UserPhotoService {
 
     private final MinioService minioService;
 
-    private final CacheUtil cacheUtil;
+    private final HmacUtil hmacUtil;
 
     private final ApplicationEventPublisher eventPublisher;
 
@@ -70,7 +70,6 @@ public class UserPhotoServiceImpl implements UserPhotoService {
                 .orElseThrow(() -> new UserNotFoundException("User not found: " + userUuid));
 
         userCacheService.evictPreviewGalleryUrls(user);
-        userCacheService.evictBlurredGalleryUrls(user);
 
         userPhotoRepository.clearAvatarForUser(user.getId());
 
@@ -89,7 +88,12 @@ public class UserPhotoServiceImpl implements UserPhotoService {
         userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
         user.setPhotoAccessVersion(user.getPhotoAccessVersion() + 1);
 
-        eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+        // если пользователь неверифицирован, то не надо его класть/обновлять в ES
+        // неверифицированный не должен быть в результатах выдачи
+        if (user.getVerified()) {
+
+            eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+        }
 
         log.info("Main photo set to {} for user {}", photoId, userUuid);
     }
@@ -139,7 +143,9 @@ public class UserPhotoServiceImpl implements UserPhotoService {
 
     private void deletePhotoFromMinio(UserPhoto photo) {
 
-        String path = photo.getUser().getUuidId() + "/" + photo.getDir();
+        UUID userUuid = photo.getUser().getUuidId();
+        String rootDir = hmacUtil.sha256(String.valueOf(userUuid));
+        String path = rootDir + "/" + photo.getDir();
 
         MinioTransferDto dto = new MinioTransferDto()
                 .setBucket(photoBucket)
@@ -235,6 +241,10 @@ public class UserPhotoServiceImpl implements UserPhotoService {
 
         UserPhoto newMainPhoto = newMain.get();
         userPhotoRepository.clearAvatarForUser(user.getId());
+
+        userCacheService.evictPreviewGalleryUrls(user);
+        userCacheService.evictUserGalleryUrlsCache(user.getUuidId());
+        userCacheService.evictThumbnailUrlCache(user.getUuidId());
 
         actualMain.setIsAvatar(false);
         newMainPhoto.setIsAvatar(true);

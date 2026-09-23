@@ -20,6 +20,7 @@ import org.springframework.data.elasticsearch.core.SearchHits;
 import org.springframework.stereotype.Service;
 
 import java.io.StringReader;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -41,6 +42,19 @@ public class UserSearchServiceImpl implements UserSearchService {
 
         if (currentUser != null)
             filters.setGender(currentUser.getGender().equals(Gender.MALE) ? 2 : 1);
+
+        // Если пользователь не аутентифицирован или у него не указан рост, то фильтр по росту удаляем
+        if (currentUser == null || currentUser.getHeight() == null)
+            filters.setHeight(null);
+
+        // Если пользователь НЕ премиум, то удаляем все премиум фильтры
+        if (currentUser == null || currentUser.getPremium().isBefore(Instant.now())) {
+
+            filters
+                    .setLanguages(null)
+                    .setInterests(null)
+                    .setProfessions(null);
+        }
 
         // 1. Строим запрос с курсором
         NativeQuery query = buildSearchQueryWithCursor(filters, cursor, size);

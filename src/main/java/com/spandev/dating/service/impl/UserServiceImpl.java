@@ -212,7 +212,12 @@ public class UserServiceImpl implements UserService {
                     .setBirthDate(dto.getBirthDate())
                     .setMainCity(mainCity);
 
-            eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
+            // если пользователь неверифицирован, то не надо его класть/обновлять в ES
+            // неверифицированный не должен быть в результатах выдачи
+            if (userEntity.getVerified()) {
+
+                eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
+            }
 
             UserProfileDto userDto = userMapper.buildUserProfileDto(userEntity);
             util.setViewsData(currentUser.getUuidId(), currentUser, userDto);
@@ -240,7 +245,13 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(currentUser.getId()).orElseThrow();
 
         user.setReadinessStatuses(userStatuses);
-        eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+
+        // если пользователь неверифицирован, то не надо его класть/обновлять в ES
+        // неверифицированный не должен быть в результатах выдачи
+        if (user.getVerified()) {
+
+            eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+        }
 
         boolean recoveryInProgress = recoveryStatusCache.getRecoveryStatus();
         if (recoveryInProgress) return;
@@ -272,7 +283,13 @@ public class UserServiceImpl implements UserService {
                 .setIncognito(visibilitySettingsDto.getIncognito());
 
         userCacheService.evictProfileCache(user.getUuidId());
-        eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+
+        // если пользователь неверифицирован, то не надо его класть/обновлять в ES
+        // неверифицированный не должен быть в результатах выдачи
+        if (user.getVerified()) {
+
+            eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
+        }
     }
 
     @Override
@@ -315,7 +332,13 @@ public class UserServiceImpl implements UserService {
         UserProfileDto newUser = userMapper.buildUserProfileDto(userEntity);
         util.setViewsData(currentUser.getUuidId(), currentUser, newUser);
         userCacheService.evictProfileCache(userEntity.getUuidId());
-        eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
+
+        // если пользователь неверифицирован, то не надо его класть/обновлять в ES
+        // неверифицированный не должен быть в результатах выдачи
+        if (userEntity.getVerified()) {
+
+            eventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(userEntity.getId()));
+        }
 
         return new ServerResponse<UserProfileDto>().setPayload(newUser).setStatus(Status.SUCCESS);
 

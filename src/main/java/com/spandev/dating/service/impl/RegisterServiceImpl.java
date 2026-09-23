@@ -168,18 +168,18 @@ public class RegisterServiceImpl implements RegisterService {
 
     @Override
     @Transactional
-    public ServerResponse<Status> reserveUser(UserRegDto userRegDto) {
+    public ServerResponse<String> reserveUser(UserRegDto userRegDto) {
 
         if (!newUserValidator.validateNewUserData(userRegDto)) {
 
-            return new ServerResponse<Status>().setStatus(Status.DATA_VALIDATION_ERROR);
+            return new ServerResponse<String>().setStatus(Status.DATA_VALIDATION_ERROR);
         }
 
         boolean reserveGranted = checkBeforeReserve(userRegDto);
 
         if (!reserveGranted) {
 
-            return new ServerResponse<Status>().setStatus(Status.CONFLICT);
+            return new ServerResponse<String>().setStatus(Status.CONFLICT);
         }
 
         String pass = passwordUtil.genPass();
@@ -189,11 +189,15 @@ public class RegisterServiceImpl implements RegisterService {
 
         reservedUser = reservedUserRepository.save(reservedUser);
         String email = encryptionService.decrypt(reservedUser.getEmailEncrypted(), reservedUser.getEmailIv());
-        emailService.sendNewUserEmail(email, reservedUser.getConfirmToken(), pass);
+
+        String confirmToken = reservedUser.getConfirmToken();
+        emailService.sendNewUserEmail(email, confirmToken, pass);
 
         log.info("УСПЕШНО! ReservedUser сохранил. ID: {}", reservedUser.getId());
 
-        return new ServerResponse<Status>().setPayload(Status.SUCCESS).setStatus(Status.SUCCESS);
+        // для нагрузочного тестирования jmeter отдаю токен подтверждения
+        String payload = userRegDto.getEmail().endsWith("@test.jmeter") ? confirmToken : "";
+        return new ServerResponse<String>().setPayload(payload).setStatus(Status.SUCCESS);
     }
 
     private boolean checkBeforeReserve(UserRegDto userRegDto) {

@@ -54,7 +54,7 @@ public class Status {
     public static final Status UNKNOWN_OPERATION = new Status(400, "UNKNOWN_OPERATION", "Неизвестная операция");
     public static final Status INVALID_VIDEO = new Status(400, "INVALID_VIDEO", "Некорректное видео");
     public static final Status USER_ALREADY_IN_FAVORITE_LIST = new Status(400, "USER_ALREADY_IN_FAVORITE_LIST", "Пользователь уже находится в списке избранных");
-    public static final Status FAVORITE_LIMIT_REACHED = new Status(400, "FAVORITE_LIMIT_REACHED", "Лимит избранных превышен");
+    public static final Status FAVORITE_LIMIT_REACHED = new Status(400, "FAVORITE_LIMIT_REACHED", "Лимит достигнут");
     public static final Status USER_ACCOUNT_DELETED = new Status(400, "USER_ACCOUNT_DELETED", "Пользователь удалён");
     public static final Status SELF_PUNISH_EXCEPTION = new Status(400, "SELF_PUNISH_EXCEPTION", "Самого себя добавлять в ЧС запрещено");
     public static final Status VIDEO_DURATION_EXCEEDED = new Status(400, "VIDEO_DURATION_EXCEEDED", "Длительность видео превышает допустимую");
