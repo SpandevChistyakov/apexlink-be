@@ -3,7 +3,6 @@ package com.spandev.dating.controller;
 import com.spandev.dating.dto.ConfirmRegDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.UserRegDto;
-import com.spandev.dating.service.util.Status;
 import com.spandev.dating.service.iface.EmailAvailabilityService;
 import com.spandev.dating.service.iface.RegisterService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,9 +26,9 @@ public class RegistrationController {
     @PostMapping(value = "/new", consumes = APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> createUser(@RequestBody ConfirmRegDto confirmRegDto) {
 
-        HttpStatus userCreated = registerService.createUser(confirmRegDto);
+        registerService.createUser(confirmRegDto);
 
-        return new ResponseEntity<>(userCreated);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping(value = "/reserve", consumes = APPLICATION_JSON_VALUE)
@@ -43,9 +42,9 @@ public class RegistrationController {
     @DeleteMapping(value = "/deleteReservedUser", consumes = APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteReservedUser(@RequestBody UserRegDto userRegDto) {
 
-        HttpStatus userReserved = registerService.deleteReservedUser(userRegDto);
+        registerService.deleteReservedUser(userRegDto);
 
-        return new ResponseEntity<>(userReserved);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/emailAvailable/{email}")

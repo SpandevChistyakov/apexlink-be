@@ -62,9 +62,6 @@ public class ReservedUser {
     @Column(name = "email_hash", length = 64, unique = true)
     private String emailHash;
 
-    @Column(name = "time_mark", nullable = false)
-    private Long timeMark;
-
     @Column(name = "confirm_token", length = 6, nullable = false)
     private String confirmToken;
 }

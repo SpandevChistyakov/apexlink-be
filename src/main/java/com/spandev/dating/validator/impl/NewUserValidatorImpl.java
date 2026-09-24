@@ -37,7 +37,6 @@ public class NewUserValidatorImpl implements NewUserValidator {
             boolean goalCorrect = validateGoal(userRegDto);
             boolean cityCorrect = validateCity(userRegDto);
             boolean emailCorrect = dataValidator.validateEmail(userRegDto.getEmail());
-            boolean timeMarkCorrect = validateTimeMark(userRegDto);
 
             return
                     genderCorrect &&
@@ -45,8 +44,7 @@ public class NewUserValidatorImpl implements NewUserValidator {
                             birthDateCorrect &&
                             goalCorrect &&
                             cityCorrect &&
-                            emailCorrect &&
-                            timeMarkCorrect;
+                            emailCorrect;
         } catch (Exception e) {
             log.error("Ошибка при валидации пользователя: {}", userRegDto, e);
             return false;
@@ -83,24 +81,5 @@ public class NewUserValidatorImpl implements NewUserValidator {
                 return cityValidator.validateCity(userRegDto.getCityId());
             }
         }
-    }
-
-    private boolean validateTimeMark(UserRegDto userRegDto) {
-
-        if (userRegDto.getTimeMark() <= 0) {
-            log.warn("TimeMark должен быть положительным числом");
-            return false;
-        }
-
-        long nowTime = System.currentTimeMillis() / 1000;
-
-        long maxAllowedDelay = 5 * 60; // 5 минут
-        if (nowTime - userRegDto.getTimeMark() > maxAllowedDelay) {
-            log.warn("TimeMark слишком старый");
-            return false;
-        }
-
-//        return nowTime >= userRegDto.getTimeMark();
-        return true;
     }
 }

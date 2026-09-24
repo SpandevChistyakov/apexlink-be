@@ -26,7 +26,7 @@ public class EmailExceptionHandler {
     @ExceptionHandler(EmailAlreadyInUseException.class)
     public ResponseEntity<ServerResponse<Void>> handleEmailAlreadyInUse(EmailAlreadyInUseException e) {
 
-        log.warn("Email уже используется: {}", e.getMessage());
+        log.warn(e.getMessage());
         ServerResponse<Void> response = new ServerResponse<Void>()
                 .setStatus(Status.EMAIL_ALREADY_IN_USE_EXCEPTION);
         return new ResponseEntity<>(response, HttpStatus.CONFLICT);

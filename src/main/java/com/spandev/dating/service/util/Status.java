@@ -45,6 +45,11 @@ public class Status {
     // --- 400 Bad Request ---
     public static final Status BAD_REQUEST = new Status(400, "BAD_REQUEST", "Некорректный запрос");
     public static final Status UNEXPECTED_TICKET_TYPE = new Status(400, "UNEXPECTED_TICKET_TYPE", "Невалидный тип тикета");
+    public static final Status INVALID_CONFIRMATION_CODE = new Status(400, "INVALID_CONFIRMATION_CODE", "Невалидный код подтрерждения");
+    public static final Status INCORRECT_CONFIRMATION_CODE = new Status(400, "INCORRECT_CONFIRMATION_CODE", "Неверный код подтрерждения");
+    public static final Status RESERVATION_CONFIRMATION_CODE_EXPIRED = new Status(400, "RESERVATION_CONFIRMATION_CODE_EXPIRED", "Код подтверждения просрочен");
+    public static final Status DATA_VALIDATION_EXCEPTION = new Status(400, "DATA_VALIDATION_EXCEPTION", "Ошибка валидации данных");
+    public static final Status EMAIL_REGISTRY_NOT_FOUND = new Status(400, "EMAIL_REGISTRY_NOT_FOUND", "Запись о зарезервированном email не найдена");
     public static final Status USER_DELETED = new Status(400, "USER_DELETED", "Профиль недоступен");
     public static final Status ACCESS_DENIED = new Status(400, "ACCESS_DENIED", "Действие запрещено");
     public static final Status TEXT_LENGTH_EXCEPTION = new Status(400, "TEXT_LENGTH_EXCEPTION", "Некорректная длина текста");
@@ -61,7 +66,7 @@ public class Status {
     public static final Status INVALID_VIDEO_FORMAT = new Status(400, "INVALID_VIDEO_FORMAT", "Некорректный формат видео");
     public static final Status INVALID_FILE_TYPE = new Status(400, "INVALID_FILE_TYPE", "Некорректный тип файла");
     public static final Status INVALID_FILE_SIZE = new Status(400, "INVALID_FILE_SIZE", "Некорректный размер файла");
-    public static final Status INVALID_EMAIL_EXCEPTION = new Status(400, "INVALID_EMAIL_EXCEPTION", "Некорректный Email");
+    public static final Status INVALID_EMAIL_EXCEPTION = new Status(400, "INVALID_EMAIL_EXCEPTION", "Невалидный Email");
     public static final Status SELF_MESSAGE_EXCEPTION = new Status(400, "SELF_MESSAGE_EXCEPTION", "Отправка сообщения самому себе не поддерживается");
     public static final Status MSG_TOO_LONG_EXCEPTION = new Status(400, "MSG_TOO_LONG_EXCEPTION", "ОДлина сообщения превышает допустимый максимум");
     public static final Status EMAIL_ALREADY_IN_USE_EXCEPTION = new Status(400, "EMAIL_ALREADY_IN_USE_EXCEPTION", "Email уже используется");
@@ -118,6 +123,7 @@ public class Status {
     public static final Status USER_HAS_NO_PHOTO = new Status(404, "USER_HAS_NO_PHOTO", "У пользователя нет фото");
     public static final Status PHOTO_NOT_FOUND_EXCEPTION = new Status(404, "PHOTO_NOT_FOUND_EXCEPTION", "Фото не найдено");
     public static final Status VIDEO_NOT_FOUND = new Status(404, "VIDEO_NOT_FOUND", "Видео не найдено");
+    public static final Status RESERVED_USER_NOT_FOUND = new Status(404, "RESERVED_USER_NOT_FOUND", "Зарезервированный пользователь не найден");
     public static final Status VIDEO_NOT_FOUND_MUST_BE_DELETED = new Status(404, "VIDEO_NOT_FOUND_MUST_BE_DELETED", "Видео не найдено. Возможно оно удалено. Обновите данные");
     public static final Status CHANGE_EMAIL_REQUEST_NOT_FOUND = new Status(404, "CHANGE_EMAIL_REQUEST_NOT_FOUND", "Запрос на смену Email не найден");
     public static final Status PASSWORD_CHANGE_REQUEST_NOT_FOUND = new Status(404, "PASSWORD_CHANGE_REQUEST_NOT_FOUND", "Запрос на смену пароля не найден");

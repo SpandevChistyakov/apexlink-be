@@ -95,3 +95,12 @@ databaseChangeLog:
   - include:
       file: v1-32-sound_notification_settings-table.sql
       relativeToChangelogFile: true
+  - include:
+      file: v1-33-mute_intervals-table.sql
+      relativeToChangelogFile: true
+  - include:
+      file: v1-34-create-user_verification_photos-table.sql
+      relativeToChangelogFile: true
+  - include:
+      file: v1-35-create-email_registry-table.sql
+      relativeToChangelogFile: true

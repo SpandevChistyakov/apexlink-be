@@ -2,8 +2,6 @@ package com.spandev.dating.validator.impl;
 
 import com.spandev.dating.exception.common.TextLengthException;
 import com.spandev.dating.exception.common.TextSymbolsException;
-import com.spandev.dating.exception.photo.PhotoDescriptionLengthException;
-import com.spandev.dating.exception.photo.PhotoDescriptionSymbolsException;
 import com.spandev.dating.exception.security.EmptyEndsPasswordException;
 import com.spandev.dating.exception.security.EmptyPasswordException;
 import com.spandev.dating.exception.security.PasswordContainsNotValidSymbolsException;
@@ -14,7 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import static com.spandev.dating.constant.Constants.CONFIRM_TOKEN_LENGTH;
-import static com.spandev.dating.constant.Constants.RESERVE_NEW_USER_TOKEN_EXPIRATION_SECONDS;
 
 @Slf4j
 @Service
@@ -78,25 +75,6 @@ public class DataValidatorImpl implements DataValidator {
             log.warn("Невалидный токен подтверждения: {}", token);
             return false;
         }
-        return true;
-    }
-
-    @Override
-    public boolean validateReserveNewUserTimeMark(long timeMark) {
-
-        long currentTime = System.currentTimeMillis() / 1000;
-        long difference = currentTime - timeMark;
-
-        if (difference < 0) {
-            log.warn("TimeMark из будущего");
-            return false;
-        }
-
-        if (difference > RESERVE_NEW_USER_TOKEN_EXPIRATION_SECONDS) {
-            log.warn("TimeMark просрочен. Срок действия - 5 минут");
-            return false;
-        }
-
         return true;
     }
 

@@ -8,7 +8,5 @@ public interface DataValidator {
 
     boolean validateReserveNewUserToken(String token);
 
-    boolean validateReserveNewUserTimeMark(long timeMark);
-
     void validateText(String text, int maxLength);
 }

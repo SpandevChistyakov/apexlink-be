@@ -3,12 +3,14 @@ package com.spandev.dating.service.impl;
 import com.spandev.dating.dto.ConfirmRegDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.UserRegDto;
-import com.spandev.dating.entity.ReservedUser;
-import com.spandev.dating.entity.Role;
-import com.spandev.dating.entity.SoundNotificationSettings;
-import com.spandev.dating.entity.User;
+import com.spandev.dating.entity.*;
+import com.spandev.dating.enums.EmailHolderType;
 import com.spandev.dating.enums.Gender;
 import com.spandev.dating.enums.Goal;
+import com.spandev.dating.exception.email.EmailAlreadyInUseException;
+import com.spandev.dating.exception.email.InvalidEmailException;
+import com.spandev.dating.exception.registration.*;
+import com.spandev.dating.repository.EmailRegistryRepository;
 import com.spandev.dating.repository.ReservedUserRepository;
 import com.spandev.dating.repository.SoundNotificationSettingsRepository;
 import com.spandev.dating.repository.UserRepository;
@@ -20,14 +22,16 @@ import com.spandev.dating.validator.iface.DataValidator;
 import com.spandev.dating.validator.iface.NewUserValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataAccessException;
-import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -61,56 +65,90 @@ public class RegisterServiceImpl implements RegisterService {
 
     private final HmacUtil hmacUtil;
 
-    private final UserUtil util;
-
     private final UtilService utilService;
 
     private final PasswordUtil passwordUtil;
 
+    private final EmailRegistryRepository emailRegistryRepository;
+
+    @Value("${app.confirmation-code-ttl}")
+    private int confirmationCodeTtl;
+
     @Override
     @Transactional
-    public HttpStatus createUser(ConfirmRegDto dto) {
+    public void createUser(ConfirmRegDto dto) {
 
-        if (dataIsNotValid(dto)) {
-
-            return HttpStatus.BAD_REQUEST;
-        }
+        validateData(dto);
 
         String emailHash = hmacUtil.hmacForEmail(dto.getEmail());
-        Optional<ReservedUser> optUser = reservedUserRepository.findByEmailHashAndTimeMark(emailHash, dto.getTimeMark());
+        Optional<ReservedUser> optUser = reservedUserRepository.findByEmailHash(emailHash);
 
-        String token = optUser.map(ReservedUser::getConfirmToken).orElse(null);
-        if (token == null || !token.equals(dto.getToken())) {
-
-            return HttpStatus.BAD_REQUEST;
+        if (optUser.isEmpty()) {
+            log.warn("ReservedUser не найден для email");
+            throw new ReservationNotFoundException("ReservedUser не найден для email");
         }
 
         ReservedUser reservedUser = optUser.get();
+        if (!Objects.equals(reservedUser.getConfirmToken(), dto.getToken())) {
+            log.warn("Неверный токен подтверждения");
+            throw new IncorrectConfirmationCodeException("Неверный токен подтверждения");
+        }
 
-        UserRegDto userRegDto = buildUserDto(reservedUser);
+        Optional<EmailRegistry> optRegistry = emailRegistryRepository
+                .findByEmailHashAndHolderTypeAndHolderId(
+                        emailHash,
+                        EmailHolderType.RESERVED,
+                        reservedUser.getId()
+                );
 
-        User user = buildUser(userRegDto);
-        setRole(user);
-        user
-                .setEmailIv(reservedUser.getEmailIv())
-                .setEmailEncrypted(reservedUser.getEmailEncrypted())
-                .setEmailHash(reservedUser.getEmailHash())
-                .setLastActive(Instant.now().getEpochSecond());
+        if (optRegistry.isEmpty()) {
+            log.warn("Запись о зарезервированном email не найдена");
+            throw new EmailRegistryEntryNotFoundException("Запись о зарезервированном email не найдена");
+        }
 
-        User newUser = saveUser(user);
-        saveInitialSoundSettings(newUser);
-        reservedUserRepository.delete(reservedUser);
+        EmailRegistry emailRegistry = optRegistry.get();
+        if (emailRegistry.getExpiresAt() == null || emailRegistry.getExpiresAt().isBefore(Instant.now())) {
+            log.warn("Код подтверждения просрочен");
+            throw new ReservationExpiredException("Код подтверждения просрочен");
+        }
 
-        return HttpStatus.OK;
+        try {
+            UserRegDto userRegDto = buildUserDto(reservedUser);
+            User user = buildUser(userRegDto);
+            setRole(user);
+            user
+                    .setEmailIv(reservedUser.getEmailIv())
+                    .setEmailEncrypted(reservedUser.getEmailEncrypted())
+                    .setEmailHash(reservedUser.getEmailHash())
+                    .setLastActive(Instant.now().getEpochSecond());
+
+            User newUser = saveUser(user);
+
+            emailRegistry
+                    .setHolderId(newUser.getId())
+                    .setHolderType(EmailHolderType.USER)
+                    .setExpiresAt(null);
+
+            saveInitialSoundSettings(newUser);
+            reservedUserRepository.delete(reservedUser);
+
+        } catch (DataIntegrityViolationException e) {
+            log.warn("Race condition на confirm для emailHash: {}", emailHash);
+            throw new EmailAlreadyInUseException("Email уже зарегистрирован");
+        }
     }
 
-    private boolean dataIsNotValid(ConfirmRegDto dto) {
+    private void validateData(ConfirmRegDto dto) {
 
-        boolean emailIsNotValid = !dataValidator.validateEmail(dto.getEmail());
-        boolean tokenIsNotValid = !dataValidator.validateReserveNewUserToken(dto.getToken());
-        boolean timeMarkIsNotValid = !dataValidator.validateReserveNewUserTimeMark(dto.getTimeMark());
+        if (!dataValidator.validateEmail(dto.getEmail())) {
+            log.warn("Невалидный email");
+            throw new InvalidEmailException("Невалидный email");
+        }
 
-        return emailIsNotValid || tokenIsNotValid || timeMarkIsNotValid;
+        if (!dataValidator.validateReserveNewUserToken(dto.getToken())) {
+            log.warn("Невалидный токен подтверждения");
+            throw new InvalidConfirmationCodeException("Невалидный токен подтверждения");
+        }
     }
 
     private UserRegDto buildUserDto(ReservedUser reservedUser) {
@@ -118,19 +156,14 @@ public class RegisterServiceImpl implements RegisterService {
         log.info("Хочу создать UserDto. На входе ReservedUser. ID: {}, EmailHash: {}, Token: {}",
                 reservedUser.getId(), reservedUser.getEmailHash(), reservedUser.getConfirmToken());
 
-        UserRegDto userRegDto =
-                new UserRegDto()
-                        .setGender(reservedUser.getGender().getId())
-                        .setUuidId(reservedUser.getUuidId())
-                        .setName(reservedUser.getName())
-                        .setBirthDate(reservedUser.getBirthDate())
-                        .setPasswordHash(reservedUser.getPass())
-                        .setGoal(reservedUser.getGoal().getId())
-                        .setCityId(reservedUser.getCityId());
-
-        log.info("УСПЕШНО! UserDto создал");
-
-        return userRegDto;
+        return new UserRegDto()
+                .setGender(reservedUser.getGender().getId())
+                .setUuidId(reservedUser.getUuidId())
+                .setName(reservedUser.getName())
+                .setBirthDate(reservedUser.getBirthDate())
+                .setPasswordHash(reservedUser.getPass())
+                .setGoal(reservedUser.getGoal().getId())
+                .setCityId(reservedUser.getCityId());
     }
 
     private User buildUser(UserRegDto userRegDto) {
@@ -172,22 +205,34 @@ public class RegisterServiceImpl implements RegisterService {
 
         if (!newUserValidator.validateNewUserData(userRegDto)) {
 
-            return new ServerResponse<String>().setStatus(Status.DATA_VALIDATION_ERROR);
+            log.debug("Ошибка валидации данных");
+            throw new DataValidationException();
         }
 
-        boolean reserveGranted = checkBeforeReserve(userRegDto);
+        String emailHash = hmacUtil.hmacForEmail(userRegDto.getEmail());
+        Optional<Long> optAcquired = emailRegistryRepository.tryAcquire(
+                emailHash,
+                EmailHolderType.RESERVED.getId(),
+                null,
+                Instant.now().plus(confirmationCodeTtl, ChronoUnit.SECONDS)
+        );
 
-        if (!reserveGranted) {
+        if (optAcquired.isEmpty()) {
 
-            return new ServerResponse<String>().setStatus(Status.CONFLICT);
+            log.debug("Email уже зарегистрирован");
+            throw new EmailAlreadyInUseException("Email уже зарегистрирован");
         }
 
         String pass = passwordUtil.genPass();
         ReservedUser reservedUser = createReservedUser(userRegDto, pass);
 
-        log.info("Хочу сохранить ReservedUser");
-
         reservedUser = reservedUserRepository.save(reservedUser);
+        emailRegistryRepository.updateHolderId(
+                emailHash,
+                EmailHolderType.RESERVED.getId(),
+                reservedUser.getId()
+        );
+
         String email = encryptionService.decrypt(reservedUser.getEmailEncrypted(), reservedUser.getEmailIv());
 
         String confirmToken = reservedUser.getConfirmToken();
@@ -198,20 +243,6 @@ public class RegisterServiceImpl implements RegisterService {
         // для нагрузочного тестирования jmeter отдаю токен подтверждения
         String payload = userRegDto.getEmail().endsWith("@test.jmeter") ? confirmToken : "";
         return new ServerResponse<String>().setPayload(payload).setStatus(Status.SUCCESS);
-    }
-
-    private boolean checkBeforeReserve(UserRegDto userRegDto) {
-
-        log.info("Проверяю доступность email {} перед резервированием пользователя", userRegDto.getEmail());
-
-        Optional<User> user = util.findByEmail(userRegDto.getEmail());
-        Optional<ReservedUser> reservedUser = findByReservedEmail(userRegDto.getEmail());
-
-        String msg = user.isEmpty() && reservedUser.isEmpty() ? "Email доступен для регистрации" : "Email уже используется";
-
-        log.info(msg);
-
-        return user.isEmpty() && reservedUser.isEmpty();
     }
 
     private ReservedUser createReservedUser(UserRegDto userRegDto, String pass) {
@@ -236,7 +267,6 @@ public class RegisterServiceImpl implements RegisterService {
                         .setEmailIv(iv)
                         .setEmailEncrypted(emailEncrypted)
                         .setEmailHash(emailHash)
-                        .setTimeMark(userRegDto.getTimeMark())
                         .setConfirmToken(randomNum);
 
         log.info("УСПЕШНО! Создал ReservedUser");
@@ -246,32 +276,18 @@ public class RegisterServiceImpl implements RegisterService {
 
     @Override
     @Transactional
-    public HttpStatus deleteReservedUser(UserRegDto userRegDto) {
+    public void deleteReservedUser(UserRegDto userRegDto) {
 
         try {
 
             String emailHash = hmacUtil.hmacForEmail(userRegDto.getEmail());
-            reservedUserRepository.deleteByEmailHashAndTimeMark(emailHash, userRegDto.getTimeMark());
-            return HttpStatus.OK;
-        } catch (DataAccessException e) {
+            emailRegistryRepository.deleteByEmailHashAndHolderType(emailHash, EmailHolderType.RESERVED);
+            reservedUserRepository.deleteByEmailHash(emailHash);
+        } catch (Exception e) {
 
-            return HttpStatus.INTERNAL_SERVER_ERROR;
+            log.error("Ошибка при удалении зарезервинованного пользователя. {}", e.getMessage());
+            throw new RuntimeException();
         }
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Optional<ReservedUser> findByReservedEmail(String email) {
-
-        log.info("Хочу получить данные из таблицы зарезервированных пользователей по email {}", email);
-
-        Optional<ReservedUser> mbUser = reservedUserRepository.findByEmailHash(hmacUtil.hmacForEmail(email));
-
-        String logMsg = mbUser.isEmpty() ? "УСПЕШНО! Email {} свободен!" : "ОШИБКА! Email {} занят";
-
-        log.info(logMsg, email);
-
-        return mbUser;
     }
 
 }

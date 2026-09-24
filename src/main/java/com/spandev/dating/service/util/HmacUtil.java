@@ -195,7 +195,12 @@ public class HmacUtil {
 
     public String hmacForEmail(String data) {
 
-        return hmac(Purpose.EMAIL, data);
+        if (data == null || data.isBlank()) {
+            throw new IllegalArgumentException("Email cannot be null or blank");
+        }
+
+        String normalized = data.trim().toLowerCase();
+        return hmac(Purpose.EMAIL, normalized);
     }
 
     public String hmacForPhone(String data) {

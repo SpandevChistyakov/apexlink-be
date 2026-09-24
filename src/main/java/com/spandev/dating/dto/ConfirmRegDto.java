@@ -12,6 +12,4 @@ public class ConfirmRegDto {
     private String email;
 
     private String token;
-
-    private long timeMark;
 }

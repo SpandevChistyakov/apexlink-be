@@ -27,6 +27,4 @@ public class UserRegDto {
     private Long cityId;
 
     private String email;
-
-    private long timeMark;
 }
