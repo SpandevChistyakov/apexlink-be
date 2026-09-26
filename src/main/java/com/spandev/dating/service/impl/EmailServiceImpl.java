@@ -1,7 +1,6 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.staffUser.StaffUserDto;
-import com.spandev.dating.entity.User;
 import com.spandev.dating.service.iface.EmailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -107,7 +106,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public void sendChangeEmailNotificationToOldMail(User user, String confirmToken, String cancelToken,
+    public void sendChangeEmailNotificationToOldMail(String confirmToken, String cancelToken,
                                                      String newEmail, String oldEmail) {
 
         try {

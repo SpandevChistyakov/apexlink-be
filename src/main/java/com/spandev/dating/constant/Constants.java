@@ -88,4 +88,9 @@ public final class Constants {
     public static final String MESSAGE = "Сообщение";
     public static final String OTHER = "Другое";
 
+    // ================== EMAIL EVENT ===================
+    public static final String CHANGE_EMAIL = "changeEmail";
+    public static final String CHANGE_EMAIL_NOTIFICATION_TO_OLD_EMAIL = "ChangeEmailNotificationToOldMail";
+    public static final String CHANGE_PASSWORD_REQUEST = "ChangePasswordRequest";
+
 }

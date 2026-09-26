@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.util.UUID;
@@ -21,7 +22,7 @@ public class AutoCloseTicketEventListener {
     private final StaffMessageNotification messageNotification;
 
     @Async("notificationExecutor")
-    @TransactionalEventListener(AutoCloseTicketEvent.class)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleMessageEvent(AutoCloseTicketEvent event) {
 
         try {

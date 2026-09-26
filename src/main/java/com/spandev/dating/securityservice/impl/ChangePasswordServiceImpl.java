@@ -8,6 +8,7 @@ import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.security.ChangePassDto;
 import com.spandev.dating.entity.ChangePasswordRequest;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.events.NewEmailEvent;
 import com.spandev.dating.exception.security.ChangePasswordRequestCompleteException;
 import com.spandev.dating.exception.security.ChangePasswordTokenNotFoundException;
 import com.spandev.dating.exception.security.InvalidTokenException;
@@ -17,7 +18,6 @@ import com.spandev.dating.repository.ChangePasswordRequestRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.securityservice.iface.ChangePasswordService;
 import com.spandev.dating.securityservice.util.SecurityServiceUtil;
-import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserSessionService;
 import com.spandev.dating.service.util.DataEncryptionService;
@@ -26,6 +26,7 @@ import com.spandev.dating.validator.iface.DataValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +35,8 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.UUID;
+
+import static com.spandev.dating.constant.Constants.CHANGE_PASSWORD_REQUEST;
 
 @Slf4j
 @Service
@@ -46,8 +49,6 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
 
     private final DataValidator dataValidator;
 
-    private final EmailService emailService;
-
     private final DataEncryptionService encryptionService;
 
     private final UserSessionService sessionService;
@@ -58,12 +59,14 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
 
     private final SecurityServiceUtil securityServiceUtil;
 
+    private final ApplicationEventPublisher eventPublisher;
+
     @Value("${app.security.jwt.secret}")
     private String secretKey;
 
     @Override
     @Transactional
-    public ServerResponse<Void> handleChangePasswordRequest(User currentUser, ChangePassDto changePassDto) {
+    public void handleChangePasswordRequest(User currentUser, ChangePassDto changePassDto) {
 
         User user = userRepository.findByUuidId(currentUser.getUuidId())
                 .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с UUID " + currentUser.getUuidId()));
@@ -72,9 +75,7 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
         ChangePasswordRequest passwordRequest = buildRequest(user, changePassDto.getNewPassword());
         securityServiceUtil.completeActiveRequest(user);
         passwordRequest = passwordRequestRepository.save(passwordRequest);
-        prepareAndSendEmail(user, passwordRequest);
-
-        return new ServerResponse<Void>().setStatus(Status.CHANGE_PASSWORD_REQUEST_CREATED);
+        prepareEmailAndPublishEvent(user, passwordRequest);
     }
 
     private void checkPasswords(User currentUser, ChangePassDto changePassDto) {
@@ -97,13 +98,19 @@ public class ChangePasswordServiceImpl implements ChangePasswordService {
                 .setCompleted(false);
     }
 
-    private void prepareAndSendEmail(User user, ChangePasswordRequest passwordRequest) {
+    private void prepareEmailAndPublishEvent(User user, ChangePasswordRequest passwordRequest) {
 
         String confirmToken = generateToken(user, passwordRequest.getId(), "confirm");
         String cancelToken = generateToken(user, passwordRequest.getId(), "cancel");
         String email = encryptionService.decrypt(user.getEmailEncrypted(), user.getEmailIv());
 
-        emailService.sendChangePasswordInstruction(email, confirmToken, cancelToken);
+        eventPublisher.publishEvent(
+                new NewEmailEvent()
+                        .setEmail(email)
+                        .setConfirmToken(confirmToken)
+                        .setCancelToken(cancelToken)
+                        .setType(CHANGE_PASSWORD_REQUEST)
+        );
     }
 
     public String generateToken(User user, Long requestId, String type) {

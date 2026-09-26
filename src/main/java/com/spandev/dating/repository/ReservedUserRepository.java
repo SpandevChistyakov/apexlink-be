@@ -20,7 +20,7 @@ public interface ReservedUserRepository extends JpaRepository<ReservedUser, Long
             DELETE FROM v1.reserved_users ru
             USING v1.email_registry er
             WHERE ru.email_hash = er.email_hash
-              AND er.holder_type = 2
+              AND er.holder_type = 2 -- 1 = USER, 2 = RESERVED, 3 = CHANGE_REQUEST
               AND er.expires_at IS NOT NULL
               AND er.expires_at < :now
             """, nativeQuery = true)

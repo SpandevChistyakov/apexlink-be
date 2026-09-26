@@ -11,10 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @Slf4j
 @RestController
@@ -25,27 +22,25 @@ public class ChangeEmailController {
     private final ChangeEmailService emailService;
 
     @PostMapping
+    @ResponseStatus(HttpStatus.OK)
     @Operation(description = "Запрос на изменение email")
-    public ResponseEntity<ServerResponse<Void>> changeEmailRequest(
+    public void changeEmailRequest(
             @RequestBody ChangeEmailRequestDto requestDto,
             @AuthenticationPrincipal User currentUser,
             HttpServletRequest httpRequest) {
 
-        ServerResponse<Void> response = emailService.processChangeEmailRequest(currentUser, requestDto, httpRequest);
-
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        emailService.processChangeEmailRequest(currentUser, requestDto, httpRequest);
     }
 
     @PostMapping("/confirmationCode")
+    @ResponseStatus(HttpStatus.OK)
     @Operation(description = "Код подтверждения с новой почты после запроса на изменение email")
-    public ResponseEntity<ServerResponse<Void>> changeEmailConfirmCode(
+    public void changeEmailConfirmCode(
             @RequestBody ChangeEmailRequestDto requestDto,
             @AuthenticationPrincipal User currentUser,
             HttpServletRequest httpRequest) {
 
-        ServerResponse<Void> response = emailService.handleEmailChangeConfirmationCode(currentUser, requestDto, httpRequest);
-
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        emailService.handleEmailChangeConfirmationCode(currentUser, requestDto, httpRequest);
     }
 
     @PostMapping("/completeChange")
@@ -60,14 +55,13 @@ public class ChangeEmailController {
     }
 
     @PostMapping("/forceCompleteChange")
+    @ResponseStatus(HttpStatus.OK)
     @Operation(description = "Деактивация запроса на изменение почты после истечения времени на ввод кода подтверждения или после 3 неверных попыток ввода")
-    public ResponseEntity<ServerResponse<Void>> forceCompleteChangeEmail(
+    public void forceCompleteChangeEmail(
             @AuthenticationPrincipal User currentUser,
             HttpServletRequest httpRequest) {
 
-        ServerResponse<Void> response = emailService.handleForceCompleteChangeEmail(currentUser, httpRequest);
-
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        emailService.handleForceCompleteChangeEmail(currentUser, httpRequest);
     }
 
 }

@@ -18,4 +18,13 @@ public interface ChangeEmailRequestRepository extends JpaRepository<ChangeEmailR
     @Query("SELECT r FROM ChangeEmailRequest r WHERE r.completed = FALSE AND r.createdAt < :timePoint")
     List<ChangeEmailRequest> findAllNotCompleted(@Param("timePoint") Instant timePoint);
 
+    @Query("SELECT r " +
+            "FROM ChangeEmailRequest r " +
+            "WHERE r.codeConfirmed IS NULL " +
+            "AND r.completed = FALSE " +
+            "AND r.createdAt < :timePoint")
+    List<ChangeEmailRequest> findAllNotCompletedAndNotConfirmed(
+            @Param("timePoint") Instant timePoint
+    );
+
 }

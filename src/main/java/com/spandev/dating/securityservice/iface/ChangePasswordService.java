@@ -6,7 +6,7 @@ import com.spandev.dating.entity.User;
 
 public interface ChangePasswordService {
 
-    ServerResponse<Void> handleChangePasswordRequest(User currentUser, ChangePassDto changePassDto);
+    void handleChangePasswordRequest(User currentUser, ChangePassDto changePassDto);
 
     ServerResponse<Void> handleChangePassword(ChangePassDto changePassDto);
 }

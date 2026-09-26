@@ -24,7 +24,7 @@ public class Status {
     public static final Status USER_ACTIVE = new Status(200, "USER_ACTIVE", "Пользователь активен, восстановление не требуется");
     public static final Status USER_ACTIVATED = new Status(200, "USER_ACTIVATED", "Пользователь восстановлен, бан деактивирован");
     public static final Status BAN_DEACTIVATED_USER_SELF_DELETED = new Status(200, "BAN_DEACTIVATED_USER_SELF_DELETED", "Бан аннулирован. Пользователь удалён по собственной инициативе");
-    public static final Status VIDEO_UNBLOCKED = new Status(200, "VIDEO_BLOCKED", "Видео разблокировано");
+    public static final Status VIDEO_UNBLOCKED = new Status(200, "VIDEO_UNBLOCKED", "Видео разблокировано");
     public static final Status CHANGE_PASSWORD_TOKEN_VALID = new Status(200, "CHANGE_PASSWORD_TOKEN_VALID", "Токен валиден");
     public static final Status VIDEO_UPLOADED = new Status(200, "VIDEO_UPLOADED", "Видео успешно загружено");
     public static final Status PHOTO_UPLOADED = new Status(200, "PHOTO_UPLOADED", "Фото успешно загружено");
@@ -69,8 +69,7 @@ public class Status {
     public static final Status INVALID_EMAIL_EXCEPTION = new Status(400, "INVALID_EMAIL_EXCEPTION", "Невалидный Email");
     public static final Status SELF_MESSAGE_EXCEPTION = new Status(400, "SELF_MESSAGE_EXCEPTION", "Отправка сообщения самому себе не поддерживается");
     public static final Status MSG_TOO_LONG_EXCEPTION = new Status(400, "MSG_TOO_LONG_EXCEPTION", "ОДлина сообщения превышает допустимый максимум");
-    public static final Status EMAIL_ALREADY_IN_USE_EXCEPTION = new Status(400, "EMAIL_ALREADY_IN_USE_EXCEPTION", "Email уже используется");
-    public static final Status CHANGE_EMAIL_CONFIRMATION_CODE_INCORRECT = new Status(400, "CHANGE_EMAIL_CONFIRMATION_CODE_INCORRECT", "Код подтверждения неверен");
+    public static final Status CHANGE_EMAIL_CONFIRMATION_CODE_INCORRECT = new Status(400, "CHANGE_EMAIL_CONFIRMATION_CODE_INCORRECT", "Неверный код подтверждения");
     public static final Status PASSWORD_NOT_VALID_EXCEPTION = new Status(400, "PASSWORD_NOT_VALID_EXCEPTION", "Некорректный пароль");
     public static final Status CHANGE_PASSWORD_REQUEST_ACTIVE_EXCEPTION = new Status(400, "CHANGE_PASSWORD_REQUEST_ACTIVE_EXCEPTION", "У пользователя уже есть активный запрос на смену пароля");
     public static final Status EMPTY_PASSWORD_EXCEPTION = new Status(400, "EMPTY_PASSWORD_EXCEPTION", "Пароль не может быть пустым");
@@ -94,6 +93,7 @@ public class Status {
     public static final Status NO_SUCH_ALGORITHM_EXCEPTION = new Status(400, "NO_SUCH_ALGORITHM_EXCEPTION", "Алгоритм не найден");
     public static final Status INCORRECT_TYPE_EMAIL_CONFIRMATION_TOKEN = new Status(400, "INCORRECT_TYPE_EMAIL_CONFIRMATION_TOKEN", "Неверный тип токена");
     public static final Status CONTENT_REJECTED = new Status(400, "CONTENT_REJECTED", "Контент отклонён модерацией");
+    public static final Status ATTEMPTS_LIMIT_EXCEEDED = new Status(400, "ATTEMPTS_LIMIT_EXCEEDED", "Превышено количество попыток");
 
     // --- 401 Unauthorized ---
     public static final Status UNAUTHORIZED = new Status(401, "UNAUTHORIZED", "Требуется авторизация");
@@ -133,6 +133,7 @@ public class Status {
 
     // --- 409 Conflict ---
     public static final Status CONFLICT = new Status(409, "CONFLICT", "Конфликт данных");
+    public static final Status EMAIL_ALREADY_IN_USE_EXCEPTION = new Status(409, "EMAIL_ALREADY_IN_USE_EXCEPTION", "Email уже используется");
     public static final Status MESSAGE_REACTION_LIMIT_REACHED = new Status(409, "MESSAGE_REACTION_LIMIT_REACHED", "Достигнут лимит количества реакций на сообщение");
     public static final Status USER_ALREADY_BLOCKED = new Status(409, "USER_ALREADY_BLOCKED", "Пользователь уже заблокирован");
     public static final Status REACTION_ALREADY_EXISTS = new Status(409, "REACTION_ALREADY_EXISTS", "Такая реакция на сообщение уже существует");

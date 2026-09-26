@@ -65,7 +65,7 @@ public class EmailExceptionHandler {
         log.warn("Срок действия токена истёк: {}", e.getMessage());
         ServerResponse<Void> response = new ServerResponse<Void>()
                 .setStatus(Status.CHANGE_EMAIL_TOKEN_EXPIRED);
-        return new ResponseEntity<>(response, HttpStatus.REQUEST_TIMEOUT);
+        return new ResponseEntity<>(response, HttpStatus.GONE);
     }
 
     @ExceptionHandler(EmailChangeConfirmationCodeIncorrectException.class)
@@ -78,11 +78,20 @@ public class EmailExceptionHandler {
     }
 
     @ExceptionHandler(EmailChangeConfirmationTokenException.class)
-    public ResponseEntity<ServerResponse<Void>> handleEmailChangeConfirmationTokenException(EmailChangeConfirmationTokenException e) {
+    public ResponseEntity<ServerResponse<Void>> handleEmailChangeConfirmationToken(EmailChangeConfirmationTokenException e) {
 
         log.warn("Неверный тип токена. Ожидается токен подтверждения. {}", e.getMessage());
         ServerResponse<Void> response = new ServerResponse<Void>()
                 .setStatus(Status.INCORRECT_TYPE_EMAIL_CONFIRMATION_TOKEN);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(AttemptsCountExceededException.class)
+    public ResponseEntity<ServerResponse<Void>> handleAttemptsCountExceeded(AttemptsCountExceededException e) {
+
+        log.warn(e.getMessage());
+        ServerResponse<Void> response = new ServerResponse<Void>()
+                .setStatus(Status.ATTEMPTS_LIMIT_EXCEEDED);
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 

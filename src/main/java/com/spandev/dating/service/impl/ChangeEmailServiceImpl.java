@@ -8,21 +8,26 @@ import com.spandev.dating.dto.ChangeEmailRequestDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.ChangeEmailRequest;
 import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.EmailHolderType;
+import com.spandev.dating.events.NewEmailEvent;
 import com.spandev.dating.exception.email.*;
 import com.spandev.dating.exception.security.PasswordNotCorrectException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.ChangeEmailRequestRepository;
-import com.spandev.dating.repository.EmailAvailabilityRepository;
+import com.spandev.dating.repository.EmailRegistryRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.ChangeEmailService;
-import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.service.iface.UserCacheService;
-import com.spandev.dating.service.util.*;
+import com.spandev.dating.service.util.DataEncryptionService;
+import com.spandev.dating.service.util.HmacUtil;
+import com.spandev.dating.service.util.Status;
+import com.spandev.dating.service.util.UtilService;
 import com.spandev.dating.validator.iface.DataValidator;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,7 +37,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Optional;
 
-import static com.spandev.dating.constant.Constants.CONFIRM_TOKEN_LENGTH;
+import static com.spandev.dating.constant.Constants.*;
 
 @Slf4j
 @Service
@@ -47,11 +52,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private final ChangeEmailRequestRepository changeEmailRequestRepository;
 
-    private final EmailService emailService;
-
     private final UserCacheService userCacheService;
-
-    private final EmailUtil emailUtil;
 
     private final ChangeCredentialsUtil changeCredentialsUtil;
 
@@ -59,31 +60,67 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private final HmacUtil emailHmacUtil;
 
-    @Value("${app.confirmation-code-ttl}")
-    private int confirmationCodeTtl;
+    private final EmailRegistryRepository emailRegistryRepository;
 
-    @Value("${app.confirmation-code-900sec}")
-    private int confirmationCode900sec;
+    private final ApplicationEventPublisher eventPublisher;
+
+    private final DataValidator dataValidator;
+
+    @Value("${app.email-change-confirmation-code-ttl}")
+    private int emailChangeConfirmationCodeTtl;
 
     @Value("${app.security.jwt.secret}")
     private String secretKey;
 
     @Override
     @Transactional
-    public ServerResponse<Void> processChangeEmailRequest(User currentUser, ChangeEmailRequestDto requestDto, HttpServletRequest httpServletRequest) {
+    public void processChangeEmailRequest(User currentUser, ChangeEmailRequestDto requestDto, HttpServletRequest httpServletRequest) {
 
         User user = userRepository.findByUuidId(currentUser.getUuidId())
                 .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с UUID " + currentUser.getUuidId()));
 
         checkPassword(requestDto.getPass(), user.getPasswordHash());
         searchForActiveRequest(user);
-        emailUtil.validateNewEmail(requestDto.getNewEmail());
+        if (!dataValidator.validateEmail(requestDto.getNewEmail())) {
+
+            log.error("Невалидный Email");
+            throw new InvalidEmailException("Невалидный Email");
+        }
 
         String randomNum = utilService.generateConfirmCode(CONFIRM_TOKEN_LENGTH);
         ChangeEmailRequest requestToSave = buildRequestEntity(user, requestDto, randomNum, httpServletRequest);
         requestToSave = changeEmailRequestRepository.save(requestToSave);
-        emailService.sendChangeEmailRequest(getEmailDecrypted(requestToSave.getNewEmailEncrypted(), requestToSave.getNewEmailIv()), randomNum);
-        return new ServerResponse<Void>().setStatus(Status.CHANGE_EMAIL_REQUEST_CREATED);
+
+        // В emailRegistry устанавливаем expiresAt через 72 часа
+        // При вводе кода подтверждения из письма, отправленного на новый email,
+        // 15 минут, отведённые на ввод кода, проверяются по полю createdAt таблицы changeEmailRequest
+        // 72 часа из emailRegistry используются для автоматической активации
+        // email в джобе EmailChangeScheduler.java
+        // Если запрос подтверждён через новый email, то при недоступности старого email
+        // будет произведена автоматическая замена через 72 часа
+        // Если запрос не подтверждён через новый email в течение 15 минут, то запрос
+        // в changeEmailRequest получает статус completed=true, success=false,
+        // а из emailRegistry соответствующая запись удаляется - EmailChangeRequestCleaner.java
+        Optional<Long> optReserve = emailRegistryRepository.tryAcquire(
+                emailHmacUtil.hmacForEmail(requestDto.getNewEmail()),
+                EmailHolderType.CHANGE_REQUEST.getId(),
+                requestToSave.getId(),
+                Instant.now().plus(72, ChronoUnit.HOURS)
+        );
+
+        if (optReserve.isEmpty()) {
+
+            log.warn("Email уже используется");
+            throw new EmailAlreadyInUseException();
+        }
+
+        String email = getEmailDecrypted(requestToSave.getNewEmailEncrypted(), requestToSave.getNewEmailIv());
+        eventPublisher.publishEvent(
+                new NewEmailEvent()
+                        .setEmail(email)
+                        .setToken(randomNum)
+                        .setType(CHANGE_EMAIL)
+        );
     }
 
     private void checkPassword(String password, String encryptedPassword) {
@@ -99,11 +136,18 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     private void searchForActiveRequest(User user) {
 
-        Optional<ChangeEmailRequest> optChangeRequest = changeEmailRequestRepository.findFirstNotCompleteByUser(user.getUuidId());
+        Optional<ChangeEmailRequest> optChangeRequest =
+                changeEmailRequestRepository.findFirstNotCompleteByUser(user.getUuidId());
 
-        optChangeRequest.ifPresent(changeEmailRequest -> changeEmailRequest
-                .setCompleted(true)
-                .setSuccess(false));
+        optChangeRequest.ifPresent(old -> {
+            old.setCompleted(true).setSuccess(false);
+            changeEmailRequestRepository.saveAndFlush(old);
+
+            emailRegistryRepository.release(
+                    old.getNewEmailHash(),
+                    EmailHolderType.CHANGE_REQUEST.getId()
+            );
+        });
     }
 
     private ChangeEmailRequest buildRequestEntity(User user, ChangeEmailRequestDto requestDto, String randomNum, HttpServletRequest httpServletRequest) {
@@ -142,7 +186,7 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     @Override
     @Transactional
-    public ServerResponse<Void> handleEmailChangeConfirmationCode(User currentUser, ChangeEmailRequestDto requestDto, HttpServletRequest httpRequest) {
+    public void handleEmailChangeConfirmationCode(User currentUser, ChangeEmailRequestDto requestDto, HttpServletRequest httpRequest) {
 
         User user = userRepository.findByUuidId(currentUser.getUuidId())
                 .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с UUID " + currentUser.getUuidId()));
@@ -150,37 +194,46 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
                 .orElseThrow(() -> new ChangeEmailRequestNotFoundException("Не могу найти запрос на изменение email от пользователя с UUID " + user.getUuidId()));
         int attemptsCnt = request.getAttemptsCnt();
 
+        if (attemptsCnt >= 3) {
+
+            changeCredentialsUtil.releaseEmail(request.getId(), ++attemptsCnt);
+            throw new AttemptsCountExceededException("Превышено количество попыток ввода");
+        }
+
         if (!String.valueOf(request.getConfirmCode()).equals(requestDto.getConfirmationCode())) {
 
-            changeCredentialsUtil.saveAttemptsCnt(request);
-
+            changeCredentialsUtil.saveAttemptsCnt(request.getId());
             throw new EmailChangeConfirmationCodeIncorrectException("Неверный код подтверждения");
         }
 
-        if (request.getCreatedAt().plusSeconds(confirmationCodeTtl).isBefore(Instant.now())) {
+        if (request.getCreatedAt().plusSeconds(emailChangeConfirmationCodeTtl).isBefore(Instant.now())) {
 
-            request
-                    .setAttemptsCnt(++attemptsCnt)
-                    .setCompleted(true)
-                    .setSuccess(false);
+            changeCredentialsUtil.releaseEmail(request.getId(), ++attemptsCnt);
             throw new EmailChangeConfirmationCodeExpiredException("Срок действия кода подтверждения истёк");
         }
 
-        String confirmToken = generateToken(user, request.getId(), request.getNewEmailHash(), request.getOldEmailHash(), "confirm");
-        String cancelToken = generateToken(user, request.getId(), request.getNewEmailHash(), request.getOldEmailHash(), "cancel");
-
-        emailService.sendChangeEmailNotificationToOldMail(
-                user,
-                confirmToken,
-                cancelToken,
-                getEmailDecrypted(request.getNewEmailEncrypted(), request.getNewEmailIv()),
-                getEmailDecrypted(request.getOldEmailEncrypted(), request.getOldEmailIv())
-        );
         request
                 .setCodeConfirmed(Instant.now())
                 .setAttemptsCnt(++attemptsCnt);
 
-        return new ServerResponse<Void>().setStatus(Status.SUCCESS);
+        sendEmail(user, request);
+    }
+
+    private void sendEmail(User user, ChangeEmailRequest request) {
+
+        String confirmToken = generateToken(user, request.getId(), request.getNewEmailHash(), request.getOldEmailHash(), "confirm");
+        String cancelToken = generateToken(user, request.getId(), request.getNewEmailHash(), request.getOldEmailHash(), "cancel");
+        String oldEmail = getEmailDecrypted(request.getOldEmailEncrypted(), request.getOldEmailIv());
+        String newEmail = getEmailDecrypted(request.getNewEmailEncrypted(), request.getNewEmailIv());
+
+        eventPublisher.publishEvent(
+                new NewEmailEvent()
+                        .setConfirmToken(confirmToken)
+                        .setCancelToken(cancelToken)
+                        .setOldEmail(oldEmail)
+                        .setNewEmail(newEmail)
+                        .setType(CHANGE_EMAIL_NOTIFICATION_TO_OLD_EMAIL)
+        );
     }
 
     @Override
@@ -212,6 +265,17 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
         ChangeEmailRequest changeRequest = changeEmailRequestRepository.findById(requestId)
                 .orElseThrow(() -> new ChangeEmailRequestNotFoundException("Не могу найти запрос на изменение email с ID " + requestId));
 
+        // Защита от повторного клика
+        if (changeRequest.isCompleted()) {
+            log.warn("ChangeEmailRequest {} already completed (subject={})", requestId, subject);
+
+            // Возвращаем тот же статус, что был при первом клике
+            Status status = Boolean.TRUE.equals(changeRequest.getSuccess())
+                    ? Status.EMAIL_CHANGED
+                    : Status.EMAIL_CHANGE_CANCELED;
+            return new ServerResponse<Void>().setStatus(status);
+        }
+
         Status status;
         User user = userRepository.findByEmailHash(oldEmailHash).orElseThrow(
                 () -> new UserNotFoundException("Не могу найти пользователя с EmailHash: " + oldEmailHash)
@@ -228,12 +292,18 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
                     .setEmailIv(changeRequest.getNewEmailIv())
                     .setEmailEncrypted(changeRequest.getNewEmailEncrypted())
                     .setEmailHash(changeRequest.getNewEmailHash());
+            emailRegistryRepository
+                    .transferToUser(changeRequest.getNewEmailHash(), user.getId());
+            emailRegistryRepository
+                    .release(changeRequest.getOldEmailHash(), EmailHolderType.USER.getId());
             status = Status.EMAIL_CHANGED;
             userCacheService.evictProfileCache(user.getUuidId());
         } else {
             changeRequest
                     .setSuccess(false)
                     .setCanceledFromOldMail(Instant.now());
+            emailRegistryRepository
+                    .release(changeRequest.getNewEmailHash(), EmailHolderType.CHANGE_REQUEST.getId());
             status = Status.EMAIL_CHANGE_CANCELED;
         }
 
@@ -242,58 +312,15 @@ public class ChangeEmailServiceImpl implements ChangeEmailService {
 
     @Override
     @Transactional
-    public void completeEmailChangeAutomatically(ChangeEmailRequest request) {
-
-        if (request.isCompleted()) {
-
-            log.debug("Запрос с ID {} уже выполнен. Пропускаю", request.getId());
-            return;
-        }
-
-        Instant created = request.getCreatedAt();
-        Instant confirmed = request.getCodeConfirmed();
-
-        boolean notConfirmed = confirmed == null || created.plusSeconds(confirmationCode900sec).isBefore(confirmed);
-
-        ChangeEmailRequest managedRequest = changeEmailRequestRepository.findById(request.getId()).orElseThrow();
-
-        // если запрос не подтверждён, то просто завершаю процесс
-        if (notConfirmed) {
-
-            log.info("ОШИБКА! Запрос не подтверждён. Завершаю процесс с ID {}", request.getId());
-            managedRequest
-                    .setCompleted(true)
-                    .setSuccess(false);
-        }
-        // если запрос подтверждён, то обновляю Email пользователя и завершаю процесс
-        else {
-
-            log.info("Запрос подтверждён. Изменяю email, завершаю процесс с ID {}", request.getId());
-            User user = userRepository.findByEmailHash(request.getOldEmailHash()).orElseThrow(
-                    () -> new UserNotFoundException("Не могу найти пользователя с email " + request.getOldEmailHash())
-            );
-            user
-                    .setEmailIv(request.getNewEmailIv())
-                    .setEmailEncrypted(request.getNewEmailEncrypted())
-                    .setEmailHash(request.getNewEmailHash());
-            userCacheService.evictProfileCache(user.getUuidId());
-            managedRequest
-                    .setCompleted(true)
-                    .setSuccess(true);
-        }
-    }
-
-    @Override
-    @Transactional
-    public ServerResponse<Void> handleForceCompleteChangeEmail(User currentUser, HttpServletRequest httpRequest) {
+    public void handleForceCompleteChangeEmail(User currentUser, HttpServletRequest httpRequest) {
 
         ChangeEmailRequest request = changeEmailRequestRepository.findFirstNotCompleteByUser(currentUser.getUuidId())
                 .orElseThrow(() -> new ChangeEmailRequestNotFoundException("Не могу найти запрос на изменение email"));
         request
                 .setCompleted(true)
                 .setSuccess(false);
-
-        return new ServerResponse<Void>().setStatus(Status.SUCCESS);
+        emailRegistryRepository
+                .release(request.getNewEmailHash(), EmailHolderType.CHANGE_REQUEST.getId());
     }
 
     public String generateToken(User user, Long requestId, String newEmailHash, String oldEmailHash, String type) {

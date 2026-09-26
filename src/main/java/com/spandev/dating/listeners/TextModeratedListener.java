@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 @Slf4j
@@ -21,7 +22,7 @@ public class TextModeratedListener {
     private final FieldModerationStatsUtil statsUtil;
 
     @Async("notificationExecutor")
-    @TransactionalEventListener(TextModeratedEvent.class)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleTextModeratedEvent(TextModeratedEvent event) {
 
         User user = event.getModeration().getUser();

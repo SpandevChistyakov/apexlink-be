@@ -61,7 +61,7 @@ app:
   change-email-ttl: 259200
   personal-queue-ttl: 600
   confirmation-code-ttl: 600
-  confirmation-code-900sec: 900
+  email-change-confirmation-code-ttl: 900
   session-cleaner-cron: 0 0 3 * * *
   views-cleaner-cron: 0 5 3 * * *
   mute-chat-cleaner-cron: 0 10 3 * * *

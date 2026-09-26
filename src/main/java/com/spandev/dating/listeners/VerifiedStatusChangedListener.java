@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 @Slf4j
@@ -27,7 +28,7 @@ public class VerifiedStatusChangedListener {
     private final VerificationStatusService verificationStatusService;
 
     @Async("notificationExecutor")
-    @TransactionalEventListener(VerifiedStatusChangedEvent.class)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handlePendingTextsCountChangedEvent(VerifiedStatusChangedEvent event) {
 
         Boolean verified = userRepository.findByIdVerified(event.getUserUuid());
@@ -35,21 +36,21 @@ public class VerifiedStatusChangedListener {
     }
 
     @Async("notificationExecutor")
-    @TransactionalEventListener(UserVerifiedEvent.class)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleUserVerifiedEvent(UserVerifiedEvent event) {
 
         utilNotificationService.sendUserVerifiedEvent(event);
     }
 
     @Async("notificationExecutor")
-    @TransactionalEventListener(UpdatePhotoVerificationStatusEvent.class)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleUpdatePhotoVerificationStatusEvent(UpdatePhotoVerificationStatusEvent event) {
 
         utilNotificationService.sendUpdatePhotoVerificationStatusEvent(event);
     }
 
     @Async("notificationExecutor")
-    @TransactionalEventListener(VerificationStatusDtoChangedEvent.class)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleUpdatePhotoVerificationStatusEvent(VerificationStatusDtoChangedEvent event) {
 
         User user = userRepository.findByUuidId(event.getUserUuid()).orElseThrow();

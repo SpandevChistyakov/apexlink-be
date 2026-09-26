@@ -1,8 +1,13 @@
 package com.spandev.dating.scheduler;
 
 import com.spandev.dating.entity.ChangeEmailRequest;
+import com.spandev.dating.entity.User;
+import com.spandev.dating.enums.EmailHolderType;
+import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.ChangeEmailRequestRepository;
-import com.spandev.dating.service.iface.ChangeEmailService;
+import com.spandev.dating.repository.EmailRegistryRepository;
+import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.iface.UserCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,12 +25,20 @@ public class EmailChangeScheduler {
 
     private final ChangeEmailRequestRepository emailRequestRepository;
 
-    private final ChangeEmailService changeCredentialsService;
+    private final UserRepository userRepository;
+
+    private final UserCacheService userCacheService;
+
+    private final EmailRegistryRepository emailRegistryRepository;
 
     @Value("${app.change-email-ttl}")
     private int changeEmailTtl;
 
-    @Scheduled(fixedDelay = 600_000)  // 10 минут
+    @Value("${app.email-change-confirmation-code-ttl}")
+    private int emailChangeConfirmationCodeTtl;
+
+    @Scheduled(fixedDelay = 1800_000)  // 30 минут
+    @Transactional
     public void checkExpiredRequests() {
 
         log.debug("Проверка истекших запросов на смену email...");
@@ -43,7 +56,7 @@ public class EmailChangeScheduler {
         for (ChangeEmailRequest request : requests) {
             try {
 
-                processRequestAsync(request);
+                processRequest(request);
             } catch (Exception e) {
 
                 log.error("Ошибка обработки ключа {}: {}", request.getId(), e.getMessage());
@@ -51,25 +64,66 @@ public class EmailChangeScheduler {
         }
     }
 
-    private void processRequestAsync(ChangeEmailRequest request) {
+    private void processRequest(ChangeEmailRequest request) {
 
         try {
-            processExpiredRequest(request);
+
+            if (request.isCompleted()) {
+
+                log.debug("Запрос с ID {} уже выполнен. Пропускаю", request.getId());
+                return;
+            }
+
+            Instant created = request.getCreatedAt();
+            Instant confirmed = request.getCodeConfirmed();
+
+            boolean notConfirmed = confirmed == null || created.plusSeconds(emailChangeConfirmationCodeTtl).isBefore(confirmed);
+
+            ChangeEmailRequest managedRequest = emailRequestRepository.findById(request.getId()).orElseThrow();
+
+            // если запрос не подтверждён, то просто завершаю процесс
+            if (notConfirmed) {
+
+                log.info("ОШИБКА! Запрос не подтверждён. Завершаю процесс с ID {}", request.getId());
+                managedRequest
+                        .setCompleted(true)
+                        .setSuccess(false);
+
+                emailRegistryRepository
+                        .release(request.getNewEmailHash(), EmailHolderType.CHANGE_REQUEST.getId());
+            }
+            // если запрос подтверждён, то обновляю Email пользователя и завершаю процесс
+            else {
+
+                log.info("Запрос подтверждён. Изменяю email, завершаю процесс с ID {}", request.getId());
+                User user = userRepository.findByEmailHash(request.getOldEmailHash()).orElseThrow(
+                        () -> new UserNotFoundException("Не могу найти пользователя с email " + request.getOldEmailHash())
+                );
+
+                // 1. Переводим новый email в USER
+                int updated = emailRegistryRepository.transferToUser(request.getNewEmailHash(), user.getId());
+                if (updated == 0) {
+                    log.error("email_registry entry missing for {}", request.getNewEmailHash());
+                    throw new IllegalStateException("Registry desync");
+                }
+
+                // 2. Освобождаем старый email
+                emailRegistryRepository.release(request.getOldEmailHash(), EmailHolderType.USER.getId());
+
+                // 3. Обновляем email
+                user
+                        .setEmailIv(request.getNewEmailIv())
+                        .setEmailEncrypted(request.getNewEmailEncrypted())
+                        .setEmailHash(request.getNewEmailHash());
+
+                userCacheService.evictProfileCache(user.getUuidId());
+                managedRequest.setCompleted(true).setSuccess(true);
+            }
         } catch (Exception e) {
+
             log.error("Ошибка обработки запроса {}: {}", request.getId(), e.getMessage(), e);
             // Можно добавить retry логику или dead letter queue
         }
-    }
-
-    @Transactional
-    public void processExpiredRequest(ChangeEmailRequest request) {
-
-        log.debug("Обработка истекшего запроса на смену email: {}", request.getId());
-
-        // Выполняем автоматическую смену email
-        changeCredentialsService.completeEmailChangeAutomatically(request);
-
-        log.debug("Запрос {} успешно обработан (автоматическая смена email)", request.getId());
     }
 
 }

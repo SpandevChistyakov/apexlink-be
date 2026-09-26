@@ -40,7 +40,7 @@ public class MessageEventListener {
     }
 
     @Async("notificationExecutor")
-    @TransactionalEventListener(EditMessageEvent.class)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleEditMessageEvent(EditMessageEvent event) {
 
         log.info("About to send edit message notification");
@@ -49,28 +49,28 @@ public class MessageEventListener {
     }
 
     @Async("notificationExecutor")
-    @TransactionalEventListener(ChatMessagesReadEvent.class)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleMessageEvent(ChatMessagesReadEvent event) {
 
         notificationService.sendChatReadNotification(event);
     }
 
     @Async("notificationExecutor")
-    @TransactionalEventListener(DeleteMessageEvent.class)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleMessageEvent(DeleteMessageEvent event) {
 
         notificationService.sendDeleteMessageNotification(event);
     }
 
     @Async("notificationExecutor")
-    @TransactionalEventListener(ClearChatEvent.class)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleClearChatEvent(ClearChatEvent event) {
 
         notificationService.sendClearChatNotification(event);
     }
 
     @Async("notificationExecutor")
-    @TransactionalEventListener(MessageReactionEvent.class)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleMessageReactionEvent(MessageReactionEvent event) {
 
         List<EmojiDto> emojiMap = cacheUtil.buildReactionMap(event.getClientMessageId());

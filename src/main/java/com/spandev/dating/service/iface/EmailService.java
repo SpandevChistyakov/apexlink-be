@@ -1,7 +1,6 @@
 package com.spandev.dating.service.iface;
 
 import com.spandev.dating.dto.staffUser.StaffUserDto;
-import com.spandev.dating.entity.User;
 
 public interface EmailService {
 
@@ -13,7 +12,7 @@ public interface EmailService {
 
     void sendChangeEmailRequest(String to, String token);
 
-    void sendChangeEmailNotificationToOldMail(User user, String confirmToken, String cancelToken, String newEmail, String oldEmail);
+    void sendChangeEmailNotificationToOldMail(String confirmToken, String cancelToken, String newEmail, String oldEmail);
 
     void sendChangePasswordInstruction(String to, String confirmToken, String cancelToken);
 }
