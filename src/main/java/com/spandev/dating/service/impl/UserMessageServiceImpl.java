@@ -3,7 +3,6 @@ package com.spandev.dating.service.impl;
 import com.spandev.dating.dto.BlackLIstDto;
 import com.spandev.dating.dto.messages.*;
 import com.spandev.dating.entity.Message;
-import com.spandev.dating.entity.OutboxMessage;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.events.ChatMessagesReadEvent;
 import com.spandev.dating.events.DeleteMessageEvent;
@@ -16,17 +15,17 @@ import com.spandev.dating.exception.message.SelfMessageException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.mapper.MessageMapper;
 import com.spandev.dating.repository.MessageRepository;
-import com.spandev.dating.repository.OutboxMessageRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.BlackListService;
+import com.spandev.dating.service.iface.MessagePersistenceService;
 import com.spandev.dating.service.iface.UserMessageService;
 import com.spandev.dating.service.util.CacheUtil;
-import com.spandev.dating.service.util.MapperUtil;
 import com.spandev.dating.service.util.MessageUtilService;
 import com.spandev.dating.service.util.RedisHealthCheck;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -46,11 +45,7 @@ public class UserMessageServiceImpl implements UserMessageService {
 
     private final MessageRepository messageRepository;
 
-    private final OutboxMessageRepository outboxMessageRepository;
-
     private final UserRepository userRepository;
-
-    private final MapperUtil mapperUtil;
 
     private final MessageMapper messageMapper;
 
@@ -63,6 +58,8 @@ public class UserMessageServiceImpl implements UserMessageService {
     private final ApplicationEventPublisher eventPublisher;
 
     private final RedisHealthCheck redisHealthCheck;
+
+    private final MessagePersistenceService messagePersistenceService;
 
     private final static String RECIPIENT = "recipient";
 
@@ -93,13 +90,27 @@ public class UserMessageServiceImpl implements UserMessageService {
 
         Map<String, User> users = getUsers(msgDto, currentUser);
         if (chatNotAllowed(users)) {
-
             return false;
         }
 
         checkIfMsgPostAllowed(msgDto, currentUser);
-        Message msg = saveMsg(msgDto, users);
-        saveOutboxMsg(msg);
+
+        try {
+            messagePersistenceService.saveMessageAndOutbox(
+                    msgDto,
+                    users.get(INITIATOR),
+                    users.get(RECIPIENT)
+            );
+        } catch (DataIntegrityViolationException e) {
+            if (e.getMessage() != null && e.getMessage().contains("client_message_id")) {
+                log.warn("Duplicate clientMessageId {}: idempotent retry",
+                        msgDto.getClientMessageId());
+                // return true — сообщение уже сохранено
+            } else {
+                log.error("Data integrity violation: {}", e.getMessage(), e);
+                throw e;
+            }
+        }
 
         return true;
     }
@@ -379,23 +390,6 @@ public class UserMessageServiceImpl implements UserMessageService {
         }
     }
 
-    private Message saveMsg(MessageDto msgDto, Map<String, User> users) {
-
-        Instant createdAt = Instant.now();
-        Message answeredMsg = getAnsweredMsg(msgDto.getAnsweredMsg());
-
-        Message msg = new Message()
-                .setRecipient(users.get(RECIPIENT))
-                .setInitiator(users.get(INITIATOR))
-                .setClientMessageId(msgDto.getClientMessageId())
-                .setContent(msgDto.getContent())
-                .setAnswerTo(answeredMsg)
-                .setCreatedAt(createdAt)
-                .setChecked(false);
-
-        return messageRepository.save(msg);
-    }
-
     private Message editMsg(MessageDto msgDto, User currentUser) {
 
         Message message = messageRepository.findByClientMessageId(msgDto.getClientMessageId()).orElseThrow(EntityNotFoundException::new);
@@ -449,46 +443,5 @@ public class UserMessageServiceImpl implements UserMessageService {
         res.put(INITIATOR, initiator);
 
         return res;
-    }
-
-    private Message getAnsweredMsg(UUID answeredMsgClientMsgId) {
-
-        if (answeredMsgClientMsgId == null) return null;
-        Optional<Message> msg = messageRepository.findByClientMessageId(answeredMsgClientMsgId);
-
-        return msg.orElse(null);
-    }
-
-    private void saveOutboxMsg(Message msg) {
-
-        Map<String, Object> payload = getPayloadObj(msg);
-
-        String payloadJson = mapperUtil.objToJsonString(payload);
-
-        OutboxMessage outboxMsg = new OutboxMessage()
-                .setAggregateId(msg.getId())
-                .setAggregateType("MESSAGE")
-                .setEventType("MESSAGE_CREATED")
-                .setPayload(payloadJson)
-                .setClientMessageId(msg.getClientMessageId());
-
-        outboxMessageRepository.save(outboxMsg);
-
-        log.debug("Outbox message saved for message_id: {}", msg.getId());
-    }
-
-    private Map<String, Object> getPayloadObj(Message msg) {
-
-        Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("message_id", msg.getId());
-        payload.put("client_message_id", String.valueOf(msg.getClientMessageId()));
-        payload.put("recipient_id", msg.getRecipient().getUuidId().toString());
-        payload.put("initiator_id", msg.getInitiator().getUuidId().toString());
-        payload.put("content", msg.getContent());
-        payload.put("answer_to", msg.getAnswerTo() != null ? msg.getAnswerTo().getClientMessageId() : null);
-        payload.put("checked", false);
-        payload.put("created_at", msg.getCreatedAt().toString());
-
-        return payload;
     }
 }
