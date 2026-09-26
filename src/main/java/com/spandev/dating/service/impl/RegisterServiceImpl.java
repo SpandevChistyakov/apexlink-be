@@ -7,6 +7,7 @@ import com.spandev.dating.entity.*;
 import com.spandev.dating.enums.EmailHolderType;
 import com.spandev.dating.enums.Gender;
 import com.spandev.dating.enums.Goal;
+import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.email.EmailAlreadyInUseException;
 import com.spandev.dating.exception.email.InvalidEmailException;
 import com.spandev.dating.exception.registration.*;
@@ -14,7 +15,6 @@ import com.spandev.dating.repository.EmailRegistryRepository;
 import com.spandev.dating.repository.ReservedUserRepository;
 import com.spandev.dating.repository.SoundNotificationSettingsRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.iface.EmailService;
 import com.spandev.dating.service.iface.RegisterService;
 import com.spandev.dating.service.iface.RoleService;
 import com.spandev.dating.service.util.*;
@@ -23,6 +23,7 @@ import com.spandev.dating.validator.iface.NewUserValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -59,8 +60,6 @@ public class RegisterServiceImpl implements RegisterService {
 
     private final DataValidator dataValidator;
 
-    private final EmailService emailService;
-
     private final DataEncryptionService encryptionService;
 
     private final HmacUtil hmacUtil;
@@ -70,6 +69,8 @@ public class RegisterServiceImpl implements RegisterService {
     private final PasswordUtil passwordUtil;
 
     private final EmailRegistryRepository emailRegistryRepository;
+
+    private final ApplicationEventPublisher eventPublisher;
 
     @Value("${app.confirmation-code-ttl}")
     private int confirmationCodeTtl;
@@ -236,7 +237,7 @@ public class RegisterServiceImpl implements RegisterService {
         String email = encryptionService.decrypt(reservedUser.getEmailEncrypted(), reservedUser.getEmailIv());
 
         String confirmToken = reservedUser.getConfirmToken();
-        emailService.sendNewUserEmail(email, confirmToken, pass);
+        eventPublisher.publishEvent(new UserEvents.NewUserReserve(email, confirmToken, pass));
 
         log.info("УСПЕШНО! ReservedUser сохранил. ID: {}", reservedUser.getId());
 

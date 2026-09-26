@@ -10,6 +10,7 @@ import com.spandev.dating.mapper.GalleryUserMapper;
 import com.spandev.dating.repository.CityRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
+import com.spandev.dating.service.iface.EmailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
@@ -35,6 +36,8 @@ public class UserSyncEventListener {
     private final CityRepository cityRepository;
 
     private final UserPhotoRepository photoRepository;
+
+    private final EmailService emailService;
 
     @Async("notificationExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -87,5 +90,12 @@ public class UserSyncEventListener {
         List<UserPhoto> photoList = photoRepository.getUserPhotos(user.getId());
         List<City> cityList = cityRepository.getUserSecondaryCities(user.getId());
         user.setSecondaryCities(cityList).setUserPhotos(photoList);
+    }
+
+    @Async("notificationExecutor")
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void handleReserveUser(UserEvents.NewUserReserve event) {
+
+        emailService.sendNewUserEmail(event.email(), event.confirmToken(), event.pass());
     }
 }
