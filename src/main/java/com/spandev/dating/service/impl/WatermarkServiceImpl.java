@@ -260,8 +260,8 @@ public class WatermarkServiceImpl implements WatermarkService {
             String outputFileName = "watermarked_" + UUID.randomUUID() + ".mp4";
             outputFile = new File(tempDir, outputFileName);
 
-            // 3. Строим команду FFmpeg
-            String command = buildFfmpegCommand(
+            // 3. Строим аргументы FFmpeg (без shell-интерпретации)
+            String[] args = buildFfmpegArgs(
                     inputFile.getAbsolutePath(),
                     outputFile.getAbsolutePath(),
                     watermarkFile.getAbsolutePath(),
@@ -269,10 +269,10 @@ public class WatermarkServiceImpl implements WatermarkService {
                     opacity
             );
 
-            log.info("Команда FFmpeg: {}", command);
+            log.info("Запускаю FFmpeg с {} аргументами", args.length);
 
             // 4. Выполняем команду
-            executeCommand(command);
+            executeCommand(args);
 
             // 5. Проверяем результат
             if (!outputFile.exists()) {
@@ -303,8 +303,12 @@ public class WatermarkServiceImpl implements WatermarkService {
         }
     }
 
-    private String buildFfmpegCommand(String inputPath, String outputPath,
-                                      String watermarkPath, String position, float opacity) {
+    /**
+     * Строит массив аргументов для FFmpeg.
+     * Без shell-интерпретации — защита от command injection.
+     */
+    private String[] buildFfmpegArgs(String inputPath, String outputPath,
+                                     String watermarkPath, String position, float opacity) {
         // Определяем позицию водяного знака
         String positionParam = getPosition(position);
 
@@ -323,51 +327,41 @@ public class WatermarkServiceImpl implements WatermarkService {
             filter = String.format("[1:v]format=rgba[wm];[0:v][wm]overlay=%s", positionParam);
         }
 
-        return String.format(
-                "%s -y -i \"%s\" -i \"%s\" " +
-                        "-filter_complex \"%s\" " +
-                        "-c:v libx264 -preset fast -crf 23 " +
-                        "-c:a copy " +
-                        "-movflags +faststart " +
-                        "\"%s\"",
-                ffmpegPath, inputPath, watermarkPath, filter, outputPath
-        );
+        return new String[]{
+                ffmpegPath, "-y",
+                "-i", inputPath,
+                "-i", watermarkPath,
+                "-filter_complex", filter,
+                "-c:v", "libx264", "-preset", "fast", "-crf", "23",
+                "-c:a", "copy",
+                "-movflags", "+faststart",
+                outputPath
+        };
     }
-
-//    private String getPosition(String position) {
-//        switch (position.toLowerCase()) {
-//            case "top-left":
-//                return "10:10";  // 10 пикселей от краев
-//            case "top-right":
-//                return "main_w-overlay_w-10:10";  // Правильный синтаксис
-//            case "bottom-left":
-//                return "10:main_h-overlay_h-10";
-//            case "center":
-//                return "(main_w-overlay_w)/2:(main_h-overlay_h)/2";
-//            default: // bottom-right
-//                return "main_w-overlay_w-10:main_h-overlay_h-10";  // Используем main_w/main_h
-//        }
-//    }
 
     private String getPosition(String position) {
         switch (position.toLowerCase()) {
             case "top-left":
-                return "100:70";  // x=10, y=10
+                return "100:70";
             case "top-right":
-                return "W-w-10:10";  // Ширина основного - ширина оверлея - 10
+                return "W-w-10:10";
             case "bottom-left":
-                return "10:H-h-10";  // Высота основного - высота оверлея - 10
+                return "10:H-h-10";
             case "center":
-                return "(W-w)/2:(H-h)/2";  // Центр по обоим осям
+                return "(W-w)/2:(H-h)/2";
             default: // bottom-right
-                return "W-w-10:H-h-10";  // Правый нижний угол
+                return "W-w-10:H-h-10";
         }
     }
 
-    private void executeCommand(String command) throws IOException, InterruptedException {
-        log.info("Выполнение команды FFmpeg...");
+    /**
+     * Выполняет FFmpeg с массивом аргументов.
+     * Без sh -c — защита от command injection.
+     */
+    private void executeCommand(String... args) throws IOException, InterruptedException {
+        log.info("Выполнение FFmpeg с {} аргументами", args.length);
 
-        ProcessBuilder processBuilder = new ProcessBuilder("sh", "-c", command);
+        ProcessBuilder processBuilder = new ProcessBuilder(args);
         processBuilder.redirectErrorStream(true);
 
         Process process = processBuilder.start();
