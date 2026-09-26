@@ -11,7 +11,6 @@ import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.BlackListService;
 import com.spandev.dating.service.iface.ProfileViewService;
 import com.spandev.dating.service.kafka.dto.ViewProfileNotificationDto;
-import com.spandev.dating.service.kafka.mapper.ViewProfileUserMapper;
 import com.spandev.dating.service.kafka.producer.KafkaProducerService;
 import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.MapperUtil;
@@ -35,8 +34,6 @@ import static com.spandev.dating.constant.Constants.PROFILE_VIEW_EVENT;
 public class ProfileViewServiceImpl implements ProfileViewService {
 
     private final ProfileViewRepository viewRepository;
-
-    private final ViewProfileUserMapper userMapper;
 
     private final UserRepository userRepository;
 
@@ -79,10 +76,18 @@ public class ProfileViewServiceImpl implements ProfileViewService {
 
         Long viewerId = viewProfileDto.getViewerId();
         Long profileOwnerId = viewProfileDto.getProfileOwnerId();
+
+        // Блокировка на viewer
+        User viewer = userRepository.findByIdForUpdate(viewerId)
+                .orElseThrow(UserNotFoundException::new);
+        User profileOwner = userRepository.findById(profileOwnerId)
+                .orElseThrow(UserNotFoundException::new);
+
         List<ProfileView> viewsList = viewRepository.findUncheckedByViewerAndViewed(viewerId, profileOwnerId);
 
-        User viewer = userMapper.toViewer(viewProfileDto);
-        User profileOwner = userMapper.toProfileOwner(viewProfileDto);
+        // когда будешь удалять, не забудь удалить маппер
+//        User viewer = userMapper.toViewer(viewProfileDto);
+//        User profileOwner = userMapper.toProfileOwner(viewProfileDto);
 
         if (!viewsList.isEmpty()) {
             // By logic, there will always be only one element in the list.
