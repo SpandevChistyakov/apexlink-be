@@ -3,8 +3,10 @@ package com.spandev.dating.repository;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.AccessType;
 import com.spandev.dating.enums.DeletionReason;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -64,4 +66,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
     // 1 - approved, 2 - pending, 3 - rejected
     @Query("SELECT COUNT(u.id) FROM User u WHERE u.photoVerificationStatus = 2")
     int countPendingVerificationPhotosCnt();
+
+    /**
+     * Берёт пессимистичную блокировку на пользователя.
+     * Используется для атомарной проверки лимита избранного.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM User u WHERE u.id = :id")
+    Optional<User> findByIdForUpdate(@Param("id") Long id);
 }

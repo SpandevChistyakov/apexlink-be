@@ -56,16 +56,21 @@ public class FavoriteServiceImpl implements FavoriteService {
     public FavoriteResponseDto processFavorite(FavoriteRequestDto requestDto, User currentUser) {
 
         checkIfProcessGranted(requestDto, currentUser);
-        User targetUser = userRepository.findByUuidId(requestDto.getTargetUserUuid()).orElseThrow(UserNotFoundException::new);
+        User targetUser = userRepository.findByUuidId(requestDto.getTargetUserUuid())
+                .orElseThrow(UserNotFoundException::new);
 
         FavoriteResponseDto response = new FavoriteResponseDto();
         if (ADD_FAVORITE.equals(requestDto.getEventType())) {
 
-            checkLimit(currentUser);
-            checkPresenceInFavorite(requestDto, currentUser);
+            // ← Блокируем пользователя на время проверки лимита
+            User lockedUser = userRepository.findByIdForUpdate(currentUser.getId())
+                    .orElseThrow(UserNotFoundException::new);
+
+            checkLimit(lockedUser);
+            checkPresenceInFavorite(requestDto, lockedUser);
             favoriteRepository.save(
                     new Favorite()
-                            .setUser(currentUser)
+                            .setUser(lockedUser)
                             .setTargetUser(targetUser)
                             .setCreatedAt(Instant.now())
             );
@@ -74,7 +79,8 @@ public class FavoriteServiceImpl implements FavoriteService {
             response.setInFavoriteList(true);
         } else if (REVOKE_FAVORITE.equals(requestDto.getEventType())) {
 
-            favoriteRepository.deleteByUserUuidIdAndTargetUserUuidId(currentUser.getUuidId(), requestDto.getTargetUserUuid());
+            favoriteRepository.deleteByUserUuidIdAndTargetUserUuidId(
+                    currentUser.getUuidId(), requestDto.getTargetUserUuid());
             handleFavoriteSet(requestDto, currentUser, REMOVE);
             response.setInFavoriteList(false);
         }
