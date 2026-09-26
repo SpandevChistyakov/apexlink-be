@@ -1,6 +1,5 @@
 package com.spandev.dating.service.impl;
 
-import com.spandev.dating.dto.MinioTransferDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.VideoUploadRequest;
 import com.spandev.dating.entity.User;
@@ -32,11 +31,9 @@ import org.springframework.web.multipart.MultipartFile;
 import ws.schild.jave.MultimediaObject;
 import ws.schild.jave.info.MultimediaInfo;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.IOException;
+import java.io.FileInputStream;
 import java.io.InputStream;
-import java.nio.file.Files;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -59,7 +56,7 @@ public class VideoFileServiceImpl implements VideoFileService {
 
     private final HmacUtil hmacUtil;
 
-    private static final int MAX_DURATION_SECONDS = 60; // 60 секунд
+    private static final int MAX_DURATION_SECONDS = 60;
 
     @Value("${app.watermark.enabled:true}")
     private boolean watermarkEnabled;
@@ -73,6 +70,9 @@ public class VideoFileServiceImpl implements VideoFileService {
     @Value("${app.minio.user.videos.bucket}")
     private String videoBucket;
 
+    @Value("${app.video.temp.dir:/tmp/video_processing}")
+    private String tempDir;
+
     @Override
     @Transactional
     public ServerResponse<Void> uploadVideo(VideoUploadRequest request, User currentUser)
@@ -81,173 +81,129 @@ public class VideoFileServiceImpl implements VideoFileService {
 
         log.info("Начало загрузки видео для пользователя: {}", currentUser.getUuidId());
 
-        // 1. Получаем актуального пользователя из базы
         User user = userRepository.findByUuidId(currentUser.getUuidId())
                 .orElseThrow(() -> new InvalidVideoException("Пользователь не найден"));
 
         MultipartFile videoFile = request.getUserVideo();
 
+        // Сохраняем метаданные ДО transferTo — иначе MultipartFile "израсходован"
+        String originalFilename = videoFile.getOriginalFilename();
+        String contentType = videoFile.getContentType();
+        String extension = getFileExtension(originalFilename);
+
         File tempFile = null;
+        File watermarkedFile = null;
+
         try {
+            // 1. Сохраняем оригинал на диск (без heap)
+            File tempDirFile = new File(tempDir);
+            if (!tempDirFile.exists()) {
+                tempDirFile.mkdirs();
+            }
 
-            // 2. Читаем файл в память один раз
-            byte[] originalData = readFileToBytes(videoFile);
-            log.debug("Файл прочитан в память: {} байт", originalData.length);
+            tempFile = File.createTempFile("video_", extension, tempDirFile);
+            videoFile.transferTo(tempFile);
+            log.debug("Файл сохранён на диск: {} ({} байт)",
+                    tempFile.getAbsolutePath(), tempFile.length());
 
-            // 3. Создаем временный файл для анализа
-            tempFile = createTempFile(originalData, videoFile.getOriginalFilename());
-
-            // 4. Вычисляем хэш файла
-            String fileHash = hmacUtil.hmacForVideoHash(videoFile);
+            // 2. Хэш — считаем из File, НЕ из MultipartFile (он уже "израсходован")
+            String fileHash = hmacUtil.hmacForVideoHash(tempFile);
             log.debug("Хэш файла: {}", fileHash);
 
-            // 5. Проверяем на дубликат
+            // 3. Проверка на дубликат
             checkForDuplicate(fileHash);
 
-            // 6. Получаем длительность видео
+            // 4. Длительность
             long duration = getVideoDuration(tempFile);
             log.debug("Длительность видео: {} секунд", duration);
 
-            // 7. Определяем расширение и имя файла
-            String extension = getFileExtension(videoFile.getOriginalFilename());
+            // 5. Имя файла
             String fileName = UUID.randomUUID() + extension;
 
-            // 8. Накладываем водяной знак если нужно
-            byte[] finalData;
+            // 6. Watermark (работает с файлами, не с byte[])
+            File finalFile;
             long finalSize;
             boolean watermarkApplied = false;
 
             if (watermarkEnabled && watermarkService.isWatermarkAvailable()) {
-                log.info("Попытка наложения водяного знака. Позиция: {}, прозрачность: {}",
+                log.info("Наложение водяного знака. Позиция: {}, прозрачность: {}",
                         watermarkPosition, watermarkOpacity);
 
                 try {
-                    // Создаем MultipartFile из оригинальных данных
-                    MultipartFile videoForWatermark = createMultipartFileFromBytes(
-                            originalData,
-                            videoFile.getOriginalFilename(),
-                            videoFile.getContentType()
+                    watermarkedFile = watermarkService.addWatermark(
+                            tempFile, watermarkPosition, watermarkOpacity
                     );
 
-                    // Накладываем водяной знак
-                    MultipartFile watermarkedVideo = watermarkService.addWatermark(
-                            videoForWatermark, watermarkPosition, watermarkOpacity
-                    );
-
-                    if (watermarkedVideo != null && watermarkedVideo.getSize() > 0) {
-                        finalData = readFileToBytes(watermarkedVideo);
-                        finalSize = watermarkedVideo.getSize();
+                    if (watermarkedFile != null && watermarkedFile.exists()
+                            && watermarkedFile.length() > 0) {
+                        finalFile = watermarkedFile;
+                        finalSize = watermarkedFile.length();
                         watermarkApplied = true;
-
-                        log.info("Водяной знак успешно наложен. Размер изменился с {} на {} байт",
-                                videoFile.getSize(), finalSize);
+                        log.info("Водяной знак наложен. Размер: {} байт", finalSize);
                     } else {
-                        log.warn("Сервис водяных знаков вернул пустой файл. Используем оригинал.");
-                        finalData = originalData;
-                        finalSize = videoFile.getSize();
+                        log.warn("Сервис вернул пустой файл. Используем оригинал.");
+                        finalFile = tempFile;
+                        finalSize = tempFile.length();
                     }
-
                 } catch (Exception e) {
-                    log.error("Ошибка при наложении водяного знака: {}. Используем оригинал.", e.getMessage());
-                    finalData = originalData;
-                    finalSize = videoFile.getSize();
+                    log.error("Ошибка наложения водяного знака: {}. Используем оригинал.",
+                            e.getMessage());
+                    finalFile = tempFile;
+                    finalSize = tempFile.length();
                 }
             } else {
-                log.info("Водяной знак отключен или недоступен. Используем оригинал.");
-                finalData = originalData;
-                finalSize = videoFile.getSize();
+                log.info("Водяной знак отключён или недоступен. Используем оригинал.");
+                finalFile = tempFile;
+                finalSize = tempFile.length();
             }
 
-            // 9. Сохраняем информацию о видео в базу
-            saveVideoInfo(user, fileName, fileHash, videoFile, duration, finalSize, watermarkApplied);
+            // 7. Сохраняем инфо в БД
+            saveVideoInfo(user, fileName, fileHash, contentType, duration, finalSize, watermarkApplied);
 
-            // 10. Обновляем версию профиля пользователя
+            // 8. Обновляем версию профиля
             updateUserProfileVersion(user);
 
-            // 11. Загружаем файл в MinIO
+            // 9. Загружаем в MinIO стримом
             String rootDir = hmacUtil.sha256(String.valueOf(user.getUuidId()));
-            MinioTransferDto transferDto = new MinioTransferDto()
-                    .setFileData(finalData)
-                    .setPath(rootDir + "/")
-                    .setFileName(fileName)
-                    .setBucket(videoBucket);
+            try (InputStream is = new FileInputStream(finalFile)) {
+                minioService.uploadFileStreamed(
+                        videoBucket,
+                        rootDir + "/",
+                        fileName,
+                        is,
+                        finalFile.length()
+                );
+            }
 
-            minioService.uploadFile(transferDto);
-
-            // 12. Публикуем события об обновлении пользователя и появлении нового видео
+            // 10. События + кэш
             applicationEventPublisher.publishEvent(new UserEvents.UserUpdatedEvent(user.getId()));
             applicationEventPublisher.publishEvent(new PendingVideosCountChangedEvent());
-
-            // 13. Очищаем кэш пользователя
             userCacheService.evictProfileCache(user.getUuidId());
             userCacheService.evictVideoCache(user.getUuidId());
 
-            log.info("Видео успешно загружено для пользователя {}: {} (водяной знак: {})",
+            log.info("Видео успешно загружено для {}: {} (водяной знак: {})",
                     user.getUuidId(), fileName, watermarkApplied);
 
             return new ServerResponse<Void>().setStatus(Status.SUCCESS);
 
         } catch (VideoAlreadyExistsException e) {
-
             log.error("Ошибка при загрузке видео: {}", e.getMessage(), e);
-            throw new VideoAlreadyExistsException("Ошибка при загрузке видео: " + e.getMessage());
+            throw e;
         } catch (Exception e) {
-
             log.error("Ошибка при загрузке видео: {}", e.getMessage(), e);
             throw new GetBytesException("Ошибка при загрузке видео: " + e.getMessage());
         } finally {
-            // 14. Удаляем временный файл
+            // Удаляем временные файлы
             deleteTempFile(tempFile);
-        }
-    }
-
-    private byte[] readFileToBytes(MultipartFile file) throws GetBytesException {
-
-        try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-             InputStream inputStream = file.getInputStream()) {
-
-            byte[] buffer = new byte[8192];
-            int bytesRead;
-
-            while ((bytesRead = inputStream.read(buffer)) != -1) {
-                outputStream.write(buffer, 0, bytesRead);
+            if (watermarkedFile != null && !watermarkedFile.equals(tempFile)) {
+                deleteTempFile(watermarkedFile);
             }
-
-            return outputStream.toByteArray();
-
-        } catch (IOException e) {
-            throw new GetBytesException("Ошибка при чтении файла: " + e.getMessage());
         }
-    }
-
-    private File createTempFile(byte[] data, String originalName) throws GetBytesException {
-
-        File tempFile = null;
-        try {
-            String extension = getFileExtension(originalName);
-            tempFile = File.createTempFile("video_", extension);
-
-            Files.write(tempFile.toPath(), data);
-            return tempFile;
-
-        } catch (IOException e) {
-            deleteTempFile(tempFile);
-            throw new GetBytesException("Ошибка при создании временного файла: " + e.getMessage());
-        }
-    }
-
-    private String getFileExtension(String filename) {
-
-        if (filename != null && filename.contains(".")) {
-            return filename.substring(filename.lastIndexOf('.'));
-        }
-        return ".mp4";
     }
 
     private void checkForDuplicate(String fileHash) throws VideoAlreadyExistsException {
 
         Optional<VideoAnswer> existingVideo = videoAnswerRepository.findByVideoHash(fileHash);
-
         if (existingVideo.isPresent()) {
             throw new VideoAlreadyExistsException("Такое видео уже было загружено");
         }
@@ -282,61 +238,8 @@ public class VideoFileServiceImpl implements VideoFileService {
         }
     }
 
-    private MultipartFile createMultipartFileFromBytes(byte[] data, String filename, String contentType) {
-
-        return new MultipartFile() {
-            @Override
-            public String getName() {
-
-                return "video";
-            }
-
-            @Override
-            public String getOriginalFilename() {
-
-                return filename;
-            }
-
-            @Override
-            public String getContentType() {
-
-                return contentType;
-            }
-
-            @Override
-            public boolean isEmpty() {
-
-                return data == null || data.length == 0;
-            }
-
-            @Override
-            public long getSize() {
-
-                return data.length;
-            }
-
-            @Override
-            public byte[] getBytes() {
-
-                return data;
-            }
-
-            @Override
-            public InputStream getInputStream() {
-
-                return new java.io.ByteArrayInputStream(data);
-            }
-
-            @Override
-            public void transferTo(File dest) throws IOException, IllegalStateException {
-
-                Files.write(dest.toPath(), data);
-            }
-        };
-    }
-
-    private void saveVideoInfo(User user, String fileName, String fileHash,
-                               MultipartFile videoFile, long duration, long fileSize, boolean hasWatermark) {
+    private void saveVideoInfo(User user, String fileName, String fileHash, String contentType,
+                               long duration, long fileSize, boolean hasWatermark) {
 
         VideoAnswer videoAnswer = new VideoAnswer()
                 .setUser(user)
@@ -345,14 +248,14 @@ public class VideoFileServiceImpl implements VideoFileService {
                 .setVideoHash(fileHash)
                 .setFileSize(fileSize)
                 .setDuration(duration)
-                .setMimeType(videoFile.getContentType())
+                .setMimeType(contentType)
                 .setHasWatermark(hasWatermark)
                 .setFinalStatus(FinalModerationStatus.PENDING);
 
         videoAnswerRepository.save(videoAnswer);
 
-        log.info("Информация о видео сохранена. Пользователь: {}, файл: {}, длительность: {}с, размер: {}б, водяной знак: {}",
-                user.getUuidId(), fileName, duration, fileSize, hasWatermark);
+        log.info("Информация о видео сохранена. Пользователь: {}, файл: {}, размер: {}б",
+                user.getUuidId(), fileName, fileSize);
     }
 
     private void updateUserProfileVersion(User user) {
@@ -360,8 +263,18 @@ public class VideoFileServiceImpl implements VideoFileService {
         int newVersion = user.getProfileVersion() + 1;
         user.setProfileVersion(newVersion);
         userRepository.save(user);
+        log.debug("Версия профиля обновлена до: {}", newVersion);
+    }
 
-        log.debug("Версия профиля пользователя обновлена до: {}", newVersion);
+    private String getFileExtension(String filename) {
+
+        if (filename != null && filename.contains(".")) {
+            String ext = filename.substring(filename.lastIndexOf('.'));
+            if (ext.matches("^\\.[a-zA-Z0-9]{1,5}$")) {
+                return ext.toLowerCase();
+            }
+        }
+        return ".mp4";
     }
 
     private void deleteTempFile(File file) {
@@ -386,14 +299,17 @@ public class VideoFileServiceImpl implements VideoFileService {
 
         if (answer.isPresent()) {
 
-            String videoPath = currentUser.getUuidId() + "/" + fileName;
+            String rootDir = hmacUtil.sha256(String.valueOf(currentUser.getUuidId()));
+            String videoPath = rootDir + "/" + fileName;
+
             videoAnswerRepository.delete(answer.get());
             minioService.deleteObject(videoBucket, videoPath);
             userCacheService.evictVideoCache(currentUser.getUuidId());
-            log.info("Видео удалил. Кэш почистил. Я молодец");
-        } else {
 
-            log.error("Не могу найти видео пользователя {} с fileName {}", currentUser.getUuidId(), fileName);
+            log.info("Видео удалено: {}", fileName);
+        } else {
+            log.error("Не могу найти видео пользователя {} с fileName {}",
+                    currentUser.getUuidId(), fileName);
             throw new VideoNotFoundException(String.format("Не могу найти видео с fileName: %s", fileName));
         }
     }

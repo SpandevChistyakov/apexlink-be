@@ -231,11 +231,18 @@ public class HmacUtil {
         return res;
     }
 
+    // HMAC для видео из MultipartFile (оставлено для других мест)
     public String hmacForVideoHash(MultipartFile file) throws IOException {
 
         try (InputStream is = file.getInputStream()) {
             return hmac(Purpose.VIDEO_FINGERPRINT, is);
         }
+    }
+
+    // HMAC для видео из File (используется в VideoFileServiceImpl)
+    public String hmacForVideoHash(File file) throws IOException {
+
+        return hmac(Purpose.VIDEO_FINGERPRINT, file);
     }
 
     // Вспомогательный метод для конвертации byte[] в hex

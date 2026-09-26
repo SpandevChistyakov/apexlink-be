@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,6 +33,33 @@ public class MinioServiceImpl implements MinioService {
 
     @Value("${app.minio.user.videos.bucket}")
     private String userVideoBucket;
+
+    @Override
+    public void uploadFileStreamed(String bucket, String path, String fileName,
+                                   InputStream inputStream, long size) {
+
+        createBucket(bucket);
+        log.info("Загружаю файл в MinIO стримом. Bucket: {}, FileName: {}, Size: {}",
+                bucket, fileName, size);
+
+        try {
+            String objectName = path.endsWith("/")
+                    ? path + fileName
+                    : path + "/" + fileName;
+
+            minioClient.putObject(
+                    PutObjectArgs.builder()
+                            .bucket(bucket)
+                            .object(objectName)
+                            .stream(inputStream, size, -1)   // ← стрим, не byte[]
+                            .build());
+
+            log.info("УСПЕШНО! Файл загружен в MinIO: {}", objectName);
+        } catch (Exception e) {
+            log.error("ОШИБКА! Не могу загрузить файл в MinIO: {}", e.getMessage(), e);
+            throw new MinioStorageException(e.getMessage());
+        }
+    }
 
     @Override
     public void uploadFile(MinioTransferDto dto) {

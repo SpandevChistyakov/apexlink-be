@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -39,11 +38,9 @@ public class WatermarkServiceImpl implements WatermarkService {
     private File watermarkFile = null;
     private boolean initialized = false;
 
-    // Форматтер для чисел с точкой
     private final DecimalFormat decimalFormat;
 
     public WatermarkServiceImpl() {
-        // Устанавливаем американскую локаль для точек вместо запятых
         DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.US);
         symbols.setDecimalSeparator('.');
         decimalFormat = new DecimalFormat("#0.##", symbols);
@@ -56,13 +53,8 @@ public class WatermarkServiceImpl implements WatermarkService {
         log.info("Инициализация сервиса водяных знаков...");
 
         try {
-            // 1. Проверяем FFmpeg
             checkFfmpeg();
-
-            // 2. Загружаем водяной знак
             loadWatermark();
-
-            // 3. Создаем временную директорию
             createTempDirectory();
 
             initialized = true;
@@ -82,7 +74,6 @@ public class WatermarkServiceImpl implements WatermarkService {
         try {
             ProcessBuilder processBuilder = new ProcessBuilder(ffmpegPath, "-version");
             processBuilder.redirectErrorStream(true);
-
             Process process = processBuilder.start();
 
             StringBuilder output = new StringBuilder();
@@ -91,9 +82,7 @@ public class WatermarkServiceImpl implements WatermarkService {
                 String line;
                 while ((line = reader.readLine()) != null) {
                     output.append(line);
-                    if (line.contains("ffmpeg version")) {
-                        break;
-                    }
+                    if (line.contains("ffmpeg version")) break;
                 }
             }
 
@@ -106,7 +95,6 @@ public class WatermarkServiceImpl implements WatermarkService {
                 log.error("FFmpeg не найден или недоступен");
                 ffmpegAvailable = false;
             }
-
         } catch (Exception e) {
             log.error("Ошибка при проверке FFmpeg: {}", e.getMessage());
             ffmpegAvailable = false;
@@ -118,15 +106,14 @@ public class WatermarkServiceImpl implements WatermarkService {
 
         try {
             if (watermarkPath.startsWith("classpath:")) {
-                // Загружаем из classpath
                 String resourcePath = watermarkPath.substring("classpath:".length());
                 Resource resource = new ClassPathResource(resourcePath);
 
                 if (resource.exists()) {
-                    // Копируем ресурс во временный файл
                     watermarkFile = File.createTempFile("watermark_", ".png");
                     try (InputStream inputStream = resource.getInputStream()) {
-                        Files.copy(inputStream, watermarkFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                        Files.copy(inputStream, watermarkFile.toPath(),
+                                StandardCopyOption.REPLACE_EXISTING);
                     }
                     log.info("Водяной знак загружен из classpath: {} ({} байт)",
                             watermarkFile.getAbsolutePath(), watermarkFile.length());
@@ -135,7 +122,6 @@ public class WatermarkServiceImpl implements WatermarkService {
                     log.warn("Файл водяного знака не найден в classpath: {}", resourcePath);
                 }
             } else {
-                // Загружаем как обычный файл
                 File file = new File(watermarkPath);
                 if (file.exists() && file.isFile()) {
                     watermarkFile = file;
@@ -147,7 +133,6 @@ public class WatermarkServiceImpl implements WatermarkService {
                 }
             }
 
-            // Если файл не найден, создаем простой водяной знак
             log.info("Создание простого водяного знака...");
             createSimpleWatermark();
 
@@ -161,25 +146,19 @@ public class WatermarkServiceImpl implements WatermarkService {
         try {
             watermarkFile = File.createTempFile("watermark_", ".png");
 
-            // Создаем простое изображение с текстом
             int width = 300;
             int height = 100;
 
             BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
             Graphics2D graphics = image.createGraphics();
 
-            // Настраиваем сглаживание
-            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-            // Полупрозрачный черный фон
+            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
             graphics.setColor(new Color(0, 0, 0, 150));
             graphics.fillRect(0, 0, width, height);
-
-            // Белый текст
             graphics.setColor(Color.WHITE);
             graphics.setFont(new Font("Arial", Font.BOLD, 24));
 
-            // Центрируем текст
             String text = "DATING APP";
             FontMetrics metrics = graphics.getFontMetrics();
             int x = (width - metrics.stringWidth(text)) / 2;
@@ -188,7 +167,6 @@ public class WatermarkServiceImpl implements WatermarkService {
             graphics.drawString(text, x, y);
             graphics.dispose();
 
-            // Сохраняем изображение
             ImageIO.write(image, "PNG", watermarkFile);
 
             log.info("Создан простой водяной знак: {} ({} байт)",
@@ -231,38 +209,30 @@ public class WatermarkServiceImpl implements WatermarkService {
                 initialized ? "ДА" : "НЕТ",
                 ffmpegAvailable ? "ДА" : "НЕТ",
                 watermarkFile != null ? watermarkFile.getAbsolutePath() : "не загружен",
-                watermarkFile != null && watermarkFile.exists() ? watermarkFile.length() + " байт" : "0 байт",
+                watermarkFile != null && watermarkFile.exists()
+                        ? watermarkFile.length() + " байт" : "0 байт",
                 tempDir,
                 watermarkPath
         );
     }
 
     @Override
-    public MultipartFile addWatermark(MultipartFile videoFile, String position, float opacity) throws IOException {
-        log.info("Наложение водяного знака на видео: {} ({} байт)",
-                videoFile.getOriginalFilename(), videoFile.getSize());
+    public File addWatermark(File videoFile, String position, float opacity) throws IOException {
+        log.info("Наложение водяного знака на файл: {} ({} байт)",
+                videoFile.getName(), videoFile.length());
 
         if (!isWatermarkAvailable()) {
-            throw new IOException("Сервис водяных знаков недоступен. FFmpeg: " + ffmpegAvailable +
-                    ", файл: " + (watermarkFile != null));
+            throw new IOException("Сервис водяных знаков недоступен. FFmpeg: " + ffmpegAvailable);
         }
 
-        File inputFile = null;
         File outputFile = null;
 
         try {
-            // 1. Сохраняем входное видео во временный файл
-            inputFile = saveToTempFile(videoFile, "input_");
-            log.info("Входной файл сохранен: {} ({} байт)",
-                    inputFile.getAbsolutePath(), inputFile.length());
-
-            // 2. Создаем выходной файл
             String outputFileName = "watermarked_" + UUID.randomUUID() + ".mp4";
             outputFile = new File(tempDir, outputFileName);
 
-            // 3. Строим аргументы FFmpeg (без shell-интерпретации)
             String[] args = buildFfmpegArgs(
-                    inputFile.getAbsolutePath(),
+                    videoFile.getAbsolutePath(),
                     outputFile.getAbsolutePath(),
                     watermarkFile.getAbsolutePath(),
                     position,
@@ -271,51 +241,32 @@ public class WatermarkServiceImpl implements WatermarkService {
 
             log.info("Запускаю FFmpeg с {} аргументами", args.length);
 
-            // 4. Выполняем команду
             executeCommand(args);
 
-            // 5. Проверяем результат
-            if (!outputFile.exists()) {
-                throw new IOException("Выходной файл не создан");
+            if (!outputFile.exists() || outputFile.length() == 0) {
+                throw new IOException("Выходной файл не создан или пуст");
             }
 
-            if (outputFile.length() == 0) {
-                throw new IOException("Выходной файл пуст");
-            }
+            log.info("Водяной знак наложен. Выходной размер: {} байт", outputFile.length());
 
-            log.info("Водяной знак успешно наложен!");
-            log.info("Входной размер: {} байт, выходной: {} байт",
-                    inputFile.length(), outputFile.length());
-
-            // 6. Конвертируем результат в MultipartFile
-            return convertToMultipartFile(outputFile,
-                    addWatermarkSuffix(videoFile.getOriginalFilename()));
+            return outputFile;
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IOException("Процесс наложения водяного знака прерван", e);
+            if (outputFile != null) deleteTempFile(outputFile);
+            throw new IOException("Процесс прерван", e);
         } catch (Exception e) {
+            if (outputFile != null) deleteTempFile(outputFile);
             log.error("Ошибка при наложении водяного знака: {}", e.getMessage(), e);
             throw new IOException("Не удалось наложить водяной знак: " + e.getMessage(), e);
-        } finally {
-            // Очищаем временные файлы
-            deleteTempFile(inputFile);
         }
     }
 
-    /**
-     * Строит массив аргументов для FFmpeg.
-     * Без shell-интерпретации — защита от command injection.
-     */
     private String[] buildFfmpegArgs(String inputPath, String outputPath,
                                      String watermarkPath, String position, float opacity) {
-        // Определяем позицию водяного знака
         String positionParam = getPosition(position);
-
-        // Форматируем opacity с точкой
         String opacityFormatted = decimalFormat.format(opacity);
 
-        // Строим фильтр с учетом прозрачности
         String filter;
         if (opacity < 1.0f) {
             filter = String.format(
@@ -349,24 +300,18 @@ public class WatermarkServiceImpl implements WatermarkService {
                 return "10:H-h-10";
             case "center":
                 return "(W-w)/2:(H-h)/2";
-            default: // bottom-right
+            default:
                 return "W-w-10:H-h-10";
         }
     }
 
-    /**
-     * Выполняет FFmpeg с массивом аргументов.
-     * Без sh -c — защита от command injection.
-     */
     private void executeCommand(String... args) throws IOException, InterruptedException {
         log.info("Выполнение FFmpeg с {} аргументами", args.length);
 
         ProcessBuilder processBuilder = new ProcessBuilder(args);
         processBuilder.redirectErrorStream(true);
-
         Process process = processBuilder.start();
 
-        // Читаем вывод команды для отладки
         StringBuilder output = new StringBuilder();
         try (BufferedReader reader = new BufferedReader(
                 new InputStreamReader(process.getInputStream()))) {
@@ -388,88 +333,6 @@ public class WatermarkServiceImpl implements WatermarkService {
         log.info("FFmpeg выполнен успешно");
     }
 
-    private File saveToTempFile(MultipartFile file, String prefix) throws IOException {
-        String originalName = file.getOriginalFilename();
-        String extension = getFileExtension(originalName);
-
-        File tempFile = File.createTempFile(prefix, extension, new File(tempDir));
-        file.transferTo(tempFile);
-        return tempFile;
-    }
-
-    private String getFileExtension(String filename) {
-        if (filename != null && filename.contains(".")) {
-            return filename.substring(filename.lastIndexOf('.'));
-        }
-        return ".mp4";
-    }
-
-    private String addWatermarkSuffix(String originalName) {
-        if (originalName == null) {
-            return "video_watermarked.mp4";
-        }
-
-        int dotIndex = originalName.lastIndexOf('.');
-        if (dotIndex > 0) {
-            return originalName.substring(0, dotIndex) + "_watermarked" +
-                    originalName.substring(dotIndex);
-        }
-
-        return originalName + "_watermarked.mp4";
-    }
-
-    private MultipartFile convertToMultipartFile(File file, String filename) throws IOException {
-        byte[] fileData = Files.readAllBytes(file.toPath());
-
-        // Удаляем временный файл
-        if (!file.delete()) {
-            log.warn("Не удалось удалить временный файл: {}", file.getAbsolutePath());
-            file.deleteOnExit();
-        }
-
-        return new MultipartFile() {
-            @Override
-            public String getName() {
-                return "video";
-            }
-
-            @Override
-            public String getOriginalFilename() {
-                return filename;
-            }
-
-            @Override
-            public String getContentType() {
-                return "video/mp4";
-            }
-
-            @Override
-            public boolean isEmpty() {
-                return fileData.length == 0;
-            }
-
-            @Override
-            public long getSize() {
-                return fileData.length;
-            }
-
-            @Override
-            public byte[] getBytes() throws IOException {
-                return fileData;
-            }
-
-            @Override
-            public InputStream getInputStream() throws IOException {
-                return new ByteArrayInputStream(fileData);
-            }
-
-            @Override
-            public void transferTo(File dest) throws IOException, IllegalStateException {
-                Files.write(dest.toPath(), fileData);
-            }
-        };
-    }
-
     private void deleteTempFile(File file) {
         if (file != null && file.exists()) {
             try {
@@ -484,7 +347,7 @@ public class WatermarkServiceImpl implements WatermarkService {
     }
 
     @Override
-    public MultipartFile addWatermark(MultipartFile videoFile) throws IOException {
+    public File addWatermark(File videoFile) throws IOException {
         return addWatermark(videoFile, "bottom-right", 0.7f);
     }
 }
