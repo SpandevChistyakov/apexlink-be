@@ -3,7 +3,10 @@ package com.spandev.dating.service.impl;
 import com.spandev.dating.dto.ConfirmRegDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.user.UserRegDto;
-import com.spandev.dating.entity.*;
+import com.spandev.dating.entity.EmailRegistry;
+import com.spandev.dating.entity.ReservedUser;
+import com.spandev.dating.entity.Role;
+import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.EmailHolderType;
 import com.spandev.dating.enums.Gender;
 import com.spandev.dating.enums.Goal;
@@ -13,10 +16,9 @@ import com.spandev.dating.exception.email.InvalidEmailException;
 import com.spandev.dating.exception.registration.*;
 import com.spandev.dating.repository.EmailRegistryRepository;
 import com.spandev.dating.repository.ReservedUserRepository;
-import com.spandev.dating.repository.SoundNotificationSettingsRepository;
-import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.RegisterService;
 import com.spandev.dating.service.iface.RoleService;
+import com.spandev.dating.service.iface.UserRegistrationPersistenceService;
 import com.spandev.dating.service.util.*;
 import com.spandev.dating.validator.iface.DataValidator;
 import com.spandev.dating.validator.iface.NewUserValidator;
@@ -32,7 +34,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -44,13 +45,11 @@ import static com.spandev.dating.constant.Constants.CONFIRM_TOKEN_LENGTH;
 @RequiredArgsConstructor
 public class RegisterServiceImpl implements RegisterService {
 
-    private final UserRepository userRepository;
-
     private final ReservedUserRepository reservedUserRepository;
 
     private final UserUtilService userUtilService;
 
-    private final SoundNotificationSettingsRepository soundRepository;
+    private final UserRegistrationPersistenceService userRegistrationPersistenceService;
 
     private final PasswordEncoder encoder;
 
@@ -90,7 +89,7 @@ public class RegisterServiceImpl implements RegisterService {
         }
 
         ReservedUser reservedUser = optUser.get();
-        if (!Objects.equals(reservedUser.getConfirmToken(), dto.getToken())) {
+        if (!reservedUser.getConfirmToken().equals(dto.getToken())) {
             log.warn("Неверный токен подтверждения");
             throw new IncorrectConfirmationCodeException("Неверный токен подтверждения");
         }
@@ -123,14 +122,16 @@ public class RegisterServiceImpl implements RegisterService {
                     .setEmailHash(reservedUser.getEmailHash())
                     .setLastActive(Instant.now().getEpochSecond());
 
-            User newUser = saveUser(user);
+            // ОТДЕЛЬНАЯ ТРАНЗАКЦИЯ (REQUIRES_NEW)
+            User newUser = userRegistrationPersistenceService.saveUserAndSettings(user);
 
+            // Обновляем email_registry — RESERVED → USER
             emailRegistry
                     .setHolderId(newUser.getId())
                     .setHolderType(EmailHolderType.USER)
                     .setExpiresAt(null);
 
-            saveInitialSoundSettings(newUser);
+            // Удаляем reserved_user
             reservedUserRepository.delete(reservedUser);
 
         } catch (DataIntegrityViolationException e) {
@@ -176,28 +177,6 @@ public class RegisterServiceImpl implements RegisterService {
 
         Role simpleUserRole = roleService.findByRoleName(APP_USER);
         user.setRoleList(List.of(simpleUserRole));
-    }
-
-    private User saveUser(User user) {
-
-        log.info("Хочу сохранить пользователя в базе. EmailHash: {}, UUID: {}", user.getEmailHash(), user.getUuidId());
-        User saved = userRepository.save(user);
-        log.info("УСПЕШНО! Пользователя сохранил");
-
-        return saved;
-    }
-
-    private void saveInitialSoundSettings(User newUser) {
-
-        soundRepository.save(
-                new SoundNotificationSettings()
-                        .setUser(newUser)
-                        .setNotifyChatMessages(false)
-                        .setNotifyGuests(false)
-                        .setNotifyGifts(false)
-                        .setNotifySupport(false)
-                        .setNotifySystem(false)
-        );
     }
 
     @Override
