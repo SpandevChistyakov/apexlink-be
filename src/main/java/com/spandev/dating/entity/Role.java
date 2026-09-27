@@ -16,7 +16,7 @@ public class Role {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "roles_seq")
-    @SequenceGenerator(name = "v1.roles_seq", sequenceName = "v1.roles_seq", allocationSize = 1)
+    @SequenceGenerator(name = "roles_seq", sequenceName = "v1.roles_seq", allocationSize = 1)
     @Column(name = "id")
     private Long id;
 
