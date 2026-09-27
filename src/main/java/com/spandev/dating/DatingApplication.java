@@ -14,7 +14,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableFeignClients
 public class DatingApplication {
 
-    void main(String[] args) {
+    public static void main(String[] args) {
 
         SpringApplication.run(DatingApplication.class, args);
     }
