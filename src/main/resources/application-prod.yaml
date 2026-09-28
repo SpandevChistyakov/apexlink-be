@@ -137,3 +137,11 @@ logging:
     name: /var/log/dating-app/prod/application.log
     max-size: 100MB
     max-history: 30
+
+# =======================================================
+# DEBEZIUM CONNECTOR REGISTRATION
+# =======================================================
+debezium:
+  connector:
+    auto-register: true
+    connect-url: http://kafka-connect:8083
