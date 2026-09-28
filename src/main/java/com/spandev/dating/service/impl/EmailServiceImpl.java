@@ -23,7 +23,7 @@ public class EmailServiceImpl implements EmailService {
 
     private final ResourceLoader resourceLoader;
 
-    @Value("${spring.mail.username}")
+    @Value("${app.notifications.email.from}")
     private String fromEmail;
 
     @Value("${server.host}")
