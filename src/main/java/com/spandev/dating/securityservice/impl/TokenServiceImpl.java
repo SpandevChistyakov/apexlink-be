@@ -36,6 +36,9 @@ public class TokenServiceImpl implements TokenService {
     @Transactional
     public AuthResponse refreshToken(String rawRefreshToken, HttpServletRequest httpRequest) {
 
+        if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
+            throw new NoActiveSessionException();
+        }
         String tokenHash = hmacUtil.hmacForRefreshToken(rawRefreshToken);
 
         UserSession session = sessionRepository.findByRefreshTokenHash(tokenHash)
