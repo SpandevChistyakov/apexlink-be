@@ -67,7 +67,7 @@ server:
 # =======================================================
 app:
   cors:
-    allowed-origins: https://apexlink-beta.ru,https://www.apexlink-beta.ru
+    allowed-origins: http://apexlink-beta.ru,http://www.apexlink-beta.ru
 
   cookie:
     secure: true
