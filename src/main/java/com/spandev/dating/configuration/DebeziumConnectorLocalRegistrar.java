@@ -26,9 +26,6 @@ public class DebeziumConnectorLocalRegistrar {
     @Value("${spring.datasource.password}")
     private String dbPassword;
 
-    @Value("${spring.datasource.url}")
-    private String dbUrl;
-
     private final RestTemplate restTemplate = new RestTemplate();
 
     private static final String CONNECTOR_NAME = "chat-outbox-connector";
@@ -104,7 +101,7 @@ public class DebeziumConnectorLocalRegistrar {
                     "database.port": "5432",
                     "database.user": "%s",
                     "database.password": "%s",
-                    "database.dbname": "%s",
+                    "database.dbname": "apexlink",
                     "database.server.name": "dbserver1",
                     "topic.prefix": "dbserver1",
                     "schema.include.list": "v1",
@@ -123,6 +120,6 @@ public class DebeziumConnectorLocalRegistrar {
                     "value.converter.schemas.enable": "false"
                   }
                 }
-                """.formatted(CONNECTOR_NAME, dbUser, dbPassword, dbUrl);
+                """.formatted(CONNECTOR_NAME, dbUser, dbPassword);
     }
 }
