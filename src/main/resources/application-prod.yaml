@@ -70,7 +70,7 @@ app:
     allowed-origins: http://apexlink-beta.ru,http://www.apexlink-beta.ru
 
   cookie:
-    secure: true
+    secure: false
     same-site: Lax
 
   minio:
