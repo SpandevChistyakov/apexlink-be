@@ -112,7 +112,7 @@ app:
     default-ttl: 1800                  # 30 минут
     profiles-ttl: 900                  # 15 минут
     cities-ttl: 86400                  # 24 часа
-    photo-url-ttl: 900                 # 15 минут
+    photo-url-ttl: 7200                # 2 часа
     video-url-ttl: 3600                # 60 минут
     interaction-url-ttl: 7200          # 2 часа
     sessions-ttl: 1800                 # 30 минут

@@ -221,73 +221,67 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
     private void setPhotoUrls(User user, Map<String, Map<String, String>> photos, String breakPoint) {
 
-        // на мобилке нет миниатюр на главной странице профиля
-        if (breakPoint.equals("mobile")) {
+        List<UserPhoto> userPhotoList = photoRepository.getUserPhotosOrderedById(user.getId());
+        UUID userUuid = user.getUuidId();
 
-        } else {
+        List<Long> photoIds = userPhotoList.stream().map(UserPhoto::getId).toList();
+        List<PhotoDescriptionModeration> descriptionModerationList = descriptionModerationRepository.findByUserPhotoIdIn(photoIds);
+        Map<Long, PhotoDescriptionModeration> moderationByPhotoId = descriptionModerationList.stream()
+                .collect(Collectors.toMap(
+                        m -> m.getUserPhoto().getId(),
+                        m -> m
+                ));
 
-            List<UserPhoto> userPhotoList = photoRepository.getUserPhotosOrderedById(user.getId());
-            UUID userUuid = user.getUuidId();
+        for (UserPhoto photo : userPhotoList) {
 
-            List<Long> photoIds = userPhotoList.stream().map(UserPhoto::getId).toList();
-            List<PhotoDescriptionModeration> descriptionModerationList = descriptionModerationRepository.findByUserPhotoIdIn(photoIds);
-            Map<Long, PhotoDescriptionModeration> moderationByPhotoId = descriptionModerationList.stream()
-                    .collect(Collectors.toMap(
-                            m -> m.getUserPhoto().getId(),
-                            m -> m
-                    ));
+            Map<String, String> photoMap = new HashMap<>();
 
-            for (UserPhoto photo : userPhotoList) {
+            String thumbnailUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_2X, urlTtl);
+            String thumbnailUrl3x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_3X, urlTtl);
 
-                Map<String, String> photoMap = new HashMap<>();
+            String viewUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.VIEW_2X, urlTtl);
+            String viewUrl3x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.VIEW_3X, urlTtl);
 
-                String thumbnailUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_2X, urlTtl);
-                String thumbnailUrl3x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_3X, urlTtl);
+            if (user.getAvatar().equals(photo.getDir())) {
 
-                String viewUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.VIEW_2X, urlTtl);
-                String viewUrl3x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.VIEW_3X, urlTtl);
+                String notMyProfileDt2xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.USER_PROFILE_DT_2X, urlTtl);
+                String notMyProfileDt3xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.USER_PROFILE_DT_3X, urlTtl);
 
-                if (user.getAvatar().equals(photo.getDir())) {
+                String myProfileDt2xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.MY_PROFILE_DT_2X, urlTtl);
+                String myProfileDt3xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.MY_PROFILE_DT_3X, urlTtl);
 
-                    String notMyProfileDt2xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.USER_PROFILE_DT_2X, urlTtl);
-                    String notMyProfileDt3xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.USER_PROFILE_DT_3X, urlTtl);
+                photoMap.put("nmp2x", notMyProfileDt2xUrl);
+                photoMap.put("nmp3x", notMyProfileDt3xUrl);
 
-                    String myProfileDt2xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.MY_PROFILE_DT_2X, urlTtl);
-                    String myProfileDt3xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.MY_PROFILE_DT_3X, urlTtl);
-
-                    photoMap.put("nmp2x", notMyProfileDt2xUrl);
-                    photoMap.put("nmp3x", notMyProfileDt3xUrl);
-
-                    photoMap.put("mp2x", myProfileDt2xUrl);
-                    photoMap.put("mp3x", myProfileDt3xUrl);
-                }
-
-                String photoAppealAllowed = appealAllowed(
-                        photo.getFinalStatus(),
-                        photo.getAppealStatus()
-                );
-                photoMap.put("photoModerationStatus", photo.getFinalStatus().getId().toString());
-                photoMap.put("photoAppealAllowed", photoAppealAllowed);
-
-                PhotoDescriptionModeration descModeration = moderationByPhotoId.get(photo.getId());
-                if (descModeration != null) {
-
-                    String descriptionAppealAllowed = appealAllowed(
-                            descModeration.getFinalStatus(),
-                            descModeration.getAppealStatus()
-                    );
-                    photoMap.put("description", photo.getDescription());
-                    photoMap.put("descModerationStatus", descModeration.getFinalStatus().getId().toString());
-                    photoMap.put("descriptionAppealAllowed", descriptionAppealAllowed);
-                }
-
-                photoMap.put("t2x", thumbnailUrl2x);
-                photoMap.put("t3x", thumbnailUrl3x);
-                photoMap.put("v2x", viewUrl2x);
-                photoMap.put("v3x", viewUrl3x);
-                photoMap.put("ava", user.getAvatar().equals(photo.getDir()) ? "y" : "n");
-                photos.put(String.valueOf(photo.getId()), photoMap);
+                photoMap.put("mp2x", myProfileDt2xUrl);
+                photoMap.put("mp3x", myProfileDt3xUrl);
             }
+
+            String photoAppealAllowed = appealAllowed(
+                    photo.getFinalStatus(),
+                    photo.getAppealStatus()
+            );
+            photoMap.put("photoModerationStatus", photo.getFinalStatus().getId().toString());
+            photoMap.put("photoAppealAllowed", photoAppealAllowed);
+
+            PhotoDescriptionModeration descModeration = moderationByPhotoId.get(photo.getId());
+            if (descModeration != null) {
+
+                String descriptionAppealAllowed = appealAllowed(
+                        descModeration.getFinalStatus(),
+                        descModeration.getAppealStatus()
+                );
+                photoMap.put("description", photo.getDescription());
+                photoMap.put("descModerationStatus", descModeration.getFinalStatus().getId().toString());
+                photoMap.put("descriptionAppealAllowed", descriptionAppealAllowed);
+            }
+
+            photoMap.put("t2x", thumbnailUrl2x);
+            photoMap.put("t3x", thumbnailUrl3x);
+            photoMap.put("v2x", viewUrl2x);
+            photoMap.put("v3x", viewUrl3x);
+            photoMap.put("ava", user.getAvatar().equals(photo.getDir()) ? "y" : "n");
+            photos.put(String.valueOf(photo.getId()), photoMap);
         }
     }
 
