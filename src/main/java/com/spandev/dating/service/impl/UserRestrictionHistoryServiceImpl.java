@@ -1,6 +1,5 @@
 package com.spandev.dating.service.impl;
 
-import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserRestrictionHistory;
 import com.spandev.dating.enums.DeletionReason;
@@ -14,7 +13,6 @@ import com.spandev.dating.repository.UserRestrictionHistoryRepository;
 import com.spandev.dating.repository.UserSessionRepository;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserRestrictionHistoryService;
-import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -44,7 +42,7 @@ public class UserRestrictionHistoryServiceImpl implements UserRestrictionHistory
 
     @Override
     @Transactional
-    public ServerResponse<Void> selfDelete(User currentUser, String password) {
+    public void selfDelete(User currentUser, String password) {
 
         User user = userRepository.findByUuidWithDeletedBy(currentUser.getUuidId()).orElseThrow(UserNotFoundException::new);
         checkDeletionPossibility(user);
@@ -67,8 +65,6 @@ public class UserRestrictionHistoryServiceImpl implements UserRestrictionHistory
 
         eventPublisher.publishEvent(new UserEvents.UserDeletedEvent(user.getId()));
         userCacheService.evictProfileCache(user.getUuidId());
-
-        return new ServerResponse<Void>().setStatus(Status.SUCCESS);
     }
 
     private void checkDeletionPossibility(User user) {
