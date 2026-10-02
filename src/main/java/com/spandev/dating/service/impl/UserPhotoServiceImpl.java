@@ -235,6 +235,7 @@ public class UserPhotoServiceImpl implements UserPhotoService {
 
                     user.setAvatar(DEFAULT_AVATAR);
                 }
+                evictUserPhotoCache(user);
                 return;
             }
         }
@@ -242,9 +243,7 @@ public class UserPhotoServiceImpl implements UserPhotoService {
         UserPhoto newMainPhoto = newMain.get();
         userPhotoRepository.clearAvatarForUser(user.getId());
 
-        userCacheService.evictPreviewGalleryUrls(user);
-        userCacheService.evictUserGalleryUrlsCache(user.getUuidId());
-        userCacheService.evictThumbnailUrlCache(user.getUuidId());
+        evictUserPhotoCache(user);
 
         actualMain.setIsAvatar(false);
         newMainPhoto.setIsAvatar(true);
@@ -254,5 +253,12 @@ public class UserPhotoServiceImpl implements UserPhotoService {
         userRepository.save(user);
 
         log.debug("Main photo changed for user {}", user.getId());
+    }
+
+    private void evictUserPhotoCache(User user) {
+
+        userCacheService.evictPreviewGalleryUrls(user);
+        userCacheService.evictUserGalleryUrlsCache(user.getUuidId());
+        userCacheService.evictThumbnailUrlCache(user.getUuidId());
     }
 }

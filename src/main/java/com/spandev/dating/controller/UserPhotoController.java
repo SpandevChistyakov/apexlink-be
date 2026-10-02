@@ -34,16 +34,15 @@ public class UserPhotoController {
         return ResponseEntity.noContent().build();
     }
 
+    @ResponseStatus(HttpStatus.OK)
     @DeleteMapping("/{userUuid}/{photoId}")
     @Operation(description = "Удалить фото пользователя")
-    public ResponseEntity<Void> deletePhoto(
+    public void deletePhoto(
             @PathVariable UUID userUuid,
             @PathVariable Long photoId,
             @AuthenticationPrincipal User currentUser) {
 
         userPhotoService.deletePhoto(userUuid, currentUser, photoId);
-
-        return ResponseEntity.noContent().build();
     }
 
     @RequireAppUser
