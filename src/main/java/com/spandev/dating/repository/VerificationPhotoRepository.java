@@ -14,10 +14,10 @@ public interface VerificationPhotoRepository extends JpaRepository<UserVerificat
             SELECT p.*
                                   FROM v1.user_verification_photos p
                                   JOIN v1.users u ON u.id = p.user_id
-                                  WHERE (u.photo_verification_status IS NOT NULL AND u.photo_verification_status = 2)
-                                  ORDER BY p.id DESC
+                                  WHERE u.photo_verification_status = 2
+                                  ORDER BY p.uploaded_at ASC
                                   LIMIT 1
-                                  FOR UPDATE SKIP LOCKED
+                                  FOR UPDATE OF p SKIP LOCKED
             """, nativeQuery = true)
     Optional<UserVerificationPhoto> findNextForModeration();
 

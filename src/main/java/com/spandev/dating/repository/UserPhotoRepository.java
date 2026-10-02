@@ -132,14 +132,16 @@ public interface UserPhotoRepository extends JpaRepository<UserPhoto, Long> {
     int countByUserIdAndFinalStatus(Long userId, FinalModerationStatus status);
 
     @Query(value = """
-            SELECT * FROM v1.user_photos p
+            SELECT p.* FROM v1.user_photos p
+            JOIN v1.users u ON u.id = p.user_id
             -- final_status = 2 = PENDING (см. enums.moderation.FinalModerationStatus.java)
             WHERE p.final_status = 2
               AND p.human_verdict IS NULL
               AND p.locked_by IS NULL
+              AND u.photo_verification_status = 1
             ORDER BY p.uploaded_at ASC
             LIMIT 1
-            FOR UPDATE SKIP LOCKED
+            FOR UPDATE OF p SKIP LOCKED
             """, nativeQuery = true)
     Optional<UserPhoto> findNextForModeration();
 
