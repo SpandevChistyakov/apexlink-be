@@ -22,7 +22,7 @@ public class RegistrationController {
 
     private final EmailAvailabilityService emailAvailabilityService;
 
-    @Operation(summary = "")
+    @Operation(summary = "Создать нового пользователя")
     @PostMapping(value = "/new", consumes = APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> createUser(@RequestBody ConfirmRegDto confirmRegDto) {
 
