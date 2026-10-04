@@ -13,6 +13,7 @@ import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.service.iface.EmailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
@@ -39,6 +40,9 @@ public class UserSyncEventListener {
 
     private final EmailService emailService;
 
+    @Value("${app.founder-id}")
+    private long founderId;
+
     @Async("notificationExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleUserCreated(UserEvents.UserCreatedEvent event) {
@@ -56,6 +60,9 @@ public class UserSyncEventListener {
     @Async("notificationExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleUserUpdated(UserEvents.UserUpdatedEvent event) {
+
+        // чтобы я не попадал в ES
+        if (event.userId() == founderId) return;
 
         User user = userRepository.findById(event.userId())
                 .orElseThrow(() -> new UserNotFoundException("Не могу найти пользователя с ID " + event.userId()));

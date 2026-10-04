@@ -10,6 +10,7 @@ import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.EmailHolderType;
 import com.spandev.dating.enums.Gender;
 import com.spandev.dating.enums.Goal;
+import com.spandev.dating.events.GreetingMessageFromFounderEvent;
 import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.exception.email.EmailAlreadyInUseException;
 import com.spandev.dating.exception.email.InvalidEmailException;
@@ -133,6 +134,12 @@ public class RegisterServiceImpl implements RegisterService {
 
             // Удаляем reserved_user
             reservedUserRepository.delete(reservedUser);
+
+            // Отправляем приветственное письмо от основателя платформы
+            eventPublisher.publishEvent(
+                    new GreetingMessageFromFounderEvent()
+                            .setNewUser(newUser)
+            );
 
         } catch (DataIntegrityViolationException e) {
             log.warn("Race condition на confirm для emailHash: {}", emailHash);

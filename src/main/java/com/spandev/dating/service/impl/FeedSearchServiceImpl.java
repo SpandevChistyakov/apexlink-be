@@ -6,6 +6,7 @@ import com.spandev.dating.entity.GalleryUser;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.enums.*;
 import com.spandev.dating.repository.CityRepository;
+import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.search.IntegerRange;
 import com.spandev.dating.search.SearchFilters;
 import com.spandev.dating.search.UserSearchResponse;
@@ -42,6 +43,8 @@ public class FeedSearchServiceImpl implements FeedSearchService {
 
     private final CityRepository cityRepository;
 
+    private final UserRepository userRepository;
+
     @Override
     public UserSearchResponse feedSearch(User currentUser) {
 
@@ -49,7 +52,7 @@ public class FeedSearchServiceImpl implements FeedSearchService {
         List<UserGalleryDto> allUsers = new ArrayList<>();
         int targetSize = 12;
         int attempt = 0;
-        int maxAttempts = 7;
+        int maxAttempts = 4;
 
         SearchFilters filters = buildBaseFilters(currentUser);
         while (allUsers.size() < targetSize && attempt <= maxAttempts) {
@@ -231,12 +234,17 @@ public class FeedSearchServiceImpl implements FeedSearchService {
         }
 
         // Рост - добавляем только если ОБА значения заданы
-        if (minHeight != null && maxHeight != null) {
+        if (minHeight != null && maxHeight != null && (minHeight != 140 || maxHeight != 220)) {
             String heightRange = String.format("""
-                    {"range": {"height": {
-                        "gte": "%s",
-                        "lte": "%s"
-                    }}}
+                    {
+                        "bool": {
+                            "should": [
+                                {"range": {"height": {"gte": %s, "lte": %s}}},
+                                {"bool": {"must_not": {"exists": {"field": "height"}}}}
+                            ],
+                            "minimum_should_match": 1
+                        }
+                    }
                     """, minHeight, maxHeight);
             filters.add(heightRange);
         }
@@ -305,56 +313,65 @@ public class FeedSearchServiceImpl implements FeedSearchService {
 
     private SearchFilters softBaseFilters(User currentUser, SearchFilters filters, int attempt) {
 
+        User user = userRepository.findByIdWithSecondaryCities(currentUser.getId()).orElseThrow();
         switch (attempt) {
             case 0:
                 // Все фильтры: пол, возраст, город, цель, интересы, профессии, дети, животные, курение, алкоголь
                 return filters;
 
             case 1:
-                // Убираем: pets / цель / языки / город, расширяем до области
-                City mainCity = cityRepository.findByIdWithArea(currentUser.getMainCity().getId());
-                List<Integer> regions = List.of(Math.toIntExact(mainCity.getArea().getId()));
+                // Убираем: readinessStatuses, цель, pets, языки, город расширяем дополнительными городами
+                // или, если доп городов нет, то областью основного
+                List<Integer> allCities = new ArrayList<>();
+                allCities.add(Math.toIntExact(user.getMainCity().getId()));
+
+                if (!user.getSecondaryCities().isEmpty()) {
+                    List<Integer> secondaryIds = user.getSecondaryCities().stream()
+                            .map(e -> Math.toIntExact(e.getId()))
+                            .toList();
+                    allCities.addAll(secondaryIds);
+                }
+
+                filters.setCities(allCities);
+
                 filters
-                        .setCities(null)
-                        .setRegions(regions)
+                        .setReadinessStatuses(null)
                         .setGoal(9999)
                         .setPets(null)
                         .setLanguages(null);
                 return filters;
 
             case 2:
-                // Убираем: интересы, профессии
+                // Убираем: профессии, интересы. Город расширяем до области основного,
+                // если это не было сделано на прошлом шаге
+                if (!user.getSecondaryCities().isEmpty()) {
+
+                    City mainCity = cityRepository.findByIdWithArea(user.getMainCity().getId());
+                    List<Integer> regions = List.of(Math.toIntExact(mainCity.getArea().getId()));
+
+                    filters
+                            .setCities(null)
+                            .setRegions(regions);
+                }
                 filters
                         .setProfessions(null)
                         .setInterests(null);
                 return filters;
 
             case 3:
-                // Убираем: дети
-                filters.setChildren(null);
+                // Убираем: дети, курение, алкоголь
+                filters
+                        .setChildren(null)
+                        .setSmoking(null)
+                        .setAlcohol(null);
                 return filters;
 
             case 4:
-                // Убираем: курение
-                filters.setSmoking(null);
-                return filters;
-
-            case 5:
-                // Убираем: алкоголь
-                filters.setAlcohol(null);
-                return filters;
-
-            case 6:
-                // Убираем: онлайн
-                filters.setIsOnline(false);
-                return filters;
-
-            case 7:
-                // Расширяем возраст на ±2 года
+                // Расширяем возраст на ±3 года
                 int minAge = currentUser.getPartnerAgeFrom();
                 int maxAge = currentUser.getPartnerAgeTo();
-                int newMin = Math.max(18, minAge - 2);
-                int newMax = Math.min(99, maxAge + 2);
+                int newMin = Math.max(18, minAge - 3);
+                int newMax = Math.min(99, maxAge + 3);
                 filters.setAge(new IntegerRange().setMin(newMin).setMax(newMax));
                 return filters;
 
@@ -369,10 +386,6 @@ public class FeedSearchServiceImpl implements FeedSearchService {
         if (currentUser == null) return null;
 
         Gender gender = currentUser.getGender();
-
-        IntegerRange ageRange = new IntegerRange()
-                .setMin(currentUser.getPartnerAgeFrom())
-                .setMax(currentUser.getPartnerAgeTo());
 
         int minHeight;
         int maxHeight;
@@ -440,11 +453,16 @@ public class FeedSearchServiceImpl implements FeedSearchService {
             professions = currentUser.getProfessions().stream().map(Professions::getId).toList();
         }
 
+        int minAge = currentUser.getPartnerAgeFrom();
+        int maxAge = currentUser.getPartnerAgeTo();
+//        int newMin = Math.max(18, minAge - 3);
+//        int newMax = Math.min(99, maxAge + 3);
+
         return new SearchFilters()
                 .setGender(Gender.MALE.equals(gender) ? Gender.FEMALE.getId() : Gender.MALE.getId())
-                .setAge(ageRange)
+                .setAge(new IntegerRange().setMin(minAge).setMax(maxAge))
                 .setHeight(heightRange)
-                .setIsOnline(true)
+                .setIsOnline(null)
                 .setCities(mainCityId)
                 .setReadinessStatuses(readinessStatuses)
                 .setGoal(currentUser.getGoal().getId())
@@ -464,22 +482,20 @@ public class FeedSearchServiceImpl implements FeedSearchService {
         Children _3 = Children.POSSIBLE_IN_FUTURE;
         Children _4 = Children.HAS_AND_WANTS_MORE;
         Children _5 = Children.HAS_AND_DOES_NOT_WANT_MORE;
+        Children _6 = Children.NA;
 
         if (Children.NONE_AND_DOES_NOT_WANT.equals(children)) {
-
-            return Stream.of(_1, _2, _5).map(Children::getId).toList();
+            return Stream.of(_1, _2, _5, _6).map(Children::getId).toList();
         } else if (Children.NONE_AND_SEEKS_WITHOUT_CHILDREN.equals(children)) {
-
-            return Stream.of(_1, _2, _3).map(Children::getId).toList();
+            return Stream.of(_1, _2, _3, _6).map(Children::getId).toList();
         } else if (Children.POSSIBLE_IN_FUTURE.equals(children)) {
-
-            return Stream.of(_2, _3, _4).map(Children::getId).toList();
+            return Stream.of(_2, _3, _4, _6).map(Children::getId).toList();
         } else if (Children.HAS_AND_WANTS_MORE.equals(children)) {
-
-            return Stream.of(_3, _4).map(Children::getId).toList();
+            return Stream.of(_3, _4, _6).map(Children::getId).toList();
+        } else if (Children.HAS_AND_DOES_NOT_WANT_MORE.equals(children)) {
+            return Stream.of(_1, _5, _6).map(Children::getId).toList();
         } else {
-
-            return Stream.of(_1, _5).map(Children::getId).toList();
+            return List.of();
         }
     }
 
@@ -497,7 +513,7 @@ public class FeedSearchServiceImpl implements FeedSearchService {
             return Stream.of(_1, _2, _6).map(Pets::getId).toList();
         } else {
 
-            return Stream.of(_1, _3, _4, _5, _6).map(Pets::getId).toList();
+            return Stream.of(_1, _2, _3, _4, _5, _6).map(Pets::getId).toList();
         }
     }
 
@@ -508,16 +524,22 @@ public class FeedSearchServiceImpl implements FeedSearchService {
         Smoking _3 = Smoking.OCCASIONAL_SMOKER;
         Smoking _4 = Smoking.E_CIGARETTE_SMOKER;
         Smoking _5 = Smoking.REGULAR_SMOKER;
+        Smoking _6 = Smoking.NA;
 
         if (Smoking.ANTI_SMOKING.equals(smoking)) {
 
-            return Stream.of(_1, _2).map(Smoking::getId).toList();
+            return Stream.of(_1, _2, _6).map(Smoking::getId).toList();
         } else if (Smoking.NON_SMOKER_BUT_TOLERANT.equals(smoking)) {
 
-            return Stream.of(_1, _2, _3, _4, _5).map(Smoking::getId).toList();
+            return Stream.of(_1, _2, _3, _4, _5, _6).map(Smoking::getId).toList();
+        } else if (Smoking.OCCASIONAL_SMOKER.equals(smoking) ||
+                Smoking.E_CIGARETTE_SMOKER.equals(smoking) ||
+                Smoking.REGULAR_SMOKER.equals(smoking)) {
+
+            return Stream.of(_2, _3, _4, _5, _6).map(Smoking::getId).toList();
         } else {
 
-            return Stream.of(_2, _3, _4, _5).map(Smoking::getId).toList();
+            return Stream.of(_1, _2, _3, _4, _5, _6).map(Smoking::getId).toList();
         }
     }
 
@@ -526,16 +548,20 @@ public class FeedSearchServiceImpl implements FeedSearchService {
         Alcohol _1 = Alcohol.ANTI_ALCOHOL;
         Alcohol _2 = Alcohol.NON_DRINKER_BUT_TOLERANT;
         Alcohol _3 = Alcohol.OCCASIONAL_DRINKER;
+        Alcohol _4 = Alcohol.NA;
 
         if (Alcohol.ANTI_ALCOHOL.equals(alcohol)) {
 
-            return Stream.of(_1, _2).map(Alcohol::getId).toList();
+            return Stream.of(_1, _2, _4).map(Alcohol::getId).toList();
         } else if (Alcohol.NON_DRINKER_BUT_TOLERANT.equals(alcohol)) {
 
-            return Stream.of(_1, _2, _3).map(Alcohol::getId).toList();
+            return Stream.of(_1, _2, _3, _4).map(Alcohol::getId).toList();
+        } else if (Alcohol.OCCASIONAL_DRINKER.equals(alcohol)) {
+
+            return Stream.of(_2, _3, _4).map(Alcohol::getId).toList();
         } else {
 
-            return Stream.of(_2, _3).map(Alcohol::getId).toList();
+            return Stream.of(_1, _2, _3, _4).map(Alcohol::getId).toList();
         }
     }
 
@@ -553,32 +579,41 @@ public class FeedSearchServiceImpl implements FeedSearchService {
         ReadinessStatuses _10 = ReadinessStatuses.BOARDGAMES;
         ReadinessStatuses _11 = ReadinessStatuses.CONCERT;
         ReadinessStatuses _12 = ReadinessStatuses.FRIENDLY_MEETING;
+        ReadinessStatuses _13 = ReadinessStatuses.NA;
 
         List<Integer> resList = new ArrayList<>();
 
+        if (statuses.contains(_13)) {
+
+            List<Integer> list = Stream.of(_1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13)
+                    .map(ReadinessStatuses::getId).toList();
+            resList.addAll(list);
+            return resList;
+        }
+
         if (statuses.contains(_1) || statuses.contains(_2) || statuses.contains(_3) || statuses.contains(_12)) {
 
-            List<Integer> list = Stream.of(_1, _2, _3, _12).map(ReadinessStatuses::getId).toList();
+            List<Integer> list = Stream.of(_1, _2, _3, _12, _13).map(ReadinessStatuses::getId).toList();
             resList.addAll(list);
         }
         if (statuses.contains(_4) || statuses.contains(_5)) {
 
-            List<Integer> list = Stream.of(_4, _5).map(ReadinessStatuses::getId).toList();
+            List<Integer> list = Stream.of(_4, _5, _13).map(ReadinessStatuses::getId).toList();
             resList.addAll(list);
         }
         if (statuses.contains(_6) || statuses.contains(_9)) {
 
-            List<Integer> list = Stream.of(_6, _9).map(ReadinessStatuses::getId).toList();
+            List<Integer> list = Stream.of(_6, _9, _13).map(ReadinessStatuses::getId).toList();
             resList.addAll(list);
         }
         if (statuses.contains(_7) || statuses.contains(_8) || statuses.contains(_11)) {
 
-            List<Integer> list = Stream.of(_7, _8, _11).map(ReadinessStatuses::getId).toList();
+            List<Integer> list = Stream.of(_7, _8, _11, _13).map(ReadinessStatuses::getId).toList();
             resList.addAll(list);
         }
         if (statuses.contains(_10)) {
 
-            List<Integer> list = Stream.of(_10).map(ReadinessStatuses::getId).toList();
+            List<Integer> list = Stream.of(_10, _13).map(ReadinessStatuses::getId).toList();
             resList.addAll(list);
         }
 

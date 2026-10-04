@@ -10,6 +10,7 @@ import com.spandev.dating.search.UserSearchResponse;
 import com.spandev.dating.service.iface.UserSearchService;
 import com.spandev.dating.service.util.SearchUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -37,10 +38,13 @@ public class UserSearchServiceImpl implements UserSearchService {
 
     private final SearchUtil searchUtil;
 
+    @Value("${app.founder-id}")
+    private long founderId;
+
     @Override
     public UserSearchResponse search(SearchFilters filters, String cursor, int size, User currentUser) {
 
-        if (currentUser != null)
+        if (currentUser != null && currentUser.getId() != founderId)
             filters.setGender(currentUser.getGender().equals(Gender.MALE) ? 2 : 1);
 
         // Если пользователь не аутентифицирован или у него не указан рост, то фильтр по росту удаляем
@@ -123,8 +127,8 @@ public class UserSearchServiceImpl implements UserSearchService {
                 );
 
             } catch (Exception e) {
-                System.err.println("Error parsing cursor: " + cursor);
-                e.printStackTrace();
+//                System.err.println("Error parsing cursor: " + cursor);
+//                e.printStackTrace();
             }
         }
 
@@ -151,7 +155,7 @@ public class UserSearchServiceImpl implements UserSearchService {
         }
 
         // Простой курсор на основе lastActive последнего пользователя
-        UserGalleryDto lastUser = users.get(users.size() - 1);
+        UserGalleryDto lastUser = users.getLast();
         String cursor = String.valueOf(lastUser.getLastActiveEpochMs());
 
         System.out.println("Extracted cursor: " + cursor + " from user: " + lastUser.getName());

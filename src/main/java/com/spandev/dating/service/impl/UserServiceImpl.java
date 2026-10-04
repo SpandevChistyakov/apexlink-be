@@ -88,6 +88,9 @@ public class UserServiceImpl implements UserService {
     @Value("${permitted.professions.count}")
     private int permittedProfessionsCnt;
 
+    @Value("${app.founder-uuid}")
+    private UUID founderUuid;
+
     @Override
     public ResponseEntity<ServerResponse<UserProfileDto>> buildUserProfileDto(UUID profileOwnerUuid, User currentUser) {
 
@@ -125,7 +128,19 @@ public class UserServiceImpl implements UserService {
             resultDto.setPayload(new UserProfileDto().setUuid(profileOwnerUuid));
         }
 
+        if(founderUuid.equals(profileOwnerUuid)){
+
+            sanitizeData(userProfileDto);
+        }
+
         return new ResponseEntity<>(resultDto, status);
+    }
+
+    private void sanitizeData(UserProfileDto userProfileDto){
+
+        userProfileDto
+                .setAge(0)
+                .setGoal(0);
     }
 
     @Override

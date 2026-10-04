@@ -14,6 +14,7 @@ import com.spandev.dating.service.util.RedisHealthCheck;
 import com.spandev.dating.service.util.UserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +45,9 @@ public class ChatServiceImpl implements ChatService {
     private final RedisHealthCheck redisHealthCheck;
 
     private final ApplicationEventPublisher eventPublisher;
+
+    @Value("${app.founder-uuid}")
+    private UUID founderUuid;
 
     @Override
     public List<ChatPreview> getChatPreviewList(User currentUser, UUID currentChatId) {
@@ -112,6 +116,8 @@ public class ChatServiceImpl implements ChatService {
             } else {
                 thumbnailLink = urlProviderService.getThumbnailLinkCD(chatId);
             }
+
+            int age = founderUuid.equals(chatId) ? 0 : userUtil.getFullYears(birthDate);
             ChatPreview preview = new ChatPreview()
                     .setChatId(chatId)
                     .setUnreadCnt(unreadCnt)
@@ -121,7 +127,7 @@ public class ChatServiceImpl implements ChatService {
                                     .setUuid(chatId)
                                     .setGender(gender)
                                     .setFavorite(isFavorite)
-                                    .setAge(userUtil.getFullYears(birthDate))
+                                    .setAge(age)
                                     .setAvatarUrl(chatId != null ? thumbnailLink : null)
                                     .setLastActive(chatId != null ? userService.getLastActive(chatId) : null)
                     )
@@ -160,6 +166,7 @@ public class ChatServiceImpl implements ChatService {
             boolean isFavorite = favoriteRepository.isUserInFavorites(
                     currentUser.getUuidId(), currentChatId);
 
+            int age = founderUuid.equals(user.getUuidId()) ? 0 : userUtil.getFullYears(user.getBirthDate());
             ChatPreview newPreview = new ChatPreview()
                     .setChatId(currentChatId)
                     .setUnreadCnt(0)
@@ -169,7 +176,7 @@ public class ChatServiceImpl implements ChatService {
                                     .setUuid(user.getUuidId())
                                     .setGender(user.getGender().getId())
                                     .setFavorite(isFavorite)
-                                    .setAge(userUtil.getFullYears(user.getBirthDate()))
+                                    .setAge(age)
                                     .setAvatarUrl(urlProviderService.getThumbnailLink(currentChatId))
                                     .setLastActive(userService.getLastActive(currentChatId))
                     );

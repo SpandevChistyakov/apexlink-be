@@ -83,6 +83,8 @@ spring:
 # CUSTOM APP CONFIG
 # =======================================================
 app:
+  founder-id: 389
+  founder-uuid: 7540926c-c51d-409e-aeb4-d44cca70f885
   cors:
     allowed-origins: http://localhost:3000,http://127.0.0.1:3000,http://192.168.0.51:3000
 
