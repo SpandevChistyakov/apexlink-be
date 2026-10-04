@@ -47,6 +47,9 @@ public class UserSyncEventListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleUserCreated(UserEvents.UserCreatedEvent event) {
 
+        // чтобы я не попадал в ES
+        if (event.userId() == founderId) return;
+
         User user = userRepository.findById(event.userId())
                 .orElseThrow(() -> new UserNotFoundException("User not found: " + event.userId()));
 
