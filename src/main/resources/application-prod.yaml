@@ -66,7 +66,7 @@ server:
 # CUSTOM APP CONFIG
 # =======================================================
 app:
-  founder-id: 3
+  founder-id: 2
   founder-uuid: 917ebbe5-7efb-4412-908a-43a5ea65a017
   cors:
     allowed-origins: https://apexlink-beta.ru,https://www.apexlink-beta.ru
