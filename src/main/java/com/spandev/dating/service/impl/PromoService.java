@@ -1,6 +1,7 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.entity.Promo;
+import com.spandev.dating.exception.email.EmailAlreadyInUseException;
 import com.spandev.dating.repository.EmailAvailabilityRepository;
 import com.spandev.dating.repository.PromoRepository;
 import com.spandev.dating.service.util.DataEncryptionService;
@@ -46,6 +47,12 @@ public class PromoService {
     @Value("${server.http-scheme}")
     private String httpScheme;
 
+    @Transactional(readOnly = true)
+    public Long getTotalConfirmedInWishList(Long cityId) {
+
+        return promoRepository.countByCityIdAndConfirmedAtIsNotNull(cityId);
+    }
+
     @Transactional
     public void subscribe(String email) {
 
@@ -54,7 +61,7 @@ public class PromoService {
 
         if (promoRepository.existsByEmailHash(hash) || emailAvailabilityRepository.isEmailInUse(hash)) {
             log.info("Email занят или уже в списке");
-            return;
+            throw new EmailAlreadyInUseException();
         }
 
         byte[] iv = encryptionService.generateIv();

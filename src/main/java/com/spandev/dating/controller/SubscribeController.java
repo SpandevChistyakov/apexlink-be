@@ -47,6 +47,19 @@ public class SubscribeController {
                 .build();
     }
 
+    @GetMapping("/total-in-list/{cityId}")
+    public ResponseEntity<Long> getTotalInWishList(@PathVariable Long cityId) {
+
+        try {
+
+            Long totalInList = promoService.getTotalConfirmedInWishList(cityId);
+            return ResponseEntity.ok(totalInList);
+        } catch (Exception e) {
+
+            return ResponseEntity.ok(0L);
+        }
+    }
+
     public record SubscribeRequest(String email, boolean pdAgree) {
 
     }
