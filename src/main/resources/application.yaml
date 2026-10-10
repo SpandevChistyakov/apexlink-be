@@ -70,6 +70,11 @@ app:
   password-change-request-cleaner-cron: 0 0/15 * * * *
   user-restriction-cron: 0 0 0/2 * * *
 
+  admin:
+    secret: ${ADMIN_SECRET}
+    waitlist:
+      default-city-id: 530
+
   unisender:
     api-key: ${UNISENDER_API_KEY}
     list-id: ${UNISENDER_LIST_ID}
@@ -100,15 +105,15 @@ app:
     refresh-interval: 300
 
   # NOTIFICATIONS
-#  notifications:
-#    email:
-#      enabled: true
-#      from: ${EMAIL_FROM:noreply@apexlink.ru}
-#    push:
-#      enabled: false
-#    webhook:
-#      enabled: true
-#      url: ${WEBHOOK_URL:}
+  #  notifications:
+  #    email:
+  #      enabled: true
+  #      from: ${EMAIL_FROM:noreply@apexlink.ru}
+  #    push:
+  #      enabled: false
+  #    webhook:
+  #      enabled: true
+  #      url: ${WEBHOOK_URL:}
 
   # MONITORING
   monitoring:
