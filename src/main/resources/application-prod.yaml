@@ -59,7 +59,7 @@ spring:
 # =======================================================
 server:
   port: 8080
-  host: apexlink-beta.ru
+  host: apexlink.ru
   http-scheme: https
 
 # =======================================================
@@ -69,7 +69,7 @@ app:
   founder-id: 2
   founder-uuid: cf2885c3-ecc4-4fac-9199-7a8d44c94789
   cors:
-    allowed-origins: https://apexlink-beta.ru,https://www.apexlink-beta.ru
+    allowed-origins: https://apexlink.ru,https://www.apexlink.ru
 
   cookie:
     secure: true

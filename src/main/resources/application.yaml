@@ -92,7 +92,7 @@ app:
   notifications:
     email:
       enabled: true
-      from: ${EMAIL_FROM:noreply@apexlink-beta.ru}
+      from: ${EMAIL_FROM:noreply@apexlink.ru}
     push:
       enabled: false
     webhook:
