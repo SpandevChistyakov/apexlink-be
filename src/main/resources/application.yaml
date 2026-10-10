@@ -71,20 +71,21 @@ app:
   user-restriction-cron: 0 0 0/2 * * *
 
   admin:
-    secret: ${ADMIN_SECRET}
-    waitlist:
-      default-city-id: 530
+    secret: ${ADMIN_SECRET:1234567890}
+
+  waitlist:
+    default-city-id: 530
 
   unisender:
-    api-key: ${UNISENDER_API_KEY}
-    list-id: ${UNISENDER_LIST_ID}
-    sender-noreply: ${UNISENDER_SENDER_NOREPLY}
-    sender-noreply-name: ${UNISENDER_SENDER_NOREPLY_NAME}
-    sender-support: ${UNISENDER_SENDER_SUPPORT}
-    sender-support-name: ${UNISENDER_SENDER_SUPPORT_NAME}
-    sender-admin: ${UNISENDER_SENDER_ADMIN}
-    sender-admin-name: ${UNISENDER_SENDER_ADMIN_NAME}
-    base-url: ${UNISENDER_BASE_URL}
+    api-key: ${UNISENDER_API_KEY:}
+    list-id: ${UNISENDER_LIST_ID:2}
+    sender-noreply: ${UNISENDER_SENDER_NOREPLY:noreply@apexlink.ru}
+    sender-noreply-name: ${UNISENDER_SENDER_NOREPLY_NAME:ApexLink}
+    sender-support: ${UNISENDER_SENDER_SUPPORT:support@apexlink.ru}
+    sender-support-name: ${UNISENDER_SENDER_SUPPORT_NAME:Support}
+    sender-admin: ${UNISENDER_SENDER_ADMIN:admin@apexlink.ru}
+    sender-admin-name: ${UNISENDER_SENDER_ADMIN_NAME:Admin}
+    base-url: ${UNISENDER_BASE_URL:https://api.unisender.com/ru/api}
 
   # USER PROPERTIES
   user:
@@ -95,7 +96,7 @@ app:
   # PHOTOS
   photos:
     allowed-extensions: .jpg,.jpeg,.png,.webp
-    max-size-mb: 10
+    max-size-mb: 15
 
   # FEED
   feed:
