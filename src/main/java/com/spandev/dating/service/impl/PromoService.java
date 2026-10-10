@@ -68,7 +68,7 @@ public class PromoService {
 
         promo = promoRepository.save(promo);
 
-        String confirmLink = httpScheme + "://" + host + "/api/confirm-wishlist-email?token=" + promo.getConfirmToken();
+        String confirmLink = httpScheme + "://" + host + "/api/promo/confirm-wishlist-email?token=" + promo.getConfirmToken();
         String html = loadTemplate("waitlist-confirm.html")
                 .replace("{{confirmLink}}", confirmLink);
 

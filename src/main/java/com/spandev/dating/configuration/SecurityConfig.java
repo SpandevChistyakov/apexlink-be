@@ -60,7 +60,8 @@ public class SecurityConfig {
                                 "/api/secure/confirmRestore",
                                 "/api/secure/changePassword",
                                 "/api/secure/validateRestorePasswordToken",
-                                "/api/email/completeChange"
+                                "/api/email/completeChange",
+                                "/api/promo/**"
                         ).permitAll()
 
                         .requestMatchers(HttpMethod.GET,
@@ -68,7 +69,8 @@ public class SecurityConfig {
                                 "/allocation/**",
                                 "/api/util/filters",
                                 "/files/url/**",
-                                "/api/discovery/feed"
+                                "/api/discovery/feed",
+                                "/api/promo/**"
                         ).permitAll()
 
                         .requestMatchers(HttpMethod.DELETE,

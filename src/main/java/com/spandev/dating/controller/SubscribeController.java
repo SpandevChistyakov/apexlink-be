@@ -11,7 +11,7 @@ import java.util.UUID;
 
 @Slf4j
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/promo")
 @RequiredArgsConstructor
 public class SubscribeController {
 
