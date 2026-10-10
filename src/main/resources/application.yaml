@@ -100,15 +100,15 @@ app:
     refresh-interval: 300
 
   # NOTIFICATIONS
-  notifications:
-    email:
-      enabled: true
+#  notifications:
+#    email:
+#      enabled: true
 #      from: ${EMAIL_FROM:noreply@apexlink.ru}
-    push:
-      enabled: false
-    webhook:
-      enabled: true
-      url: ${WEBHOOK_URL:}
+#    push:
+#      enabled: false
+#    webhook:
+#      enabled: true
+#      url: ${WEBHOOK_URL:}
 
   # MONITORING
   monitoring:
