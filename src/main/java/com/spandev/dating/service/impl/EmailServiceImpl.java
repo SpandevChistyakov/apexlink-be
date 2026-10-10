@@ -2,13 +2,12 @@ package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.staffUser.StaffUserDto;
 import com.spandev.dating.service.iface.EmailService;
+import com.spandev.dating.service.util.UnisenderClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -19,12 +18,9 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class EmailServiceImpl implements EmailService {
 
-    private final JavaMailSender mailSender;
+    private final UnisenderClient unisenderClient;
 
     private final ResourceLoader resourceLoader;
-
-    @Value("${app.notifications.email.from}")
-    private String fromEmail;
 
     @Value("${server.host}")
     private String host;
@@ -148,17 +144,9 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 
-    private void sendEmail(String to, String subject, String htmlContent) throws jakarta.mail.MessagingException {
+    private void sendEmail(String to, String subject, String htmlContent) {
 
-        var message = mailSender.createMimeMessage();
-        var helper = new MimeMessageHelper(message, true, "UTF-8");
-
-        helper.setFrom(fromEmail);
-        helper.setTo(to);
-        helper.setSubject(subject);
-        helper.setText(htmlContent, true);
-
-        mailSender.send(message);
+        unisenderClient.sendFromNoreply(to, subject, htmlContent);
     }
 
     private String loadEmailTemplate(String templateName) throws IOException {

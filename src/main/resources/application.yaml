@@ -70,6 +70,17 @@ app:
   password-change-request-cleaner-cron: 0 0/15 * * * *
   user-restriction-cron: 0 0 0/2 * * *
 
+  unisender:
+    api-key: ${UNISENDER_API_KEY}
+    list-id: ${UNISENDER_LIST_ID}
+    sender-noreply: ${UNISENDER_SENDER_NOREPLY}
+    sender-noreply-name: ${UNISENDER_SENDER_NOREPLY_NAME}
+    sender-support: ${UNISENDER_SENDER_SUPPORT}
+    sender-support-name: ${UNISENDER_SENDER_SUPPORT_NAME}
+    sender-admin: ${UNISENDER_SENDER_ADMIN}
+    sender-admin-name: ${UNISENDER_SENDER_ADMIN_NAME}
+    base-url: ${UNISENDER_BASE_URL}
+
   # USER PROPERTIES
   user:
     max-photos: 6
@@ -92,7 +103,7 @@ app:
   notifications:
     email:
       enabled: true
-      from: ${EMAIL_FROM:noreply@apexlink.ru}
+#      from: ${EMAIL_FROM:noreply@apexlink.ru}
     push:
       enabled: false
     webhook:
