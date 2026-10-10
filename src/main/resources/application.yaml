@@ -42,6 +42,8 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/master.yaml
     enabled: true
+    liquibase-schema: v1
+    default-schema: v1
 
   # MULTIPART
   servlet:
