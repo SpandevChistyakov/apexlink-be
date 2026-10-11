@@ -55,7 +55,7 @@ server:
 # =======================================================
 app:
   founder-id: 2
-  founder-uuid: a0cb4d5f-573d-48e3-808b-5841ecc1a9ba
+  founder-uuid: 123d8f65-fcb3-4763-ad74-2e7a259a4c28
   cors:
     allowed-origins: https://apexlink.ru,https://www.apexlink.ru
 
