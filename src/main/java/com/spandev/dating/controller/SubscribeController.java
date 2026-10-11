@@ -24,11 +24,7 @@ public class SubscribeController {
             return ResponseEntity.badRequest().build();
         }
 
-        try {
-            promoService.subscribe(request.email());
-        } catch (Exception e) {
-            log.error("Ошибка подписки", e);
-        }
+        promoService.subscribe(request.email());
 
         return ResponseEntity.ok().build();
     }
