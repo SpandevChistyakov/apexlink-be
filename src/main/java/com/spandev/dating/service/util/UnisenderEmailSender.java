@@ -1,8 +1,10 @@
 package com.spandev.dating.service.util;
 
 import com.spandev.dating.configuration.UnisenderProperties;
+import com.spandev.dating.service.iface.EmailSender;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -15,7 +17,8 @@ import org.springframework.web.client.RestTemplate;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class UnisenderClient {
+@ConditionalOnProperty(name="app.email.provider", havingValue="unisender", matchIfMissing=true)
+public class UnisenderEmailSender implements EmailSender {
 
     private final RestTemplate restTemplate;
 

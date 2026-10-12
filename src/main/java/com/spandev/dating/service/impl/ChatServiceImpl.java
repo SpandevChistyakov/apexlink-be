@@ -111,10 +111,16 @@ public class ChatServiceImpl implements ChatService {
                     favoriteRepository.isUserInFavorites(currentUser.getUuidId(), chatId);
 
             String thumbnailLink;
-            if (redisAlive) {
-                thumbnailLink = urlProviderService.getThumbnailLink(chatId);
+            if (founderUuid.equals(currentUser.getUuidId())) {
+
+                thumbnailLink = null;
             } else {
-                thumbnailLink = urlProviderService.getThumbnailLinkCD(chatId);
+
+                if (redisAlive) {
+                    thumbnailLink = urlProviderService.getThumbnailLink(chatId);
+                } else {
+                    thumbnailLink = urlProviderService.getThumbnailLinkCD(chatId);
+                }
             }
 
             int age = founderUuid.equals(chatId) ? 0 : userUtil.getFullYears(birthDate);

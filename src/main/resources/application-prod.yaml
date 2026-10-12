@@ -59,6 +59,9 @@ app:
   cors:
     allowed-origins: https://apexlink.ru,https://www.apexlink.ru
 
+  email:
+    provider: unisender
+
   cookie:
     secure: true
     same-site: Lax

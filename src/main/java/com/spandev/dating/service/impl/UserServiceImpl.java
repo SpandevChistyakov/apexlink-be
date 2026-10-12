@@ -92,6 +92,17 @@ public class UserServiceImpl implements UserService {
     private UUID founderUuid;
 
     @Override
+    public ResponseEntity<ServerResponse<UserProfileDto>> buildUserProfileDtoForFounder(UUID profileOwnerUuid, User currentUser) {
+
+        HttpStatus status = HttpStatus.OK;
+        ServerResponse<UserProfileDto> resultDto = new ServerResponse<UserProfileDto>().setStatus(Status.SUCCESS);
+        UserProfileDto userProfileDto = util.getUserProfileDto(profileOwnerUuid, currentUser);
+        util.userNotBlockedMeFlow(currentUser, userProfileDto, profileOwnerUuid, resultDto);
+
+        return new ResponseEntity<>(resultDto, status);
+    }
+
+    @Override
     public ResponseEntity<ServerResponse<UserProfileDto>> buildUserProfileDto(UUID profileOwnerUuid, User currentUser) {
 
         HttpStatus status = HttpStatus.OK;

@@ -4,9 +4,9 @@ import com.spandev.dating.entity.Promo;
 import com.spandev.dating.exception.email.EmailAlreadyInUseException;
 import com.spandev.dating.repository.EmailAvailabilityRepository;
 import com.spandev.dating.repository.PromoRepository;
+import com.spandev.dating.service.iface.EmailSender;
 import com.spandev.dating.service.util.DataEncryptionService;
 import com.spandev.dating.service.util.HmacUtil;
-import com.spandev.dating.service.util.UnisenderClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,7 +34,7 @@ public class PromoService {
 
     private final EmailAvailabilityRepository emailAvailabilityRepository;
 
-    private final UnisenderClient unisenderClient;
+    private final EmailSender emailSender;
 
     private final ResourceLoader resourceLoader;
 
@@ -79,7 +79,7 @@ public class PromoService {
         String html = loadTemplate("waitlist-confirm.html")
                 .replace("{{confirmLink}}", confirmLink);
 
-        unisenderClient.sendFromNoreply(normalized, "Подтверди подписку на ApexLink", html);
+        emailSender.sendFromNoreply(normalized, "Подтверди подписку на ApexLink", html);
 
         log.info("Подписка создана: {}", normalized);
     }
@@ -112,7 +112,7 @@ public class PromoService {
                 String html = loadTemplate("waitlist-invite.html")
                         .replace("{{inviteLink}}", inviteLink);
 
-                unisenderClient.sendFromNoreply(email, "ApexLink открывается", html);
+                emailSender.sendFromNoreply(email, "ApexLink открывается", html);
                 promo.setInvitedAt(Instant.now());
                 sent++;
             } catch (Exception e) {

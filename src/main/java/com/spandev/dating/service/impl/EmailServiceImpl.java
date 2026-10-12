@@ -1,8 +1,8 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.dto.staffUser.StaffUserDto;
+import com.spandev.dating.service.iface.EmailSender;
 import com.spandev.dating.service.iface.EmailService;
-import com.spandev.dating.service.util.UnisenderClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,7 +18,7 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class EmailServiceImpl implements EmailService {
 
-    private final UnisenderClient unisenderClient;
+    private final EmailSender emailSender;
 
     private final ResourceLoader resourceLoader;
 
@@ -146,7 +146,7 @@ public class EmailServiceImpl implements EmailService {
 
     private void sendEmail(String to, String subject, String htmlContent) {
 
-        unisenderClient.sendFromNoreply(to, subject, htmlContent);
+        emailSender.sendFromNoreply(to, subject, htmlContent);
     }
 
     private String loadEmailTemplate(String templateName) throws IOException {
