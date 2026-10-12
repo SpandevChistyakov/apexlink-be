@@ -32,7 +32,7 @@ public class UserUtilService {
                 .setUuidId(dto.getUuidId())
                 .setPartnerAgeFrom(MIN_AGE)
                 .setPartnerAgeTo(MAX_AGE)
-                .setPremium(Instant.now().plus(7, ChronoUnit.DAYS))
+                .setPremium(Instant.now().plus(1000, ChronoUnit.DAYS))
                 .setAccessType(AccessType.APP_USER)
                 .setIncognito(false)
                 .setVerified(false)
