@@ -16,7 +16,7 @@ public class PasswordUtil {
         String upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         String lower = "abcdefghijklmnopqrstuvwxyz";
         String digits = "0123456789";
-        String special = "!@#$%^&*";
+        String special = "!-_+=";
         String allChars = upper + lower + digits + special;
 
         SecureRandom random = new SecureRandom();
