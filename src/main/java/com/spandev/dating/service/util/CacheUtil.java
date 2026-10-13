@@ -11,7 +11,7 @@ import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.repository.MessageReactionRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
-import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.S3StorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,7 +35,7 @@ import static com.spandev.dating.constant.RedisKey.*;
 @RequiredArgsConstructor
 public class CacheUtil {
 
-    private final MinioService minioService;
+    private final S3StorageService storageService;
 
     private final RedisTemplateRecoveryRepository recoveryRepository;
 
@@ -94,7 +94,7 @@ public class CacheUtil {
         String fileName = size.getName() + extension;
         String objectName = rootDir + "/" + photo.getDir() + "/" + fileName;
 
-        return minioService.generatePresignedUrl(userPhotosBucket, objectName, expirySeconds);
+        return storageService.generatePresignedUrl(userPhotosBucket, objectName, expirySeconds);
     }
 
     public String genGalleryUrl(UUID userUuid, String dir, PhotoSize size, int expirySeconds) {
@@ -103,7 +103,7 @@ public class CacheUtil {
         String fileName = size.getName() + "webp";
         String objectName = rootDir + "/" + dir + "/" + fileName;
 
-        return minioService.generatePresignedUrl(userPhotosBucket, objectName, expirySeconds);
+        return storageService.generatePresignedUrl(userPhotosBucket, objectName, expirySeconds);
     }
 
     public void saveViewStatsToRedis(UUID userUuid, ViewStatsDto stats) {

@@ -11,23 +11,25 @@ CREATE TABLE v1.user_photos
     id                 BIGINT PRIMARY KEY                DEFAULT nextval('v1.user_photos_seq'::regclass),
     user_id            BIGINT                   NOT NULL,
     dir                VARCHAR(64)              NOT NULL,
+    s3_key             VARCHAR(255),                                -- папка: rootDir/photoId
     extension          VARCHAR(10),
-    photo_hash         VARCHAR(64)              NOT NULL UNIQUE,
+    photo_hash         VARCHAR(64) UNIQUE,                          -- nullable: хэш считается асинхронно
     uploaded_at        TIMESTAMP WITH TIME ZONE NOT NULL,
     is_avatar          BOOLEAN                  NOT NULL,
     description        VARCHAR(50),
-    ai_verdict         INTEGER,                                         -- 1(clean), 2(suspicious), 3(rejected)
-    ai_score           DECIMAL(4, 3),                                   -- 0.000–1.000
+    status             INTEGER                  NOT NULL DEFAULT 4, -- 1 = UPLOADING; 2 = UPLOADED; 3 = PROCESSING; 4 = PROCESSED; 5 = FAILED
+    ai_verdict         INTEGER,
+    ai_score           DECIMAL(4, 3),
     ai_checked_at      TIMESTAMP WITH TIME ZONE,
-    human_verdict      INTEGER,                                         -- 1(approved), 2(rejected)
+    human_verdict      INTEGER,
     human_checked_at   TIMESTAMP WITH TIME ZONE,
     human_moderator_id BIGINT,
     locked_by          BIGINT,
     locked_at          TIMESTAMP WITH TIME ZONE,
-    appeal_status      INTEGER,                                         -- 1(pending), 2(resolved)
-    final_status       INTEGER                  NOT NULL,               -- 1(approved), 2(pending), 3(rejected)
-    verified           BOOLEAN                  NOT NULL DEFAULT FALSE, -- статус верификации фото
-    for_verification   BOOLEAN                  NOT NULL DEFAULT FALSE  -- подходит ли фото для верификации
+    appeal_status      INTEGER,
+    final_status       INTEGER                  NOT NULL,
+    verified           BOOLEAN                  NOT NULL DEFAULT FALSE,
+    for_verification   BOOLEAN                  NOT NULL DEFAULT FALSE
 );
 
 ALTER TABLE v1.user_photos
@@ -44,5 +46,6 @@ CREATE INDEX user_photos_user_idx ON v1.user_photos (user_id);
 CREATE INDEX user_photos_final_status_idx ON v1.user_photos (final_status);
 CREATE INDEX user_photos_verified_idx ON v1.user_photos (verified);
 CREATE INDEX user_photos_pending_human_idx ON v1.user_photos (ai_verdict, human_verdict) WHERE ai_verdict = 2 AND human_verdict IS NULL;
+CREATE INDEX idx_user_photos_status ON v1.user_photos (status);
 
 /*--------------------------------------------------------------------------------------------------------------------*/

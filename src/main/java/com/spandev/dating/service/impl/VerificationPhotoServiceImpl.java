@@ -1,6 +1,6 @@
 package com.spandev.dating.service.impl;
 
-import com.spandev.dating.dto.MinioTransferDto;
+import com.spandev.dating.dto.S3TransferDto;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserVerificationPhoto;
 import com.spandev.dating.events.NewVerificationPhotoEvent;
@@ -10,7 +10,7 @@ import com.spandev.dating.exception.photo.PhotoAlreadyExistsException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.VerificationPhotoRepository;
-import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.S3StorageService;
 import com.spandev.dating.service.iface.VerificationPhotoService;
 import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.UtilService;
@@ -47,7 +47,7 @@ public class VerificationPhotoServiceImpl implements VerificationPhotoService {
 
     private final UtilService utilService;
 
-    private final MinioService minioService;
+    private final S3StorageService storageService;
 
     private final ApplicationEventPublisher eventPublisher;
 
@@ -97,14 +97,14 @@ public class VerificationPhotoServiceImpl implements VerificationPhotoService {
     private void uploadToMinio(MultipartFile multipartFile, String rootDir, UUID userUuid) {
 
         String webpExtension = "." + WEBP;
-        MinioTransferDto dto = new MinioTransferDto()
+        S3TransferDto dto = new S3TransferDto()
                 .setFileData(utilService.getBytes(multipartFile))
                 .setExtension(webpExtension)
                 .setPath(rootDir + "/")
                 .setFileName("verification_" + userUuid + webpExtension)
                 .setBucket(minioVerificationPhotosBucket);
 
-        minioService.uploadFile(dto);
+        storageService.uploadFile(dto);
     }
 
     private void validateImage(MultipartFile file) throws IOException {

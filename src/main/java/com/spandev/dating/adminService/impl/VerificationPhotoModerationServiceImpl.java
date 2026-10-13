@@ -10,7 +10,7 @@ import com.spandev.dating.enums.NotificationType;
 import com.spandev.dating.events.PendingPhotosCountChangedEvent;
 import com.spandev.dating.events.UpdatePhotoVerificationStatusEvent;
 import com.spandev.dating.repository.VerificationPhotoRepository;
-import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.S3StorageService;
 import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.Status;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +33,7 @@ public class VerificationPhotoModerationServiceImpl implements VerificationPhoto
 
     private final VerificationPhotoRepository verificationPhotoRepository;
 
-    private final MinioService minioService;
+    private final S3StorageService storageService;
 
     private final HmacUtil hmacUtil;
 
@@ -62,7 +62,7 @@ public class VerificationPhotoModerationServiceImpl implements VerificationPhoto
 
         String rootDir = hmacUtil.sha256(String.valueOf(user.getUuidId()));
         String obj = rootDir + "/verification_" + user.getUuidId() + "." + WEBP;
-        String urlToModerate = minioService.generatePresignedUrl(userPhotosBucket, obj, urlTtl);
+        String urlToModerate = storageService.generatePresignedUrl(userPhotosBucket, obj, urlTtl);
 
         PendingItemDto dto = new PendingItemDto()
                 .setModerationId(photo.getId())

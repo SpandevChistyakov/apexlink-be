@@ -7,7 +7,7 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-public class MinioTransferDto {
+public class S3TransferDto {
 
     private byte[] fileData;
 

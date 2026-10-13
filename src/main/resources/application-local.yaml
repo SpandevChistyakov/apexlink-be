@@ -83,8 +83,8 @@ spring:
 # CUSTOM APP CONFIG
 # =======================================================
 app:
-  founder-id: 3
-  founder-uuid: 9159f4b4-6e54-4876-846f-5f3a8943e2f4
+  founder-id: 2
+  founder-uuid: 04d3be89-91b8-4530-8369-152afb3f0259
   cors:
     allowed-origins: http://localhost:3000,http://127.0.0.1:3000,http://192.168.0.51:3000
 
@@ -98,6 +98,7 @@ app:
     endpoint: http://192.168.0.51:9000
     access.key: minio
     secret.key: minio123
+    region: ru-6
     user.photos.bucket: user-photos
     user.verification_photos.bucket: user-verification-photos
     user.videos.bucket: user-videos

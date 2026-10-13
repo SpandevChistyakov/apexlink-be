@@ -69,6 +69,7 @@ app:
   minio:
     endpoint: ${MINIO_ENDPOINT}
     access.key: ${MINIO_ACCESS_KEY}
+    region: ru-6
     secret.key: ${MINIO_SECRET_KEY}
     user.photos.bucket: ${MINIO_BUCKET_PHOTOS}
     user.verification_photos.bucket: ${MINIO_BUCKET_VERIFICATION}
@@ -116,6 +117,9 @@ kafka:
       partitions: 3
       replication: 3
     chat-message-events:
+      partitions: 3
+      replication: 3
+    photo-events:
       partitions: 3
       replication: 3
 

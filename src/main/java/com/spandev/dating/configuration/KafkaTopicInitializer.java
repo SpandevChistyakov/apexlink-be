@@ -28,6 +28,12 @@ public class KafkaTopicInitializer {
     @Value("${kafka.topics.chat-message-events.replication:1}")
     private short chatMessageEventsReplication;
 
+    @Value("${kafka.topics.photo-events.partitions:1}")
+    private int photoEventsPartitions;
+
+    @Value("${kafka.topics.photo-events.replication:1}")
+    private short photoEventsReplication;
+
     @Bean
     public NewTopic userEventsTopic() {
 
@@ -44,5 +50,10 @@ public class KafkaTopicInitializer {
     public NewTopic chatMessageEventsTopic() {
 
         return new NewTopic(CHAT_MESSAGE_EVENTS_TOPIC, chatMessageEventsPartitions, chatMessageEventsReplication);
+    }
+
+    @Bean
+    public NewTopic photoEventsTopic() {
+        return new NewTopic(PHOTO_EVENTS_TOPIC, photoEventsPartitions, photoEventsReplication);
     }
 }

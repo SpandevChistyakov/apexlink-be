@@ -1,9 +1,9 @@
 package com.spandev.dating.service.impl;
 
 import com.spandev.dating.adminService.iface.PhotoDescriptionModerationService;
-import com.spandev.dating.dto.MinioTransferDto;
 import com.spandev.dating.dto.PhotoDescriptionDto;
 import com.spandev.dating.dto.ProcessPhotoDto;
+import com.spandev.dating.dto.S3TransferDto;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.dto.moderation.photoDescription.DescriptionResult;
 import com.spandev.dating.entity.User;
@@ -15,7 +15,7 @@ import com.spandev.dating.exception.photo.PhotoNotFoundException;
 import com.spandev.dating.exception.user.UserNotFoundException;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.S3StorageService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserPhotoService;
 import com.spandev.dating.service.util.HmacUtil;
@@ -50,7 +50,7 @@ public class UserPhotoServiceImpl implements UserPhotoService {
 
     private final PersonalDataValidator validator;
 
-    private final MinioService minioService;
+    private final S3StorageService storageService;
 
     private final HmacUtil hmacUtil;
 
@@ -143,15 +143,18 @@ public class UserPhotoServiceImpl implements UserPhotoService {
 
     private void deletePhotoFromMinio(UserPhoto photo) {
 
-        UUID userUuid = photo.getUser().getUuidId();
-        String rootDir = hmacUtil.sha256(String.valueOf(userUuid));
-        String path = rootDir + "/" + photo.getDir();
+        String path = photo.getS3Key();
+        if (path == null || path.isBlank()) {
+            UUID userUuid = photo.getUser().getUuidId();
+            String rootDir = hmacUtil.sha256(String.valueOf(userUuid));
+            path = rootDir + "/" + photo.getDir();
+        }
 
-        MinioTransferDto dto = new MinioTransferDto()
+        S3TransferDto dto = new S3TransferDto()
                 .setBucket(photoBucket)
                 .setPath(path);
 
-        minioService.deletePhoto(dto);
+        storageService.deletePhoto(dto);
     }
 
     @Override

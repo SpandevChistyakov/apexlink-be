@@ -5,6 +5,7 @@ import com.spandev.dating.entity.PhotoDescriptionModeration;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.enums.PhotoSize;
+import com.spandev.dating.enums.PhotoStatus;
 import com.spandev.dating.enums.moderation.AppealStatus;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
 import com.spandev.dating.exception.photo.PhotoNotFoundException;
@@ -16,7 +17,7 @@ import com.spandev.dating.repository.PhotoDescriptionModerationRepository;
 import com.spandev.dating.repository.RedisTemplateRecoveryRepository;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
-import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.S3StorageService;
 import com.spandev.dating.service.iface.UrlProviderService;
 import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.HmacUtil;
@@ -43,7 +44,7 @@ import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
 @RequiredArgsConstructor
 public class UrlProviderServiceImpl implements UrlProviderService {
 
-    private final MinioService minioService;
+    private final S3StorageService storageService;
 
     private final UserPhotoRepository photoRepository;
 
@@ -197,7 +198,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
         String headerAvaName = PhotoSize.AVATAR_HD_2X.getName() + avatar.getExtension();
         String rootDir = hmacUtil.sha256(String.valueOf(currentUser.getUuidId()));
         String obj = rootDir + "/" + avatar.getDir() + "/" + headerAvaName;
-        String headerAvaUrl2x = minioService.generatePresignedUrl(userPhotosBucket, obj, urlTtl);
+        String headerAvaUrl2x = storageService.generatePresignedUrl(userPhotosBucket, obj, urlTtl);
 
         ServerResponse<String> response = new ServerResponse<String>().setPayload(headerAvaUrl2x).setStatus(Status.SUCCESS);
         return new ResponseEntity<>(response, HttpStatus.OK);
@@ -234,39 +235,32 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
         for (UserPhoto photo : userPhotoList) {
 
-            Map<String, String> photoMap = new HashMap<>();
-
-            String thumbnailUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_2X, urlTtl);
-            String thumbnailUrl3x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_3X, urlTtl);
-
-            String viewUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.VIEW_2X, urlTtl);
-            String viewUrl3x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.VIEW_3X, urlTtl);
-
-            if (user.getAvatar().equals(photo.getDir())) {
-
-                String notMyProfileDt2xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.USER_PROFILE_DT_2X, urlTtl);
-                String notMyProfileDt3xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.USER_PROFILE_DT_3X, urlTtl);
-
-                String myProfileDt2xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.MY_PROFILE_DT_2X, urlTtl);
-                String myProfileDt3xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.MY_PROFILE_DT_3X, urlTtl);
-
-                photoMap.put("nmp2x", notMyProfileDt2xUrl);
-                photoMap.put("nmp3x", notMyProfileDt3xUrl);
-
-                photoMap.put("mp2x", myProfileDt2xUrl);
-                photoMap.put("mp3x", myProfileDt3xUrl);
+            // Фото ещё не обработано → отдаём только presigned GET на origin (или placeholder)
+            if (photo.getStatus() != null && photo.getStatus() != PhotoStatus.PROCESSED) {
+                addProcessingPhoto(photos, user, photo);
+                continue;
             }
 
-            String photoAppealAllowed = appealAllowed(
-                    photo.getFinalStatus(),
-                    photo.getAppealStatus()
-            );
+            Map<String, String> photoMap = new HashMap<>();
+
+            // Только 2x-варианты — 3x не генерируются на бэке
+            String thumbnailUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_2X, urlTtl);
+            String viewUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.VIEW_2X, urlTtl);
+
+            if (user.getAvatar().equals(photo.getDir())) {
+                String notMyProfileDt2xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.USER_PROFILE_DT_2X, urlTtl);
+                String myProfileDt2xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.MY_PROFILE_DT_2X, urlTtl);
+
+                photoMap.put("nmp2x", notMyProfileDt2xUrl);
+                photoMap.put("mp2x", myProfileDt2xUrl);
+            }
+
+            String photoAppealAllowed = appealAllowed(photo.getFinalStatus(), photo.getAppealStatus());
             photoMap.put("photoModerationStatus", photo.getFinalStatus().getId().toString());
             photoMap.put("photoAppealAllowed", photoAppealAllowed);
 
             PhotoDescriptionModeration descModeration = moderationByPhotoId.get(photo.getId());
             if (descModeration != null) {
-
                 String descriptionAppealAllowed = appealAllowed(
                         descModeration.getFinalStatus(),
                         descModeration.getAppealStatus()
@@ -277,12 +271,28 @@ public class UrlProviderServiceImpl implements UrlProviderService {
             }
 
             photoMap.put("t2x", thumbnailUrl2x);
-            photoMap.put("t3x", thumbnailUrl3x);
             photoMap.put("v2x", viewUrl2x);
-            photoMap.put("v3x", viewUrl3x);
             photoMap.put("ava", user.getAvatar().equals(photo.getDir()) ? "y" : "n");
             photos.put(String.valueOf(photo.getId()), photoMap);
         }
+    }
+
+    /**
+     * Фото в статусе UPLOADING/UPLOADED/PROCESSING/FAILED — отдаём presigned URL на origin,
+     * чтобы фронт мог показать хоть что-то вместо placeholder'а.
+     */
+    private void addProcessingPhoto(Map<String, Map<String, String>> photos, User user, UserPhoto photo) {
+        Map<String, String> photoMap = new HashMap<>();
+
+        // presigned на origin.webp
+        String originUrl = cacheUtil.generatePhotoUrl(user.getUuidId(), photo, PhotoSize.ORIGIN, urlTtl);
+
+        photoMap.put("t2x", originUrl);
+        photoMap.put("v2x", originUrl);
+        photoMap.put("ava", "n");
+        photoMap.put("photoModerationStatus", "2"); // PENDING
+        photoMap.put("processing", "true");         // флаг для фронта
+        photos.put(String.valueOf(photo.getId()), photoMap);
     }
 
     private void cutoutDataIfNotOwner(boolean notOwner, UserPhotoUrl urls) {

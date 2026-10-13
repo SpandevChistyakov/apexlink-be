@@ -93,4 +93,11 @@ public final class Constants {
     public static final String CHANGE_EMAIL_NOTIFICATION_TO_OLD_EMAIL = "ChangeEmailNotificationToOldMail";
     public static final String CHANGE_PASSWORD_REQUEST = "ChangePasswordRequest";
 
+    // ==================== KAFKA TOPICS ====================
+    public static final String PHOTO_EVENTS_TOPIC = "photo-events-topic";
+
+    // ==================== PHOTO EVENTS ====================
+    public static final String PHOTO_UPLOADED_EVENT = "photo-uploaded-event";
+    public static final String PHOTO_PROCESSED_EVENT = "photo-processed-event";
+
 }

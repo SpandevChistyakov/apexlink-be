@@ -1,21 +1,18 @@
 package com.spandev.dating.controller;
 
-import com.spandev.dating.dto.FileUploadRequest;
 import com.spandev.dating.dto.ServerResponse;
 import com.spandev.dating.entity.User;
 import com.spandev.dating.model.UserPhotoUrl;
-import com.spandev.dating.service.util.Status;
-import com.spandev.dating.service.iface.FileService;
 import com.spandev.dating.service.iface.UrlProviderService;
 import io.swagger.v3.oas.annotations.Operation;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
@@ -25,36 +22,36 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class FileController {
 
-    private final FileService fileService;
+//    private final FileService fileService;
 
     private final UrlProviderService urlProviderService;
 
-    @PostMapping("/upload")
-    @Operation(description = "Загрузка фото")
-    public ResponseEntity<ServerResponse<Void>> uploadPic(
-            @Valid @ModelAttribute FileUploadRequest request,
-            BindingResult bindingResult,
-            @AuthenticationPrincipal User currentUser) {
-
-        ServerResponse<Void> response;
-        HttpStatus status = HttpStatus.OK;
-
-        log.info("Загружается файл: {}, описание: {}",
-                request.getUserPic() != null ? request.getUserPic().getOriginalFilename() : "null",
-                request.getDescription());
-
-        if (bindingResult.hasErrors()) {
-
-            log.error("Ошибки валидации: {}", bindingResult.getAllErrors());
-            response = new ServerResponse<Void>().setStatus(Status.DATA_VALIDATION_ERROR);
-            status = HttpStatus.BAD_REQUEST;
-        } else {
-
-            response = fileService.uploadFile(request, currentUser);
-        }
-
-        return new ResponseEntity<>(response, status);
-    }
+//    @PostMapping("/upload")
+//    @Operation(description = "Загрузка фото")
+//    public ResponseEntity<ServerResponse<Void>> uploadPic(
+//            @Valid @ModelAttribute FileUploadRequest request,
+//            BindingResult bindingResult,
+//            @AuthenticationPrincipal User currentUser) {
+//
+//        ServerResponse<Void> response;
+//        HttpStatus status = HttpStatus.OK;
+//
+//        log.info("Загружается файл: {}, описание: {}",
+//                request.getUserPic() != null ? request.getUserPic().getOriginalFilename() : "null",
+//                request.getDescription());
+//
+//        if (bindingResult.hasErrors()) {
+//
+//            log.error("Ошибки валидации: {}", bindingResult.getAllErrors());
+//            response = new ServerResponse<Void>().setStatus(Status.DATA_VALIDATION_ERROR);
+//            status = HttpStatus.BAD_REQUEST;
+//        } else {
+//
+//            response = fileService.uploadFile(request, currentUser);
+//        }
+//
+//        return new ResponseEntity<>(response, status);
+//    }
 
     @GetMapping("/url/{userUuid}/{breakPoint}")
     @Operation(description = "Получить ссылки на фото профиля")

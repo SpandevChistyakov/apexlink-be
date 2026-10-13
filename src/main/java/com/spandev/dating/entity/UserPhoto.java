@@ -1,9 +1,7 @@
 package com.spandev.dating.entity;
 
-import com.spandev.dating.converter.AiModerationVerdictConverter;
-import com.spandev.dating.converter.AppealStatusConverter;
-import com.spandev.dating.converter.FinalModerationStatusConverter;
-import com.spandev.dating.converter.HumanModerationVerdictConverter;
+import com.spandev.dating.converter.*;
+import com.spandev.dating.enums.PhotoStatus;
 import com.spandev.dating.enums.moderation.AiModerationVerdict;
 import com.spandev.dating.enums.moderation.AppealStatus;
 import com.spandev.dating.enums.moderation.FinalModerationStatus;
@@ -39,7 +37,7 @@ public class UserPhoto {
     @Column(name = "extension", nullable = false, length = 10)
     private String extension;
 
-    @Column(name = "photo_hash", nullable = false, length = 64)
+    @Column(name = "photo_hash", length = 64)
     private String photoHash;
 
     @Column(name = "uploaded_at", columnDefinition = "TIMESTAMP WITH TIME ZONE", nullable = false)
@@ -93,7 +91,11 @@ public class UserPhoto {
     @Column(name = "for_verification", nullable = false)
     private boolean forVerification;
 
-//    @Column(name = "for_test_verification", nullable = false)
-//    private boolean forTestVerification;
+    @Column(name = "s3_key")
+    private String s3Key;
+
+    @Column(name = "status", nullable = false)
+    @Convert(converter = PhotoStatusConverter.class)
+    private PhotoStatus status;
 
 }

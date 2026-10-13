@@ -157,4 +157,12 @@ public interface UserPhotoRepository extends JpaRepository<UserPhoto, Long> {
     @Modifying
     @Query("UPDATE UserPhoto p SET p.isAvatar = false WHERE p.user.id = :userId AND p.isAvatar = true")
     void clearAvatarForUser(@Param("userId") Long userId);
+
+    @Query(value = "SELECT COUNT(*) FROM v1.user_photos " +
+            "WHERE user_id = :userId " +
+            "AND status NOT IN (:statusIds)",
+            nativeQuery = true)
+    long countByUserIdAndStatusNotIn(
+            @Param("userId") Long userId,
+            @Param("statusIds") List<Integer> statusIds);
 }

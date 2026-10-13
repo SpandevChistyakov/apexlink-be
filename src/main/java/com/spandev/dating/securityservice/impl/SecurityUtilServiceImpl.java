@@ -10,7 +10,7 @@ import com.spandev.dating.enums.AccessType;
 import com.spandev.dating.enums.PhotoSize;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.securityservice.iface.SecurityUtilService;
-import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.S3StorageService;
 import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.UserUtil;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +35,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
 
     private final UserUtil util;
 
-    private final MinioService minioService;
+    private final S3StorageService storageService;
 
     private final UserPhotoRepository userPhotoRepository;
 
@@ -118,7 +118,7 @@ public class SecurityUtilServiceImpl implements SecurityUtilService {
             UserPhoto ava = avaPhoto.get();
             String rootDir = hmacUtil.sha256(String.valueOf(user.getUuidId()));
             String objectName = rootDir + "/" + userAva + "/" + PhotoSize.AVATAR_HD_2X.getName() + ava.getExtension();
-            thumbNailUrl = userAva == null ? null : minioService.generatePresignedUrl(userPhotosBucket, objectName, presignedUrlTtl);
+            thumbNailUrl = userAva == null ? null : storageService.generatePresignedUrl(userPhotosBucket, objectName, presignedUrlTtl);
         }
 
         return new AuthResponse()

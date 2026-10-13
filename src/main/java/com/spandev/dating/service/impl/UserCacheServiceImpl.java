@@ -20,7 +20,7 @@ import com.spandev.dating.mapper.VideoAnswerMapper;
 import com.spandev.dating.model.RecoveryStatusCache;
 import com.spandev.dating.model.UserPhotoUrl;
 import com.spandev.dating.repository.*;
-import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.S3StorageService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.HmacUtil;
@@ -57,7 +57,7 @@ public class UserCacheServiceImpl implements UserCacheService {
 
     private final VideoAnswerMapper videoAnswerMapper;
 
-    private final MinioService minioService;
+    private final S3StorageService storageService;
 
     private final RedisTemplate<String, UserPhotoUrl> redisTemplate;
 
@@ -210,7 +210,7 @@ public class UserCacheServiceImpl implements UserCacheService {
 
                 String rootDir = hmacUtil.sha256(String.valueOf(userUuid));
                 String path = rootDir + "/" + answer.getFileName();
-                String url = minioService.generatePresignedUrl(userVideoBucket, path, videoUrlTtl);
+                String url = storageService.generatePresignedUrl(userVideoBucket, path, videoUrlTtl);
 
                 VideoAnswerDto answerDto = videoAnswerMapper.toDto(answer);
                 answerDto
@@ -279,7 +279,7 @@ public class UserCacheServiceImpl implements UserCacheService {
         log.info("Cache miss. Генерирую verificationPhotoUrl пользователя {}", userUuid);
         String rootDir = hmacUtil.sha256(String.valueOf(userUuid));
         String obj = rootDir + "/verification_" + userUuid + ".webp";
-        return minioService.generatePresignedUrl(userVerificationPhotosBucket, obj, galleryPresignedUrlTtl);
+        return storageService.generatePresignedUrl(userVerificationPhotosBucket, obj, galleryPresignedUrlTtl);
     }
 
     @Override

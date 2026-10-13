@@ -15,7 +15,7 @@ import com.spandev.dating.exception.video.VideoDurationException;
 import com.spandev.dating.exception.video.VideoNotFoundException;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.VideoAnswerRepository;
-import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.S3StorageService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.VideoFileService;
 import com.spandev.dating.service.iface.WatermarkService;
@@ -44,7 +44,7 @@ public class VideoFileServiceImpl implements VideoFileService {
 
     private final WatermarkService watermarkService;
 
-    private final MinioService minioService;
+    private final S3StorageService storageService;
 
     private final UserCacheService userCacheService;
 
@@ -166,7 +166,7 @@ public class VideoFileServiceImpl implements VideoFileService {
             // 9. Загружаем в MinIO стримом
             String rootDir = hmacUtil.sha256(String.valueOf(user.getUuidId()));
             try (InputStream is = new FileInputStream(finalFile)) {
-                minioService.uploadFileStreamed(
+                storageService.uploadFileStreamed(
                         videoBucket,
                         rootDir + "/",
                         fileName,
@@ -303,7 +303,7 @@ public class VideoFileServiceImpl implements VideoFileService {
             String videoPath = rootDir + "/" + fileName;
 
             videoAnswerRepository.delete(answer.get());
-            minioService.deleteObject(videoBucket, videoPath);
+            storageService.deleteObject(videoBucket, videoPath);
             userCacheService.evictVideoCache(currentUser.getUuidId());
 
             log.info("Видео удалено: {}", fileName);

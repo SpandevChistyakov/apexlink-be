@@ -16,8 +16,8 @@ import com.spandev.dating.enums.moderation.HumanModerationVerdict;
 import com.spandev.dating.events.*;
 import com.spandev.dating.exception.photo.PhotoNotFoundException;
 import com.spandev.dating.repository.UserPhotoRepository;
-import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.NotificationService;
+import com.spandev.dating.service.iface.S3StorageService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.iface.UserPhotoService;
 import com.spandev.dating.service.util.HmacUtil;
@@ -51,7 +51,7 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
 
     private final ApplicationEventPublisher eventPublisher;
 
-    private final MinioService minioService;
+    private final S3StorageService storageService;
 
     private final HmacUtil hmacUtil;
 
@@ -102,7 +102,7 @@ public class PhotoModerationServiceImpl implements PhotoModerationService {
         String cropName = PhotoSize.ORIGIN.getName() + photo.getExtension();
         String rootDir = hmacUtil.sha256(String.valueOf(user.getUuidId()));
         String obj = rootDir + "/" + photo.getDir() + "/" + cropName;
-        String urlToModerate = minioService.generatePresignedUrl(userPhotosBucket, obj, urlTtl);
+        String urlToModerate = storageService.generatePresignedUrl(userPhotosBucket, obj, urlTtl);
 
         String verificationPhotoUrl = userCacheService.getVerificationPhotoUrlFromCache(user.getUuidId());
         PendingItemDto dto = new PendingItemDto()

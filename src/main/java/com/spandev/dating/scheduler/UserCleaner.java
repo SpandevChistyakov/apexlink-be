@@ -7,7 +7,7 @@ import com.spandev.dating.events.UserEvents;
 import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.repository.UserRepository;
 import com.spandev.dating.repository.VideoAnswerRepository;
-import com.spandev.dating.service.iface.MinioService;
+import com.spandev.dating.service.iface.S3StorageService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.HmacUtil;
 import lombok.RequiredArgsConstructor;
@@ -36,7 +36,7 @@ public class UserCleaner {
 
     private final HmacUtil hmacUtil;
 
-    private final MinioService minioService;
+    private final S3StorageService storageService;
 
     private final UserCacheService userCacheService;
 
@@ -78,7 +78,7 @@ public class UserCleaner {
 
             // Delete data from ES and MinIO
             applicationEventPublisher.publishEvent(new UserEvents.UserDeletedEvent(userIds.get(i)));
-            minioService.deleteUserData(minioDirs.get(i));
+            storageService.deleteUserData(minioDirs.get(i));
         }
     }
 

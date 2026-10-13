@@ -17,8 +17,8 @@ import com.spandev.dating.events.PendingVideosCountChangedEvent;
 import com.spandev.dating.events.UserNotificationEvent;
 import com.spandev.dating.events.VideoModeratedEvent;
 import com.spandev.dating.repository.VideoAnswerRepository;
-import com.spandev.dating.service.iface.MinioService;
 import com.spandev.dating.service.iface.NotificationService;
+import com.spandev.dating.service.iface.S3StorageService;
 import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.CacheUtil;
 import com.spandev.dating.service.util.HmacUtil;
@@ -47,7 +47,7 @@ public class VideoModerationServiceImpl implements VideoModerationService {
 
     private final VideoAnswerRepository videoRepository;
 
-    private final MinioService minioService;
+    private final S3StorageService storageService;
 
     private final HmacUtil hmacUtil;
 
@@ -100,7 +100,7 @@ public class VideoModerationServiceImpl implements VideoModerationService {
 
         String rootDir = hmacUtil.sha256(String.valueOf(user.getUuidId()));
         String obj = rootDir + "/" + video.getFileName();
-        String urlToModerate = minioService.generatePresignedUrl(userVideosBucket, obj, urlTtl);
+        String urlToModerate = storageService.generatePresignedUrl(userVideosBucket, obj, urlTtl);
 
         PendingItemDto dto = new PendingItemDto()
                 .setModerationId(video.getId())
