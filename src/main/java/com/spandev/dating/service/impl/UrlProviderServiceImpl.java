@@ -82,7 +82,10 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
         if (cachedUrl != null && cachedUrl.getExpiresAt() > System.currentTimeMillis()) {
 
-            log.info("Cache hit для PhotoUrls пользователя {}", userUuid);
+            log.info("[DEBUG] CACHE HIT для user {}. photos keys={}, expiresAt={}",
+                    userUuid,
+                    cachedUrl.getPhotoUrls() != null ? cachedUrl.getPhotoUrls().keySet() : "null",
+                    cachedUrl.getExpiresAt());
 
             // Для админов, модераторов данные оставляем
             if (currentUser.getAccessType().isAppUser()) {
@@ -98,6 +101,8 @@ public class UrlProviderServiceImpl implements UrlProviderService {
             return new ResponseEntity<>(response, HttpStatus.OK);
         }
 
+        log.info("[DEBUG] CACHE MISS для user {}. Собираю payload заново", userUuid);
+
         try {
 
             User user = userRepository.findByUuidId(userUuid)
@@ -105,6 +110,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
             if (user.getAvatar().equals(DEFAULT_AVATAR)) {
 
+                log.info("[DEBUG] user {} имеет DEFAULT_AVATAR — возвращаю null payload", userUuid);
                 ServerResponse<UserPhotoUrl> response = new ServerResponse<UserPhotoUrl>().setPayload(null).setStatus(Status.SUCCESS);
                 return new ResponseEntity<>(response, HttpStatus.OK);
             }
@@ -114,6 +120,8 @@ public class UrlProviderServiceImpl implements UrlProviderService {
             photoUrl.setPhotoUrls(photos);
 
             setPhotoUrls(user, photos, breakPoint);
+
+            log.info("[DEBUG] Собран payload для user {}. photos keys={}", userUuid, photos.keySet());
 
             photoUrl
                     .setUserUuid(user.getUuidId())
@@ -166,7 +174,9 @@ public class UrlProviderServiceImpl implements UrlProviderService {
                     urlTtl,
                     TimeUnit.SECONDS
             );
-            log.debug("Сохранен в кэш для user {} на {} сек", userUuid, urlTtl);
+            log.info("[DEBUG] Сохранён в кэш для user {} на {} сек. keys={}",
+                    userUuid, urlTtl,
+                    photoUrl.getPhotoUrls() != null ? photoUrl.getPhotoUrls().keySet() : "null");
         } catch (Exception e) {
 
             handleRedisUnavailable();
@@ -225,6 +235,13 @@ public class UrlProviderServiceImpl implements UrlProviderService {
         List<UserPhoto> userPhotoList = photoRepository.getUserPhotosOrderedById(user.getId());
         UUID userUuid = user.getUuidId();
 
+        log.info("[DEBUG] setPhotoUrls: user={}, всего фото в БД={}, статусы={}",
+                userUuid,
+                userPhotoList.size(),
+                userPhotoList.stream()
+                        .map(p -> p.getId() + ":" + p.getStatus())
+                        .collect(Collectors.joining(", ")));
+
         List<Long> photoIds = userPhotoList.stream().map(UserPhoto::getId).toList();
         List<PhotoDescriptionModeration> descriptionModerationList = descriptionModerationRepository.findByUserPhotoIdIn(photoIds);
         Map<Long, PhotoDescriptionModeration> moderationByPhotoId = descriptionModerationList.stream()
@@ -235,15 +252,14 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
         for (UserPhoto photo : userPhotoList) {
 
-            // Фото ещё не обработано → отдаём только presigned GET на origin (или placeholder)
+            // Фото ещё не обработано → пропускаем (не показываем)
             if (photo.getStatus() != null && photo.getStatus() != PhotoStatus.PROCESSED) {
-//                addProcessingPhoto(photos, user, photo);
+                log.info("[DEBUG] Пропускаю photoId={}, status={}", photo.getId(), photo.getStatus());
                 continue;
             }
 
             Map<String, String> photoMap = new HashMap<>();
 
-            // Только 2x-варианты — 3x не генерируются на бэке
             String thumbnailUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_2X, urlTtl);
             String viewUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.VIEW_2X, urlTtl);
             String galleryUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.GALLERY_DT_2X, urlTtl);
@@ -276,25 +292,11 @@ public class UrlProviderServiceImpl implements UrlProviderService {
             photoMap.put("v2x", viewUrl2x);
             photoMap.put("ava", user.getAvatar().equals(photo.getDir()) ? "y" : "n");
             photos.put(String.valueOf(photo.getId()), photoMap);
+
+            log.info("[DEBUG] Добавлен photoId={} в payload", photo.getId());
         }
-    }
 
-    /**
-     * Фото в статусе UPLOADING/UPLOADED/PROCESSING/FAILED — отдаём presigned URL на origin,
-     * чтобы фронт мог показать хоть что-то вместо placeholder'а.
-     */
-    private void addProcessingPhoto(Map<String, Map<String, String>> photos, User user, UserPhoto photo) {
-        Map<String, String> photoMap = new HashMap<>();
-
-        // presigned на origin.webp
-        String originUrl = cacheUtil.generatePhotoUrl(user.getUuidId(), photo, PhotoSize.ORIGIN, urlTtl);
-
-        photoMap.put("t2x", originUrl);
-        photoMap.put("v2x", originUrl);
-        photoMap.put("ava", "n");
-        photoMap.put("photoModerationStatus", "2"); // PENDING
-        photoMap.put("processing", "true");         // флаг для фронта
-        photos.put(String.valueOf(photo.getId()), photoMap);
+        log.info("[DEBUG] setPhotoUrls завершён. Итого в payload: {}", photos.keySet());
     }
 
     private void cutoutDataIfNotOwner(boolean notOwner, UserPhotoUrl urls) {

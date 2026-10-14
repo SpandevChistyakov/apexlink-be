@@ -80,6 +80,7 @@ public class PhotoProcessingServiceImpl implements PhotoProcessingService {
     public void processUploadedPhoto(PhotoUploadedEventDto event) {
 
         Long photoId = event.getPhotoId();
+        log.info("[DEBUG] processUploadedPhoto STARTED photoId={}, s3Key={}", photoId, event.getS3Key());
         log.info("Начинаю обработку фото photoId={} s3Key={}", photoId, event.getS3Key());
 
         UserPhoto photo = userPhotoRepository.findByIdWithUser(photoId)
@@ -118,15 +119,18 @@ public class PhotoProcessingServiceImpl implements PhotoProcessingService {
                 }
 
                 UUID userUuid = user.getUuidId();
+                log.info("[DEBUG] Инвалидирую кэш для user={} (причина: duplicate)", userUuid);
                 String cacheKey = USER_PHOTO_URL_KEY + userUuid;
                 userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
                 userCacheService.evictProfileCache(userUuid);
                 userCacheService.evictThumbnailUrlCache(userUuid);
+                log.info("[DEBUG] Кэш инвалидирован для user={} (duplicate)", userUuid);
 
                 // Удаляем запись из БД — она не должна занимать слот
                 userPhotoRepository.delete(photo);
+                log.info("[DEBUG] Дубликат photoId={} удалён из БД", photoId);
 
-                log.info("Дубликат photoId={} удалён, событие опубликовано", photoId);
+                log.info("[DEBUG] processUploadedPhoto FINISHED photoId={}, result=DUPLICATE", photoId);
                 publishProcessed(event, false, "PHOTO_ALREADY_EXISTS");
                 return;
             }
@@ -177,12 +181,15 @@ public class PhotoProcessingServiceImpl implements PhotoProcessingService {
             photo.setExtension("webp");
             photo.setPhotoHash(photoHash);
             userPhotoRepository.save(photo);
+            log.info("[DEBUG] photoId={} переведён в PROCESSED", photoId);
 
             UUID userUuid = user.getUuidId();
+            log.info("[DEBUG] Инвалидирую кэш для user={} (причина: successfully-processed)", userUuid);
             String cacheKey = USER_PHOTO_URL_KEY + userUuid;
             userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
             userCacheService.evictProfileCache(userUuid);
             userCacheService.evictThumbnailUrlCache(userUuid);
+            log.info("[DEBUG] Кэш инвалидирован для user={} (successfully-processed)", userUuid);
 
             // Публикуем события для модерации
             if (user.getPhotoVerificationStatus() != null && user.getPhotoVerificationStatus() == 1) {
@@ -191,6 +198,8 @@ public class PhotoProcessingServiceImpl implements PhotoProcessingService {
                         new VerificationStatusDtoChangedEvent().setUserUuid(user.getUuidId())
                 );
             }
+
+            log.info("[DEBUG] processUploadedPhoto FINISHED photoId={}, result=PROCESSED", photoId);
 
             log.info("Фото успешно обработано photoId={}", photoId);
             publishProcessed(event, true, null);
@@ -204,6 +213,7 @@ public class PhotoProcessingServiceImpl implements PhotoProcessingService {
                 userPhotoRepository.save(p);
             });
 
+            log.info("[DEBUG] processUploadedPhoto FINISHED photoId={}, result=FAILED", photoId);
             publishProcessed(event, false, e.getMessage());
         }
     }
