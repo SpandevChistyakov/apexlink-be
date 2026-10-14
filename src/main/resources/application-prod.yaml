@@ -55,7 +55,7 @@ server:
 # =======================================================
 app:
   founder-id: 2
-  founder-uuid: cf2b724e-33ff-46d5-b0b4-aaacdc444b8f
+  founder-uuid: cf2
   cors:
     allowed-origins: https://apexlink.ru,https://www.apexlink.ru
 
