@@ -82,7 +82,7 @@ public interface UserPhotoRepository extends JpaRepository<UserPhoto, Long> {
             @Param("userId") Long userId,
             @Param("avatar") String avatar);
 
-    Optional<UserPhoto> findByUserAndDir(User currentUser, String dir);
+    Optional<UserPhoto> findByUserAndDir(User user, String dir);
 
     @Transactional(readOnly = true)
     @Query("SELECT u.userPhotos FROM User u WHERE u.id = :userId")

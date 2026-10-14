@@ -6,9 +6,12 @@ import com.spandev.dating.dto.photo.FaceBoxDto;
 import com.spandev.dating.dto.photo.PhotoProcessedEventDto;
 import com.spandev.dating.dto.photo.PhotoUploadedEventDto;
 import com.spandev.dating.entity.PhotoDuplicate;
+import com.spandev.dating.entity.User;
 import com.spandev.dating.entity.UserPhoto;
 import com.spandev.dating.enums.PhotoCropVariant;
 import com.spandev.dating.enums.PhotoStatus;
+import com.spandev.dating.events.PendingPhotosCountChangedEvent;
+import com.spandev.dating.events.VerificationStatusDtoChangedEvent;
 import com.spandev.dating.exception.photo.PhotoNotFoundException;
 import com.spandev.dating.model.KafkaMessage;
 import com.spandev.dating.repository.PhotoDuplicateRepository;
@@ -16,11 +19,13 @@ import com.spandev.dating.repository.UserPhotoRepository;
 import com.spandev.dating.service.iface.ImageProcessingService;
 import com.spandev.dating.service.iface.PhotoProcessingService;
 import com.spandev.dating.service.iface.S3StorageService;
+import com.spandev.dating.service.iface.UserCacheService;
 import com.spandev.dating.service.util.HmacUtil;
 import com.spandev.dating.service.util.MapperUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +35,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -37,6 +43,7 @@ import java.util.concurrent.TimeUnit;
 
 import static com.spandev.dating.constant.Constants.PHOTO_EVENTS_TOPIC;
 import static com.spandev.dating.constant.Constants.PHOTO_PROCESSED_EVENT;
+import static com.spandev.dating.constant.RedisKey.USER_PHOTO_URL_KEY;
 
 @Slf4j
 @Service
@@ -57,6 +64,10 @@ public class PhotoProcessingServiceImpl implements PhotoProcessingService {
 
     private final MapperUtil mapperUtil;
 
+    private final UserCacheService userCacheService;
+
+    private final ApplicationEventPublisher eventPublisher;
+
     private final KafkaTemplate<String, String> kafkaStringTemplate;
 
     @Value("${app.minio.user.photos.bucket}")
@@ -71,8 +82,10 @@ public class PhotoProcessingServiceImpl implements PhotoProcessingService {
         Long photoId = event.getPhotoId();
         log.info("Начинаю обработку фото photoId={} s3Key={}", photoId, event.getS3Key());
 
-        UserPhoto photo = userPhotoRepository.findById(photoId)
+        UserPhoto photo = userPhotoRepository.findByIdWithUser(photoId)
                 .orElseThrow(PhotoNotFoundException::new);
+
+        User user = photo.getUser();
 
         if (photo.getStatus() == PhotoStatus.PROCESSED) {
             log.info("Фото уже обработано, пропускаю photoId={}", photoId);
@@ -95,7 +108,7 @@ public class PhotoProcessingServiceImpl implements PhotoProcessingService {
                 log.warn("Дубликат photoId={}. Оригинал: photoId={}, user={}",
                         photoId, duplicate.get().getId(), duplicate.get().getUser().getUuidId());
 
-                saveDuplicateData(duplicate.get(), photo.getUser());
+                saveDuplicateData(duplicate.get(), user);
 
                 // Удаляем origin из S3 — он не нужен
                 try {
@@ -103,6 +116,12 @@ public class PhotoProcessingServiceImpl implements PhotoProcessingService {
                 } catch (Exception e) {
                     log.warn("Не удалось удалить origin дубликата из S3: {}", e.getMessage());
                 }
+
+                UUID userUuid = user.getUuidId();
+                String cacheKey = USER_PHOTO_URL_KEY + userUuid;
+                userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
+                userCacheService.evictProfileCache(userUuid);
+                userCacheService.evictThumbnailUrlCache(userUuid);
 
                 // Удаляем запись из БД — она не должна занимать слот
                 userPhotoRepository.delete(photo);
@@ -159,6 +178,20 @@ public class PhotoProcessingServiceImpl implements PhotoProcessingService {
             photo.setPhotoHash(photoHash);
             userPhotoRepository.save(photo);
 
+            UUID userUuid = user.getUuidId();
+            String cacheKey = USER_PHOTO_URL_KEY + userUuid;
+            userCacheService.deleteByKeyFromRedisTemplate(cacheKey);
+            userCacheService.evictProfileCache(userUuid);
+            userCacheService.evictThumbnailUrlCache(userUuid);
+
+            // Публикуем события для модерации
+            if (user.getPhotoVerificationStatus() != null && user.getPhotoVerificationStatus() == 1) {
+                eventPublisher.publishEvent(new PendingPhotosCountChangedEvent());
+                eventPublisher.publishEvent(
+                        new VerificationStatusDtoChangedEvent().setUserUuid(user.getUuidId())
+                );
+            }
+
             log.info("Фото успешно обработано photoId={}", photoId);
             publishProcessed(event, true, null);
 
@@ -179,6 +212,7 @@ public class PhotoProcessingServiceImpl implements PhotoProcessingService {
      * Преобразует нормализованный (0..1) faceBox в пиксели исходника.
      */
     private FaceBox toPixels(FaceBoxDto dto, int srcW, int srcH) {
+
         if (dto == null) return null;
         if (dto.getX() == null || dto.getY() == null
                 || dto.getWidth() == null || dto.getHeight() == null) {
@@ -193,6 +227,7 @@ public class PhotoProcessingServiceImpl implements PhotoProcessingService {
     }
 
     private void saveDuplicateData(UserPhoto originalPhoto, com.spandev.dating.entity.User loaderUser) {
+
         PhotoDuplicate duplicate = new PhotoDuplicate()
                 .setOwnerUser(originalPhoto.getUser())
                 .setLoaderUser(loaderUser)
@@ -203,6 +238,7 @@ public class PhotoProcessingServiceImpl implements PhotoProcessingService {
     }
 
     private void publishProcessed(PhotoUploadedEventDto src, boolean success, String error) {
+
         PhotoProcessedEventDto payload = new PhotoProcessedEventDto()
                 .setPhotoId(src.getPhotoId())
                 .setUserId(src.getUserId())

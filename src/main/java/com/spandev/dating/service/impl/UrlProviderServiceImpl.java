@@ -237,7 +237,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
             // Фото ещё не обработано → отдаём только presigned GET на origin (или placeholder)
             if (photo.getStatus() != null && photo.getStatus() != PhotoStatus.PROCESSED) {
-                addProcessingPhoto(photos, user, photo);
+//                addProcessingPhoto(photos, user, photo);
                 continue;
             }
 
@@ -246,6 +246,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
             // Только 2x-варианты — 3x не генерируются на бэке
             String thumbnailUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.THUMB_DT_2X, urlTtl);
             String viewUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.VIEW_2X, urlTtl);
+            String galleryUrl2x = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.GALLERY_DT_2X, urlTtl);
 
             if (user.getAvatar().equals(photo.getDir())) {
                 String notMyProfileDt2xUrl = cacheUtil.generatePhotoUrl(userUuid, photo, PhotoSize.USER_PROFILE_DT_2X, urlTtl);
@@ -253,6 +254,7 @@ public class UrlProviderServiceImpl implements UrlProviderService {
 
                 photoMap.put("nmp2x", notMyProfileDt2xUrl);
                 photoMap.put("mp2x", myProfileDt2xUrl);
+                photoMap.put("dt2x", galleryUrl2x);
             }
 
             String photoAppealAllowed = appealAllowed(photo.getFinalStatus(), photo.getAppealStatus());

@@ -23,6 +23,9 @@ public enum PhotoCropVariant {
     VIEW_2X("view2x", 2000, 0, 0, false),   // outH вычисляется от outW
     VIEW_3X("view3x", 3000, 0, 0, false),
 
+    // Для страниц поиска/главной/гости/избранное
+    GALLERY_DT_2X("galleryDt2x", 570, 672, 570f / 672f, true),
+
     // Кропы под конкретные контексты
     THUMB_DT_2X("thumbDt2x", 164, 164, 1.0f, true),
     THUMB_DT_3X("thumbDt3x", 246, 246, 1.0f, true),
@@ -64,6 +67,7 @@ public enum PhotoCropVariant {
         return new PhotoCropVariant[]{
                 ORIGIN,
                 VIEW_2X,
+                GALLERY_DT_2X,
                 THUMB_DT_2X,
                 USER_PROFILE_DT_2X,
                 MY_PROFILE_DT_2X,
